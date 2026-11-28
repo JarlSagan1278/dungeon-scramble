@@ -11,7 +11,8 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
    start"):** the two newcomers who skipped the guided fight did worst (single-die paths for a whole fight; a quit with
    0 turns). Proposed: a one-time "chain the dice" nudge when a first-runs player presses Go with a one-die path while a
    longer one is on offer. Live since 1.42.173 (Nov 26); watch whether skippers' path lengths grow.
-2. **Google Play closed test:** 12 testers for 14 days (posts out); the Friday workflow uploads new versions. Then
+2. **Google Play closed test:** 12 testers opted in since Nov 24 (33 in the group, 22 installs, Nov 28); the 14 days
+   finish Dec 8, then apply for production (review up to ~7 days). The Friday workflow uploads new versions. Before that,
    create the `full_game` product (~Dec 5), License testing + a test purchase on Jeremy's phone, then production.
 3. **Keep reading the play data** (sheet `1W1TyynfdWTlxMqzr7TJOTZKMY6sOPBVPfXVd41kcGSM`; records in Drive folder
    "Dungeon Scramble Play Data (runs)"; `tools/playdata/funnel.py`). Watch: Floor 1 deaths in first runs (the Rogue
