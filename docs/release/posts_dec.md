@@ -1,0 +1,185 @@
+# Demo posts, Nov 29 - Dec 12, 2026 (one place a day)
+
+Jeremy (Nov 28): "each day prompt me in the morning with everything i need at the ready". A scheduled task fires into
+the working session at 9:14 am Pacific each day and hands over that day's entry below, with the files attached.
+
+**Link everywhere:** https://dungeonscramble.itch.io/dungeon-scramble (free demo, Floors 1-2, phone or PC).
+**Android testers:** https://groups.google.com/g/dungeon-scramble-testers then https://play.google.com/apps/testing/com.dungeonscramble.game
+
+**Media (committed, `docs/release/posts/`):**
+- `clip_turns.mp4`: 18.6 s, portrait, three real turns (Gnome Arcanist, Dwarf Ranger with Pointer, Pixie Armsmaster Overkill).
+- `clip_turns_small.gif`: the same at 240 px, 2.9 MB (fits itch's 3 MB limit).
+- `itch_cover.gif`: the itch cover animation.
+- `1_path.png` (a 22-damage path), `2_boss_next_move.png` (the boss shows its wind-up), `path_16x9.jpg` (the path shot on a wide background, for places that want landscape).
+
+**Wording rules:** tagline "Draw one path. Every step counts." Say "each die you step on hits, blocks or heals, in
+order"; never "every die fires". Made by Jeremy and Katlynn from the board game they designed together.
+
+**AI art:** some art is still AI-assisted and being redrawn. Where a sub asks, add: "Most art is being hand-redrawn;
+a few placeholder pieces are AI-assisted." Skip any sub that bans AI art outright.
+
+**Every day:** read the sub's sidebar rules and this week's top posts (2 minutes), answer every comment that day, and
+the next morning give Claude the post's views and comments (and itch views if you look). Already posted somewhere in
+November? Say so and Claude swaps the day.
+
+**Tester count:** the Play closed test needs 12 testers opted in until Dec 8 (33 in the group, Nov 28). No new tester
+threads unless Play Console shows fewer than 12; keep testing back the apps of people who swapped with you.
+
+| Day | Where | Files |
+|---|---|---|
+| Sun Nov 29 | itch devlog "What's new: 5 classes to unlock, PC, the Daily Dungeon" | 1_path.png, 2_boss_next_move.png, clip_turns_small.gif |
+| Mon Nov 30 | r/WebGames link post | (link post, no file) |
+| Tue Dec 1 | r/roguelites | clip_turns.mp4 |
+| Wed Dec 2 | r/playmygame [Web] video post | clip_turns.mp4 |
+| Thu Dec 3 | Press: Alpha Beta Gamer + Indie Games Plus follow-up | clip_turns_small.gif, 1_path.png |
+| Fri Dec 4 | r/IndieGaming video post | clip_turns.mp4 |
+| Sat Dec 5 | r/RoguelikeDev Sharing Saturday + Bluesky #screenshotsaturday; Play `full_game` product | path_16x9.jpg, clip_turns.mp4 |
+| Sun Dec 6 | YouTube Shorts / TikTok; week 1 numbers | clip_turns.mp4 |
+| Mon Dec 7 | r/tabletopgamedesign design story (no link) | photos of the paper prototype (yours) |
+| Tue Dec 8 | Apply for Play production (14 days done) | none |
+| Wed Dec 9 | r/DestroyMyGame | clip_turns.mp4 |
+| Thu Dec 10 | Discord: 2-3 playtest / self-promo channels | clip_turns_small.gif |
+| Fri Dec 11 | r/IndieDev dev story (if its rules allow) | clip_turns.mp4, 2_boss_next_move.png |
+| Sat Dec 12 | Sharing Saturday #2; week 2 numbers; keep what worked | path_16x9.jpg |
+
+---
+
+## Sun Nov 29 · itch devlog (Update)
+Dashboard > Dungeon Scramble > Edit > Devlog > Create new post. Type: Update. Attach the three files.
+
+**Title:** Five classes to unlock, a dog named Pointer, and a PC layout
+
+> The free demo has grown a lot since the last post. Here's what's new:
+>
+> - **Five classes to unlock**, each with its own object beside your hero: the Field Medic, the Trickster, the Engineer, the Alchemist, and the Ranger with his dog Pointer, who lands on a die and gives the four beside it +1.
+> - **Guild Rank:** every run earns renown toward a permanent rank, with a starting gift at each step.
+> - **The Daily Dungeon:** the same dungeon for everyone each day, one scored try, a result to share.
+> - **Play on a computer:** a wide layout with mouse, keyboard or controller (it runs in the Steam Deck's browser too).
+> - **Easier first fights:** the dice your path can reach next get a gold ring, and the first loot screens explain how to read a face.
+>
+> Roll sixteen dice, draw one path: each die you step on hits, blocks or heals, in order. Draw one path. Every step counts.
+>
+> Play it free in your browser: https://dungeonscramble.itch.io/dungeon-scramble
+
+## Mon Nov 30 · r/WebGames (link post)
+Post type: Link. URL: https://dungeonscramble.itch.io/dungeon-scramble
+
+**Title:** Dungeon Scramble - roll 16 dice, draw one path through them, and each die you step on hits, blocks or heals in order (free, phone or PC)
+
+**First comment (right after posting):**
+> Hi! My wife and I turned our board game into this. Each turn you roll a 4x4 tray of dice and trace one path through it; monsters always show their next move, so the puzzle is finding the path that kills it or blocks the big hit. The demo is the first two floors, saves in your browser, no account. Works upright on a phone or wide on a computer. I'd love to hear where you got stuck or what felt great.
+
+## Tue Dec 1 · r/roguelites (video post)
+Check first: self-promotion rules and any "developer day". Upload clip_turns.mp4.
+
+**Title:** I made a roguelite where your turn is one path through a 4x4 tray of dice
+
+**Body (or first comment if the video post has no body):**
+> Each die you step on hits, blocks or heals, in order. Maneuver faces (Leap, Sidestep, Pivot) bend the path, Boost doubles the next die, and every class has a zone on the tray it plays with (the Ranger's dog Pointer gives +1 to the four dice around where he lands). Foes always show their next move; bosses wind up big hits a turn ahead. It started as a board game my wife and I designed.
+>
+> Free demo (Floors 1-2) in the browser, phone or PC: https://dungeonscramble.itch.io/dungeon-scramble
+>
+> Feedback welcome, especially on the first few fights.
+
+## Wed Dec 2 · r/playmygame (video post, flair [Web] or [Mobile])
+Upload clip_turns.mp4. The sub needs a written description in the post.
+
+**Title:** Dungeon Scramble: a dice-path roguelike, free in the browser (phone or PC)
+
+**Body / first comment:**
+> **Game:** Dungeon Scramble (free demo, Floors 1-2)
+> **Play:** https://dungeonscramble.itch.io/dungeon-scramble
+> **What it is:** each turn you roll 16 dice into a 4x4 tray and draw one path; each die you step on hits, blocks or heals, in order. Monsters show their next move, so every roll is a little puzzle. 9 classes (5 to unlock), loot dice, relics, camps and shrines.
+> **Made by:** my wife and me, from the board game we designed.
+> **Feedback I'd love:** was the first fight clear? Did any turn feel unfair? Where did you stop?
+
+## Thu Dec 3 · Press (two emails)
+**1. Alpha Beta Gamer** (lists free betas and demos): use the contact/submit link on alphabetagamer.com.
+
+**Subject:** Free demo: Dungeon Scramble, a dice-path roguelike (browser, phone or PC)
+
+> Hi! Dungeon Scramble is a turn-based roguelike my wife and I made from our board game. Each turn you roll sixteen dice into a 4x4 tray and draw one path: each die you step on hits, blocks or heals, in order, and monsters always show their next move. The free demo is the first two floors and runs in the browser on a phone or a computer (mouse, keyboard or controller).
+>
+> Demo: https://dungeonscramble.itch.io/dungeon-scramble
+> Press kit: https://dungeonscramble.com/press
+>
+> A short clip and a screenshot are attached. Thanks for reading!
+> Jeremy Friedman, contact@dungeonscramble.com
+
+**2. Indie Games Plus follow-up** (to editors@indiegamesplus.com; the Oct 31 pitch got no reply; this is the one follow-up).
+
+**Subject:** Re: Dungeon Scramble, a dice-path roguelike made from our board game
+
+> Hi again! A short follow-up on Dungeon Scramble: since October the free demo has added five unlockable classes (one comes with a dog, Pointer), a Daily Dungeon and a PC layout, and the Android version is in closed testing. Demo: https://dungeonscramble.itch.io/dungeon-scramble · press kit: https://dungeonscramble.com/press. Clip attached. Thanks!
+> Jeremy
+
+## Fri Dec 4 · r/IndieGaming (video post)
+One self-promo post per two weeks; AI use must be disclosed. Upload clip_turns.mp4.
+
+**Title:** My wife and I turned our board game into a dice roguelike: one path through 16 dice per turn
+
+**First comment:**
+> Each die you step on hits, blocks or heals, in order, and the foe always shows its next move. Free demo in the browser (phone or PC): https://dungeonscramble.itch.io/dungeon-scramble. Most art is being hand-redrawn; a few placeholder pieces are AI-assisted.
+
+## Sat Dec 5 · r/RoguelikeDev Sharing Saturday + Bluesky; Play product
+**Sharing Saturday** (comment in this week's thread; GIFs were rejected in October, so the still):
+> **Dungeon Scramble** (dice-path roguelike, browser/Android) · https://dungeonscramble.itch.io/dungeon-scramble
+>
+> This week: making new players' first fights readable. Once a path starts, every die it can step to next gets a gold ring; on iPhone Safari those rings wouldn't repaint (a die whose only change is its class sometimes isn't redrawn), so the rings and the dimming are now their own overlay layer drawn over the tray. Also: an interaction fuzzer that taps randomly through fights and menus and checks invariants after each tap; it found loot and shrine pop-ups opening behind menus. Screenshot: a 22-damage path on Floor 2.
+
+Attach path_16x9.jpg.
+
+**Bluesky:** attach clip_turns.mp4.
+> Draw one path. Every step counts. Each die you step on hits, blocks or heals, in order. Free demo, phone or PC: https://dungeonscramble.itch.io/dungeon-scramble #screenshotsaturday #indiedev #roguelike
+
+**Play Console:** Monetize > Products > In-app products > Create `full_game` (one-time, unlocks the full game). Then Settings > License testing > add your Google account, and do a test purchase on your phone. Tell Claude when it exists and the app build checks it.
+
+## Sun Dec 6 · YouTube Shorts / TikTok; week 1 numbers
+Upload clip_turns.mp4 (vertical, under 60 s). Link in bio / description.
+**Caption:** Roll 16 dice. Draw one path. Each die you step on hits, blocks or heals, in order. Free demo: link in bio. #roguelike #indiegame #dice
+**Numbers:** tell Claude each post's views and comments, and the itch dashboard's views and browser plays for the week.
+
+## Mon Dec 7 · r/tabletopgamedesign (design story, no link)
+Use photos of the paper prototype (yours). The sub says "do not use this sub to promote your game", so it's a design post.
+
+**Title:** What changed when we turned our dice-path board game into a digital game
+
+> My wife and I designed a board game where you roll a 4x4 grid of dice and trace one path through it; each die you step on takes effect in order. We've spent the last few months turning it into a digital roguelike, and a few things surprised us:
+>
+> - **Hidden information got easier.** On the table, monsters drew an action card each turn; digitally they always show the next move, and that turned out to be the heart of the game: every roll is "can I kill it, or do I block the big hit?"
+> - **Bookkeeping became design space.** Things too fiddly for paper (a +1 on every die beside where a dog lands, dice that wrap around the edges) are free on a screen.
+> - **Some paper rules had to go.** (Add one or two of yours.)
+>
+> Happy to share the original rules and photos of the prototype. Has anyone else gone board-to-digital and found the digital version changed the core?
+
+Link only if someone asks.
+
+## Tue Dec 8 · Apply for Play production
+Play Console > Dashboard > "Apply for access to production". The form asks how you recruited testers, how they used the
+app, what feedback you got and what you changed. Claude drafts the answers that morning from the tester log and the
+play data. Google's review takes up to ~7 days.
+
+## Wed Dec 9 · r/DestroyMyGame (video post)
+They want honest criticism; the title can ask for it. Upload clip_turns.mp4.
+
+**Title:** Destroy my dice roguelike: is it clear what's happening in this clip?
+
+**First comment:**
+> Each turn you roll a 4x4 tray of dice and draw one path; each die you step on hits, blocks or heals, in order. I'm worried the first 10 seconds don't read for someone who has never played. Free demo if you want to try it: https://dungeonscramble.itch.io/dungeon-scramble
+
+## Thu Dec 10 · Discord (2-3 servers)
+Look for #self-promo / #playtest-requests channels in indie-dev or roguelike servers you're already in; read each server's rules.
+> Hi! I'm looking for a few people to try the free demo of Dungeon Scramble, a dice-path roguelike made from a board game my wife and I designed (browser, phone or PC): https://dungeonscramble.itch.io/dungeon-scramble. Each turn you draw one path through 16 dice. Anything that confuses you is the most useful thing you can tell me.
+
+Attach clip_turns_small.gif.
+
+## Fri Dec 11 · r/IndieDev (dev story, if its rules allow)
+Upload clip_turns.mp4 (or 2_boss_next_move.png).
+
+**Title:** Our board game's monsters drew a random action card. In the digital version they always show their next move, and it changed everything
+
+> In our tabletop version you learned the monster's move after you rolled. Digitally, every foe shows its next move before your roll, and bosses wind up a big hit a turn ahead. That turned each turn into a small puzzle: kill it now, or find a path with enough Block. It also let us make bosses much harder without feeling unfair. Free demo: https://dungeonscramble.itch.io/dungeon-scramble
+
+## Sat Dec 12 · Sharing Saturday #2; week 2 numbers
+Sharing Saturday: what changed this week (Claude writes it that morning from the changelog). Attach path_16x9.jpg.
+Then the two-week numbers: which places brought itch views and plays; keep those for a weekly rhythm and drop the rest.
