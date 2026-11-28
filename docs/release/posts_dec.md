@@ -1,7 +1,7 @@
 # Demo posts, Nov 29 - Dec 12, 2026 (one place a day)
 
 Jeremy (Nov 28): "each day prompt me in the morning with everything i need at the ready". A scheduled task fires into
-the working session at 9:14 am Pacific each day and hands over that day's entry below, with the files attached.
+the working session at 7:43 am Pacific each day (task "Daily demo post"; it removes itself after Dec 12) and hands over that day's entry below, with the files attached.
 
 **Link everywhere:** https://dungeonscramble.itch.io/dungeon-scramble (free demo, Floors 1-2, phone or PC).
 **Android testers:** https://groups.google.com/g/dungeon-scramble-testers then https://play.google.com/apps/testing/com.dungeonscramble.game
