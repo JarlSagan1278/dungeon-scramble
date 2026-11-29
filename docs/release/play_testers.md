@@ -44,6 +44,14 @@ Track who joined in the table at the bottom: the 14 days only count while at lea
 > offline). Join https://groups.google.com/g/dungeon-scramble-testers , then opt in here: https://play.google.com/apps/testing/com.dungeonscramble.game . Reply with your app's link and I'll test it for the full 14 days.
 > Thanks! Jeremy
 
+## Halfway check-in (post in the Google Group around Dec 2)
+
+**Subject:** Thanks for testing Dungeon Scramble: one week to go
+
+> Thank you for joining the test! Google needs everyone to stay opted in until December 8, so please keep the app installed until then. If you have a minute, play a run and tell me one thing that confused you or one thing you liked (reply here or to contact@dungeonscramble.com). Your notes go straight into the game, and they help with Google's production review.
+>
+> If you're also running a closed test and I haven't joined yours yet, reply with the link and I'll opt in.
+
 ## Log
 - Nov 25, 2026: posted to r/AndroidClosedTesting and r/TestersCommunity (text posts with the one-turn clip, docs/release/media/reddit_turn.mp4/.gif, made by tools/media/clip.js).
 - Nov 28, 2026: Play Console: 12 testers opted in for 4 days in a row (the clock started Nov 24), 22 device acquisitions, tester group at 33 members. The 14 days finish **Dec 8**; apply for production that day (Dashboard > Apply for access to production; Google's review takes up to ~7 days). Keep the swaps going until then: if fewer than 12 stay opted in, the count restarts.
