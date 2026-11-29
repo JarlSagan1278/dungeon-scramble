@@ -4289,7 +4289,7 @@ const ACH_ICON = { clever_25:'freeze', daily_7:'camp', daily_30:'camp', daily_wi
   shrines_25:'heal', monster_hunter_100:'boss', veteran_10:'camp', damage_1000:'boost', origin_duo:'leap',
   overkill_50:'combo', overkill_200:'combo', damage_10000:'boost', damage_50000:'boost', monster_hunter_500:'boss', monster_hunter_1500:'boss',
   veteran_50:'camp', veteran_150:'camp', shrines_100:'heal', exact_10:'hit', exact_50:'hit', exact_150:'hit', path_man10:'dodge', path_hit10:'hit',
-  path_bc5:'boost', depth_1:'door', depth_5:'door', depth_10:'door', patron:'heal' };
+  path_bc5:'boost', exhaustion:'dot', depth_1:'door', depth_5:'door', depth_10:'door', patron:'heal' };
 function achievementsHTML(){
   const SHOWN = achievementsShown(), unlockedCount = SHOWN.filter(a=>META.achievements[a.id]).length;
   const medals = SHOWN.map(a=>{

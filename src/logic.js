@@ -571,6 +571,7 @@ function bestiaryNote(name, field){
 // Each entry's check() runs against META.lifetime (the cumulative totals
 // below) every time recordMetaProgress() is called -- i.e. once per
 // finished run. Order here is also display order in the Achievements modal.
+const EXHAUST_TURNS = 5, EXHAUST_SHARE = 0.25; // Method of Exhaustion (Nov 29)
 const ACHIEVEMENTS = [
   {id:'first_blood', name:'First Blood', desc:'Defeat your first encounter.',
     check: L => L.totalEncountersDefeated>=1},
@@ -636,6 +637,8 @@ const ACHIEVEMENTS = [
   {id:'depth_1', tier:'bronze', name:'Going Deeper', desc:'Win a run at Depth 1 or deeper.', check: L => depthLabel(DEPTH_BEST.overall) >= 1},
   {id:'depth_5', name:'The Deep End', tier:'silver', desc:'Win a run at Depth 5 or deeper.', check: L => depthLabel(DEPTH_BEST.overall) >= 5},
   {id:'depth_10', name:'Bottomless', tier:'gold', desc:'Win a run at Depth 10 or deeper.', check: L => depthLabel(DEPTH_BEST.overall) >= 10},
+  // Nov 29 (Jeremy): win by chipping away, the way Eudoxus and Archimedes closed in on a circle with ever-finer polygons
+  {id:'exhaustion', name:'Method of Exhaustion', desc:`Defeat a foe over ${EXHAUST_TURNS} or more turns without any one turn dealing more than a quarter of its health.`, check: L => (L.totalExhaustion||0)>=1},
   {id:'patron', name:'Patron of the Guild', desc:'Unlock the whole dungeon. Thank you!', only: ()=> BUILD.app, check: L => BUILD.app && hasFullGame()},
 ];
 // the medals this build shows (the purchase medal only exists in the store app)
@@ -808,6 +811,7 @@ function recordMetaProgress(outcome){
   L.totalShrinesVisited += S.stats.shrinesVisited;
   L.totalClever = (L.totalClever||0) + (S.stats.clever||0);
   L.totalExact = (L.totalExact||0) + (S.stats.exact||0); // Nov 25
+  L.totalExhaustion = (L.totalExhaustion||0) + (S.stats.exhaustion||0); // Nov 29
   L.bestPathMan = Math.max(L.bestPathMan||0, S.stats.pathMan||0); L.bestPathHit = Math.max(L.bestPathHit||0, S.stats.pathHit||0); L.bestPathBC = Math.max(L.bestPathBC||0, S.stats.pathBC||0);
   // Personal bests: flagged only when beating a real earlier mark (a first
   // run would otherwise "beat" zero in every category).
@@ -2479,6 +2483,8 @@ function finishPlayerPath(path, effects){
         // Nov 27 (Jeremy): the whole tray as it stood, so the end screen and the share card can redraw the turn on a board
         S.stats.bestTurnTray = S.tray.map((c, i)=>{ if(c.minion) return { m:1 }; const f = (path.includes(i) && (c.forcedFace || currentFace(c))) || currentFace(c) || {type:'blank'}; return { c: (c.die && c.die.cat) || 'attack', t: f.type, v: f.value||0 }; });
       }catch(err){} } }
+  // Method of Exhaustion (Nov 29, Jeremy): count this foe's turns and its biggest one; checked in onEncounterDefeated
+  e.exTurns = (e.exTurns||0) + 1; e.exMax = Math.max(e.exMax||0, Math.round(S.resolveTotal||0));
   if(hasRelic('bloodletter')){ const n = Math.floor((S.resolveTotal||0)/6); if(n>0){ healPlayer(n); fireRelic('bloodletter','+'+n+' HP'); } }
   if(e.curHealth<=0){ S.transitioning=false; onEncounterDefeated(); return; }
   // Near-miss: the swing left the foe barely standing. Name the exact number
@@ -3113,6 +3119,7 @@ function onEncounterDefeated(){
   logMsg('sys', `${e.name} defeated!`);
   S.stats.encountersDefeated++;
   if(e.type==='Boss' || e.type==='Big Boss') S.stats.bossesDefeated = (S.stats.bossesDefeated||0) + 1;
+  if((e.exTurns||0) >= EXHAUST_TURNS && (e.exMax||0) <= e.maxHealth * EXHAUST_SHARE) S.stats.exhaustion = (S.stats.exhaustion||0) + 1; // Method of Exhaustion
   if(e.curHealth===0 && typeof showCleverStamp==='function') setTimeout(()=> showCleverStamp('Exact!', 'e'), 60); // exactly lethal: no damage wasted
   dailyMark((e.type==='Boss' || e.type==='Big Boss') ? 'B' : /^(elite|deadly)$/.test(encounterTier(e)) ? 'E' : 'W');
   if(S.daily) dailyReseed(`loot-${S.floorIdx}-${S.routeStep}`); // the same loot offers for everyone

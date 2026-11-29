@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.179 (Nov 29, 2026)
+- New achievement, Method of Exhaustion: defeat a foe over 5 or more turns without any one turn dealing more than a quarter of its health (the way Eudoxus and Archimedes closed in on a circle).
+
 ## 1.42.178 (Nov 27, 2026)
 - If you open a menu (Settings, Codex, Records, an info window) while a turn plays out, the Victory chest, equip screen or a shrine or relic choice now waits and opens when you close it (they used to open behind the menu).
 - The next-move rings are drawn straight away after every tray redraw (once, they could go missing).

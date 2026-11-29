@@ -47,7 +47,7 @@ Dungeon Scramble is a turn-based roguelike. Your dice land in a 4x4 tray, and yo
 
 WHAT'S INSIDE
 - 4 origins (Dwarf, Gnome, Halfling, Pixie) and 9 classes: 4 to start and 5 to unlock, among them a Ranger with Pointer, a gray schnauzer who boosts the dice around him. Each class has its own zone of the tray and a once-per-turn skill
-- 35 achievements, with bronze, silver and gold milestones
+- 36 achievements, with bronze, silver and gold milestones
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
 - 50+ 6-sided loot dice to find, equip and unlock as starting boons
 - 20+ powerful relics and 32 shrines to discover
