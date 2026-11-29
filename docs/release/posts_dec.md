@@ -51,7 +51,7 @@ Dashboard > Dungeon Scramble > Edit > Devlog > Create new post. Type: Update. At
 
 > The free demo has grown a lot since the last post. Here's what's new:
 >
-> - **Five classes to unlock**, each with its own object beside your hero: the Field Medic, the Trickster, the Engineer, the Alchemist, and the Ranger with his dog Pointer, who lands on a die and gives the four beside it +1.
+> - **New classes to unlock**, each with its own object beside your hero. Three can be earned in the free demo: the Field Medic (play 10 runs), the Trickster (play 5 Daily Dungeons) and the Ranger with his dog Pointer, who lands on a die and gives the four beside it +1 (reach the Rational Guild Rank). The Engineer and the Alchemist wait in the full game.
 > - **Guild Rank:** every run earns renown toward a permanent rank, with a starting gift at each step.
 > - **The Daily Dungeon:** the same dungeon for everyone each day, one scored try, a result to share.
 > - **Play on a computer:** a wide layout with mouse, keyboard or controller (it runs in the Steam Deck's browser too).
