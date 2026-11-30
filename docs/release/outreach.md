@@ -79,7 +79,7 @@ Tips:
 |---|---|---|---|
 | Friends and family | Oct 31 (text #1) | most had played | Most played before the end-of-run sharing question existed, so their runs never reached the sheet (old runs stay on the phone and are never sent, by design). Ask for a replay of the new demo + the 3 questions. |
 | Board-game friends | | | |
-| r/WebGames | Oct 29 (link post + first comment) | | demo 1.42.2 live on itch; numbers due Oct 30 |
+| r/WebGames | Oct 29 (link post + first comment); Nov 30 (link post + first comment, posts_dec.md) | | demo 1.42.2 live on itch; numbers due Oct 30 |
 | r/roguelites | | | |
 | r/playmygame | Oct 27, 8:00 (promo + cover gallery); Nov 4 redo (clip_turn video, demo 1.42.53 uploaded to itch first) | | |
 | itch forum (Release Announcements) | Oct 28 (tag: Browser) | | |
@@ -106,3 +106,4 @@ Totals: 58 views, 22 plays (38%). Referrers (30 days): reddit.com 13, dungeonscr
 
 ### Nov 29 - Dec 12 plan (posts_dec.md)
 - Nov 29 baseline: 89 itch views all time (same as Nov 26). Devlog posted.
+- Nov 30: r/WebGames link post. itch 90 views all time (+1 since Nov 29, the devlog day).
