@@ -107,3 +107,4 @@ Totals: 58 views, 22 plays (38%). Referrers (30 days): reddit.com 13, dungeonscr
 ### Nov 29 - Dec 12 plan (posts_dec.md)
 - Nov 29 baseline: 89 itch views all time (same as Nov 26). Devlog posted.
 - Nov 30: r/WebGames link post. itch 90 views all time (+1 since Nov 29, the devlog day).
+- Dec 1 (morning read): itch 111 views all time (+21 since Nov 30, the r/WebGames day). Play-data sheet, Nov 30: 7 shared runs from 6 new players on the 1.42.178 demo (2 on PC, 4 on phones/the itch embed), all Dwarf Armsmaster (the quick-start pick). 4 cleared the demo (beat the Floor 2 boss; one after losing the first run to the Fungal Flayer), in 16-27 minutes; 2 left within 3 minutes of their first fight.
