@@ -80,7 +80,7 @@ Tips:
 | Friends and family | Oct 31 (text #1) | most had played | Most played before the end-of-run sharing question existed, so their runs never reached the sheet (old runs stay on the phone and are never sent, by design). Ask for a replay of the new demo + the 3 questions. |
 | Board-game friends | | | |
 | r/WebGames | Oct 29 (link post + first comment); Nov 30 (link post + first comment, posts_dec.md) | | demo 1.42.2 live on itch; numbers due Oct 30 |
-| r/roguelites | | | |
+| r/roguelites | Dec 1 (text post, posts_dec.md) | | |
 | r/playmygame | Oct 27, 8:00 (promo + cover gallery); Nov 4 redo (clip_turn video, demo 1.42.53 uploaded to itch first) | | |
 | itch forum (Release Announcements) | Oct 28 (tag: Browser) | | |
 | r/RoguelikeDev Sharing Saturday | Oct 31 (comment: doors, intent notes, lid stickers, perf; 16:9 still of the 26-damage path, GIFs were rejected) | | |
@@ -108,3 +108,4 @@ Totals: 58 views, 22 plays (38%). Referrers (30 days): reddit.com 13, dungeonscr
 - Nov 29 baseline: 89 itch views all time (same as Nov 26). Devlog posted.
 - Nov 30: r/WebGames link post. itch 90 views all time (+1 since Nov 29, the devlog day).
 - Dec 1 (morning read): itch 111 views all time (+21 since Nov 30, the r/WebGames day). Play-data sheet, Nov 30: 7 shared runs from 6 new players on the 1.42.178 demo (2 on PC, 4 on phones/the itch embed), all Dwarf Armsmaster (the quick-start pick). 4 cleared the demo (beat the Floor 2 boss; one after losing the first run to the Fungal Flayer), in 16-27 minutes; 2 left within 3 minutes of their first fight.
+- Dec 1: r/roguelites text post (the sub takes no video posts). The Nov 30 r/WebGames post ended with 1 upvote and 1 comment, yet brought the best day so far (above): a link post's value is the tap-through, not the votes.
