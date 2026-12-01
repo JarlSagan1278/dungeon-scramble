@@ -3,12 +3,13 @@
 // camp, shrines), plus awkward moves: taps during playback, double taps, a reload mid-turn, a resize to PC and back.
 // After every action it checks invariants and logs any break with the last actions that led to it.
 // usage: node build.js && node tools/tests/fuzz_ui.js [games=4] [steps=400] [seed]   (WEBKIT=1 forces the iPhone redraw path)
+//   FUZZ_DIST=dist/demo/web (after node build.js --demo) or dist/app/web (--app) fuzzes the builds players get
 const http = require('http'), fs = require('fs'), path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
 const GAMES = +(process.argv[2] || 4), STEPS = +(process.argv[3] || 400); let seed = +(process.argv[4] || Date.now() % 100000);
 const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 const pick = a => a[Math.floor(rnd() * a.length)];
-const DIST = path.resolve(__dirname, '../../dist/web');
+const DIST = path.resolve(__dirname, '../..', process.env.FUZZ_DIST || 'dist/web'); // FUZZ_DIST=dist/demo/web or dist/app/web (Dec 1)
 const srv = http.createServer((q, r) => { const f = path.join(DIST, decodeURIComponent(q.url.split('?')[0]).replace(/^\/$/, '/index.html'));
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(d); }); });
 // invariants, read in the page after each action
