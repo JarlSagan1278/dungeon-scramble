@@ -6730,8 +6730,7 @@ function renderDemoEnd(){
   if(!S.gameOverRecorded){
     S.gameOverRecorded = true;
     recordRunHistory('demo');
-    S.newAchievements = [];
-    awardRenown('demo'); rankUpFx();
+    S.newAchievements = recordMetaProgress('demo'); rankUpFx(); // Dec 1: a demo clear counts as a finished run (run count, lifetime totals, achievements, class unlocks); it used to award renown only
     clearSave();
     if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory');
     if(typeof spawnConfettiRain==='function') spawnConfettiRain();

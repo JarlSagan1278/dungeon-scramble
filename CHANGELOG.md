@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.180 (Dec 1, 2026)
+- Free demo: clearing it now counts as a finished run, like a win or a defeat: it adds to your run count (toward the Field Medic), your lifetime totals and achievements, and opens the Daily Dungeon. It used to give renown only.
+
 ## 1.42.179 (Nov 29, 2026)
 - New achievement, Method of Exhaustion: defeat a foe over 5 or more turns without any one turn dealing more than a quarter of its health (the way Eudoxus and Archimedes closed in on a circle).
 
