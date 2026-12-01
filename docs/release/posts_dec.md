@@ -69,10 +69,10 @@ Post type: Link. URL: https://dungeonscramble.itch.io/dungeon-scramble
 **First comment (right after posting):**
 > Hi! My wife and I turned our board game into this. Each turn you roll a 4x4 tray of dice and trace one path through it; monsters always show their next move, so the puzzle is finding the path that kills it or blocks the big hit. The demo is the first two floors, saves in your browser, no account. Works upright on a phone or wide on a computer. I'd love to hear where you got stuck or what felt great.
 
-## Tue Dec 1 · r/roguelites (video post)
-Check first: self-promotion rules and any "developer day". Upload clip_turns.mp4.
+## Tue Dec 1 · r/roguelites (text post: the sub doesn't take video posts, Jeremy Dec 1)
+Check first: self-promotion rules and any "developer day". Text post with the link in the body.
 
-**Title:** I made a roguelite where your turn is one path through a 4x4 tray of dice
+**Title:** We made a roguelite where your turn is one path through a 4x4 tray of dice
 
 **Body (or first comment if the video post has no body):**
 > Each die you step on hits, blocks or heals, in order. Maneuver faces (Leap, Sidestep, Pivot) bend the path, Boost doubles the next die, and every class has a zone on the tray it plays with (the Ranger's dog Pointer gives +1 to the four dice around where he lands). Foes always show their next move; bosses wind up big hits a turn ahead. It started as a board game my wife and I designed.
