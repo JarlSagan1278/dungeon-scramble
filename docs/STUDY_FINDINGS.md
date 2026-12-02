@@ -535,3 +535,32 @@ changes little. The next-move ring layer (Nov 27) measured every die twice per t
 since 1.42.182 the boxes are measured once per tray (script per 4 taps 209 -> 148 ms). **Turn playback:** frames p50 16.7 ms,
 p95 100-117 ms (Oct 31: 50 ms), a few at 130-250 ms. Next levers if a device report points here: fewer simultaneous idle
 animations on slow devices (or under Reduced motion), and a lighter per-die playback redraw.
+
+## Real players' first runs, Nov 24 - Dec 1 (study A, Dec 2, 2026)
+Sources: the Runs sheet (every shared run) and the full records of the early leavers (turn by turn). 21 stranger devices:
+8 on the Play app (Nov 24-29), 13 on the itch demo (Nov 30-Dec 1, after the r/WebGames post). Caveats: only players who said
+yes to sharing are here; a live copy is sent when a room starts and at most every 4 minutes, so "left" means "no room start
+4+ minutes after the last copy", i.e. within ~5 minutes; everyone started as Dwarf Armsmaster (the quick start).
+
+**The guided first fight is understood.** Every itch newcomer who took a turn won it in one turn with a long path (4-7 dice,
+Hit-Hit-Combo plus more), several Exact! kills, 17-32 s from the fight opening to Go. Equip after the first loot: 13-31 s.
+Turn pace in the first free fights: 10-35 s a turn, the same for players who stayed and players who left.
+
+**Where players are lost:**
+| Group | Players | What happened |
+|---|---|---|
+| itch, gone within ~5 min | 4 of 13 | won the guided fight, equipped the loot, entered fight 2, got the "Guild asks" share pop-up 4-6 s in (said yes), and nothing after; 3 of the 4 records end at that exact point |
+| itch, left on Floor 1 after 5-8 min | 2 of 13 | one mid-fight; one took the Elite door at 8/20 health, won at 2 health and stopped at the camp |
+| itch, reached Floor 2 | 7 of 13 | 5 cleared the demo on their first run (16-28 min), 1 lost on Floor 2 and cleared it on runs 2-4, 2 more started a second run |
+| Play, left in the guided fight at 0 turns | 3 of 8 | 2 of the 3 on 436x653 screens, where the bottom dice row was below the screen edge (fixed in 1.42.181) |
+| Play, played on | 5 of 8 | 1 lost all 9 runs (Floor 1 boss twice), 1 won 2 of 3, 2 reached Floor 2, 1 left early |
+
+**Read:** comprehension of the first turn is not the problem; the first unguided minute is. Once a player is past fight 2,
+most finish the demo. Fight 2 is where three things land at once: the first fight without the guide, a pop-up (the share
+ask fires as soon as the screen is clear), and on short phones a tray that didn't fit. Small sample (4 leavers), so these
+are leads, not proof.
+
+**Suggestions:** (1) ship the short-screen fit (1.42.181). (2) Move the share ask out of fight 2: after the first camp or
+the first fight it ends (a natural pause), never as a fight opens. (3) The fork screen could note your health when an Elite
+is on offer ("8/20 health: Elites hit harder"). (4) Make quit points measurable: also send the live copy when a fight ends
+(still at most one a minute), so the next read can say which turn a player stopped on.
