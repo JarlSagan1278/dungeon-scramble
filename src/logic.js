@@ -307,6 +307,7 @@ function teleLog(type, data){
     if(S.tele.events.length >= MAX_TELE_EVENTS) return;
     S.tele.events.push({ t: teleActiveMs(), f: S.floorIdx+1, s: S.routeStep, e: type, ...(data||{}) });
     if(type==='room_start' && typeof sendLiveRun==='function') sendLiveRun('room'); // Nov 9: live copy for consenting players
+    if(type==='room_win' && typeof sendLiveRun==='function') sendLiveRun('fight'); // Dec 2: also when a fight ends, so a quit point is known to the fight
   } catch(err){ /* telemetry must never break the game */ }
 }
 
@@ -413,7 +414,7 @@ function sendLiveRun(why){
     if(!PLAYDATA_URL || shareDataPref()!=='yes' || !S || !S.tele || !S.origin || !S.klass) return;
     if(S.screen==='victory' || S.screen==='gameover' || S.screen==='demoEnd' || S.screen==='unlock') return;
     if(typeof navigator!=='undefined' && navigator.webdriver && !localStorage.getItem('dungeonScrambleLiveTest')) return;
-    const now = Date.now(), gap = why==='hide' ? 60000 : 240000;
+    const now = Date.now(), gap = why==='hide' ? 15000 : why==='fight' ? 60000 : 240000; // Dec 2: leaving the page within a minute of the last copy was never recorded (hide waited 60 s)
     if(now - _liveSentAt < gap) return;
     _liveSentAt = now;
     const rec = { runId:S.tele.runId, startedAt:S.tele.startedAt, endedAt:now, version:S.tele.version, origin:S.origin.name, klass:S.klass.name,
@@ -3245,7 +3246,7 @@ function swapInLootDie(trayIndex){
   S.pendingLootDie = null;
   logMsg('sys', `Equipped ${cell.die.name}.`, 'good');
   S.stats.lootCollected++;
-  if(typeof maybeShareAskMidRun==='function') setTimeout(maybeShareAskMidRun, 700); // Nov 9: ask after the first loot pick
+  if(typeof maybeShareAskMidRun==='function') setTimeout(maybeShareAskMidRun, 700); // Nov 9: ask after the first loot pick (Dec 2: over the next room's closed door)
   if(typeof playTone==='function') playTone('equip');
   if(typeof spawnParticleBurstAtEl==='function') spawnParticleBurstAtEl('.panel', ['#ffd76a','#8fd0ff','#fff5d6']);
   finishStep();

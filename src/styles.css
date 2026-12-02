@@ -4359,3 +4359,5 @@ body.short-fit{ --screen-h:720px; }
 :root:has(body.short-fit){ --screen-h:720px; }
 body.short-fit .title-screen-fill{ height:720px !important; max-height:720px; }
 body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the card (its foot and shadow); at a fitted height it would scroll the page */
+
+.modal-overlay.share-ask-modal{ z-index:120; } /* Dec 2: the Guild's question can show over the next room's closed door (z 97) */

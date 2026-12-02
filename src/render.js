@@ -6607,7 +6607,7 @@ function maybeShareAskMidRun(){
     if(!PLAYDATA_URL || shareDataPref() || !S || !S.tele || S.tele.shareAsked) return;
     if(typeof navigator!=='undefined' && navigator.webdriver && !localStorage.getItem('dungeonScrambleShareAskTest')) return;
     if(S.screen!=='game' && S.screen!=='camp' && S.screen!=='shrine') return;
-    if(S.pendingLootDie || S.lootChoice || S.forkChoice || S.transitioning || document.querySelector('.modal-overlay, #room-callout, #room-callout-scrim, #floor-card, .coach-overlay, #symbol-intro')){ /* wait for the next room's banner and any other pop-up */ clearTimeout(maybeShareAskMidRun._t); maybeShareAskMidRun._t = setTimeout(maybeShareAskMidRun, 800); return; }
+    if(S.pendingLootDie || S.lootChoice || S.forkChoice || S.transitioning || document.querySelector('.modal-overlay, #floor-card, .coach-overlay, #symbol-intro')){ /* wait for any other pop-up. Dec 2 (study A): the closed door of the next room is a calm moment, so the question no longer waits for it to open (it used to land 4-6 s into fight 2, where 3 of 4 early leavers' records end) */ clearTimeout(maybeShareAskMidRun._t); maybeShareAskMidRun._t = setTimeout(maybeShareAskMidRun, 800); return; }
     S.tele.shareAsked = true;
     const overlay = el(`<div class="modal-overlay share-ask-modal"><div class="modal guild-note" style="text-align:center; max-width:320px;">
         <h2 style="margin-top:0;">The Guild asks</h2>

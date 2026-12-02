@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.183 (Dec 2, 2026)
+- The Guild's play-data question (asked once, after your first loot) now shows while the next room's door is still closed, instead of popping up a few seconds into the next fight.
+- Shared play data: a copy is also sent when a fight ends, and leaving the game soon after a copy is now recorded too, so we can see which fight a player stopped on.
+
 ## 1.42.182 (Dec 2, 2026)
 - Faster path taps on slow phones: the gold next-move rings no longer measure every die on each tap (the dice are measured once per tray), which saved about a quarter of the script time per tap.
 
