@@ -561,6 +561,23 @@ ask fires as soon as the screen is clear), and on short phones a tray that didn'
 are leads, not proof.
 
 **Suggestions:** (1) ship the short-screen fit (1.42.181). (2) Move the share ask out of fight 2: after the first camp or
-the first fight it ends (a natural pause), never as a fight opens. (3) The fork screen could note your health when an Elite
-is on offer ("8/20 health: Elites hit harder"). (4) Make quit points measurable: also send the live copy when a fight ends
+the first fight it ends (a natural pause), never as a fight opens. (3) ~~The fork screen could warn about Elites at low health~~: study D (below) says no, Elites pay off even for beginners. (4) Make quit points measurable: also send the live copy when a fight ends
 (still at most one a minute), so the next read can say which turn a player stopped on.
+
+## Elite doors for beginners (study D, Dec 2, 2026, build 1.42.182)
+Study A saw a newcomer take the Elite door at 8/20 health and limp to camp at 2. Does a beginner lose by taking Elites?
+Beginner-like bot (study_maneuver.js, skill 20, playerLike/questAware/intentAware/tokens off: 5-6 dice paths and ~5 damage
+a turn on Floor 1, close to the newcomers' records), Dwarf Armsmaster (the quick start), 400 full runs per door policy.
+New knob: `fork:'smart'` takes the Elite only at `smartAt` (0.6) of max health or more.
+
+| Door policy | Died on Floor 1 | Cleared Floors 1-2 (the demo) | Won the run |
+|---|---|---|---|
+| Always Elite | 12.0% | 57.8% | 45% |
+| Always the other door | 7.5% | 51.5% | 31% |
+| Elite only at 60%+ health | 9.5% | 54.0% | 34% |
+
+Elites cost a beginner about 4.5 points of Floor 1 deaths (z ~2.2) but repay it on Floor 2 and beyond (+14 points of wins,
+z ~4): the third loot choice compounds. Avoiding Elites at low health lands in between on everything. **Don't steer players
+away from Elite doors**; if anything, the fork screen could say what an Elite pays ("Pick 1 of 3 loot dice" already does).
+The Floor 1 newcomer wall stays the boss (Nov 25 study: the Rogue Golemancer kills 8.8% of novices; the wind-up tip since
+1.42.171 can't be measured by a bot, only by play data). Re-running that boss study would repeat it, so it wasn't.
