@@ -1,0 +1,110 @@
+// Five short vertical clips, one idea each (Dec 2, Jeremy: "do 2, along with a script I can read over the footage").
+// Real play on a phone with planned dice: pointer (the Ranger's dog), calledit (Freeze a boss wind-up), overkill, pocket
+// (a Back Pocket save), daily (the Daily Dungeon). A short hook caption at the start, the tagline card at the end; each clip
+// logs when its beats happen (events.json) so the voice-over script lines up (docs/release/clips_script.md).
+// node build.js --release, then from a scratch dir: node tools/media/clips.js [names]
+//   && for each: python3 tools/media/frames_mk.py cast/clips/<name> clip_<name> 240
+const L = require('./lib'); const fs = require('fs');
+const want = process.argv[2] ? process.argv[2].split(',') : null;
+const CSS = `
+  #howto-cap{ position:fixed; left:50%; top:58px; transform:translateX(-50%); z-index:100000; width:max-content; max-width:360px; text-align:center;
+    background:#fff1d6; color:#2a1608; border:3px solid #0c0705; border-radius:14px; box-shadow:0 5px 0 #0c0705, 0 10px 24px rgba(0,0,0,.55);
+    font:700 23px/1.2 'Alegreya', Georgia, serif; padding:9px 16px 10px; pointer-events:none; animation:howto-pop .32s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes howto-pop{ from{ transform:translateX(-50%) scale(.6) rotate(-3deg); opacity:0; } to{ transform:translateX(-50%) scale(1) rotate(0); opacity:1; } }
+  #howto-end{ position:fixed; inset:0; z-index:100001; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:rgba(12,7,5,.97); animation:howto-fade .45s ease both; text-align:center; padding:0 18px; }
+  #howto-end b{ font:400 36px/1.15 'Metamorphous', serif; color:#ffd75e; -webkit-text-stroke:1.5px #0c0705; paint-order:stroke fill; text-shadow:0 4px 0 #0c0705; }
+  #howto-end span{ font:700 19px 'Alegreya', Georgia, serif; color:#fff1d6; }
+  #howto-end pre{ font:15px/1.3 ui-monospace, monospace; max-width:330px; overflow-wrap:anywhere; box-sizing:border-box; color:#fff1d6; background:#2a1a10; border:3px solid #0c0705; border-radius:12px; padding:10px 14px; margin:0; text-align:left; white-space:pre-wrap; }
+  @keyframes howto-fade{ from{ opacity:0; } to{ opacity:1; } }`;
+// plant faces: [[trayIdx, type, value|null], ...]; returns nothing
+const PLANT = (plan) => {
+  const all = [...BASIC_DICE, ...ALLOY, ...GILDED, ...MAGIC, ...ORIGINS.flatMap(o => o.dice || [])].filter(d => d && d.faces);
+  plan.forEach(([i, type, v]) => { const d = all.find(d => d.faces.some(f => f.type === type && (v == null || f.value === v)));
+    if (!d) throw new Error('no die with ' + type + ' ' + v); const c = S.tray[i]; c.die = d; c.faceIdx = d.faces.findIndex(f => f.type === type && (v == null || f.value === v)); c.blank = false; c.minion = false; c.spent = false; });
+  S.tray.forEach((c, i) => { if (!plan.some(x => x[0] === i) && (c.minion || currentFace(c).type === 'blank')) { c.minion = false; c.die = BASIC_DICE[0]; c.faceIdx = 0; c.blank = false; } });
+};
+const CLIPS = {
+  pointer: { origin: 'Dwarf', klass: 'Ranger', floorIdx: 0, hook: 'Meet Pointer: the dice beside him get +1',
+    pre: () => { S.petIdx = 5; },
+    plan: [[1, 'hit', 1], [2, 'hit', 1], [6, 'hit', 1], [10, 'boost', null], [9, 'hit', 1], [8, 'combo', 1], [13, 'hit', 1], [12, 'hit', 1]],
+    path: [1, 2, 6, 10, 9], skillFirst: true, exactKill: true, endText: 'Draw one path.<br>Every step counts.' },
+  calledit: { origin: 'Gnome', klass: 'Guard', floorIdx: 0, boss: true, hook: 'The boss warns you a turn early',
+    plan: [[12, 'hit', 2], [13, 'hit', 2], [14, 'freeze', null], [15, 'block', 2]], path: [12, 13, 14, 15], waitFor: 'stamp', endText: 'Read the next move.<br>Answer it.' },
+  overkill: { origin: 'Pixie', klass: 'Arcanist', floorIdx: 1, hook: 'Chain your Boosts...',
+    plan: [[12, 'hit', 2], [13, 'boost', null], [14, 'hit', 2], [15, 'boost', null], [11, 'hit', 2], [7, 'combo', 2]], path: [12, 13, 14, 15, 11, 7], hp: 8, waitFor: 'loot', endText: 'Overkill pays:<br>one more loot die.' },
+  pocket: { origin: 'Halfling', klass: 'Guard', floorIdx: 0, hook: '1 health left. The foe swings...',
+    pre: () => { S.health = 1; S.maxHealth = 20; S.backPocket = [clone(basic('attack', 1)), clone(ALLOY[0]), clone(basic('maneuver', 1))]; },
+    plan: [[12, 'hit', 1]], path: [12], hp: 30, waitFor: 'saved', endText: 'Spare dice in your<br>Back Pocket save you once.' },
+  daily: { daily: true, hook: 'A new dungeon every day', endText: 'Same dungeon for everyone.<br>One try a day.' },
+};
+(async () => {
+  const b = await L.chromium.launch();
+  for (const [name, C] of Object.entries(CLIPS)) {
+    if (want && !want.includes(name)) continue;
+    const DIR = `cast/clips/${name}`; fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR, { recursive: true });
+    const ctx = await b.newContext({ viewport: { width: 395, height: 769 }, deviceScaleFactor: 2 }); const p = await ctx.newPage();
+    p.on('pageerror', e => console.log(name, 'PAGEERR', e.message));
+    await p.addInitScript(() => { try { localStorage.setItem('dungeonScrambleRollTest', '1'); localStorage.setItem('dungeonScramblePC', '0'); localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {}
+      document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#symbol-intro{display:none!important}'; document.head.appendChild(s); }); });
+    await p.goto('file:///home/user/dungeon-scramble/dist/release/dungeon_scramble.html'); await L.sleep(1500);
+    await L.seedMeta(p); await p.evaluate(() => { META.renown = 600; META.lifetime.runsPlayed = 12; saveMeta(); PREFS.fastTurns = false; render(); });
+    if (!C.daily) {
+      await L.startRun(p, C.origin, C.klass);
+      for (let k = 0; k < 20; k++) {
+        await L.midRun(p, { floorIdx: C.floorIdx, routeStep: 1, loot: [0, 0, 0], relics: 0, hp: [20, 20], upg: 0 });
+        if (await p.evaluate(() => S.screen === 'game' && S.encounter && S.encounter.type === 'Enemy' && !S.encounter.rule)) break;
+      }
+      if (C.boss) await p.evaluate(() => { const c = FLOORS[0].bosses.find(x => x.name === 'Rogue Golemancer') || FLOORS[0].bosses[0]; const o = window.drawRoomCard; window.drawRoomCard = () => c; S.encounter = drawEncounter('boss'); window.drawRoomCard = o;
+        const e = S.encounter; for (let k = 0; k < 8 && !((enemyNextTurnPreview(e) || {}).special || {}).windup; k++) e.specialIdx = (e.specialIdx || 0) + 1; render(); });
+      for (let k = 0; k < 3; k++) { if (await p.locator('#room-callout').count()) { await p.click('#room-callout', { force: true }); await L.sleep(1500); } }
+      await p.evaluate(({ plan, pre, hp, plantSrc }) => { scrambleTray(true); if (pre) (new Function(pre))(); (new Function('plan', plantSrc))(plan); if (hp) { S.encounter.maxHealth = Math.max(S.encounter.maxHealth, hp); S.encounter.curHealth = hp; } S.needRoll = true; render(); },
+        { plan: C.plan, pre: C.pre ? '(' + C.pre + ')()' : '', hp: C.hp || 0, plantSrc: '(' + PLANT + ')(plan)' }).catch(async e => { throw e; });
+    } else {
+      await p.evaluate(() => { preGameScreen = 'title'; S = null; render(); });
+    }
+    await p.evaluate((css) => { document.querySelectorAll('.coach-overlay, #tip-bubble, .tip-bubble, .src-chip, .relic-hint-chip').forEach(n => n.remove());
+      const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+      window.__cap = (t) => { let c = document.getElementById('howto-cap'); if (c) c.remove(); if (!t) return; c = document.createElement('div'); c.id = 'howto-cap'; c.textContent = t; document.body.appendChild(c); };
+      window.__end = (html) => { const d = document.createElement('div'); d.id = 'howto-end'; d.innerHTML = html; document.body.appendChild(d); }; }, CSS);
+    await L.sleep(800);
+    const frames = [], ev = []; const cdp = await ctx.newCDPSession(p);
+    cdp.on('Page.screencastFrame', async f => { const i = frames.length; fs.writeFileSync(`${DIR}/f${String(i).padStart(4, '0')}.jpg`, Buffer.from(f.data, 'base64')); frames.push(f.metadata.timestamp); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
+    await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1, maxWidth: 790, maxHeight: 1538 });
+    await L.sleep(300); const T0 = Date.now() / 1000; const mark = t => ev.push([t, +(Date.now() / 1000 - T0).toFixed(2)]);
+    const cap = t => p.evaluate(t => window.__cap(t), t);
+    await cap(C.hook); mark('hook'); await L.sleep(1100);
+    if (C.daily) {
+      await cap(''); await p.click('#title-daily-btn', { force: true }); mark('daily tapped'); await L.sleep(2000);
+      for (let k = 0; k < 3; k++) { const btn = p.locator('.guild-note button, .modal-overlay button').filter({ hasText: /Enter|Start|Go|Yes|Set out|Begin/i }).first(); if (await btn.count()) { await btn.click({ force: true }); await L.sleep(1500); } }
+      mark('camp'); await L.sleep(2200);
+      const share = await p.evaluate(() => dailyShareText({ n: (dailyToday() || {}).n || 1, outcome: 'victory', turns: 41, who: 'Dwarf Armsmaster', log: 'WWSWEC|WWBWSWEC|WSWEB' }));
+      mark('share card'); await p.evaluate(({ h, s }) => window.__end(`<b>${h}</b><span>Share your result:</span><pre>${s.replace(/</g, '&lt;')}</pre>`), { h: C.endText, s: share }); await L.sleep(3200);
+    } else {
+      const lid = await p.locator('#chest-lid').boundingBox();
+      if (lid) { const x = lid.x + lid.width / 2, y = lid.y + lid.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let k = 1; k <= 6; k++) { await p.mouse.move(x + k * 3, y - k * 22); await L.sleep(12); } await p.mouse.up(); }
+      mark('roll'); await L.sleep(1100); await cap('');
+      if (C.skillFirst) { await p.click('#ability-btn', { force: true }).catch(() => {}); mark('skill'); await L.sleep(700); }
+      for (const i of C.path) { await L.tapDie(p, i); await L.sleep(520); }
+      mark('path drawn');
+      if (C.exactKill) await p.evaluate(() => { const full = S.fetchArmed ? S.path.concat(petFetchSteps(S.path)) : S.path; const d = computePathEffects(full).totalDamage; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; render(); });
+      await L.sleep(700); await p.click('#resolve-btn', { force: true }); mark('go');
+      const t1 = Date.now(); let hit = null;
+      while (Date.now() - t1 < 12000) {
+        hit = await p.evaluate((w) => { if (w === 'stamp' && document.querySelector('.clever-seal')) return 'stamp';
+          if (w === 'saved' && document.querySelector('.ps-title')) return 'saved';
+          if (w === 'loot' && (S.lootChoice || document.querySelector('.loot-overlay'))) return 'loot';
+          if (!w && S.encounter && S.encounter.curHealth <= 0) return 'down'; return null; }, C.waitFor || null);
+        if (hit) break; await L.sleep(60);
+      }
+      mark(hit || 'timeout');
+      if (C.waitFor === 'loot') { await L.sleep(1400); if (await p.locator('.loot-chest-btn').count()) { await p.click('.loot-chest-btn', { force: true }); mark('chest opened'); } await L.sleep(2400); }
+      else await L.sleep(C.waitFor ? 1800 : 1100);
+      await p.evaluate(h => window.__end(`<b>${h}</b><span>Dungeon Scramble · free demo on itch.io</span>`), C.endText); mark('end card'); await L.sleep(2200);
+    }
+    await cdp.send('Page.stopScreencast'); fs.writeFileSync(`${DIR}/times.json`, JSON.stringify(frames)); fs.writeFileSync(`${DIR}/events.json`, JSON.stringify(ev));
+    console.log(name, 'frames', frames.length, 'seconds', (frames[frames.length - 1] - frames[0]).toFixed(1), JSON.stringify(ev));
+    await ctx.close();
+  }
+  await b.close();
+})();
