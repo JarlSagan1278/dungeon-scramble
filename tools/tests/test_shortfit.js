@@ -1,7 +1,8 @@
 // Short phone screens (Dec 2): below 720 px of height the card is zoomed to fit (applyShortFit, render.js). On the fight
 // at 375x553 (iPhone SE + Safari bars), 436x653 and 360x640 the whole tray and Go are on screen and nothing scrolls; at
 // 395x769 nothing is zoomed. usage: node build.js && node tools/tests/test_shortfit.js
-const { INIT, HELP, URL_ } = require('./test_screens.js');
+process.env.DS_STYLEDUMP = '1'; // borrow the screen setups without running the picture check
+const { INIT, HELP, URL_ } = require('./test_screens.js'); delete process.env.DS_STYLEDUMP;
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
 const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
 (async () => {
