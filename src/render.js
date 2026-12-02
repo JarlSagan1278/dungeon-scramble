@@ -5821,7 +5821,19 @@ function applyPcMode(){
     st.setProperty('--pc-zca', Math.max(1, Math.min(2.2, (H - 24)/415, (W - 48)/790)).toFixed(3));
     st.setProperty('--pc-zm', Math.max(1, Math.min(2, H/640)).toFixed(3)); // pop-up windows, doors and other things floating over the screen
   }
+  applyShortFit(on);
   return on !== was;
+}
+// Short phone screens (Dec 1: the fight is laid out 720 px tall and never shrank, so on a phone showing less, e.g. an
+// iPhone SE's 553 px between Safari's bars or a 436x653 Android, the bottom dice row sat below the screen edge; both Play
+// players on 436x653 left at turn 0). Below 720 px the whole card is scaled down (zoom on .wrap) to fit the height; pop-ups
+// live on <body> and keep their size. Measuring code already divides by currentCSSZoom (the PC layout zooms too).
+const SHORT_FIT_H = 720;
+function applyShortFit(pc){
+  const w = document.querySelector('.wrap'); if(!w) return;
+  const H = window.innerHeight, z = (!pc && H < SHORT_FIT_H) ? Math.max(0.62, H / SHORT_FIT_H) : 1;
+  document.body.classList.toggle('short-fit', z < 1);
+  w.style.zoom = z < 1 ? z.toFixed(3) : '';
 }
 window.addEventListener('resize', ()=>{ const changed = applyPcMode(); if(changed || pcMode()){ try{ render(); }catch(e){} } });
 

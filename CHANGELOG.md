@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.181 (Dec 2, 2026)
+- Short phone screens: on a phone showing less than 720 px of height (an iPhone SE in Safari, short or zoomed-in Android screens, the itch page on small phones) the whole game now scales down to fit, so the bottom row of dice is no longer below the screen edge.
+
 ## 1.42.180 (Dec 1, 2026)
 - Free demo: clearing it now counts as a finished run, like a win or a defeat: it adds to your run count (toward the Field Medic), your lifetime totals and achievements, and opens the Daily Dungeon. It used to give renown only.
 

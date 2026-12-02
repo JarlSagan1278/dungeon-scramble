@@ -28,6 +28,7 @@ const ALL = [
   ['resume',     'tools/tests/test_resume.js'],     // closing the app on the loot chest / equip sheet resumes there (Nov 12)
   ['preview',    'tools/tests/test_preview.js'],    // next-turn damage = what lands, relics included (Nov 12)
   ['screens',    'tools/tests/test_screens.js'],    // 16 screens x 2 phones: never taller than the phone, same as the approved pictures (Nov 12)
+  ['shortfit',   'tools/tests/test_shortfit.js'],   // short phones (375x553, 436x653, 360x640): the card zooms to fit, tray on screen (Dec 2)
   ['crescendo',  'tools/tests/test_crescendo.js'],  // big turns stamp their total and hold a beat; small/Skip/kill don't (Nov 12)
   ['savefields', 'tools/tests/test_savefields.js'], // every S field is RUN (saved) or SCREEN (not); saves round-trip (Nov 12)
   ['morph',      'tools/tests/test_morph.js'],      // camp redraws in place (morphHTML) and always equals a fresh draw (Nov 12)

@@ -7,12 +7,7 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
 `STUDY_FINDINGS.md`. Release checklist (40 items): Checklist tab of https://claude.ai/artifact/ExGeVZnx3Xe1RZnYnHmxLH
 
 ## Now: first players
-0. **Short phone screens cut off the tray (Dec 1, found testing the itch embed):** the fight is laid out ~720-750 px tall
-   and doesn't shrink to the screen, so on short viewports the bottom dice row sits below the fold (436x653: tray ends at
-   670; 375x553 = iPhone SE/8 with Safari bars: a row and a half hidden; 360x640: just fits). Both Play players on 436x653
-   (Nov 28) left at turn 0. Fix: scale the fight card to fit the height (zoom; measuring code already divides by
-   currentCSSZoom), test 375x553 / 436x653 / 360x640 in the screens check. Also a Reddit player (Dec 1) said the demo is
-   "a bit laggy on mobile"; Jeremy asked which device and when.
+0. **Reddit (Dec 1): "a bit laggy on mobile" on itch.** Jeremy asked which device and when; follow up once they answer. (Short screens: fixed in 1.42.181.)
 1. **Onboarding for tutorial skippers (Nov 25 play-data read, STUDY_FINDINGS "Real first runs: how new players
    start"):** the two newcomers who skipped the guided fight did worst (single-die paths for a whole fight; a quit with
    0 turns). Proposed: a one-time "chain the dice" nudge when a first-runs player presses Go with a one-die path while a

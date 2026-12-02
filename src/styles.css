@@ -4350,3 +4350,12 @@ body.old-text .mo-class .mo-name{ -webkit-text-stroke:0; text-shadow:-2px 0 0 va
 #floor-card .fc-note b{ font-style:normal; }
 @keyframes fc-note-in{ from{ opacity:0; transform:translateY(-6px); } }
 .reduced-motion #floor-card .fc-note{ animation:none; }
+
+/* ==== Short phone fit (Dec 1): below 720 px of height the card keeps its 720 px design height and .wrap is zoomed to
+   fit (applyShortFit, render.js); viewport-based heights inside the zoomed card would shrink twice, so they are pinned. */
+body.short-fit{ padding-top:0 !important; padding-bottom:0 !important; }
+body.short-fit .wrap{ padding-top:0 !important; padding-bottom:0 !important; margin-top:0 !important; margin-bottom:0 !important; }
+body.short-fit{ --screen-h:720px; }
+:root:has(body.short-fit){ --screen-h:720px; }
+body.short-fit .title-screen-fill{ height:720px !important; max-height:720px; }
+body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the card (its foot and shadow); at a fitted height it would scroll the page */
