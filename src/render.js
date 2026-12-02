@@ -2360,18 +2360,35 @@ function refreshChangedDice(tray, before, trayClsBefore){
     if(all || before[i] !== d.className){ const c = d.cloneNode(true); d.replaceWith(c); }
   });
 }
+// Dec 2 (speed: a tap cost ~100 ms of style work on a slow phone): the dice never move between path taps, so their boxes are
+// measured once per tray element (a full redraw makes a new #tray; a resize clears it) and each tap only writes the layer.
+// Reading offsets right after a redraw forces a full style + layout pass, and the old code did it twice a tap.
+let reachGeo = null;
+window.addEventListener('resize', ()=>{ reachGeo = null; });
+function reachBoxes(tray){
+  if(reachGeo && reachGeo.tray === tray && reachGeo.n === tray.children.length) return reachGeo.boxes;
+  const ox = tray.offsetLeft + tray.clientLeft, oy = tray.offsetTop + tray.clientTop; // the tray's content box inside the wrap
+  const boxes = {};
+  tray.querySelectorAll(':scope > .die').forEach(d=>{ boxes[d.dataset.idx] = [ox + d.offsetLeft, oy + d.offsetTop, d.offsetWidth, d.offsetHeight]; });
+  if(!tray.offsetWidth) return boxes; // not laid out yet: measure again next time
+  reachGeo = { tray, n: tray.children.length, boxes };
+  return boxes;
+}
 function syncReachLayer(){
   const tray = document.getElementById('tray'); if(!tray) return;
   const wrap = tray.parentElement; if(!wrap) return;
-  wrap.querySelectorAll(':scope > .reach-layer').forEach(n=>n.remove());
   const dice = [...tray.querySelectorAll(':scope > .die.reach, :scope > .die.dim-l')];
-  if(!dice.length) return;
-  const ox = tray.offsetLeft + tray.clientLeft, oy = tray.offsetTop + tray.clientTop; // the tray's content box inside the wrap
+  const old = wrap.querySelector(':scope > .reach-layer');
+  if(!dice.length){ if(old) old.remove(); return; }
   // Nov 27 (Jeremy: "fix the dimming too"): the dice the path can't reach are darkened by this layer as well (.dim-l turns
   // their own CSS dim off, so Chrome doesn't darken them twice)
-  const box = (d, cls)=>`<i class="${cls}" style="left:${ox + d.offsetLeft}px;top:${oy + d.offsetTop}px;width:${d.offsetWidth}px;height:${d.offsetHeight}px"></i>`;
-  const html = dice.map(d=> box(d, d.classList.contains('reach') ? 'reach-ring' : 'reach-dim')).join('');
+  const boxes = reachBoxes(tray);
+  const html = dice.map(d=>{ const b = boxes[d.dataset.idx]; if(!b) return ''; const cls = d.classList.contains('reach') ? 'reach-ring' : 'reach-dim';
+    return `<i class="${cls}" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"></i>`; }).join('');
+  if(old && old._html === html) return; // nothing changed (the second call of a frame)
+  if(old) old.remove();
   wrap.insertAdjacentHTML('beforeend', `<div class="reach-layer" data-morph-keep aria-hidden="true">${html}</div>`);
+  wrap.lastElementChild._html = html;
 }
 function bindTrayDice(){
   syncReachLayer(); requestAnimationFrame(syncReachLayer); // now, and again once the frame's layout settles (Nov 27: the fuzzer once caught the rings missing)

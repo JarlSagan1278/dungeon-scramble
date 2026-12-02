@@ -525,3 +525,13 @@ guided fight itself when followed.
   synchronously as well as on the next frame.
 - `bugsearch.js` (QUICK=1 FLICK=1, 24 games): clean apart from a back gear item crossing the left edge during the big-hit
   screen shake (7 px for half a second, clipped by the arch anyway; not a bug).
+
+## Speed check, build 1.42.181-182 (Dec 2, 2026; Reddit: "a bit laggy on mobile" on itch)
+Chromium 395x769 at 2x, CPU slowed 6x, a Floor 1 fight. **Idle:** the first ~5 s of a room keep the main thread ~30% busy (the
+room-in, door burst and dust intro animations); after that ~6% (torches, motes, idle sway, chest glow: CSS animations, no DOM
+changes). **Path tap to painted frame:** 60-180 ms (Oct 31: 45-52 ms, measured more simply), about two thirds of it style
+recalculation of the ~530-node fight; pausing every animation roughly halves the style time, removing the 61 `:has()` rules
+changes little. The next-move ring layer (Nov 27) measured every die twice per tap, forcing two full style + layout passes:
+since 1.42.182 the boxes are measured once per tray (script per 4 taps 209 -> 148 ms). **Turn playback:** frames p50 16.7 ms,
+p95 100-117 ms (Oct 31: 50 ms), a few at 130-250 ms. Next levers if a device report points here: fewer simultaneous idle
+animations on slow devices (or under Reduced motion), and a lighter per-die playback redraw.

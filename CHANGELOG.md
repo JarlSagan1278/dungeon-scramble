@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.182 (Dec 2, 2026)
+- Faster path taps on slow phones: the gold next-move rings no longer measure every die on each tap (the dice are measured once per tray), which saved about a quarter of the script time per tap.
+
 ## 1.42.181 (Dec 2, 2026)
 - Short phone screens: on a phone showing less than 720 px of height (an iPhone SE in Safari, short or zoomed-in Android screens, the itch page on small phones) the whole game now scales down to fit, so the bottom row of dice is no longer below the screen edge.
 
