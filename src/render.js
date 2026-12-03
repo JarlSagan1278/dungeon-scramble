@@ -6272,7 +6272,7 @@ function rcSvgImg(svg, color){
 // Nov 21 (Jeremy: let players recruit): the card opens with a picture of the moment (the defeat scene: the hero down,
 // gear scattered, the winner wearing the best piece; or the hero with trophies after a win) and closes with the itch
 // link, and the share sheet gets the link too. Drawn with plain canvas images (no DOM capture).
-const SHARE_URL = 'https://dungeonscramble.itch.io/dungeon-scramble';
+const SHARE_URL = BUILD.steam ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'; // Dec 3: Steam builds never point to another store
 async function rcScene(g, X, Y, W, H, outcome){
   const grd = g.createLinearGradient(0, Y, 0, Y+H); grd.addColorStop(0, '#24160d'); grd.addColorStop(.55, '#3b2617'); grd.addColorStop(1, '#4a2f1d');
   g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = grd; g.fillRect(X, Y, W, H);
@@ -6352,7 +6352,7 @@ async function saveRunCard(outcome){
     gems.forEach((im,i)=>{ if(im) g.drawImage(im, rx0+i*(gs+6), ry, gs, gs); });
   }
   g.textAlign = 'center'; g.fillStyle = '#ffd76a'; g.font = 'bold 17px Alegreya, Georgia, serif'; g.fillText('Draw one path. Every step counts.', W/2, H-46);
-  g.fillStyle = '#fff1d6'; g.font = '15px Alegreya, Georgia, serif'; g.fillText('Play free: dungeonscramble.itch.io/dungeon-scramble', W/2, H-24); g.textAlign = 'left';
+  g.fillStyle = '#fff1d6'; g.font = '15px Alegreya, Georgia, serif'; g.fillText(BUILD.steam ? 'dungeonscramble.com' : 'Play free: dungeonscramble.itch.io/dungeon-scramble', W/2, H-24); g.textAlign = 'left';
   const blob = await new Promise(res=>cv.toBlob(res, 'image/png'));
   const fname = `dungeon-scramble-${outcome}-${Date.now()}.png`;
   try{

@@ -1,9 +1,15 @@
 # Builds the Steam desktop app (Nov 24): the --steam game build in an Electron window (steam/), for Windows and Linux
 # (Linux runs natively on the Steam Deck). By hand only: Actions tab > Steam build > Run workflow. Each run attaches
 # "dungeon-scramble-steam-windows" and "dungeon-scramble-steam-linux": the folders to upload to Steam as depots.
+# Dec 3: tick "demo" for the Steam demo (the free Floors 1-2, for Next Fest and the demo's own App ID); its artifacts end in -demo.
 name: Steam build
 on:
   workflow_dispatch:
+    inputs:
+      demo:
+        description: 'Build the Steam demo (Floors 1-2) instead of the full game'
+        type: boolean
+        default: false
 jobs:
   build:
     strategy:
@@ -18,12 +24,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Build the game (Steam flavour)
-        run: node build.js --steam
+        run: node build.js --steam ${{ inputs.demo && '--demo' || '' }}
       - name: Package the desktop app
         working-directory: steam
-        run: npm ci && node prepare.js && npx electron-builder --dir --${{ matrix.platform }} --publish never
+        run: npm ci && node prepare.js ${{ inputs.demo && '--demo' || '' }} && npx electron-builder --dir --${{ matrix.platform }} --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: dungeon-scramble-steam-${{ matrix.name }}
+          name: dungeon-scramble-steam-${{ matrix.name }}${{ inputs.demo && '-demo' || '' }}
           path: steam/out/${{ matrix.folder }}
           if-no-files-found: error

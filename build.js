@@ -15,7 +15,7 @@ const DEMO = process.argv.includes('--demo');
 const APP = process.argv.includes('--app'); // Oct 26: the store app (release + Floor 1 free, one purchase unlocks the rest) in dist/app/
 const STEAM = process.argv.includes('--steam'); // Nov 24: the Steam desktop build (release, full game, desktop wrapper in steam/) in dist/steam/
 const RELEASE = DEMO || APP || STEAM || process.argv.includes('--release');
-const DIST_DIR = path.join(__dirname, 'dist', DEMO ? 'demo' : APP ? 'app' : STEAM ? 'steam' : RELEASE ? 'release' : '');
+const DIST_DIR = path.join(__dirname, 'dist', STEAM && DEMO ? 'steam_demo' : DEMO ? 'demo' : APP ? 'app' : STEAM ? 'steam' : RELEASE ? 'release' : ''); // Dec 3: --steam --demo = the Steam demo (Floors 1-2 in the desktop app) in dist/steam_demo/
 const OUT = path.join(DIST_DIR, DEMO ? 'dungeon_scramble_demo.html' : 'dungeon_scramble.html');
 
 function read(name) {
@@ -150,7 +150,7 @@ fs.writeFileSync(path.join(WEB, 'manifest.webmanifest'), JSON.stringify({
   ]
 }, null, 2), 'utf8');
 const SW = `// Dungeon Scramble service worker -- cache name is stamped with the game version.
-const CACHE = 'ds-${DEMO ? 'demo-' : APP ? 'app-' : STEAM ? 'steam-' : ''}${VERSION}';
+const CACHE = 'ds-${STEAM && DEMO ? 'steamdemo-' : DEMO ? 'demo-' : APP ? 'app-' : STEAM ? 'steam-' : ''}${VERSION}';
 const FILES = ['./', 'index.html', 'manifest.webmanifest'].concat(${JSON.stringify(ICONS)}).concat(${JSON.stringify([...ART_FILES].map(f => 'art/' + f))});
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
