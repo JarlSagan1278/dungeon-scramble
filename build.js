@@ -19,7 +19,7 @@ const DIST_DIR = path.join(__dirname, 'dist', STEAM && DEMO ? 'steam_demo' : DEM
 const OUT = path.join(DIST_DIR, DEMO ? 'dungeon_scramble_demo.html' : 'dungeon_scramble.html');
 
 function read(name) {
-  return fs.readFileSync(path.join(SRC, name), 'utf8');
+  return fs.readFileSync(path.join(SRC, name), 'utf8').replace(/\r\n/g, '\n'); // Dec 3: Windows checkouts have CRLF line ends (the demo's line matches failed on the Steam build runner)
 }
 
 const head = read('_head.html').replace('<title>Dungeon Scramble</title>', DEMO ? '<title>Dungeon Scramble (Free Demo)</title>' : '<title>Dungeon Scramble</title>');
