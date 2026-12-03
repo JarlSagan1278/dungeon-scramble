@@ -88,7 +88,7 @@ Tips:
 | Newgrounds | planned Nov 8 | | upload the demo zip; check rules on demos and AI art |
 | r/playtesters | planned Nov 10 | | |
 | r/indiegames | Nov 2 (video, no link) | | almost no clicks |
-| Indie Games Plus (press email) | Oct 31 (pitch to editors@indiegamesplus.com, clip_turn from 1.42.36 attached) | | no reply yet |
+| Indie Games Plus (press email) | Oct 31 (pitch to editors@indiegamesplus.com, clip_turn from 1.42.36 attached); Dec 3 one follow-up (howto.gif + path shot) | | no reply yet |
 | itch devlog | Oct 27 ("Floor 1 is free to play"); Oct 28 ("Faster start: three taps to your first die"); Oct 31 ("Doors, dice and a lot of polish", 4 screenshots: door, monster note, How to Play, lid sticker); Nov 9 ("The free demo now includes Floor 2", Update, Floor 2 screenshot; text in devlog_2026-11-09.md); Nov 29 ("Five classes to unlock, a dog named Pointer, and a PC layout", Update, 2 shots + small GIF; start of the Nov 29 - Dec 12 plan, posts_dec.md) | | Oct 28: demo 1.41.94 uploaded (quick start: first run opens on the guided fight); Oct 29: demo 1.42.2 uploaded (new font, toy buttons, grain cover, screen passes); Oct 30: demo 1.42.9 zip made (playtest fixes, tutorial Hit vs Combo and dice colours, no early shrine); Oct 31: demo 1.42.35 zip made (character pass: doors, action notes, settings, How to Play pictures, stickers, speed), then 1.42.36 (Rest subtitle), uploaded to itch Oct 31 |
 
 ### itch numbers, Oct 29 (last 30 days, from the dashboard)
@@ -111,3 +111,4 @@ Totals: 58 views, 22 plays (38%). Referrers (30 days): reddit.com 13, dungeonscr
 - Dec 1: r/roguelites text post (the sub takes no video posts). The Nov 30 r/WebGames post ended with 1 upvote and 1 comment, yet brought the best day so far (above): a link post's value is the tap-through, not the votes.
 - Dec 1 itch dashboard (Jeremy): Nov 30: 22 views, 11 browser plays; Dec 1 (so far): 14 views, 12 plays. 23 plays from 36 views = 64%, the top of itch's range (median browser game 37%, strong pages ~65%), against 36% in October. Referrers (30 days): Reddit ~31 of ~42 visits (reddit.com 23, r/WebGames 6, old.reddit 2), itch browse/tags 5 (one from New & Popular), dungeonscramble.com 2, search 2. Before Nov 30 the demo had 0-3 plays on most days.
 - Dec 2: r/roguelites (Dec 1) brought no further upvotes or comments. Play Console production box: 12 testers, 7 days (Console a day behind; day 14 about Dec 9).
+- Dec 3: Alpha Beta Gamer pitch and the one Indie Games Plus follow-up sent (howto.gif + 1_path.png). Play production box: 12 testers, 8 days.
