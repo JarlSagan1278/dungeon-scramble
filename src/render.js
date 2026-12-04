@@ -4705,12 +4705,12 @@ function renderLootModal(){
       };
       container.appendChild(card);
     });
-    if(burst && lootTumbleOn()) lootTumble(container, options); // Dec 4 mockup (Jeremy): the dice tumble out as real cubes
     // Nov 27 (Jeremy): the first few loot screens on a device say how to read a face and what the dots on a die mean
     if(!fin && (META.lootHelpShown||0) < 3){
       META.lootHelpShown = (META.lootHelpShown||0) + 1; saveMeta();
       body.insertAdjacentHTML('beforeend', `<div class="loot-help">Hold any face to read what it does. The dots on a die: collect ${BOON_COPIES_NEEDED} copies across your runs and you can start a run with it.</div>`);
     }
+    if(burst && lootTumbleOn()) lootTumble(container, options); // Dec 4 mockup (Jeremy): the dice tumble out as real cubes (after the help line: it makes the window taller, which moves the cards)
   }
 
   if(S.lootChoice.opened){ reveal(false); return; }
@@ -4762,6 +4762,10 @@ function lootTumble(container, options){
   const cards = tiles.map(t=> t.closest('.loot-opt')), keep = cards.map(c=> c ? c.style.animation : '');
   cards.forEach(c=>{ if(c) c.style.animation = 'none'; });
   const rects = tiles.map(t=> t.getBoundingClientRect());
+  // and where each part of the tile sits inside it (the art and name tag are sized by loot-window rules the cube's copy,
+  // living on <body>, doesn't get: Dec 4, the picture flashed too big as the cube tipped onto it)
+  const parts = tiles.map((t,k)=> [...t.children].map(c=>{ const q = c.getBoundingClientRect(), R = rects[k];
+    return { l:(q.left-R.left)/R.width*100, t:(q.top-R.top)/R.height*100, w:q.width/R.width*100, h:q.height/R.height*100 }; }));
   cards.forEach((c,k)=>{ if(c) c.style.animation = keep[k]; });
   tiles.forEach((tile, i)=>{
     const opt = options[i]; if(!opt) return;
@@ -4774,7 +4778,8 @@ function lootTumble(container, options){
     const rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
     const html = [side(top), '', side(rest[0]), side(rest[1]), side(rest[2]), side(rest[3])];
     const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face${k===1?' tc-art':''}" style="transform:${t} translateZ(${half}px)">${html[k]}</div>`).join('')}</div></div>`);
-    const pic = tile.cloneNode(true); pic.style.opacity = ''; pic.style.margin = '0';
+    const pic = tile.cloneNode(true); pic.style.opacity = ''; pic.style.margin = '0'; pic.style.padding = '0';
+    [...pic.children].forEach((c,k)=>{ const q = parts[i][k]; if(!q) return; Object.assign(c.style, { position:'absolute', left:q.l+'%', top:q.t+'%', width:q.w+'%', height:q.h+'%', margin:'0', transform:'none', maxWidth:'none', maxHeight:'none' }); });
     cube.querySelector('.tc-art').appendChild(pic);
     stage.appendChild(cube);
     const ex = r.left + r.width/2 - half, ey = r.top + r.height/2 - half, x0 = sx - half, y0 = sy - half;
