@@ -4371,7 +4371,7 @@ body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the ca
 .tc-face > .mini-face .icon-svg{ width:calc(var(--cs, 72px) * .5); height:calc(var(--cs, 72px) * .5); font-size:calc(var(--cs, 72px) * .5); background:transparent; box-shadow:none; border-radius:0; color:#241c10; } /* Dec 4 (Jeremy): no cream disc behind the icon, as on the flat loot faces */
 .tc-face > .mini-face.mf-attack .icon-svg, .tc-face > .mini-face.mf-magic .icon-svg{ color:#fff; }
 .tc-face > .mini-face small{ font-size:calc(var(--cs, 72px) * .19); font-weight:700; line-height:1.1; } /* Dec 4: icon and label in proportion to the cube, as on the flat faces (about 1/2 and 1/5 of the face) */
-.tc-face.tc-art{ background:transparent; border:0; border-radius:13%; }
+.tc-face.tc-art{ background:transparent; border:0; border-radius:13%; box-shadow:none; overflow:visible; }
 .tc-face > .loot-preview-tile{ border-radius:13% !important; } /* same corners as the flat die (12px on 92px) */
-.tc-face > .loot-preview-tile{ width:100% !important; height:100% !important; position:absolute; inset:0; border:0 !important; border-radius:0; }
+.tc-face > .loot-preview-tile{ width:100% !important; height:100% !important; position:absolute; inset:0; box-sizing:border-box; } /* keeps the tile's own 3px border, so its art sits exactly as on the flat tile */
 .tc-face > .mini-face .icon-value-overlay{ font-size:calc(var(--cs, 72px) * .16); font-weight:900; } /* the number inside the icon grows with the cube too */

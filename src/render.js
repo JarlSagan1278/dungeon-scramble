@@ -4756,16 +4756,12 @@ function lootTumble(container, options){
   if(!tiles.length) return;
   const stage = el('<div class="tumble-stage" aria-hidden="true"></div>'); document.body.appendChild(stage);
   const cr = container.getBoundingClientRect(), sx = cr.left + cr.width/2, sy = Math.min(window.innerHeight - 40, cr.bottom + 70); // the chest sat here
-  const STEP = 190, FLY = 950, READ = 380, TIP = 300, FADE = 260; // Dec 4 v2 (Jeremy): bigger in flight, lands on a real face, then tips onto its picture
+  const STEP = 190, FLY = 950, READ = 380, TIP = 320, FADE = 0; // Dec 4 v2 (Jeremy): bigger in flight, lands on a real face, then tips onto its picture
   // the cards are still sliding in (loot-opt-reveal), so measure where each tile will come to rest: take the card's entrance
   // animation off for the read (same frame, nothing is painted) and put it back
   const cards = tiles.map(t=> t.closest('.loot-opt')), keep = cards.map(c=> c ? c.style.animation : '');
   cards.forEach(c=>{ if(c) c.style.animation = 'none'; });
   const rects = tiles.map(t=> t.getBoundingClientRect());
-  // and where each part of the tile sits inside it (the art and name tag are sized by loot-window rules the cube's copy,
-  // living on <body>, doesn't get: Dec 4, the picture flashed too big as the cube tipped onto it)
-  const parts = tiles.map((t,k)=> [...t.children].map(c=>{ const q = c.getBoundingClientRect(), R = rects[k];
-    return { l:(q.left-R.left)/R.width*100, t:(q.top-R.top)/R.height*100, w:q.width/R.width*100, h:q.height/R.height*100 }; }));
   cards.forEach((c,k)=>{ if(c) c.style.animation = keep[k]; });
   tiles.forEach((tile, i)=>{
     const opt = options[i]; if(!opt) return;
@@ -4778,9 +4774,6 @@ function lootTumble(container, options){
     const rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
     const html = [side(top), '', side(rest[0]), side(rest[1]), side(rest[2]), side(rest[3])];
     const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face${k===1?' tc-art':''}" style="transform:${t} translateZ(${half}px)">${html[k]}</div>`).join('')}</div></div>`);
-    const pic = tile.cloneNode(true); pic.style.opacity = ''; pic.style.margin = '0'; pic.style.padding = '0';
-    [...pic.children].forEach((c,k)=>{ const q = parts[i][k]; if(!q) return; Object.assign(c.style, { position:'absolute', left:q.l+'%', top:q.t+'%', width:q.w+'%', height:q.h+'%', margin:'0', transform:'none', maxWidth:'none', maxHeight:'none' }); });
-    cube.querySelector('.tc-art').appendChild(pic);
     stage.appendChild(cube);
     const ex = r.left + r.width/2 - half, ey = r.top + r.height/2 - half, x0 = sx - half, y0 = sy - half;
     const peak = Math.min(ey, y0) - 110 - i*16, delay = 120 + i*STEP;
@@ -4788,9 +4781,9 @@ function lootTumble(container, options){
     cube.animate([
       { transform:`translate(${x0}px,${y0}px) scale(.5)`, opacity:0 },
       { transform:`translate(${(x0+ex)/2}px,${peak}px) scale(1.75)`, opacity:1, offset:.45 },
-      { transform:`translate(${ex}px,${ey}px) scale(1.12)`, offset:.82 },
-      { transform:`translate(${ex}px,${ey-8}px) scale(1.16)`, offset:.91 },
-      { transform:`translate(${ex}px,${ey}px) scale(1.1)` },
+      { transform:`translate(${ex}px,${ey}px) scale(1)`, offset:.82 },
+      { transform:`translate(${ex}px,${ey-8}px) scale(1.04)`, offset:.91 },
+      { transform:`translate(${ex}px,${ey}px) scale(1)` },
     ], { duration:FLY, delay, easing:'cubic-bezier(.3,.7,.3,1)', fill:'forwards' });
     const spin = cube.querySelector('.tc-spin'); const Z = `translateZ(${-half}px) `; // the cube's centre sits half a side back, so the front face is exactly tile-sized and in place
     spin.animate([
@@ -4799,17 +4792,19 @@ function lootTumble(container, options){
       { transform:Z+'rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
     ], { duration:FLY, delay, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
     setTimeout(()=>{ if(typeof playTone==='function') playTone('pathTick', i+2); }, delay + FLY*0.8);
-    // a beat to read the face, then the cube tips a quarter turn onto its picture side and settles to the tile's size...
+    // a beat to read the face, then the cube rolls a quarter turn and the real flat tile turns in from its side, as the
+    // cube's next face (Dec 4, Jeremy: a copy of the tile on the cube never matched the real one exactly, so the picture
+    // seemed to resize; now the picture you end on is the tile itself)
     const tipAt = delay + FLY + READ;
     setTimeout(()=>{
       spin.animate([{ transform:Z+'rotateY(0deg)' }, { transform:Z+'rotateY(-90deg)' }], { duration:TIP, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards' });
-      cube.animate([{ transform:`translate(${ex}px,${ey}px) scale(1.1)` }, { transform:`translate(${ex}px,${ey}px) scale(1)` }], { duration:TIP, easing:'ease-out', fill:'forwards' });
+      tile.style.opacity = '1';
+      const p = size*6, o = `50% 50% ${-half}px`;
+      tile.style.transformOrigin = o;
+      tile.animate([{ transform:`perspective(${p}px) rotateY(90deg)` }, { transform:`perspective(${p}px) rotateY(0deg)` }], { duration:TIP, easing:'cubic-bezier(.4,0,.2,1)' })
+        .onfinish = ()=>{ tile.style.transformOrigin = ''; };
+      cube.animate([{ opacity:1 }, { opacity:1, offset:.7 }, { opacity:0 }], { duration:TIP, fill:'forwards' }).onfinish = ()=> cube.remove();
     }, tipAt);
-    // ...where it matches the flat tile exactly, so the swap is a soft crossfade
-    setTimeout(()=>{
-      tile.style.transition = `opacity ${FADE}ms ease`; tile.style.opacity = '1';
-      cube.animate([{ opacity:1 }, { opacity:0 }], { duration:FADE, easing:'ease', fill:'forwards' }).onfinish = ()=>{ cube.remove(); tile.style.transition = ''; };
-    }, tipAt + TIP);
   });
   setTimeout(()=> stage.remove(), 120 + tiles.length*STEP + FLY + READ + TIP + FADE + 400);
 }
