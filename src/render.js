@@ -2398,9 +2398,9 @@ function cubeFaceHTML(f, cat){ return f.type==='blank' ? `<div class="mini-face 
 const DIE_SIDE_COLOR = { attack:'#7d151b', maneuver:'#a88c45', origin:'#24482e', alloy:'#5b636a', gilded:'#8a6516', magic:'#563383' }; // a die's side in shade (bevel, cube cores)
 function codexCubeHTML(faces, cat, size){
   size = size || 96; const half = size/2, rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
-  // a solid core cube a little smaller than the faces, in the die's darker side colour, so the gaps the rounded corners
-  // leave never show through (Dec 4, Jeremy: "the corners should not appear see-through")
-  const core = Math.round(size*0.84), ch = core/2, off = (size-core)/2, coreCol = DIE_SIDE_COLOR[cat] || '#3a2a1c';
+  // a solid core cube a little smaller than the faces, in the outline colour, so the gaps the rounded corners leave read as
+  // part of the outline and never show through (Dec 4, Jeremy: "the corners should not appear see-through")
+  const core = Math.round(size*0.94), ch = core/2, off = (size-core)/2, coreCol = '#0c0705'; // outline black (Dec 4, Jeremy: the corners should be black like the outlines)
   return `<div class="cx-cube" aria-hidden="true"><div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin" style="transform:translateZ(${-half}px) rotateX(-18deg) rotateY(28deg)">${rot.map(t=>`<div class="tc-core" style="left:${off}px;top:${off}px;width:${core}px;height:${core}px;background:${coreCol};transform:${t} translateZ(${ch}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${cubeFaceHTML(faces[k] || {type:'blank'}, cat)}</div>`).join('')}</div></div></div>`;
 }
 function mountCodexCubes(root){
