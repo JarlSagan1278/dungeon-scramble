@@ -4705,6 +4705,7 @@ function renderLootModal(){
       };
       container.appendChild(card);
     });
+    if(burst && lootTumbleOn()) lootTumble(container, options); // Dec 4 mockup (Jeremy): the dice tumble out as real cubes
     // Nov 27 (Jeremy): the first few loot screens on a device say how to read a face and what the dots on a die mean
     if(!fin && (META.lootHelpShown||0) < 3){
       META.lootHelpShown = (META.lootHelpShown||0) + 1; saveMeta();
@@ -4741,6 +4742,50 @@ function renderLootModal(){
     const total = 480 + n*170;
     setTimeout(()=> reveal(true), total);
   };
+}
+
+// Loot tumble (Dec 4, Jeremy: "increase the salience of the dice themselves... hammer home that they are actually cubes";
+// mockup, off unless ?tumble=1 or localStorage dungeonScrambleTumble = '1'). Each offered die flies up out of the chest as
+// a real CSS 3D cube (front: the die's art tile; the other five sides: its faces), spinning, and lands square in its
+// card's tile spot showing the front, then hands over to the flat tile. Lives on <body> in screen px; skipped under
+// Reduce motion.
+function lootTumbleOn(){ try{ return /[?&]tumble=1/.test(location.search) || localStorage.getItem('dungeonScrambleTumble')==='1'; }catch(e){ return false; } }
+function lootTumble(container, options){
+  if(typeof PREFS!=='undefined' && PREFS.reducedMotion) return;
+  const tiles = [...container.querySelectorAll('.loot-preview-tile')];
+  if(!tiles.length) return;
+  const stage = el('<div class="tumble-stage" aria-hidden="true"></div>'); document.body.appendChild(stage);
+  const cr = container.getBoundingClientRect(), sx = cr.left + cr.width/2, sy = Math.min(window.innerHeight - 40, cr.bottom + 70); // the chest sat here
+  tiles.forEach((tile, i)=>{
+    const opt = options[i]; if(!opt) return;
+    const r = tile.getBoundingClientRect(), size = Math.round(Math.min(r.width, r.height)), half = size/2;
+    tile.style.visibility = 'hidden';
+    const faces = opt.faces.filter(f=>f.type!=='blank'); while(faces.length < 5) faces.push({type:'blank'});
+    const side = f=> f.type==='blank' ? `<div class="mini-face mf-blank"></div>` : `<div class="mini-face mf-${opt.cat}">${iconSpan(f.type, f.value)}<small>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</small></div>`;
+    const rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+    const front = tile.cloneNode(true); front.style.visibility = ''; front.style.margin = '0';
+    const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${k===0?'':side(faces[k-1])}</div>`).join('')}</div></div>`);
+    cube.querySelector('.tc-face').appendChild(front);
+    stage.appendChild(cube);
+    const ex = r.left + r.width/2 - half, ey = r.top + r.height/2 - half, x0 = sx - half, y0 = sy - half;
+    const peak = Math.min(ey, y0) - 90 - i*14, delay = 120 + i*170, dur = 900;
+    const spinX = 720 + 90*((i+1)%3), spinY = 540 + 90*(i%2);
+    cube.animate([
+      { transform:`translate(${x0}px,${y0}px) scale(.35)`, opacity:0 },
+      { transform:`translate(${(x0+ex)/2}px,${peak}px) scale(1.15)`, opacity:1, offset:.45 },
+      { transform:`translate(${ex}px,${ey}px) scale(1)`, offset:.82 },
+      { transform:`translate(${ex}px,${ey-10}px) scale(1.04)`, offset:.91 },
+      { transform:`translate(${ex}px,${ey}px) scale(1)` },
+    ], { duration:dur, delay, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both' });
+    cube.querySelector('.tc-spin').animate([
+      { transform:`rotateX(${spinX}deg) rotateY(${spinY}deg) rotateZ(25deg)` },
+      { transform:'rotateX(-14deg) rotateY(18deg) rotateZ(0deg)', offset:.82 },
+      { transform:'rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
+    ], { duration:dur, delay, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both' });
+    setTimeout(()=>{ if(typeof playTone==='function') playTone('pathTick', i+2); }, delay + dur*0.8);
+    setTimeout(()=>{ tile.style.visibility = ''; cube.animate([{opacity:1},{opacity:0}], {duration:140, fill:'forwards'}).onfinish = ()=> cube.remove(); }, delay + dur + 60);
+  });
+  setTimeout(()=> stage.remove(), 120 + tiles.length*170 + 1400);
 }
 
 // Fires the Zelda-style "item get" fanfare over the chosen card, fades the
