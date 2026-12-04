@@ -2408,14 +2408,22 @@ function mountCodexCubes(root){
   root.querySelectorAll('.cx-cube').forEach(box=>{
     if(box._spun) return; box._spun = true;
     const cube = box.querySelector('.tumble-cube'), spin = box.querySelector('.tc-spin'), half = parseFloat(cube.style.width)/2;
-    let rx = -18, ry = 28, drag = null, last = 0;
+    // Dec 4 (Jeremy: some angles "look like stickers"): it always comes back to a three-quarter view (a front, a side and
+    // the top), drags are limited to angles that keep it looking solid, and the perspective is stronger
+    cube.style.perspective = (half*2*3.2) + 'px';
+    const REST_X = -24, REST_Y = 32;
+    let rx = REST_X, ry = REST_Y, drag = null, settle = null, last = 0;
     const reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
     const draw = ()=>{ spin.style.transform = `translateZ(${-half}px) rotateX(${rx}deg) rotateY(${ry}deg)`; };
-    const tick = t=>{ if(!box.isConnected) return; if(!drag && !reduced && t - last > 900){ ry += 0.4; draw(); } requestAnimationFrame(tick); };
-    requestAnimationFrame(tick);
-    box.onpointerdown = ev=>{ drag = { x:ev.clientX, y:ev.clientY }; try{ box.setPointerCapture(ev.pointerId); }catch(e){} ev.preventDefault(); };
-    box.onpointermove = ev=>{ if(!drag) return; ry += (ev.clientX - drag.x) * 1.1; rx = Math.max(-80, Math.min(80, rx - (ev.clientY - drag.y) * 1.1)); drag = { x:ev.clientX, y:ev.clientY }; last = performance.now(); draw(); };
-    box.onpointerup = box.onpointercancel = ()=>{ drag = null; last = performance.now(); };
+    const toRest = ()=>{ const ty = Math.round((ry - REST_Y)/90)*90 + REST_Y; settle = { fx:rx, fy:ry, tx:REST_X, ty, t0:performance.now() }; };
+    const tick = t=>{ if(!box.isConnected) return;
+      if(settle){ const k = Math.min(1, (t - settle.t0)/320), e = 1 - Math.pow(1-k, 3); rx = settle.fx + (settle.tx - settle.fx)*e; ry = settle.fy + (settle.ty - settle.fy)*e; draw(); if(k>=1){ settle = null; last = t; } }
+      else if(!drag && !reduced && t - last > 900){ ry += 0.4; draw(); }
+      requestAnimationFrame(tick); };
+    draw(); requestAnimationFrame(tick);
+    box.onpointerdown = ev=>{ drag = { x:ev.clientX, y:ev.clientY }; settle = null; try{ box.setPointerCapture(ev.pointerId); }catch(e){} ev.preventDefault(); };
+    box.onpointermove = ev=>{ if(!drag) return; ry += (ev.clientX - drag.x) * 1.1; rx = Math.max(-55, Math.min(10, rx - (ev.clientY - drag.y) * 0.9)); drag = { x:ev.clientX, y:ev.clientY }; draw(); };
+    box.onpointerup = box.onpointercancel = ()=>{ if(!drag) return; drag = null; toRest(); };
   });
 }
 function bevelOn(){ try{ return /[?&]bevel=1/.test(location.search) || localStorage.getItem('dungeonScrambleBevel')==='1'; }catch(e){ return false; } }
