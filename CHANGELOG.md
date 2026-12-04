@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.184 (Dec 4, 2026)
+- Loot dice tumble out of the chest as real 3D cubes: each spins through the air showing its faces, lands on its headline face, then rolls over onto its picture. (Skipped with Reduce motion.)
+
 ## 1.42.183 (Dec 2, 2026)
 - The Guild's play-data question (asked once, after your first loot) now shows while the next room's door is still closed, instead of popping up a few seconds into the next fight.
 - Shared play data: a copy is also sent when a fight ends, and leaving the game soon after a copy is now recorded too, so we can see which fight a player stopped on.

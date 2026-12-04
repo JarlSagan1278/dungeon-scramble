@@ -4745,11 +4745,11 @@ function renderLootModal(){
 }
 
 // Loot tumble (Dec 4, Jeremy: "increase the salience of the dice themselves... hammer home that they are actually cubes";
-// mockup, off unless ?tumble=1 or localStorage dungeonScrambleTumble = '1'). Each offered die flies up out of the chest as
+// on since 1.42.184; tests opt in with ?tumble=1 or localStorage dungeonScrambleTumble = '1'). Each offered die flies up out of the chest as
 // a real CSS 3D cube (front: the die's art tile; the other five sides: its faces), spinning, and lands square in its
 // card's tile spot showing the front, then hands over to the flat tile. Lives on <body> in screen px; skipped under
 // Reduce motion.
-function lootTumbleOn(){ try{ return /[?&]tumble=1/.test(location.search) || localStorage.getItem('dungeonScrambleTumble')==='1'; }catch(e){ return false; } }
+function lootTumbleOn(){ try{ if(/[?&]tumble=0/.test(location.search) || localStorage.getItem('dungeonScrambleTumble')==='0') return false; if(typeof navigator!=='undefined' && navigator.webdriver) return /[?&]tumble=1/.test(location.search) || localStorage.getItem('dungeonScrambleTumble')==='1'; return true; }catch(e){ return true; } } // Dec 4: on for everyone (Jeremy); off for webdriver unless asked, ?tumble=0 turns it off
 function lootTumble(container, options){
   if(typeof PREFS!=='undefined' && PREFS.reducedMotion) return;
   const tiles = [...container.querySelectorAll('.loot-preview-tile')];
