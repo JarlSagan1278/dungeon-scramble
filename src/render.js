@@ -2393,10 +2393,15 @@ function syncReachLayer(){
 // A die as a real cube in the Codex (Dec 4, Jeremy: "the push to hold should still just show info of the shown face...
 // perhaps the 3d die could be in the codex"). A die's Codex page shows its six faces on a cube that turns slowly; drag it
 // to spin it yourself. Built from the same face tiles as the loot tumble (.tumble-cube / .tc-face).
-function cubeFaceHTML(f, cat){ return f.type==='blank' ? `<div class="mini-face mf-blank"></div>` : `<div class="mini-face mf-${cat}">${iconSpan(f.type, f.value)}<small>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</small></div>`; }
+function cubeFaceHTML(f, cat){ return f.type==='blank' ? `<div class="mini-face mf-${cat} mf-cube-blank"></div>` : // a blank side is the die's own colour, dulled (Dec 4)
+ `<div class="mini-face mf-${cat}">${iconSpan(f.type, f.value)}<small>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</small></div>`; }
+const DIE_SIDE_COLOR = { attack:'#7d151b', maneuver:'#a88c45', origin:'#24482e', alloy:'#5b636a', gilded:'#8a6516', magic:'#563383' }; // a die's side in shade (bevel, cube cores)
 function codexCubeHTML(faces, cat, size){
   size = size || 96; const half = size/2, rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
-  return `<div class="cx-cube" aria-hidden="true"><div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin" style="transform:translateZ(${-half}px) rotateX(-18deg) rotateY(28deg)">${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${cubeFaceHTML(faces[k] || {type:'blank'}, cat)}</div>`).join('')}</div></div></div>`;
+  // a solid core cube a little smaller than the faces, in the die's darker side colour, so the gaps the rounded corners
+  // leave never show through (Dec 4, Jeremy: "the corners should not appear see-through")
+  const core = Math.round(size*0.84), ch = core/2, off = (size-core)/2, coreCol = DIE_SIDE_COLOR[cat] || '#3a2a1c';
+  return `<div class="cx-cube" aria-hidden="true"><div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin" style="transform:translateZ(${-half}px) rotateX(-18deg) rotateY(28deg)">${rot.map(t=>`<div class="tc-core" style="left:${off}px;top:${off}px;width:${core}px;height:${core}px;background:${coreCol};transform:${t} translateZ(${ch}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${cubeFaceHTML(faces[k] || {type:'blank'}, cat)}</div>`).join('')}</div></div></div>`;
 }
 function mountCodexCubes(root){
   if(!root) return;

@@ -4390,5 +4390,7 @@ body.bevel3d #tray > .die.minion{ --dside:#2a1f17; }
 /* the sides tuck into the tray's normal 3px gaps (wider gaps made the tray bigger than its chest frame: Dec 4) */
 body.bevel3d #tray > .die, body.bevel3d #tray > .die.used.dim-l{ filter:drop-shadow(2px 4px 0 var(--dside)) drop-shadow(1px 1px 0 var(--line)); }
 /* blanks keep their sides too (darkened with the die), and so do the dice a path can't reach: their darkening layer covers the side as well */
-body.bevel3d #tray > .die.used:not(.dim-l){ filter:brightness(.42) saturate(.7) drop-shadow(2px 4px 0 var(--dside)) drop-shadow(1px 1px 0 #0c0705); }
+body.bevel3d #tray > .die.used:not(.dim-l){ filter:drop-shadow(2px 4px 0 var(--dside)) drop-shadow(1px 1px 0 #0c0705) brightness(.42) saturate(.7); } /* the side is darkened with the blank die (Dec 4: it was brighter than the face) */
 body.bevel3d .reach-dim{ box-shadow:2px 4px 0 rgba(12,7,5,.6); }
+.tc-core{ position:absolute; backface-visibility:visible; }
+.tc-face > .mini-face.mf-cube-blank{ filter:brightness(.55) saturate(.6); opacity:1; border:0; box-shadow:none; }
