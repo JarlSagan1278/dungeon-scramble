@@ -4368,9 +4368,10 @@ body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the ca
 .tc-spin{ position:absolute; inset:0; transform-style:preserve-3d; }
 .tc-face{ position:absolute; inset:0; backface-visibility:hidden; border:3px solid var(--line, #0c0705); border-radius:13%; overflow:hidden; background:#2a1a10; box-shadow:inset 0 0 0 2px rgba(255,255,255,.12); }
 .tc-face > .mini-face{ width:100%; height:100%; border-radius:0; transform:scale(1); }
-.tc-face > .mini-face .icon-svg{ width:46%; height:46%; background:transparent; box-shadow:none; border-radius:0; color:#241c10; } /* Dec 4 (Jeremy): no cream disc behind the icon, as on the flat loot faces */
+.tc-face > .mini-face .icon-svg{ width:calc(var(--cs, 72px) * .5); height:calc(var(--cs, 72px) * .5); font-size:calc(var(--cs, 72px) * .5); background:transparent; box-shadow:none; border-radius:0; color:#241c10; } /* Dec 4 (Jeremy): no cream disc behind the icon, as on the flat loot faces */
 .tc-face > .mini-face.mf-attack .icon-svg, .tc-face > .mini-face.mf-magic .icon-svg{ color:#fff; }
-.tc-face > .mini-face small{ font-size:12px; font-weight:700; }
+.tc-face > .mini-face small{ font-size:calc(var(--cs, 72px) * .19); font-weight:700; line-height:1.1; } /* Dec 4: icon and label in proportion to the cube, as on the flat faces (about 1/2 and 1/5 of the face) */
 .tc-face.tc-art{ background:transparent; border:0; border-radius:13%; }
 .tc-face > .loot-preview-tile{ border-radius:13% !important; } /* same corners as the flat die (12px on 92px) */
 .tc-face > .loot-preview-tile{ width:100% !important; height:100% !important; position:absolute; inset:0; border:0 !important; border-radius:0; }
+.tc-face > .mini-face .icon-value-overlay{ font-size:calc(var(--cs, 72px) * .16); font-weight:900; } /* the number inside the icon grows with the cube too */

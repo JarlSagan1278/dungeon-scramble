@@ -4773,7 +4773,7 @@ function lootTumble(container, options){
     // sides: 0 front = the landing face, 1 right = the die's picture (it tips onto it at the end), 2-5 its other faces
     const rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
     const html = [side(top), '', side(rest[0]), side(rest[1]), side(rest[2]), side(rest[3])];
-    const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face${k===1?' tc-art':''}" style="transform:${t} translateZ(${half}px)">${html[k]}</div>`).join('')}</div></div>`);
+    const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face${k===1?' tc-art':''}" style="transform:${t} translateZ(${half}px)">${html[k]}</div>`).join('')}</div></div>`);
     const pic = tile.cloneNode(true); pic.style.opacity = ''; pic.style.margin = '0';
     cube.querySelector('.tc-art').appendChild(pic);
     stage.appendChild(cube);
