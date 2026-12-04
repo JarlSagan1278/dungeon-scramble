@@ -4363,11 +4363,12 @@ body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the ca
 .modal-overlay.share-ask-modal{ z-index:120; } /* Dec 2: the Guild's question can show over the next room's closed door (z 97) */
 
 /* ==== Loot tumble mockup (Dec 4): real CSS 3D cubes flying out of the chest (lootTumble, render.js) */
-.tumble-stage{ position:fixed; inset:0; z-index:400; pointer-events:none; perspective:700px; }
+.tumble-stage{ position:fixed; inset:0; z-index:400; pointer-events:none; }
 .tumble-cube{ position:absolute; left:0; top:0; transform-style:preserve-3d; will-change:transform; }
 .tc-spin{ position:absolute; inset:0; transform-style:preserve-3d; }
 .tc-face{ position:absolute; inset:0; backface-visibility:hidden; border:3px solid var(--line, #0c0705); border-radius:10px; overflow:hidden; background:#2a1a10; box-shadow:inset 0 0 0 2px rgba(255,255,255,.12); }
 .tc-face > .mini-face{ width:100%; height:100%; border-radius:0; transform:scale(1); }
 .tc-face > .mini-face .icon-svg{ width:46%; height:46%; }
 .tc-face > .mini-face small{ font-size:12px; font-weight:700; }
+.tc-face.tc-art{ background:transparent; border:0; }
 .tc-face > .loot-preview-tile{ width:100% !important; height:100% !important; position:absolute; inset:0; border:0 !important; border-radius:0; }
