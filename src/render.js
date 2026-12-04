@@ -2390,6 +2390,51 @@ function syncReachLayer(){
   wrap.insertAdjacentHTML('beforeend', `<div class="reach-layer" data-morph-keep aria-hidden="true">${html}</div>`);
   wrap.lastElementChild._html = html;
 }
+// Spin to read (Dec 4 mockup, Jeremy: make the dice read as real cubes; off unless ?cubehold=1 or localStorage
+// dungeonScrambleCubeHold = '1'). Holding a die raises it as a 3D cube above your finger, the face it rolled toward you;
+// keep holding and slide to turn it and read all six sides; when you let go it drops back. Left alone it turns slowly.
+function cubeHoldOn(){ try{ return /[?&]cubehold=1/.test(location.search) || localStorage.getItem('dungeonScrambleCubeHold')==='1'; }catch(e){ return false; } }
+let cubeHold = null;
+function cubeHoldOpen(node, ev, cell, rect){
+  cubeHoldClose();
+  if(!cell || !cell.die || !cell.die.faces) return;
+  try{ node.setPointerCapture(ev.pointerId); }catch(e){} // keep the moves coming when the finger slides off the die
+  const size = 104, half = size/2, cat = cell.die.cat;
+  const faces = cell.die.faces.map(f=> classFace(f));
+  const side = f=> f.type==='blank' ? `<div class="mini-face mf-blank"></div>` : `<div class="mini-face mf-${cat}">${iconSpan(f.type, f.value)}<small>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</small></div>`;
+  const order = [cell.faceIdx, ...faces.map((f,k)=>k).filter(k=>k!==cell.faceIdx)]; // the rolled face in front
+  const rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+  const x = Math.max(8, Math.min(window.innerWidth - size - 8, rect.left + rect.width/2 - half));
+  const above = rect.top - size - 34 > 8, y = above ? rect.top - size - 34 : rect.bottom + 34;
+  const wrap = el(`<div class="cube-hold" style="left:${x}px;top:${y}px;"><div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${side(faces[order[k]])}</div>`).join('')}</div></div><div class="cube-hold-name">${cell.die.name}</div><div class="cube-hold-desc"></div></div>`);
+  document.body.appendChild(wrap);
+  const spin = wrap.querySelector('.tc-spin');
+  cubeHold = { wrap, spin, rx:-12, ry:18, lx:ev.clientX, ly:ev.clientY, moved:0, last:performance.now(), raf:0, half };
+  const desc = wrap.querySelector('.cube-hold-desc'), N = [[0,0,1],[1,0,0],[0,0,-1],[-1,0,0],[0,-1,0],[0,1,0]];
+  let shown = -1;
+  const draw = ()=>{ spin.style.transform = `translateZ(${-half}px) rotateX(${cubeHold.rx}deg) rotateY(${cubeHold.ry}deg)`;
+    // the face pointing at you (largest z after the same two turns) is the one described underneath
+    const a = cubeHold.rx*Math.PI/180, b = cubeHold.ry*Math.PI/180; let best = 0, bz = -9;
+    N.forEach(([x,y,z],k)=>{ const z1 = -x*Math.sin(b) + z*Math.cos(b), z2 = y*Math.sin(a) + z1*Math.cos(a); if(z2 > bz){ bz = z2; best = k; } });
+    if(best !== shown){ shown = best; const f = faces[order[best]];
+      desc.innerHTML = f.type==='blank' ? '<strong>Blank</strong> No effect this turn.' : `<strong>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</strong> ${FACE_DESC[f.type]||''}`; } };
+  cubeHold.draw = draw; draw();
+  wrap.animate([{ transform:'translateY(22px) scale(.4)', opacity:0 }, { transform:'translateY(0) scale(1)', opacity:1 }], { duration:220, easing:'cubic-bezier(.2,1.4,.4,1)' });
+  const idle = t=>{ if(!cubeHold) return; if(t - cubeHold.last > 700){ cubeHold.ry += 0.35; draw(); } cubeHold.raf = requestAnimationFrame(idle); };
+  cubeHold.raf = requestAnimationFrame(idle);
+}
+function cubeHoldMove(ev){
+  if(!cubeHold) return;
+  const dx = ev.clientX - cubeHold.lx, dy = ev.clientY - cubeHold.ly; cubeHold.lx = ev.clientX; cubeHold.ly = ev.clientY;
+  cubeHold.ry += dx * 1.1; cubeHold.rx = Math.max(-80, Math.min(80, cubeHold.rx - dy * 1.1)); cubeHold.last = performance.now(); cubeHold.draw();
+}
+function cubeHoldClose(){
+  if(!cubeHold) return; const h = cubeHold; cubeHold = null; cancelAnimationFrame(h.raf);
+  h.wrap.animate([{ opacity:1, transform:'scale(1)' }, { opacity:0, transform:'translateY(18px) scale(.5)' }], { duration:160, easing:'ease-in', fill:'forwards' }).onfinish = ()=> h.wrap.remove();
+}
+function bevelOn(){ try{ return /[?&]bevel=1/.test(location.search) || localStorage.getItem('dungeonScrambleBevel')==='1'; }catch(e){ return false; } }
+try{ if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded', ()=>{ if(bevelOn()) document.body.classList.add('bevel3d'); }); }catch(e){}
+
 function bindTrayDice(){
   syncReachLayer(); requestAnimationFrame(syncReachLayer); // now, and again once the frame's layout settles (Nov 27: the fuzzer once caught the rings missing)
   [...document.getElementById('tray').children].forEach(node=>{
@@ -2418,11 +2463,13 @@ function bindTrayDice(){
           showFaceTooltip(rect, `<strong>Minion</strong>It clogs this space. Every point of damage you deal clears one, or Leap clean over it.`, 'minion');
           return;
         }
+        if(cubeHoldOn()){ cubeHoldOpen(node, ev, cell, rect); return; } // Dec 4 mockup: the held die rises as a cube you can turn (it carries its own description)
         const f = classFace(cell.forcedFace || currentFace(cell));
         showFaceTooltip(rect, `<strong>${f.type==='blank' ? 'Blank' : LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</strong>${FACE_DESC[f.type]||''}${cell.forcedFace && cell.forcedFace.printed ? ' <i>Printed: it keeps this face for the whole fight.</i>' : ''}${(typeof petNear==='function' && petNear(idx)) ? ' <i>+1 from Pointer, right beside it.</i>' : (S.klass && S.klass.pet && S.petIdx===idx ? ' <i>Pointer is sitting here.</i>' : '')}`, (f.type==='blank' || !ICON_SVG[f.type]) ? null : f.type);
       }, 420);
     });
     ['pointerup','pointerleave','pointercancel'].forEach(evt=> node.addEventListener(evt, cancelPress));
+    ['pointerup','pointercancel'].forEach(evt=> node.addEventListener(evt, cubeHoldClose)); node.addEventListener('pointermove', cubeHoldMove);
     node.onclick = ()=> {
       if(S.transitioning) return;
       if(longPressed){ longPressed = false; return; } // long-press consumed this interaction

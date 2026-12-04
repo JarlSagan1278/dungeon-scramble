@@ -4375,3 +4375,18 @@ body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the ca
 .tc-face > .loot-preview-tile{ border-radius:13% !important; } /* same corners as the flat die (12px on 92px) */
 .tc-face > .loot-preview-tile{ width:100% !important; height:100% !important; position:absolute; inset:0; box-sizing:border-box; } /* keeps the tile's own 3px border, so its art sits exactly as on the flat tile */
 .tc-face > .mini-face .icon-value-overlay{ font-size:calc(var(--cs, 72px) * .16); font-weight:900; } /* the number inside the icon grows with the cube too */
+
+/* ==== Spin to read + tray bevel mockups (Dec 4) */
+.cube-hold{ position:fixed; z-index:420; pointer-events:none; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.cube-hold .tumble-cube{ position:relative; filter:drop-shadow(0 8px 10px rgba(0,0,0,.55)); }
+.cube-hold-name{ font:700 13px 'Alegreya', Georgia, serif; color:#fff1d6; background:rgba(20,12,8,.88); border:2px solid #0c0705; border-radius:8px; padding:1px 8px; white-space:nowrap; }
+/* bevel: a sliver of the die's own side, as if the tray were seen a little from above and to the left */
+body.bevel3d #tray > .die{ --dside:#5a4a30; }
+body.bevel3d #tray > .die.dietype-attack{ --dside:#7d151b; } body.bevel3d #tray > .die.dietype-maneuver{ --dside:#a88c45; }
+body.bevel3d #tray > .die.dietype-origin{ --dside:#24482e; } body.bevel3d #tray > .die.dietype-alloy{ --dside:#5b636a; }
+body.bevel3d #tray > .die.dietype-gilded{ --dside:#8a6516; } body.bevel3d #tray > .die.dietype-magic{ --dside:#563383; }
+body.bevel3d #tray > .die.minion{ --dside:#2a1f17; }
+body.bevel3d #tray > .die:not(.used){ filter:drop-shadow(3px 5px 0 var(--dside)) drop-shadow(1px 2px 0 var(--line)); }
+body.bevel3d #tray{ row-gap:7px; column-gap:6px; } /* room for the sides */
+.cube-hold-desc{ max-width:230px; font:14px/1.25 'Alegreya', Georgia, serif; color:#fff1d6; background:rgba(20,12,8,.92); border:2px solid #0c0705; border-radius:10px; padding:5px 9px; text-align:center; }
+.cube-hold-desc strong{ color:#ffd75e; }
