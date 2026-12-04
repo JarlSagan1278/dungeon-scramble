@@ -8,6 +8,13 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
 
 ## Now: first players
 0. **Reddit (Dec 1): "a bit laggy on mobile" on itch.** Jeremy asked which device and when; follow up once they answer. (Short screens: fixed in 1.42.181.)
+0b. **Make the dice read as real cubes (Jeremy, Dec 4):** "increase the salience of the dice themselves... show an isometric
+   view of a die to hammer home that they are actually cubes." Places a true 3D cube (CSS 3D, six real faces) could show:
+   the **loot chest** (the new die tumbles out and lands showing its rolled face), **holding a die** (the face list becomes a
+   cube you can spin to read all six faces), the **lid flick** (dice tumble as cubes for a beat before settling flat in the
+   tray), **camp Train** (three cubes knock together into one), the **Back Pocket save** (the pocket die rolls across the
+   screen), the **Codex Dice tab** (a slowly turning cube per die), and the **title / itch cover** (one big hero die).
+   Cheapest everywhere: a slight bevel on tray dice showing a sliver of side faces. Pick the 2-3 that matter most first.
 1. **Onboarding for tutorial skippers (Nov 25 play-data read, STUDY_FINDINGS "Real first runs: how new players
    start"):** the two newcomers who skipped the guided fight did worst (single-die paths for a whole fight; a quit with
    0 turns). Proposed: a one-time "chain the dice" nudge when a first-runs player presses Go with a one-die path while a
