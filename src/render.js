@@ -2415,14 +2415,14 @@ function mountCodexCubes(root){
     let rx = REST_X, ry = REST_Y, drag = null, settle = null, last = 0;
     const reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
     const draw = ()=>{ spin.style.transform = `translateZ(${-half}px) rotateX(${rx}deg) rotateY(${ry}deg)`; };
-    const toRest = ()=>{ const ty = Math.round((ry - REST_Y)/90)*90 + REST_Y; settle = { fx:rx, fy:ry, tx:REST_X, ty, t0:performance.now() }; };
+    const toRest = ()=>{ const ty = Math.round((ry - REST_Y)/90)*90 + REST_Y; settle = { fx:rx, fy:ry, tx: rx > 0 ? -REST_X : REST_X, ty, t0:performance.now() }; }; // tipped up to show the bottom, it rests showing the bottom (Dec 4)
     const tick = t=>{ if(!box.isConnected) return;
       if(settle){ const k = Math.min(1, (t - settle.t0)/320), e = 1 - Math.pow(1-k, 3); rx = settle.fx + (settle.tx - settle.fx)*e; ry = settle.fy + (settle.ty - settle.fy)*e; draw(); if(k>=1){ settle = null; last = t; } }
       else if(!drag && !reduced && t - last > 900){ ry += 0.4; draw(); }
       requestAnimationFrame(tick); };
     draw(); requestAnimationFrame(tick);
     box.onpointerdown = ev=>{ drag = { x:ev.clientX, y:ev.clientY }; settle = null; try{ box.setPointerCapture(ev.pointerId); }catch(e){} ev.preventDefault(); };
-    box.onpointermove = ev=>{ if(!drag) return; ry += (ev.clientX - drag.x) * 1.1; rx = Math.max(-55, Math.min(10, rx - (ev.clientY - drag.y) * 0.9)); drag = { x:ev.clientX, y:ev.clientY }; draw(); };
+    box.onpointermove = ev=>{ if(!drag) return; ry += (ev.clientX - drag.x) * 1.1; rx = Math.max(-58, Math.min(58, rx - (ev.clientY - drag.y) * 0.9)); drag = { x:ev.clientX, y:ev.clientY }; draw(); };
     box.onpointerup = box.onpointercancel = ()=>{ if(!drag) return; drag = null; toRest(); };
   });
 }
