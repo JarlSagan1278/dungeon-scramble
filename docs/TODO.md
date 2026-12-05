@@ -15,7 +15,7 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
    tray), **camp Train** (three cubes knock together into one), the **Back Pocket save** (the pocket die rolls across the
    screen), the **Codex Dice tab** (a slowly turning cube per die), and the **title / itch cover** (one big hero die).
    Cheapest everywhere: a slight bevel on tray dice showing a sliver of side faces. Pick the 2-3 that matter most first.
-   **Done: the loot chest tumble (1.42.184), the tray bevel and the Codex cube (1.42.185). Hold stays a plain description (Jeremy). Still open: camp Train, the Back Pocket save, a title hero die; the loot tumble's cube could get the Codex cube's black core.**
+   **Done: the loot chest tumble (1.42.184), the tray bevel and the Codex cube (1.42.185). Hold stays a plain description (Jeremy). Camp Train and the Pocket save as cubes (1.42.187). Still open: a title hero die (where on the title art?).**
 1. **Onboarding for tutorial skippers (Nov 25 play-data read, STUDY_FINDINGS "Real first runs: how new players
    start"):** the two newcomers who skipped the guided fight did worst (single-die paths for a whole fight; a quit with
    0 turns). Proposed: a one-time "chain the dice" nudge when a first-runs player presses Go with a one-die path while a

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.187 (Dec 5, 2026)
+- Camp Train: the three dice rise as 3D cubes, spin together and knock into one, and the upgraded die pops out before settling into its tile.
+- Back Pocket save: the die that saves you rolls in across the room as a cube and lands on the face that saved you.
+- Loot tumble: the cubes no longer flash in the top-left corner before flying out, every side shows a real face, and the corners are solid black.
+
 ## 1.42.186 (Dec 5, 2026)
 - Codex: the 3D dice have thicker ink lines and paper grain with soft shading, to match the hand-drawn art beside them.
 

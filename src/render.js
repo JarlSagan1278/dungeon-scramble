@@ -2403,8 +2403,8 @@ function dieCubeHTML(faces, cat, size, cls){
   const core = Math.round(size*0.94), ch = core/2, off = (size-core)/2;
   return `<div class="tumble-cube ${cls||''}" style="width:${size}px;height:${size}px;perspective:${size*4}px;--cs:${size}px;"><div class="tc-spin" style="transform:translateZ(${-half}px)">${rot.map(t=>`<div class="tc-core" style="left:${off}px;top:${off}px;width:${core}px;height:${core}px;background:#0c0705;transform:${t} translateZ(${ch}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${cubeFaceHTML(faces[k] || {type:'blank'}, cat)}</div>`).join('')}</div></div>`;
 }
-function more3dOn(){ try{ return /[?&]dice3d=1/.test(location.search) || localStorage.getItem('dungeonScrambleDice3d')==='1'; }catch(e){ return false; } } // Dec 5 mockups: camp Train and the Pocket save as cubes
-// Camp Train as cubes (mockup): the three dice rise from their tiles as cubes, spin in toward the new die's tile and knock
+function more3dOn(){ try{ if(/[?&]dice3d=0/.test(location.search) || localStorage.getItem('dungeonScrambleDice3d')==='0') return false; if(typeof navigator!=='undefined' && navigator.webdriver) return /[?&]dice3d=1/.test(location.search) || localStorage.getItem('dungeonScrambleDice3d')==='1'; return true; }catch(e){ return true; } } // camp Train and the Pocket save as cubes: on for everyone since 1.42.187 (Jeremy, Dec 5); tests opt in
+// Camp Train as cubes (Dec 5, on since 1.42.187): the three dice rise from their tiles as cubes, spin in toward the new die's tile and knock
 // together, and the upgraded die pops out there as a new cube that turns to face you and settles into its tile.
 function trainCubes(cat, level, run){
   const name = basic(cat,level).name, newDie = basic(cat, level+1);
@@ -2445,7 +2445,7 @@ function trainCubes(cat, level, run){
   setTimeout(()=>{ if(target){ target.style.transition = 'opacity .16s'; target.style.opacity = '1'; } nc.animate([{opacity:1},{opacity:0}], {duration:160, fill:'forwards'}); }, 2600);
   setTimeout(()=>{ stage.remove(); if(target){ target.style.transition = ''; target.style.opacity = ''; } }, 2850);
 }
-// Pocket save as a cube (mockup): the saving die rolls in across the room floor as a cube, a quarter turn at a time,
+// Pocket save as a cube (Dec 5, on since 1.42.187): the saving die rolls in across the room floor as a cube, a quarter turn at a time,
 // lands on the face that saved you, and the Saved! card follows.
 function pocketSaveCube(saver, base, then){
   const all = [...BASIC_DICE, ...ALLOY, ...GILDED, ...MAGIC, ...ORIGINS.map(o=>({name:o.die, faces:o.faces, cat:'origin'}))];
