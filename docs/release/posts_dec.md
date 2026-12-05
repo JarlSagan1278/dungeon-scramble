@@ -132,6 +132,7 @@ One self-promo post per two weeks; AI use must be disclosed. Upload clip_turns.m
 > - **Loot tumbles out as cubes.** When the chest opens, each loot die flies out as a CSS 3D cube (six real faces), spins, lands on its headline face, holds a beat so you can read it, then rolls a quarter turn and the real card tile turns in as its next side. Early versions swapped in a copy of the tile at the end, and it never matched exactly (the picture seemed to resize), so the last frame is now the actual tile.
 > - **Tray dice show a sliver of their sides**, in a darker shade of their colour, so the 4x4 tray reads as blocks in a box. It tucks into the existing 3px gaps; widening them made the tray outgrow its chest frame.
 > - **The Codex shows each die as a cube you can drag**, with paper grain and an ink outline to match the hand-drawn art. It always settles back to a three-quarter view; free rotation produced flat "sticker" angles.
+> - **Camp Train and the Back Pocket save are cube moments too:** three dice knock together into the upgraded one, and the die that saves you at 0 health rolls in and lands on its saving face.
 >
 > Also: the game now scales to fit phones shorter than its 720 px layout (an iPhone SE in Safari had a row of dice below the screen), and the next-move rings measure the dice once per tray instead of twice per tap.
 
