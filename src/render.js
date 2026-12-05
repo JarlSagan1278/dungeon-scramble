@@ -2462,6 +2462,51 @@ function pocketSaveCube(saver, base, then){
   [0,1,2,3].forEach(k=> setTimeout(()=>{ if(typeof playTone==='function') playTone('pathTick', k+1); }, 150 + k*170));
   setTimeout(()=>{ then(); c.animate([{ transform:`translate(${x1}px,${y}px) scale(1)`, opacity:1 }, { transform:`translate(${x1}px,${y-30}px) scale(.7)`, opacity:0 }], { duration:220, delay:0, fill:'forwards' }).onfinish = ()=> stage.remove(); }, 1150); // a beat on the face, then it lifts away as the card arrives
 }
+// Title dice mockups (Dec 5, Jeremy: "let's see some dice on the title"; off unless ?titledice=a|b|c or localStorage
+// dungeonScrambleTitleDice). A: the two dice painted beside the logo become live cubes. B: three dice spill in and
+// land in front of the heroes. C: a small die on the New Run button. Every cube turns slowly; tap one to roll it.
+function titleDiceMode(){ try{ const m = (location.search.match(/[?&]titledice=([abc])/)||[])[1] || localStorage.getItem('dungeonScrambleTitleDice'); return /^[abc]$/.test(m||'') ? m : null; }catch(e){ return null; } }
+function spinCube(cubeEl, rest){ // idle turn + tap to roll (lands on a random side, at the rest tilt)
+  const spin = cubeEl.querySelector('.tc-spin'), half = parseFloat(cubeEl.style.width)/2;
+  let rx = rest[0], ry = rest[1], busy = false, alive = true;
+  const draw = ()=>{ spin.style.transform = `translateZ(${-half}px) rotateX(${rx}deg) rotateY(${ry}deg)`; };
+  draw();
+  const reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
+  const tick = ()=>{ if(!cubeEl.isConnected){ alive = false; return; } if(!busy && !reduced){ ry += 0.25; draw(); } requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  cubeEl.style.pointerEvents = 'auto'; cubeEl.style.cursor = 'pointer';
+  cubeEl.onclick = ev=>{ ev.stopPropagation(); if(busy) return; busy = true; if(typeof playDiceRollSound==='function') playDiceRollSound();
+    const fx = rx, fy = ry, tx = rest[0] + 360*(1+Math.floor(Math.random()*2)), ty = ry + 270 + 90*Math.floor(Math.random()*4), t0 = performance.now();
+    const step = t=>{ const k = Math.min(1, (t-t0)/650), e = 1 - Math.pow(1-k, 3); rx = fx + (tx-fx)*e; ry = fy + (ty-fy)*e; draw(); if(k<1) requestAnimationFrame(step); else { rx = rest[0]; busy = false; } };
+    requestAnimationFrame(step);
+    cubeEl.animate([{ translate:'0 0' }, { translate:'0 -14px' }, { translate:'0 0' }], { duration:650, easing:'cubic-bezier(.3,1.4,.5,1)' }); };
+}
+function mountTitleDice(){
+  const mode = titleDiceMode(); const wrap = document.querySelector('.title-art-wrap'), art = document.querySelector('.title-cover-art');
+  if(!mode || !wrap || !art || wrap.querySelector('.title-dice')) return;
+  const W = wrap.getBoundingClientRect(), A = art.getBoundingClientRect();
+  const layer = el('<div class="title-dice" aria-hidden="true"></div>'); wrap.appendChild(layer);
+  const put = (faces, cat, size, cx, cy, rest, extra)=>{ const c = el(dieCubeHTML(faces, cat, size, 'title-cube')); c.style.left = (cx - W.left - size/2)+'px'; c.style.top = (cy - W.top - size/2)+'px'; layer.appendChild(c); spinCube(c, rest); return c; };
+  const ax = f=> A.left + A.width*f, ay = f=> A.top + A.height*f;
+  if(mode==='a'){ // over the painted dice beside the logo (their spots in the cover art)
+    const sz = Math.round(A.width*0.118);
+    put(basic('attack',3).faces, 'attack', sz, ax(0.205), ay(0.272), [-22, 28]);
+    const o = ORIGINS.find(o=>o.id==='dwarf') || ORIGINS[0];
+    put(o.faces, 'origin', sz, ax(0.853), ay(0.282), [-22, -28]);
+  }
+  if(mode==='b'){ // a spill in front of the heroes
+    const sz = 58, y = ay(0.825), picks = [[basic('attack',3).faces,'attack'], [basic('maneuver',3).faces,'maneuver'], [(GILDED[0]||{}).faces||basic('attack',2).faces,'gilded']];
+    picks.forEach(([f,cat],k)=>{ const x = W.left + W.width*(0.3 + k*0.2); const c = put(f, cat, sz, x, y - (k===1?8:0), [-20, [-30,12,34][k]]);
+      c.animate([{ transform:`translateY(${-W.height*0.7}px) rotate(${(k-1)*40}deg)`, opacity:0 }, { transform:'translateY(0) rotate(0)', opacity:1, offset:.75 }, { transform:'translateY(-10px)', offset:.87 }, { transform:'translateY(0)' }], { duration:900, delay:200 + k*140, easing:'cubic-bezier(.4,0,.6,1)', fill:'both' }); });
+  }
+  if(mode==='c'){ // on the New Run button
+    const b = document.getElementById('title-newrun-btn'); if(!b) return;
+    const r = b.getBoundingClientRect(), sz = 40; b.style.position = 'relative';
+    const c = el(dieCubeHTML(basic('attack',3).faces, 'attack', sz, 'title-cube')); c.style.left = '18px'; c.style.top = ((r.height - sz)/2)+'px'; b.appendChild(c); spinCube(c, [-20, 25]);
+    c.onclick = null; b.addEventListener('pointerdown', ()=>{ c.querySelector('.tc-spin').animate([{ transform:`translateZ(-20px) rotateX(-20deg) rotateY(0deg)` }, { transform:`translateZ(-20px) rotateX(340deg) rotateY(450deg)` }], { duration:500, easing:'cubic-bezier(.2,.8,.3,1)' }); }, { once:false });
+  }
+}
+
 function codexCubeHTML(faces, cat, size){
   size = size || 96;
   return `<div class="cx-cube" aria-hidden="true">${dieCubeHTML(faces, cat, size)}</div>`;
