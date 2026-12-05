@@ -2465,7 +2465,7 @@ function pocketSaveCube(saver, base, then){
 // Title dice mockups (Dec 5, Jeremy: "let's see some dice on the title"; off unless ?titledice=a|b|c or localStorage
 // dungeonScrambleTitleDice). A: the two dice painted beside the logo become live cubes. B: three dice spill in and
 // land in front of the heroes. C: a small die on the New Run button. Every cube turns slowly; tap one to roll it.
-function titleDiceMode(){ try{ const m = (location.search.match(/[?&]titledice=([abc])/)||[])[1] || localStorage.getItem('dungeonScrambleTitleDice'); return /^[abc]$/.test(m||'') ? m : null; }catch(e){ return null; } }
+function titleDiceMode(){ try{ const m = (location.search.match(/[?&]titledice=([abcd])/)||[])[1] || localStorage.getItem('dungeonScrambleTitleDice'); return /^[abcd]$/.test(m||'') ? m : null; }catch(e){ return null; } }
 function spinCube(cubeEl, rest){ // idle turn + tap to roll (lands on a random side, at the rest tilt)
   const spin = cubeEl.querySelector('.tc-spin'), half = parseFloat(cubeEl.style.width)/2;
   let rx = rest[0], ry = rest[1], busy = false, alive = true;
@@ -2481,12 +2481,72 @@ function spinCube(cubeEl, rest){ // idle turn + tap to roll (lands on a random s
     requestAnimationFrame(step);
     cubeEl.animate([{ translate:'0 0' }, { translate:'0 -14px' }, { translate:'0 0' }], { duration:650, easing:'cubic-bezier(.3,1.4,.5,1)' }); };
 }
+// D (Dec 5, Jeremy: "a 3d die over the title dice like A, but more exactly overlaid. Then make them twitch slightly, and
+// then if clicked spill out like B"): plain pip dice in the painted dice's colors, face-on with the painted tilt, so at
+// rest they read as the painting; every few seconds one twitches; a tap knocks both out of their sockets and they tumble
+// down to land in front of the heroes (tap again to roll). The painted spot left behind shows as an empty socket.
+const PIP_SPOTS = { 1:[[50,50]], 2:[[27,27],[73,73]], 3:[[27,27],[50,50],[73,73]], 4:[[27,27],[73,27],[27,73],[73,73]], 5:[[27,27],[73,27],[50,50],[27,73],[73,73]], 6:[[27,24],[73,24],[27,50],[73,50],[27,76],[73,76]] };
+function pipCubeHTML(color, size, order){
+  const half = size/2, rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+  const core = Math.round(size*0.94), ch = core/2, off = (size-core)/2;
+  const face = n=> PIP_SPOTS[n].map(([x,y])=>`<i style="left:${x}%;top:${y}%"></i>`).join('');
+  return `<div class="tumble-cube title-cube pip-cube" style="width:${size}px;height:${size}px;perspective:${size*5}px;--cs:${size}px;--pip:${color};"><div class="tc-spin" style="transform:translateZ(${-half}px)">${rot.map(t=>`<div class="tc-core" style="left:${off}px;top:${off}px;width:${core}px;height:${core}px;background:#0c0705;transform:${t} translateZ(${ch}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face pip-face" style="transform:${t} translateZ(${half}px)">${face(order[k])}</div>`).join('')}</div></div>`;
+}
+function mountTitleDiceD(layer, W, A){
+  const ax = f=> A.left + A.width*f, ay = f=> A.top + A.height*f, k = A.width/860; // the art is 860 px wide
+  const sz = Math.round(61*k); // the painted die, outline included
+  const reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
+  const dice = [ { color:'#bf2219', cx:177, cy:278, tilt:-30, land:0.36 }, { color:'#1a960c', cx:736, cy:290, tilt:27, land:0.62 } ].map(d=>{
+    const x = ax(d.cx/860) - W.left, y = ay(d.cy/1021) - W.top;
+    const sock = el(`<div class="title-socket" style="left:${x - sz/2}px;top:${y - sz/2}px;width:${sz}px;height:${sz}px;transform:rotate(${d.tilt}deg)"></div>`);
+    const c = el(pipCubeHTML(d.color, sz, [5,3,2,4,1,6])); c.style.left = (x - sz/2)+'px'; c.style.top = (y - sz/2)+'px';
+    layer.appendChild(sock); layer.appendChild(c);
+    return Object.assign(d, { c, sock, x, y, spin:c.querySelector('.tc-spin'), rz:d.tilt, rx:0, ry:0, out:false, busy:false });
+  });
+  const half = sz/2;
+  const draw = d=>{ d.spin.style.transform = `translateZ(${-half}px) rotateZ(${d.rz}deg) rotateX(${d.rx}deg) rotateY(${d.ry}deg)`; };
+  dice.forEach(draw);
+  // the twitch: a quick little rattle in its socket, one die at a time, every 2-4 s
+  const twitch = ()=>{ if(!layer.isConnected) return; const d = dice[Math.floor(Math.random()*dice.length)];
+    if(!d.out && !d.busy && !reduced){ const t0 = performance.now(), ax2 = (Math.random()<.5?-1:1);
+      const step = t=>{ if(d.out) return; const u = Math.min(1,(t-t0)/420), w = Math.sin(u*Math.PI*3)*(1-u);
+        d.rz = d.tilt + 5*ax2*w; d.rx = 7*w; d.ry = -6*ax2*w; draw(d); d.c.style.translate = `0 ${-2*Math.abs(w)}px`; if(u<1) requestAnimationFrame(step); else d.c.style.translate = ''; };
+      requestAnimationFrame(step); if(typeof playSound==='function'){} }
+    setTimeout(twitch, 1800 + Math.random()*2200); };
+  setTimeout(twitch, 900);
+  // the spill: both pop out, arc down past the logo and bounce to a stop in front of the heroes, on a random face
+  const spill = ()=>{ if(dice.some(d=>d.out)) return; if(typeof playDiceRollSound==='function') playDiceRollSound();
+    dice.forEach((d,i)=>{ d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out'); d.sock.classList.add('open');
+      const big = 1.6, tx = W.width*d.land - d.x, ty = ay(0.83) - W.top - d.y, dur = 1150, t0 = performance.now() + i*90;
+      const fx = d.rx, fy = d.ry, fz = d.rz, ex = -22 + 360*(2+i), ey = (i?-1:1)*(30 + 90*Math.floor(Math.random()*4)) + 360*(i?-2:2), ez = 0;
+      // keyframes along x: steady; y: up a little, fall, two bounces
+      const yAt = u=> u<.62 ? (-0.18 + 1.18*Math.pow(u/.62, 2))*ty - Math.sin(Math.min(1,u/.25)*Math.PI/2)*0 : ty - Math.abs(Math.sin((u-.62)/.38*Math.PI*2))*(1-(u-.62)/.38)*ty*0.12;
+      const step = t=>{ const u = Math.max(0, Math.min(1, (t-t0)/dur)), e = 1 - Math.pow(1-Math.min(1,u/.62), 2);
+        d.rx = fx + (ex-fx)*Math.min(1, e*1.0 + (u>.62? 0:0)); d.ry = fy + (ey-fy)*e; d.rz = fz + (ez-fz)*e;
+        if(u>=.62){ d.rx = ex; d.ry = ey; d.rz = ez; }
+        const s = 1 + (big-1)*Math.min(1,u/.62);
+        d.c.style.transform = `translate(${tx*Math.min(1,u/.7)}px, ${yAt(u)}px) scale(${s})`; draw(d);
+        if(u<1) requestAnimationFrame(step); else { d.busy = false; d.rx = -22; d.ry = ey % 360; d.rz = 0; draw(d); lie(d); } };
+      requestAnimationFrame(step); });
+  };
+  const lie = d=>{ // landed: it now behaves like the other title cubes (tap to roll), at a three-quarter view
+    d.c.onclick = ev=>{ ev.stopPropagation(); if(d.busy) return; d.busy = true; if(typeof playDiceRollSound==='function') playDiceRollSound();
+      const fx = d.rx, fy = d.ry, tx2 = -22 + 360*(1+Math.floor(Math.random()*2)), ty2 = d.ry + 270 + 90*Math.floor(Math.random()*4), t0 = performance.now();
+      const base = d.c.style.transform;
+      const step = t=>{ const u = Math.min(1,(t-t0)/650), e = 1 - Math.pow(1-u,3); d.rx = fx + (tx2-fx)*e; d.ry = fy + (ty2-fy)*e; draw(d);
+        d.c.style.transform = base + ` translateY(${-16*Math.sin(u*Math.PI)}px)`; if(u<1) requestAnimationFrame(step); else { d.c.style.transform = base; d.rx = -22; d.busy = false; draw(d); } };
+      requestAnimationFrame(step); };
+  };
+  dice.forEach(d=>{ d.c.style.pointerEvents = 'auto'; d.c.style.cursor = 'pointer'; d.c.onclick = ev=>{ ev.stopPropagation(); spill(); }; });
+  window.__titleSpill = spill; // for the mockup's screenshots
+}
 function mountTitleDice(){
   const mode = titleDiceMode(); const wrap = document.querySelector('.title-art-wrap'), art = document.querySelector('.title-cover-art');
   if(!mode || !wrap || !art || wrap.querySelector('.title-dice')) return;
   const W = wrap.getBoundingClientRect(), A = art.getBoundingClientRect();
   const layer = el('<div class="title-dice" aria-hidden="true"></div>'); wrap.appendChild(layer);
   const put = (faces, cat, size, cx, cy, rest, extra)=>{ const c = el(dieCubeHTML(faces, cat, size, 'title-cube')); c.style.left = (cx - W.left - size/2)+'px'; c.style.top = (cy - W.top - size/2)+'px'; layer.appendChild(c); spinCube(c, rest); return c; };
+  if(mode==='d'){ mountTitleDiceD(layer, W, A); return; }
   const ax = f=> A.left + A.width*f, ay = f=> A.top + A.height*f;
   if(mode==='a'){ // over the painted dice beside the logo (their spots in the cover art)
     const sz = Math.round(A.width*0.118);
