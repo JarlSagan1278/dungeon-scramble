@@ -4379,7 +4379,10 @@ body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the ca
 /* ==== Tray bevel + Codex die cube (Dec 4; on since 1.42.185) */
 .cx-die-show{ display:flex; align-items:center; justify-content:center; gap:18px; margin:4px 0 6px; }
 .cx-die-show .cx-big{ margin:0; }
-.cx-cube{ touch-action:none; cursor:grab; padding:10px; filter:drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.cx-cube{ touch-action:none; cursor:grab; padding:10px;
+  /* Dec 5 (Jeremy: the cube looked thin beside the thick-lined art): a 2.5px ink outline around the whole silhouette, then the shadow */
+  filter:drop-shadow(2.5px 0 0 #0c0705) drop-shadow(-2.5px 0 0 #0c0705) drop-shadow(0 2.5px 0 #0c0705) drop-shadow(0 -2.5px 0 #0c0705) drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
+.cx-cube .tc-face{ border-width:5px; } /* heavier lines on the faces too, like the art's ink */
 .cx-cube .tumble-cube{ position:relative; }
 /* bevel: a sliver of the die's own side, as if the tray were seen a little from above and to the left */
 body.bevel3d #tray > .die{ --dside:#5a4a30; }
