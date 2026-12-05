@@ -2396,12 +2396,71 @@ function syncReachLayer(){
 function cubeFaceHTML(f, cat){ return f.type==='blank' ? `<div class="mini-face mf-${cat} mf-cube-blank"></div>` : // a blank side is the die's own colour, dulled (Dec 4)
  `<div class="mini-face mf-${cat}">${iconSpan(f.type, f.value)}<small>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</small></div>`; }
 const DIE_SIDE_COLOR = { attack:'#7d151b', maneuver:'#a88c45', origin:'#24482e', alloy:'#5b636a', gilded:'#8a6516', magic:'#563383' }; // a die's side in shade (bevel, cube cores)
+// One die as a CSS 3D cube: six faces (blanks dulled) around an outline-black core, so rounded corners never show
+// through. The Codex, camp Train and the Pocket save use it; the loot tumble builds its own (it has a picture side).
+function dieCubeHTML(faces, cat, size, cls){
+  const half = size/2, rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
+  const core = Math.round(size*0.94), ch = core/2, off = (size-core)/2;
+  return `<div class="tumble-cube ${cls||''}" style="width:${size}px;height:${size}px;perspective:${size*4}px;--cs:${size}px;"><div class="tc-spin" style="transform:translateZ(${-half}px)">${rot.map(t=>`<div class="tc-core" style="left:${off}px;top:${off}px;width:${core}px;height:${core}px;background:#0c0705;transform:${t} translateZ(${ch}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${cubeFaceHTML(faces[k] || {type:'blank'}, cat)}</div>`).join('')}</div></div>`;
+}
+function more3dOn(){ try{ return /[?&]dice3d=1/.test(location.search) || localStorage.getItem('dungeonScrambleDice3d')==='1'; }catch(e){ return false; } } // Dec 5 mockups: camp Train and the Pocket save as cubes
+// Camp Train as cubes (mockup): the three dice rise from their tiles as cubes, spin in toward the new die's tile and knock
+// together, and the upgraded die pops out there as a new cube that turns to face you and settles into its tile.
+function trainCubes(cat, level, run){
+  const name = basic(cat,level).name, newDie = basic(cat, level+1);
+  const tiles = [...document.querySelectorAll('.camp-die-tile')].filter(t=>(t.title||'').startsWith(name)).slice(0,3);
+  const from = tiles.map(t=> t.getBoundingClientRect());
+  run();
+  const target = document.querySelector('.camp-die-tile.fuse-flash');
+  const tr = target ? target.getBoundingClientRect() : { left:innerWidth/2-28, top:innerHeight/2-28, width:56, height:56 };
+  const size = Math.round(Math.max(60, tr.width*1.5)), half = size/2, tx = tr.left + tr.width/2 - half, ty = tr.top + tr.height/2 - half; // bigger than the small Organize tiles, so the moment reads
+  const stage = el('<div class="tumble-stage" aria-hidden="true"></div>'); document.body.appendChild(stage);
+  if(target) target.style.opacity = '0';
+  (from.length ? from : [tr,tr,tr]).forEach((r,k)=>{
+    const c = el(dieCubeHTML(basic(cat,level).faces, cat, size)); stage.appendChild(c);
+    const sp = c.querySelector('.tc-spin'), x0 = r.left + r.width/2 - half, y0 = r.top + r.height/2 - half - size*0.6, ang = (k-1)*0.55; // they rise from above their tiles
+    const near = [tx + Math.sin(ang)*size*0.55, ty - Math.cos(ang)*size*0.35];
+    c.animate([
+      { transform:`translate(${x0}px,${y0}px) scale(1)`, opacity:1 },
+      { transform:`translate(${x0}px,${y0-26}px) scale(1.12)`, opacity:1, offset:.28 },
+      { transform:`translate(${near[0]}px,${near[1]}px) scale(1)`, opacity:1, offset:.78 },
+      { transform:`translate(${tx}px,${ty}px) scale(.55)`, opacity:0 },
+    ], { duration:900, delay:k*60, easing:'cubic-bezier(.45,0,.3,1)', fill:'both' });
+    sp.animate([{ transform:`translateZ(${-half}px) rotateX(0deg) rotateY(0deg)` }, { transform:`translateZ(${-half}px) rotateX(${-200-k*40}deg) rotateY(${180+k*90}deg)` }], { duration:900, delay:k*60, easing:'cubic-bezier(.3,0,.4,1)', fill:'both' });
+  });
+  setTimeout(()=>{ if(typeof playTone==='function') playTone('equip'); }, 820);
+  const nc = el(dieCubeHTML(newDie.faces, cat, size)); stage.appendChild(nc);
+  const nsp = nc.querySelector('.tc-spin');
+  nc.animate([
+    { transform:`translate(${tx}px,${ty}px) scale(.3)`, opacity:0 },
+    { transform:`translate(${tx}px,${ty-30}px) scale(1.35)`, opacity:1, offset:.45 },
+    { transform:`translate(${tx}px,${ty}px) scale(1)`, opacity:1, offset:.85 },
+    { transform:`translate(${tx}px,${ty}px) scale(1)`, opacity:1 },
+  ], { duration:800, delay:860, easing:'cubic-bezier(.2,1.2,.4,1)', fill:'both' });
+  nsp.animate([{ transform:`translateZ(${-half}px) rotateX(-160deg) rotateY(-250deg)` }, { transform:`translateZ(${-half}px) rotateX(-12deg) rotateY(16deg)`, offset:.8 }, { transform:`translateZ(${-half}px) rotateX(0deg) rotateY(0deg)` }], { duration:800, delay:860, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both' });
+  setTimeout(()=>{ if(target){ target.style.transition = 'opacity .18s'; target.style.opacity = '1'; } nc.animate([{opacity:1},{opacity:0}], {duration:180, fill:'forwards'}); }, 1700);
+  setTimeout(()=>{ stage.remove(); if(target){ target.style.transition = ''; target.style.opacity = ''; } }, 2000);
+}
+// Pocket save as a cube (mockup): the saving die rolls in across the room floor as a cube, a quarter turn at a time,
+// lands on the face that saved you, and the Saved! card follows.
+function pocketSaveCube(saver, base, then){
+  const all = [...BASIC_DICE, ...ALLOY, ...GILDED, ...MAGIC, ...ORIGINS.map(o=>({name:o.die, faces:o.faces, cat:'origin'}))];
+  const d = saver && all.find(x=> x.name===saver.name);
+  if(!d || !saver.face){ then(); return; }
+  const cat = saver.cat || d.cat || 'attack', fi = Math.max(0, d.faces.findIndex(f=> f.type===saver.face.type && (f.value||0)===(saver.face.value||0)));
+  const faces = [d.faces[fi], ...d.faces.filter((f,k)=> k!==fi)];
+  const r = base.getBoundingClientRect(), size = 72, half = size/2;
+  const stage = el('<div class="tumble-stage" aria-hidden="true"></div>'); document.body.appendChild(stage);
+  const c = el(dieCubeHTML(faces, cat, size)); stage.appendChild(c);
+  const y = r.top + r.height*0.62 - half, x0 = r.left - size, x1 = r.left + r.width/2 - half;
+  c.animate([{ transform:`translate(${x0}px,${y}px)` }, { transform:`translate(${x1+12}px,${y}px)`, offset:.86 }, { transform:`translate(${x1}px,${y}px)` }], { duration:900, easing:'cubic-bezier(.3,.6,.3,1)', fill:'both' });
+  c.querySelector('.tc-spin').animate([{ transform:`translateZ(${-half}px) rotateX(-16deg) rotateY(-430deg)` }, { transform:`translateZ(${-half}px) rotateX(-16deg) rotateY(30deg)`, offset:.86 }, { transform:`translateZ(${-half}px) rotateX(-16deg) rotateY(20deg)` }], { duration:900, easing:'cubic-bezier(.3,.6,.3,1)', fill:'both' });
+  [0,1,2,3].forEach(k=> setTimeout(()=>{ if(typeof playTone==='function') playTone('pathTick', k+1); }, 150 + k*170));
+  setTimeout(()=>{ then(); c.animate([{ transform:`translate(${x1}px,${y}px) scale(1)`, opacity:1 }, { transform:`translate(${x1}px,${y-30}px) scale(.7)`, opacity:0 }], { duration:220, delay:0, fill:'forwards' }).onfinish = ()=> stage.remove(); }, 1150); // a beat on the face, then it lifts away as the card arrives
+}
 function codexCubeHTML(faces, cat, size){
-  size = size || 96; const half = size/2, rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
-  // a solid core cube a little smaller than the faces, in the outline colour, so the gaps the rounded corners leave read as
-  // part of the outline and never show through (Dec 4, Jeremy: "the corners should not appear see-through")
-  const core = Math.round(size*0.94), ch = core/2, off = (size-core)/2, coreCol = '#0c0705'; // outline black (Dec 4, Jeremy: the corners should be black like the outlines)
-  return `<div class="cx-cube" aria-hidden="true"><div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin" style="transform:translateZ(${-half}px) rotateX(-18deg) rotateY(28deg)">${rot.map(t=>`<div class="tc-core" style="left:${off}px;top:${off}px;width:${core}px;height:${core}px;background:${coreCol};transform:${t} translateZ(${ch}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face" style="transform:${t} translateZ(${half}px)">${cubeFaceHTML(faces[k] || {type:'blank'}, cat)}</div>`).join('')}</div></div></div>`;
+  size = size || 96;
+  return `<div class="cx-cube" aria-hidden="true">${dieCubeHTML(faces, cat, size)}</div>`;
 }
 function mountCodexCubes(root){
   if(!root) return;
@@ -2947,6 +3006,7 @@ function pocketSaveFx(saver, hp, spent){
     const old = document.getElementById('pocket-save'); if(old) old.remove();
     const r = base.getBoundingClientRect(), f = saver && saver.face;
     const face = f ? `<span class="ps-die dietype-${saver.cat||'attack'}">${iconSpan(f.type, f.value)}</span>` : '';
+    const showCard = ()=>{
     const card = el(`<div id="pocket-save" class="pocket-save${(typeof PREFS!=='undefined' && PREFS.reducedMotion)?' ps-still':''}" role="status">
         <div class="ps-title">Saved!</div>
         <div class="ps-row">${face}<span>Your Back Pocket's <b>${saver ? saver.name : 'die'}</b> rolled ${f ? `<b>${LABEL[f.type]||f.type}${f.value?' '+f.value:''}</b>` : 'true'}.</span></div>
@@ -2957,6 +3017,8 @@ function pocketSaveFx(saver, hp, spent){
     if(typeof playTone==='function'){ playTone('bell'); setTimeout(()=>playTone('equip'), 180); }
     if(typeof spawnParticleBurstAtEl==='function' && !(typeof PREFS!=='undefined' && PREFS.reducedMotion)) spawnParticleBurstAtEl('#pocket-save', ['#ffd76a','#fff5d6','#7fd1a0']);
     setTimeout(()=>{ card.classList.add('ps-out'); setTimeout(()=>card.remove(), 400); }, 2400);
+    };
+    if(more3dOn() && !(typeof PREFS!=='undefined' && PREFS.reducedMotion)) pocketSaveCube(saver, base, showCard); else showCard();
   }catch(e){}
 }
 function headlineStrip(text, kind){
@@ -3995,6 +4057,7 @@ function impactFrames(big){
 }
 // Camp upgrade: clones of the dice being combined fly into the new die's tile.
 function flyDiceToFuse(cat, level, run){
+  if(more3dOn() && !PREFS.reducedMotion){ try{ trainCubes(cat, level, run); return; }catch(e){} }
   let clones=[];
   try{
     if(!PREFS.reducedMotion){
