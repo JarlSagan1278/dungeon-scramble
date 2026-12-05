@@ -86,7 +86,7 @@ Questionnaire answers this build supports:
 - **Gambling:** none. Dice are game pieces; there is no betting, wagering, casino play or paid random rewards (answer "No" to simulated gambling).
 - **Language, sexual content, drugs, alcohol, tobacco:** none. Note for reviewers: some monster names are puns on real words (e.g. "Leper Colonizers", "Unauthorized Transfusion", "Ergot Eruption"); none depict drug use. [CHECK the full names sheet once before submitting.]
 - **User-generated content / chat / sharing:** none. A typed character name stays on the device.
-- **In-app purchases:** yes, one non-consumable unlock ("Full Dungeon", [PRICE, planned $5.99 on phones]).
+- **In-app purchases:** yes, one non-consumable unlock ("Full Dungeon", $4.99 on phones: Jeremy, Dec 5).
 - **Ads:** none.
 
 Expected results: Apple 9+ (infrequent/mild cartoon or fantasy violence); IARC (Google Play) likely PEGI 7 / ESRB Everyone 10+ or Everyone. [CONFIRM after completing the questionnaires.]
