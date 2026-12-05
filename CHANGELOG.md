@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.185 (Dec 5, 2026)
+- The dice in your tray show a sliver of their sides, so they read as real cubes sitting in the box (blank and unreachable dice keep theirs, darkened).
+- Codex: each die's page shows it as a 3D cube that turns slowly; drag it to see every face, top and bottom included.
+
 ## 1.42.184 (Dec 4, 2026)
 - Loot dice tumble out of the chest as real 3D cubes: each spins through the air showing its faces, lands on its headline face, then rolls over onto its picture. (Skipped with Reduce motion.)
 

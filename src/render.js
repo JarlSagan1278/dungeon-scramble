@@ -2426,7 +2426,7 @@ function mountCodexCubes(root){
     box.onpointerup = box.onpointercancel = ()=>{ if(!drag) return; drag = null; toRest(); };
   });
 }
-function bevelOn(){ try{ return /[?&]bevel=1/.test(location.search) || localStorage.getItem('dungeonScrambleBevel')==='1'; }catch(e){ return false; } }
+function bevelOn(){ try{ return !(/[?&]bevel=0/.test(location.search) || localStorage.getItem('dungeonScrambleBevel')==='0'); }catch(e){ return true; } } // Dec 5: on for everyone (Jeremy); ?bevel=0 turns it off
 try{ if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded', ()=>{ if(bevelOn()) document.body.classList.add('bevel3d'); }); }catch(e){}
 
 function bindTrayDice(){

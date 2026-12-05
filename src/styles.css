@@ -4376,7 +4376,7 @@ body.short-fit .wrap{ overflow:clip; } /* the chest art hangs ~25px under the ca
 .tc-face > .loot-preview-tile{ width:100% !important; height:100% !important; position:absolute; inset:0; box-sizing:border-box; } /* keeps the tile's own 3px border, so its art sits exactly as on the flat tile */
 .tc-face > .mini-face .icon-value-overlay{ font-size:calc(var(--cs, 72px) * .16); font-weight:900; } /* the number inside the icon grows with the cube too */
 
-/* ==== Tray bevel mockup + Codex die cube (Dec 4) */
+/* ==== Tray bevel + Codex die cube (Dec 4; on since 1.42.185) */
 .cx-die-show{ display:flex; align-items:center; justify-content:center; gap:18px; margin:4px 0 6px; }
 .cx-die-show .cx-big{ margin:0; }
 .cx-cube{ touch-action:none; cursor:grab; padding:10px; filter:drop-shadow(0 6px 6px rgba(0,0,0,.35)); }
