@@ -33,7 +33,7 @@ threads unless Play Console shows fewer than 12; keep testing back the apps of p
 | Wed Dec 2 | r/playmygame [Web] video post | clip_turns.mp4 |
 | Thu Dec 3 | Press: Alpha Beta Gamer + Indie Games Plus follow-up | clip_turns_small.gif, 1_path.png |
 | Fri Dec 4 | r/IndieGaming video post | clip_turns.mp4 |
-| Sat Dec 5 | r/RoguelikeDev Sharing Saturday + Bluesky #screenshotsaturday; Play `full_game` product | path_16x9.jpg, clip_turns.mp4 |
+| Sat Dec 5 | r/RoguelikeDev Sharing Saturday + Bluesky #screenshotsaturday; Play `full_game` product | tumble_16x9.jpg, clip_tumble.mp4 |
 | Sun Dec 6 | YouTube Shorts / TikTok; week 1 numbers | clip_turns.mp4 |
 | Mon Dec 7 | r/tabletopgamedesign design story (no link) | photos of the paper prototype (yours) |
 | Tue Dec 8 | Apply for Play production (14 days done) | none |
@@ -122,15 +122,21 @@ One self-promo post per two weeks; AI use must be disclosed. Upload clip_turns.m
 > Each die you step on hits, blocks or heals, in order, and the foe always shows its next move. Free demo in the browser (phone or PC): https://dungeonscramble.itch.io/dungeon-scramble. Most art is being hand-redrawn; a few placeholder pieces are AI-assisted.
 
 ## Sat Dec 5 · r/RoguelikeDev Sharing Saturday + Bluesky; Play product
-**Sharing Saturday** (comment in this week's thread; GIFs were rejected in October, so the still):
+(Rewritten Dec 5 around this week's 3D dice.)
+
+**Sharing Saturday** (comment in this week's thread; attach `tumble_16x9.jpg`, a still, since GIFs were rejected in October):
 > **Dungeon Scramble** (dice-path roguelike, browser/Android) · https://dungeonscramble.itch.io/dungeon-scramble
 >
-> This week: making new players' first fights readable. Once a path starts, every die it can step to next gets a gold ring; on iPhone Safari those rings wouldn't repaint (a die whose only change is its class sometimes isn't redrawn), so the rings and the dimming are now their own overlay layer drawn over the tray. Also: an interaction fuzzer that taps randomly through fights and menus and checks invariants after each tap; it found loot and shrine pop-ups opening behind menus. Screenshot: a 22-damage path on Floor 2.
+> This week was about making the dice feel like real dice. Every die is a six-sided cube in the rules, but on screen they were flat tiles, and a playtester never quite made the connection. So:
+>
+> - **Loot tumbles out as cubes.** When the chest opens, each loot die flies out as a CSS 3D cube (six real faces), spins, lands on its headline face, holds a beat so you can read it, then rolls a quarter turn and the real card tile turns in as its next side. Early versions swapped in a copy of the tile at the end, and it never matched exactly (the picture seemed to resize), so the last frame is now the actual tile.
+> - **Tray dice show a sliver of their sides**, in a darker shade of their colour, so the 4x4 tray reads as blocks in a box. It tucks into the existing 3px gaps; widening them made the tray outgrow its chest frame.
+> - **The Codex shows each die as a cube you can drag**, with paper grain and an ink outline to match the hand-drawn art. It always settles back to a three-quarter view; free rotation produced flat "sticker" angles.
+>
+> Also: the game now scales to fit phones shorter than its 720 px layout (an iPhone SE in Safari had a row of dice below the screen), and the next-move rings measure the dice once per tray instead of twice per tap.
 
-Attach path_16x9.jpg.
-
-**Bluesky:** attach clip_turns.mp4.
-> Draw one path. Every step counts. Each die you step on hits, blocks or heals, in order. Free demo, phone or PC: https://dungeonscramble.itch.io/dungeon-scramble #screenshotsaturday #indiedev #roguelike
+**Bluesky:** attach `clip_tumble.mp4`.
+> The loot in Dungeon Scramble now tumbles out of the chest as real 3D dice: spin, land, read the face, roll onto your pick. Free demo, phone or PC: https://dungeonscramble.itch.io/dungeon-scramble #screenshotsaturday #indiedev #roguelike
 
 **Play Console:** Monetize > Products > In-app products > Create `full_game` (one-time, unlocks the full game). Then Settings > License testing > add your Google account, and do a test purchase on your phone. Tell Claude when it exists and the app build checks it.
 

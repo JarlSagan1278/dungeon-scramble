@@ -4807,12 +4807,12 @@ function lootTumble(container, options){
     const r = rects[i], size = Math.round(Math.min(r.width, r.height)), half = size/2;
     tile.style.opacity = '0';
     const top = pickPreviewFace(opt.faces); // the face it lands on: the die's headline face
-    const rest = opt.faces.filter(f=>f.type!=='blank' && f!==top); while(rest.length < 4) rest.push({type:'blank'});
-    const side = f=> f.type==='blank' ? `<div class="mini-face mf-blank"></div>` : `<div class="mini-face mf-${opt.cat}">${iconSpan(f.type, f.value)}<small>${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?' '+f.value:''}</small></div>`;
-    // sides: 0 front = the landing face, 1 right = the die's picture (it tips onto it at the end), 2-5 its other faces
+    const ti = opt.faces.indexOf(top), rest = opt.faces.filter((f,k)=> k!==ti); // the other five faces, blanks included (dulled)
+    const side = f=> cubeFaceHTML(f, opt.cat);
+    // sides: 0 front = the landing face, 1 right = the side it rolls onto as the tile turns in, 2-5 the others
     const rot = ['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(-90deg)','rotateX(90deg)','rotateX(-90deg)'];
-    const html = [side(top), '', side(rest[0]), side(rest[1]), side(rest[2]), side(rest[3])];
-    const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin">${rot.map((t,k)=>`<div class="tc-face${k===1?' tc-art':''}" style="transform:${t} translateZ(${half}px)">${html[k]}</div>`).join('')}</div></div>`);
+    const html = [side(top), side(rest[0]||{type:'blank'}), side(rest[1]||{type:'blank'}), side(rest[2]||{type:'blank'}), side(rest[3]||{type:'blank'}), side(rest[4]||{type:'blank'})];
+    const cube = el(`<div class="tumble-cube" style="width:${size}px;height:${size}px;perspective:${size*6}px;--cs:${size}px;"><div class="tc-spin">${rot.map(t=>`<div class="tc-core" style="left:${Math.round(size*0.03)}px;top:${Math.round(size*0.03)}px;width:${Math.round(size*0.94)}px;height:${Math.round(size*0.94)}px;background:#0c0705;transform:${t} translateZ(${Math.round(size*0.94)/2}px)"></div>`).join('')}${rot.map((t,k)=>`<div class="tc-face${k===1?' tc-art':''}" style="transform:${t} translateZ(${half}px)">${html[k]}</div>`).join('')}</div></div>`);
     stage.appendChild(cube);
     const ex = r.left + r.width/2 - half, ey = r.top + r.height/2 - half, x0 = sx - half, y0 = sy - half;
     const peak = Math.min(ey, y0) - 110 - i*16, delay = 120 + i*STEP;
@@ -4823,13 +4823,13 @@ function lootTumble(container, options){
       { transform:`translate(${ex}px,${ey}px) scale(1)`, offset:.82 },
       { transform:`translate(${ex}px,${ey-8}px) scale(1.04)`, offset:.91 },
       { transform:`translate(${ex}px,${ey}px) scale(1)` },
-    ], { duration:FLY, delay, easing:'cubic-bezier(.3,.7,.3,1)', fill:'forwards' });
+    ], { duration:FLY, delay, easing:'cubic-bezier(.3,.7,.3,1)', fill:'both' }); // 'both': hidden while it waits its turn (Dec 5: it sat visible in the top-left corner)
     const spin = cube.querySelector('.tc-spin'); const Z = `translateZ(${-half}px) `; // the cube's centre sits half a side back, so the front face is exactly tile-sized and in place
     spin.animate([
       { transform:Z+`rotateX(${spinX}deg) rotateY(${spinY}deg) rotateZ(25deg)` },
       { transform:Z+'rotateX(-14deg) rotateY(18deg) rotateZ(0deg)', offset:.82 },
       { transform:Z+'rotateX(0deg) rotateY(0deg) rotateZ(0deg)' },
-    ], { duration:FLY, delay, easing:'cubic-bezier(.2,.8,.3,1)', fill:'forwards' });
+    ], { duration:FLY, delay, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both' });
     setTimeout(()=>{ if(typeof playTone==='function') playTone('pathTick', i+2); }, delay + FLY*0.8);
     // a beat to read the face, then the cube rolls a quarter turn and the real flat tile turns in from its side, as the
     // cube's next face (Dec 4, Jeremy: a copy of the tile on the cube never matched the real one exactly, so the picture
