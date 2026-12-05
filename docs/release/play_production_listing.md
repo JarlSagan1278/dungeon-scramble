@@ -52,6 +52,6 @@ Made by Jeremy and Katlynn Friedman, from the board game we designed together.
 
 ## Settings to check
 - Category: Role Playing (or Strategy); tags: Roguelike, Dungeon crawler, Turn-based, Fantasy, Offline, Single player.
-- In-app product `full_game` (create ~Dec 5), price as planned ($5.99), non-consumable.
+- In-app product `full_game` ("Full Dungeon"), $4.99 (Jeremy, Dec 5), one-time. Payments profile verification was pending on Dec 5.
 - Contains ads: No. Data safety and content rating: as answered in store_listing.md.
 - Release notes for the production release: app/play-whatsnew/whatsnew-en-US (rewrite for launch day).
