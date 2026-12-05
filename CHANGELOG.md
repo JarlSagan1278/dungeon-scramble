@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.186 (Dec 5, 2026)
+- Codex: the 3D dice have thicker ink lines and paper grain with soft shading, to match the hand-drawn art beside them.
+
 ## 1.42.185 (Dec 5, 2026)
 - The dice in your tray show a sliver of their sides, so they read as real cubes sitting in the box (blank and unreachable dice keep theirs, darkened).
 - Codex: each die's page shows it as a 3D cube that turns slowly; drag it to see every face, top and bottom included.
