@@ -4397,3 +4397,9 @@ body.bevel3d #tray > .die.used:not(.dim-l){ filter:drop-shadow(2px 4px 0 var(--d
 body.bevel3d .reach-dim{ box-shadow:2px 4px 0 rgba(12,7,5,.6); }
 .tc-core{ position:absolute; backface-visibility:visible; }
 .tc-face > .mini-face.mf-cube-blank{ filter:brightness(.55) saturate(.6); opacity:1; border:0; box-shadow:none; }
+/* Codex cube paper (Dec 5, Jeremy: "a little paper shading"): the game's paper grain over each face (as on the chest and the
+   art) and a soft darkening toward the face's edges, like printed card wrapped round a block */
+.cx-cube .tc-face::after{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:radial-gradient(ellipse at 50% 45%, rgba(255,250,235,.0) 55%, rgba(40,24,10,.28) 100%), var(--paper-tile) repeat;
+  background-size:auto, 110px 110px; mix-blend-mode:multiply; opacity:.55; }
+.cx-cube .tc-face{ isolation:isolate; }
