@@ -2413,33 +2413,37 @@ function trainCubes(cat, level, run){
   run();
   const target = document.querySelector('.camp-die-tile.fuse-flash');
   const tr = target ? target.getBoundingClientRect() : { left:innerWidth/2-28, top:innerHeight/2-28, width:56, height:56 };
-  const size = Math.round(Math.max(60, tr.width*1.5)), half = size/2, tx = tr.left + tr.width/2 - half, ty = tr.top + tr.height/2 - half; // bigger than the small Organize tiles, so the moment reads
+  // Dec 5 (Jeremy: too small): big cubes (the Codex cube's size) that meet above the camp; only the finished die shrinks
+  // down into its small tile at the end
+  const size = 96, half = size/2, mx = innerWidth/2 - half, my = Math.max(80, Math.min(innerHeight*0.42, tr.top - size - 30)) - half + 40;
+  const tile = Math.max(30, tr.width), endX = tr.left + tr.width/2 - half, endY = tr.top + tr.height/2 - half, endS = tile/size;
   const stage = el('<div class="tumble-stage" aria-hidden="true"></div>'); document.body.appendChild(stage);
   if(target) target.style.opacity = '0';
   (from.length ? from : [tr,tr,tr]).forEach((r,k)=>{
     const c = el(dieCubeHTML(basic(cat,level).faces, cat, size)); stage.appendChild(c);
-    const sp = c.querySelector('.tc-spin'), x0 = r.left + r.width/2 - half, y0 = r.top + r.height/2 - half - size*0.6, ang = (k-1)*0.55; // they rise from above their tiles
-    const near = [tx + Math.sin(ang)*size*0.55, ty - Math.cos(ang)*size*0.35];
+    const sp = c.querySelector('.tc-spin'), x0 = r.left + r.width/2 - half, y0 = r.top + r.height/2 - half, s0 = Math.max(30, r.width)/size;
+    const ang = (k-1) * 2.1, ox = Math.sin(ang)*size*0.95, oy = -Math.cos(ang)*size*0.55; // three spots in a ring around the meeting point
     c.animate([
-      { transform:`translate(${x0}px,${y0}px) scale(1)`, opacity:1 },
-      { transform:`translate(${x0}px,${y0-26}px) scale(1.12)`, opacity:1, offset:.28 },
-      { transform:`translate(${near[0]}px,${near[1]}px) scale(1)`, opacity:1, offset:.78 },
-      { transform:`translate(${tx}px,${ty}px) scale(.55)`, opacity:0 },
-    ], { duration:900, delay:k*60, easing:'cubic-bezier(.45,0,.3,1)', fill:'both' });
-    sp.animate([{ transform:`translateZ(${-half}px) rotateX(0deg) rotateY(0deg)` }, { transform:`translateZ(${-half}px) rotateX(${-200-k*40}deg) rotateY(${180+k*90}deg)` }], { duration:900, delay:k*60, easing:'cubic-bezier(.3,0,.4,1)', fill:'both' });
+      { transform:`translate(${x0}px,${y0}px) scale(${s0})`, opacity:1 },
+      { transform:`translate(${mx+ox}px,${my+oy}px) scale(1)`, opacity:1, offset:.55 },
+      { transform:`translate(${mx+ox*0.35}px,${my+oy*0.35}px) scale(1)`, opacity:1, offset:.85 },
+      { transform:`translate(${mx}px,${my}px) scale(.7)`, opacity:0 },
+    ], { duration:1100, delay:k*80, easing:'cubic-bezier(.45,0,.3,1)', fill:'both' });
+    sp.animate([{ transform:`translateZ(${-half}px) rotateX(-10deg) rotateY(10deg)` }, { transform:`translateZ(${-half}px) rotateX(${-220-k*40}deg) rotateY(${200+k*90}deg)` }], { duration:1100, delay:k*80, easing:'cubic-bezier(.3,0,.4,1)', fill:'both' });
   });
-  setTimeout(()=>{ if(typeof playTone==='function') playTone('equip'); }, 820);
+  setTimeout(()=>{ if(typeof playTone==='function') playTone('equip'); }, 1080);
   const nc = el(dieCubeHTML(newDie.faces, cat, size)); stage.appendChild(nc);
   const nsp = nc.querySelector('.tc-spin');
   nc.animate([
-    { transform:`translate(${tx}px,${ty}px) scale(.3)`, opacity:0 },
-    { transform:`translate(${tx}px,${ty-30}px) scale(1.35)`, opacity:1, offset:.45 },
-    { transform:`translate(${tx}px,${ty}px) scale(1)`, opacity:1, offset:.85 },
-    { transform:`translate(${tx}px,${ty}px) scale(1)`, opacity:1 },
-  ], { duration:800, delay:860, easing:'cubic-bezier(.2,1.2,.4,1)', fill:'both' });
-  nsp.animate([{ transform:`translateZ(${-half}px) rotateX(-160deg) rotateY(-250deg)` }, { transform:`translateZ(${-half}px) rotateX(-12deg) rotateY(16deg)`, offset:.8 }, { transform:`translateZ(${-half}px) rotateX(0deg) rotateY(0deg)` }], { duration:800, delay:860, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both' });
-  setTimeout(()=>{ if(target){ target.style.transition = 'opacity .18s'; target.style.opacity = '1'; } nc.animate([{opacity:1},{opacity:0}], {duration:180, fill:'forwards'}); }, 1700);
-  setTimeout(()=>{ stage.remove(); if(target){ target.style.transition = ''; target.style.opacity = ''; } }, 2000);
+    { transform:`translate(${mx}px,${my}px) scale(.3)`, opacity:0 },
+    { transform:`translate(${mx}px,${my-24}px) scale(1.25)`, opacity:1, offset:.22 },
+    { transform:`translate(${mx}px,${my}px) scale(1)`, opacity:1, offset:.4 },
+    { transform:`translate(${mx}px,${my}px) scale(1)`, opacity:1, offset:.62 },
+    { transform:`translate(${endX}px,${endY}px) scale(${endS})`, opacity:1 },
+  ], { duration:1500, delay:1100, easing:'cubic-bezier(.3,.8,.3,1)', fill:'both' });
+  nsp.animate([{ transform:`translateZ(${-half}px) rotateX(-160deg) rotateY(-250deg)` }, { transform:`translateZ(${-half}px) rotateX(-16deg) rotateY(24deg)`, offset:.4 }, { transform:`translateZ(${-half}px) rotateX(-16deg) rotateY(24deg)`, offset:.62 }, { transform:`translateZ(${-half}px) rotateX(0deg) rotateY(0deg)` }], { duration:1500, delay:1100, easing:'cubic-bezier(.2,.8,.3,1)', fill:'both' });
+  setTimeout(()=>{ if(target){ target.style.transition = 'opacity .16s'; target.style.opacity = '1'; } nc.animate([{opacity:1},{opacity:0}], {duration:160, fill:'forwards'}); }, 2600);
+  setTimeout(()=>{ stage.remove(); if(target){ target.style.transition = ''; target.style.opacity = ''; } }, 2850);
 }
 // Pocket save as a cube (mockup): the saving die rolls in across the room floor as a cube, a quarter turn at a time,
 // lands on the face that saved you, and the Saved! card follows.
