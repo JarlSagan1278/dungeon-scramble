@@ -33,7 +33,7 @@ threads unless Play Console shows fewer than 12; keep testing back the apps of p
 | Wed Dec 2 | r/playmygame [Web] video post | clip_turns.mp4 |
 | Thu Dec 3 | Press: Alpha Beta Gamer + Indie Games Plus follow-up | clip_turns_small.gif, 1_path.png |
 | Fri Dec 4 | r/IndieGaming video post | clip_turns.mp4 |
-| Sat Dec 5 | r/RoguelikeDev Sharing Saturday + Bluesky #screenshotsaturday; Play `full_game` product | tumble_16x9.jpg, clip_tumble.mp4 |
+| Sat Dec 5 | r/RoguelikeDev Sharing Saturday; Play `full_game` product (no Bluesky: Jeremy has none) | tumble_16x9.jpg, clip_tumble.mp4 |
 | Sun Dec 6 | YouTube Shorts / TikTok; week 1 numbers | clip_turns.mp4 |
 | Mon Dec 7 | r/tabletopgamedesign design story (no link) | photos of the paper prototype (yours) |
 | Tue Dec 8 | Apply for Play production (14 days done) | none |
@@ -136,7 +136,7 @@ One self-promo post per two weeks; AI use must be disclosed. Upload clip_turns.m
 >
 > Also: the game now scales to fit phones shorter than its 720 px layout (an iPhone SE in Safari had a row of dice below the screen), and the next-move rings measure the dice once per tray instead of twice per tap.
 
-**Bluesky:** attach `clip_tumble.mp4`.
+**Bluesky:** skipped (Jeremy has no Bluesky or Twitter, Dec 5). The clip can go in an itch devlog instead.
 > The loot in Dungeon Scramble now tumbles out of the chest as real 3D dice: spin, land, read the face, roll onto your pick. Free demo, phone or PC: https://dungeonscramble.itch.io/dungeon-scramble #screenshotsaturday #indiedev #roguelike
 
 **Play Console:** Monetize > Products > In-app products > Create `full_game` (one-time, unlocks the full game). Then Settings > License testing > add your Google account, and do a test purchase on your phone. Tell Claude when it exists and the app build checks it.
