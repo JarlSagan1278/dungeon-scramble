@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.190 (Dec 6, 2026)
+- Character creation: the portrait arrows have a bigger tap area, so they are easier to hit on a phone.
+
 ## 1.42.189 (Dec 6, 2026)
 - Hall of Heroes replaces Records: every win keeps its victory picture (portrait, class, gear, trophies, relics) in a gallery; Rank, Run History and Achievements stay as tabs. The title button reads Heroes.
 - Victory: the art of every loot die you own rains down with the confetti.
