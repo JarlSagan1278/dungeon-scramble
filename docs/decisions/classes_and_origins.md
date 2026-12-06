@@ -31,3 +31,11 @@ Class zones, Skills and passives; origin balance and origin dice. Jeremy's decis
 - **Dec 6, 2026 (Jeremy):** Fetch! never ends on a Boost: Pointer takes a Boost only as its first step, and only when a real action (not blank, not another Boost) sits beside it for the second step.
 
 - **Dec 6, 2026 (Jeremy, option A):** Fetch! now starts from Pointer, not from the end of the path: after your path, Pointer adds the die it sits on, then steps to a neighbour toward the end of your path (its best other neighbour if none lies that way; two steps if its own die is unusable). Up to 2 dice, still never ending on a Boost. Why: the old Fetch ran 2 steps from the path's end, which the player could almost always have pathed themselves, and it had no tie to where Pointer sat. On 3000 rolled boards (random 3-die paths) it fetches 1.66 dice / 2.22 value per use vs 1.40 / 1.67 before, and comes up empty 8% of the time vs 20%.
+
+- **Dec 6, 2026 (Jeremy): next origin pack = Goblins and Ents.** Goblins are plant-based and "expendable", with a Mad Max look (a tester's Goblin + Monk DLC idea); Ents are large and slow-moving. Not started.
+
+- **Dec 6, 2026 (Jeremy): a Monk class is worth exploring** (tester idea: a class that wants plain Attack/Maneuver dice). What it would need is listed in the Dec 6 reply; not started.
+
+- **Dec 6, 2026 (Jeremy): Fetch! shows itself.** At Go, Pointer runs from its die to each die it brings (dashed trail, "Fetch!" tag, a bark); with nothing to bring, a "Nothing to fetch" tag and a head shake.
+
+- **Dec 6, 2026 (Jeremy; tester idea): pet Pointer at the campfire.** The Ranger's dog sits right of the fire, tail wagging; a tap pets him (wiggle, hearts, bark), and quick repeat pets wag the tail faster.

@@ -169,6 +169,10 @@ async function runOne(browser, originId, classId, label) {
       break;
     }
     notes[tick.note] = (notes[tick.note] || 0) + 1;
+    // Dec 6: a template slot written inside quotes ('${X}') reaches the screen as text (the Ranger's tray showed
+    // "${PET_TOKEN_SVG}" for two releases); any leaked "${" on the page fails the run.
+    const leak = await page.evaluate(() => { const h = [...document.body.children].filter(n => !/^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(n.tagName)).map(n => n.outerHTML).join(''), i = h.indexOf('${'); return i < 0 ? '' : h.slice(Math.max(0, i - 40), i + 40); });
+    if (leak) { pageErrors.push('template text leaked onto the page: ...' + leak + '...'); result = 'ERROR'; break; }
     if (tick.done) { result = tick.result; break; }
   }
   await page.close();

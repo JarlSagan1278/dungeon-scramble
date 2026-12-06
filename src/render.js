@@ -1815,7 +1815,7 @@ function renderDie(cell, idx){
   const foeNull = !!(foeSt && foeSt.rule==='null' && !cell.minion && (f.type===foeSt.nullType || (foeSt.nullType==='dot' && f.type==='leech')));
   return `<div class="die ${dieTypeCls} ${(typeof petNear==='function' && petNear(idx))?'pet-aura':''} ${cell.forcedFace && cell.forcedFace.printed ? 'printed' : ''} ${foeNull?'foe-nulled':''} ${isBlank?'blank':''} ${inPath?'in-path':''} ${isLastMove?'undoable':''} ${clickable?'selectable':'used'} ${(!ta && selectable && !inPath && S.path.length && !cell.minion) ? 'reach' : ''} ${(!ta && !clickable && !inPath && S.path.length && !S.transitioning && !isBlank && !cell.minion) ? 'dim-l' : ''} ${zoneCls} ${shakeCls} ${strongGlint?'glint-strong':''} ${rippleCls} ${convertCls} ${forcedCls} ${boostTargetCls} ${boostReachCls} ${resolveCls} ${minionClearCls} ${comboActiveCls} ${trayActCls}"
             data-idx="${idx}" title="${isLastMove?'Click to undo this move':(cell.minion?'Minion die':(taReady?`Tap to ${LABEL[trayActFaceAt(idx)]}`:cell.die.name))}" ${shakeDelay}>
-            ${num?`<div class="pathnum">${num}</div>`:''}${S.klass && S.klass.pet && S.petIdx===idx ? '${PET_TOKEN_SVG}' : ''}
+            ${num?`<div class="pathnum">${num}</div>`:''}${S.klass && S.klass.pet && S.petIdx===idx ? PET_TOKEN_SVG : ''}
             ${boostReachCls==='boost-yes'?`<span class="boost-reach-chip" aria-hidden="true">${iconSpan('boost')}</span>`:''}
             ${cell.minion?`<div class="minion-eyes" aria-hidden="true" style="${minionEyeStyle(idx)}"><i class="minion-eye"></i><i class="minion-eye"></i></div>`:''}
             ${(cell.forcedFace || boostTargetCls) ? `<div class="corner-badges">
@@ -2959,6 +2959,34 @@ function pokeAnim(el, kind){
 // screen says): only decoration reacts -- torches, the vines, the class objects, Pointer, the campfire, achievement coins.
 // Short (under ~0.7 s), a few small particles and a quiet sound; nothing during turn playback or under a pop-up; Reduced
 // motion keeps only the sound. Never on dice, buttons or anything that changes the game.
+// Visible Fetch (Dec 6, Jeremy): at Go, Pointer runs from its die to each die it brings, leaving a dashed trail, under a
+// "Fetch!" tag; with nothing to bring, a "Nothing to fetch" tag and a head shake. Drawn on <body> in screen px, never takes taps.
+function fetchShow(steps){
+  try{
+    const tray = document.getElementById('tray'); if(!tray || !S || S.petIdx==null) return;
+    const home = tray.querySelector(`.die[data-idx="${S.petIdx}"]`); if(!home) return;
+    const tok = home.querySelector('.pet-token'), r0 = (tok||home).getBoundingClientRect();
+    const tag = document.createElement('div'); tag.className = 'fetch-tag' + (steps.length ? '' : ' fetch-none');
+    tag.textContent = steps.length ? 'Fetch!' : 'Nothing to fetch';
+    tag.style.left = (r0.left + r0.width/2) + 'px'; tag.style.top = (r0.top - 4) + 'px';
+    document.body.appendChild(tag); setTimeout(()=> tag.remove(), 1500);
+    if(typeof playTone==='function') playTone('bark');
+    if(!steps.length){ if(tok && !PREFS.reducedMotion) try{ tok.animate([{transform:'rotate(0)'},{transform:'rotate(-16deg)'},{transform:'rotate(14deg)'},{transform:'rotate(-10deg)'},{transform:'rotate(0)'}], {duration:520, easing:'ease-in-out'}); }catch(e){} return; }
+    const pts = [[r0.left + r0.width/2, r0.top + r0.height/2]];
+    steps.forEach(i=>{ const d = tray.querySelector(`.die[data-idx="${i}"]`); if(!d) return; const r = d.getBoundingClientRect(); pts.push([r.left + r.width/2, r.top + r.height/2]); });
+    if(pts.length < 2 || PREFS.reducedMotion) return;
+    let len = 0; for(let k=1;k<pts.length;k++) len += Math.hypot(pts[k][0]-pts[k-1][0], pts[k][1]-pts[k-1][1]);
+    const dur = Math.min(900, 260 + len*1.6), P = pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+    // a dashed trail, drawn on behind the running dog: the dashes sit under a mask whose solid line grows along the run
+    const svg = el(`<svg class="fetch-trail" width="${innerWidth}" height="${innerHeight}" aria-hidden="true"><defs><mask id="fetch-mask" maskUnits="userSpaceOnUse"><polyline points="${P}" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${len.toFixed(1)}"/></mask></defs><polyline class="ft-line" points="${P}" mask="url(#fetch-mask)"/></svg>`);
+    document.body.appendChild(svg);
+    try{ svg.querySelector('mask polyline').animate([{strokeDashoffset: len}, {strokeDashoffset: 0}], {duration: dur, easing:'ease-in-out', fill:'forwards'}); }catch(e){}
+    const dog = document.createElement('div'); dog.className = 'fetch-dog'; dog.innerHTML = PET_TOKEN_SVG; document.body.appendChild(dog);
+    let acc = 0; const frames = pts.map((p,k)=>{ if(k) acc += Math.hypot(p[0]-pts[k-1][0], p[1]-pts[k-1][1]); return { transform:`translate(${p[0]}px, ${p[1]}px) translate(-50%,-50%) rotate(${k%2? -8 : 8}deg)`, offset: len ? acc/len : k/(pts.length-1) }; });
+    try{ dog.animate(frames, {duration: dur, easing:'ease-in-out', fill:'forwards'}).onfinish = ()=>{ touchSprinkle(pts[pts.length-1][0], pts[pts.length-1][1]-10, ['#ff7a8a','#ffb3bd'], 3, 26, 'heart'); dog.animate([{opacity:1},{opacity:0}], {duration:260, fill:'forwards'}).onfinish = ()=> dog.remove(); }; }catch(e){ dog.remove(); }
+    setTimeout(()=>{ try{ svg.animate([{opacity:1},{opacity:0}], {duration:400, fill:'forwards'}).onfinish = ()=> svg.remove(); }catch(e){ svg.remove(); } }, dur + 500);
+  }catch(e){}
+}
 function touchSprinkle(x, y, palette, n, spread, shape){
   if(PREFS.reducedMotion) return;
   for(let i=0;i<(n||5);i++){
@@ -2992,6 +3020,7 @@ function touchReward(ev){
     else if(id==='medic'){ touchWiggle(cp, [{translate:'0 0'},{translate:'0 -7px'},{translate:'0 0'},{translate:'0 -2px'},{translate:'0 0'}], 460); touchSprinkle(x, y-10, ['#d0565a','#f3a3a0'], 3, 28, 'heart'); snd('woodKnock'); }
     else if(id==='trickster'){ touchWiggle(cp, [{rotate:'0deg'},{rotate:'-10deg'},{rotate:'8deg'},{rotate:'0deg'}], 480); touchSprinkle(x, y-8, ['#f2c14e','#3d7fd0'], 4, 26); snd('glass'); }
     return true; }
+  const dog = t.closest('.camp-dog'); if(dog){ _touchAt = now; petCampDog(dog, x, y); return true; }
   // the campfire at camp: a burst of sparks
   const fire = t.closest('.camp-fire-wrap');
   if(fire){ _touchAt = now; const g = fire.querySelector('.campfire-glow'); touchWiggle(g || fire, [{scale:'1'},{scale:'1.18'},{scale:'1'}], 600); touchSprinkle(x, y-6, ['#ffb347','#ffd76a','#ff7a3a'], 7, 44); touchCrackle(); return true; }
@@ -3808,6 +3837,18 @@ function sfxInKey(freq, step){
   for(let k=0;k<step;k++){ do{ m++; } while(!sfxInScale(m)); }
   return 440*Math.pow(2,(m-69)/12);
 }
+// Pointer's bark (Dec 6): two short 'ruff's, a falling buzzy sweep through a soft low-pass; the happy one is higher and quicker.
+function playBark(ctx, happy){
+  const now = ctx.currentTime, hi = happy ? 1.25 : 1;
+  [0, happy ? 0.11 : 0.15].forEach((t,i)=>{
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 1500*hi; f.Q.value = 3;
+    const f0 = (i ? 470 : 540)*hi*(0.96+Math.random()*0.08);
+    o.frequency.setValueAtTime(f0, now+t); o.frequency.exponentialRampToValueAtTime(f0*0.5, now+t+0.09);
+    g.gain.setValueAtTime(0.0001, now+t); g.gain.exponentialRampToValueAtTime(0.16, now+t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, now+t+0.1);
+    o.connect(f); f.connect(g); g.connect(ctx.destination); o.start(now+t); o.stop(now+t+0.12);
+  });
+}
 function playTone(kind, pitchStep){
   if(!PREFS.sound) return;
   const ctx = getAudioCtx();
@@ -3815,6 +3856,7 @@ function playTone(kind, pitchStep){
   if(kind==='sizzle') return playSizzle(ctx);
   if(kind==='relicJingle'){ const now = ctx.currentTime; [0,0.05,0.11].forEach((t,i)=>{ const o = ctx.createOscillator(), g = ctx.createGain(); o.type='sine'; o.frequency.value = [2637,3136,2794][i]*(0.97+Math.random()*0.06); g.gain.setValueAtTime(0.0001, now+t); g.gain.linearRampToValueAtTime(0.05, now+t+0.004); g.gain.exponentialRampToValueAtTime(0.0001, now+t+0.25); o.connect(g).connect(sfxOut(ctx)); o.start(now+t); o.stop(now+t+0.27); }); return; } // small metal charms knocking (Dec 6)
   if(kind==='bossPhase') return playBossPhase(ctx);
+  if(kind==='bark' || kind==='barkHappy') return playBark(ctx, kind==='barkHappy');
   const notes = TONE_SEQUENCES[kind];
   if(!notes) return;
   const now = ctx.currentTime;
@@ -4660,7 +4702,10 @@ const ACH_ICON = { clever_25:'freeze', daily_7:'camp', daily_30:'camp', daily_wi
   veteran_50:'camp', veteran_150:'camp', shrines_100:'heal', exact_10:'hit', exact_50:'hit', exact_150:'hit', path_man10:'dodge', path_hit10:'hit',
   path_bc5:'boost', exhaustion:'dot', depth_1:'door', depth_5:'door', depth_10:'door', patron:'heal' };
 function achievementsHTML(){
-  const SHOWN = achievementsShown(), unlockedCount = SHOWN.filter(a=>META.achievements[a.id]).length;
+  // Dec 6 (Jeremy): tiered medals sit together, lowest tier first (overkill_10, _50, _200 ...), each family where its first member was.
+  const fam = a => a.id==='daily_win' ? 'daily' : a.id.replace(/_\d+$/,''), num = a => +(a.id.match(/_(\d+)$/)||[0,0])[1];
+  const RAW = achievementsShown(), first = {}; RAW.forEach((a,i)=>{ const f=fam(a); if(!(f in first)) first[f]=i; });
+  const SHOWN = RAW.map((a,i)=>({a,i})).sort((x,y)=> first[fam(x.a)]-first[fam(y.a)] || num(x.a)-num(y.a) || x.i-y.i).map(x=>x.a), unlockedCount = SHOWN.filter(a=>META.achievements[a.id]).length;
   const medals = SHOWN.map(a=>{
     const unlocked = META.achievements[a.id];
     const dateStr = unlocked ? new Date(unlocked.date).toLocaleDateString(undefined, {month:'short', day:'numeric'}) : '';
@@ -4757,6 +4802,15 @@ function diceCompendiumHTML(){
   // not counted in the found total (tester feedback Oct 14: couldn't find the Gnomish Mushroom Cap).
   const originCards = ORIGINS.map((o,i)=>{ const id='o'+i; page(id, o.die, 'Origin', 't-origin', o.faces, `${o.name} starting die. ${o.blurb}`);
     return codexCardHTML({page:id, pic:pic(o.die), name:o.die, tag:o.name, tagCls:'t-origin'}); });
+  // Basic dice (Dec 6, Jeremy): the Attack and Maneuver dice every hero starts with, shown as small still cubes.
+  const ROMAN = ['','I','II','III'];
+  const basicNote = d => d.level===1 ? `Every hero starts with these. Train three at a campfire to make a ${d.name.replace(/ I$/,' II')}.`
+    : d.level===2 ? `Trained from three ${d.cat==='attack'?'Attack':'Maneuver'} Die I at a campfire. Train three of these for a level III.`
+    : `The top level, trained from three ${d.cat==='attack'?'Attack':'Maneuver'} Die II at a campfire.`;
+  const basicCards = BASIC_DICE.map((d,i)=>{ const id='bd'+i, tag = d.cat==='attack' ? 'Attack' : 'Maneuver';
+    page(id, d.name, tag, 't-'+d.cat, d.faces, basicNote(d));
+    const cube = dieCubeHTML(d.faces, d.cat, 40).replace('transform:translateZ(-20px)', 'transform:translateZ(-20px) rotateX(-24deg) rotateY(32deg)');
+    return codexCardHTML({page:id, pic:`<span class="cx-mini-cube" aria-hidden="true">${cube}</span>`, name:d.name, tag:`${tag} ${ROMAN[d.level]}`, tagCls:'t-'+d.cat}); });
   const sections = tiers.map(t=>codexSectionHTML(`${t.label} Dice`, t.pool.map((d,i)=>{
     const tagCls = 't-'+t.label.toLowerCase();
     // Spoiler-free until the player has actually found this die in a playthrough.
@@ -4765,7 +4819,7 @@ function diceCompendiumHTML(){
     page(id, d.name, t.label, tagCls, d.faces, isBoonReady(d.name) ? 'Starting Boon ready.' : `Collected ${dieCopies(d.name)}/${BOON_COPIES_NEEDED} for a Starting Boon.`);
     return codexCardHTML({page:id, pic:pic(d.name), name:d.name, tag:t.label, tagCls, isNew:newDice.has(d.name)});
   }))).join('');
-  return `${codexSectionHTML('Origin Dice', originCards)}<p class="hint">Loot dice: ${discoveredCount}/${totalDice} found. Take a die in a run to reveal it.</p>${sections}`;
+  return `${codexSectionHTML('Basic Dice', basicCards)}${codexSectionHTML('Origin Dice', originCards)}<p class="hint">Loot dice: ${discoveredCount}/${totalDice} found. Take a die in a run to reveal it.</p>${sections}`;
 }
 function markDiceSeen(){ const seen = loadSeen(); DISCOVERED_DICE.forEach(n=> seen.dice.add(n)); saveSeen(seen); } // viewed -- tags clear next visit
 
@@ -5754,6 +5808,7 @@ function renderSwapModal(){
   const groups = S.tray.map((cell,i)=>({ name: cell.die.name, indices: [i] }));
   let chosen = null;
   const goBtn = overlay.querySelector('#swap-go');
+  const outHTML0 = overlay.querySelector('#swap-compare-out').innerHTML, inHTML0 = overlay.querySelector('.swap-compare-in').innerHTML;
   let suggestIdx = 0;
   groups.forEach((g,i)=>{ const a = S.tray[g.indices[0]].die, b = S.tray[groups[suggestIdx].indices[0]].die;
     if(dieWorth(a) < dieWorth(b) - 1e-9 || (Math.abs(dieWorth(a)-dieWorth(b))<1e-9 && (a.level||1) < (b.level||1))) suggestIdx = i; });
@@ -5764,6 +5819,11 @@ function renderSwapModal(){
     const item = el(`<div class="swap-item">${lootPreviewTileHTML(die, 'swap-'+g.indices[0])}${countBadge}<div class="swap-item-label">${die.name}</div></div>`);
     if(gi===suggestIdx) suggestItem = item;
     item.onclick = () => {
+      if(chosen===g){ // Dec 6 (Jeremy): tapping the picked die again puts it back -- the panes clear and the button says Suggest again
+        chosen = null; item.classList.remove('selected');
+        overlay.querySelector('#swap-compare-out').innerHTML = outHTML0; overlay.querySelector('.swap-compare-in').innerHTML = inHTML0;
+        goBtn.textContent = 'Suggest'; goBtn.classList.add('swap-suggest-mode'); return;
+      }
       chosen = g;
       list.querySelectorAll('.swap-item').forEach(n=>n.classList.remove('selected'));
       item.classList.add('selected');
@@ -5777,7 +5837,7 @@ function renderSwapModal(){
     if(chosen || !overlay.isConnected || !suggestItem) return; // the player already picked something, or the picker closed
     suggestItem.classList.add('swap-suggest'); suggestItem.title = 'Suggested: your weakest die by face value';
     if(!suggestItem.querySelector('.swap-suggest-ribbon')) suggestItem.insertAdjacentHTML('afterbegin', '<span class="swap-suggest-ribbon">Suggested</span>');
-    suggestItem.onclick(); // pre-compare it
+    if(!suggestItem.classList.contains('selected')) suggestItem.onclick(); // pre-compare it
   };
   if(suggestItem) setTimeout(showSuggest, SWAP_SUGGEST_DELAY_MS);
   if(typeof tipsWanted==='function' && tipsWanted() && !TIPS_SEEN.has('lootswap')) setTimeout(()=>showLootSwapTip(overlay), 350);
@@ -6557,6 +6617,7 @@ function renderCamp(){
           <div class="campfire-logs"></div>
           <div class="campfire-flame flame-back"></div>
           <div class="campfire-flame flame-front"></div>
+          ${S.klass && S.klass.pet ? campDogHTML() : ''}
         </div>
         ${baseCamp?'':campfireChoiceHTML()}
         <div class="small-btn-row">
@@ -6937,6 +6998,23 @@ const CLASS_PROP_SVG = {
   trickster: `<svg viewBox="0 0 84 84"><g transform="rotate(-16 30 50)"><rect x="12" y="22" width="34" height="50" rx="6" fill="#f1e4c3" stroke="#0c0705" stroke-width="4.5"/><path d="M29 38 l7 9 l-7 9 l-7 -9z" fill="#d0565a" stroke="#0c0705" stroke-width="4.5"/></g>
     <g transform="rotate(14 54 48)"><rect x="38" y="20" width="34" height="50" rx="6" fill="#3d7fd0" stroke="#0c0705" stroke-width="4.5"/><rect x="43" y="25" width="24" height="40" rx="4" fill="none" stroke="#9fc4f0" stroke-width="3"/><path d="M55 36 l6 9 l-6 9 l-6 -9z" fill="#f2c14e" stroke="#0c0705" stroke-width="4.5"/></g></svg>`,
 };
+// Pet Pointer at the campfire (Dec 6, Jeremy; tester idea): the Ranger's dog sits by the fire, tail wagging; a tap pets him.
+function campDogHTML(){
+  const svg = CLASS_PROP_SVG.ranger; if(!svg) return '';
+  const tail = '<path d="M59 66 L67 54" stroke="#0c0705" stroke-width="14" stroke-linecap="round"/><path d="M59 66 L67 54" stroke="#8f949a" stroke-width="5" stroke-linecap="round"/>';
+  return `<div class="camp-dog" role="button" tabindex="0" title="Pet Pointer" aria-label="Pet Pointer" onclick="void 0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">${svg.replace(tail, `<g class="dog-tail">${tail}</g>`)}</div>`; // onclick: a PC cursor target; the pet itself is touchReward's
+}
+let _petN = 0, _petAt = 0;
+function petCampDog(dog, x, y){
+  if(!x && !y){ const r = dog.getBoundingClientRect(); x = r.left + r.width/2; y = r.top + r.height/3; } // a key or pad press
+  const now = performance.now(); _petN = now - _petAt < 2500 ? Math.min(_petN + 1, 6) : 1; _petAt = now;
+  touchWiggle(dog, [{rotate:'0deg', translate:'0 0'},{rotate:'-6deg', translate:'0 -5px'},{rotate:'5deg', translate:'0 0'},{rotate:'-3deg', translate:'0 -2px'},{rotate:'0deg', translate:'0 0'}], 520);
+  touchSprinkle(x, y - 12, ['#ff7a8a','#ffb3bd','#ff5470'], 2 + _petN, 26 + _petN*4, 'heart');
+  dog.style.setProperty('--wag', Math.max(0.12, 0.6 - _petN*0.08).toFixed(2) + 's'); dog.classList.add('petted');
+  clearTimeout(dog._calm); dog._calm = setTimeout(()=>{ dog.classList.remove('petted'); dog.style.removeProperty('--wag'); _petN = 0; }, 3000);
+  try{ playTone(_petN >= 3 ? 'barkHappy' : 'bark'); }catch(e){}
+  if(_petN === 1 && S && S.klass && S.klass.pet) teleLog('pet_dog', {floor:(S.floorIdx||0)+1});
+}
 function classPropHTML(){
   const id = S && S.klass && S.klass.id, svg = id && CLASS_PROP_SVG[id];
   return svg ? `<span class="class-prop cp-${id}" title="${S.klass.pet ? 'Pointer' : S.klass.name}" aria-hidden="true">${svg}</span>` : '';

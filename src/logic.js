@@ -2377,7 +2377,7 @@ function endTurnButton(){
   // Nov 12 (Jeremy: lock the turn in at Go): save the board with the committed path before it plays out. Nothing is
   // saved while a turn plays, so closing the game mid-turn used to resume before Go and let you play the turn again
   // differently; now Continue finishes this same path (resumeCommittedTurn).
-  if(S.fetchArmed && S.path.length){ const f = petFetchSteps(S.path); if(f.length){ S.path = S.path.concat(f); logMsg('sys', `Fetch! Pointer brings ${f.length} ${f.length>1?'dice':'die'} to your path.`); } } // Ranger
+  if(S.fetchArmed && S.path.length){ const f = petFetchSteps(S.path); if(typeof fetchShow==='function') fetchShow(f); if(f.length){ S.path = S.path.concat(f); logMsg('sys', `Fetch! Pointer brings ${f.length} ${f.length>1?'dice':'die'} to your path.`); } } // Ranger
   S.fetchArmed = false;
   S.committedTurn = { path: S.path.slice(), lw: S._lw || null };
   saveGame();

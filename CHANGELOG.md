@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.42.192 (Dec 6, 2026)
+- Fix: the Ranger's tray showed stray text instead of Pointer on its die (since 1.42.189). The regression sim now fails on any such leak.
+- Ranger: Fetch! is visible. Pointer runs to the dice it brings, or shakes his head when there is nothing to fetch.
+- Ranger: pet Pointer at the campfire (he barks, and wags faster the more you pet him).
+- Codex: the Dice tab shows the basic Attack and Maneuver dice, I to III.
+- Achievements: each tiered family sits together, lowest tier first.
+- Loot swap: tap the picked die again to unpick it.
+
 ## 1.42.191 (Dec 6, 2026)
 - Settings: your player ID is shown beside the version (it matches the Player column of the shared play data).
 

@@ -24,3 +24,5 @@ Relic tiers, gating, gem look and names; the shrine overhaul, shrine value rule 
 - **Shrine buttons and floor badge (Jeremy, Oct 16, 1.41.37):** the shrine's round Hold button sits in the dead centre of the screen (not the dice box); Continue is green, Hold stays gold; shrines wiggle when tapped like monsters. The round bubble always names the floor: "F2 · Rd 3" (Rd, not R, so it can't read as Room), "F2 · Shrine" at shrines.
 - **Relic gems take part (Jeremy, Oct 16, 1.41.38):** when a relic acts and its gem is on screen, the gem itself reacts (a copy swells/wobbles/brightens over it and settles back), so it's clear which relic joined in. Every relic that changes play now reports when it acts, including the path-rule ones (Combonatorics, FTLeporter).
 - **Relic gem outline (Jeremy, Oct 16, 1.41.39):** gems get a thicker black outline (9 of 112 units) even though they're small -- the chunky-outline look holds at every size.
+
+- **Dec 6, 2026 (Jeremy): Freeze stays as it is for now** (a tester found it strong); maybe a study later.

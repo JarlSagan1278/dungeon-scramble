@@ -171,3 +171,5 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 - **Dec 6, 2026 (Jeremy):** Records becomes the **Hall of Heroes**: each win keeps its victory picture (portrait, class, gear, trophies, relics) and the gallery redraws it; Rank, Run History and Achievements stay as tabs; the title button reads "Heroes". The victory screen rains the art of every loot die the hero owns. Character creation gets left/right arrows to step through the origin's portraits, beside the random button.
 
 - **Dec 6, 2026 (Jeremy):** The Ranger's class picture at character select is illustrated: Pointer hops between dice on the mini tray (every ~1.6 s, still with Reduced motion), the four dice beside it glow green with +1, and a gold two-die path is followed by two paw-print steps for Fetch!.
+
+- **Dec 6, 2026 (Jeremy; tester ideas):** tiered achievements sit together in their families, lowest tier first; in the loot swap, tapping the picked die again unpicks it (the button says Suggest again); the Codex Dice tab shows the six basic dice (Attack and Maneuver I-III) first. A Run History breakdown is not needed: the Hall of Heroes covers it.
