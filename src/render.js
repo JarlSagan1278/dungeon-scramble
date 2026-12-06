@@ -268,6 +268,7 @@ function maybeScreenTransition(key){
 let preGameScreen = 'title';
 
 function render(){
+  if(typeof relicKeysSync==='function' && RK.el && !(S && S.screen==='game')) relicKeysSync();
   { const a = document.getElementById('app'); if(a && a.style.zoom) a.style.removeProperty('zoom'); } // pcFitCard's zoom is per screen
   if(pcMode() || document.getElementById('pc-hover')) requestAnimationFrame(pcHoverSync); // PC hover panel follows the room
   hideFaceTooltip(); closeActionNote();
@@ -295,6 +296,7 @@ function render(){
   placeVs._inRender = true;
   try{ renderGame(); } finally { placeVs._inRender = false; }
   bossPhaseFx();
+  relicKeysSync();
   pcFitFight();
   // Nov 4 (speed pass): measure everything first, write after -- the chips are fitted while the layout placeVs already
   // forced is still clean, the arch decoration measures before it writes, and the VS mark's position is applied last.
@@ -3779,6 +3781,7 @@ function playTone(kind, pitchStep){
   const ctx = getAudioCtx();
   if(!ctx) return;
   if(kind==='sizzle') return playSizzle(ctx);
+  if(kind==='relicJingle'){ const now = ctx.currentTime; [0,0.05,0.11].forEach((t,i)=>{ const o = ctx.createOscillator(), g = ctx.createGain(); o.type='sine'; o.frequency.value = [2637,3136,2794][i]*(0.97+Math.random()*0.06); g.gain.setValueAtTime(0.0001, now+t); g.gain.linearRampToValueAtTime(0.05, now+t+0.004); g.gain.exponentialRampToValueAtTime(0.0001, now+t+0.25); o.connect(g).connect(sfxOut(ctx)); o.start(now+t); o.stop(now+t+0.27); }); return; } // small metal charms knocking (Dec 6)
   if(kind==='bossPhase') return playBossPhase(ctx);
   const notes = TONE_SEQUENCES[kind];
   if(!notes) return;
@@ -4123,6 +4126,7 @@ function impactPulse(tier){
 }
 
 function screenShake(intensity){
+  if(RK.el) relicKeysJingle(intensity==='big' ? 7 : 4);
   if(PREFS.reducedMotion) return;
   const wrap = document.querySelector('.wrap');
   if(!wrap) return;
@@ -5255,7 +5259,8 @@ function consumeRelicPulses(){
       }, i*120);
       return;
     }
-    const gemSel = heroSheetDocked() ? `#hero-sheet [data-relic="${r.id}"]` : `.relic-strip [data-relic="${r.id}"]`;
+    const gemSel = heroSheetDocked() ? `#hero-sheet [data-relic="${r.id}"]` : RK.el ? `.rk-layer [data-relic="${r.id}"]` : `.relic-strip [data-relic="${r.id}"]`;
+    if(RK.el){ const c = RK.charms.find(c=>c.id===r.id); if(c) c.w += (Math.random()<.5?-1:1)*6; }
     if(!document.querySelector(gemSel)) return;
     setTimeout(()=>{
       // Effects live in a body-level fixed layer, not inside the badge: the board
@@ -5280,6 +5285,84 @@ function consumeRelicPulses(){
     }, i*120);
     if(!played){ played = true; if(typeof playTone==='function') playTone('relicProc'); }
   });
+}
+
+// Relic keychain (Dec 6 mockup, Jeremy: "dangle from a keychain type of thing on the chest, and could be swung when
+// poked"; off unless ?relickeys=1 or localStorage dungeonScrambleRelicKeys = '1'). A chain droops along the chest's
+// front from each side of the padlock, and every relic gem hangs off it on its own link. Each one is a little
+// pendulum: a poke or a swipe swings it, it knocks its neighbours, a shake of the screen jingles them all, and a relic
+// that fires swings. Tap a gem: it swings and its name shows; tap the name for the relic case. Drawn on a layer over
+// the page (the board redraws every beat), placed from the chest's position each frame.
+function relicKeysOn(){ try{ return /[?&]relickeys=1/.test(location.search) || localStorage.getItem('dungeonScrambleRelicKeys')==='1'; }catch(e){ return false; } }
+const RK = { el:null, ids:'', charms:[], raf:0, label:null };
+function relicKeysSync(){
+  const want = relicKeysOn() && S && S.screen==='game' && (S.relics||[]).length && document.querySelector('.tray-wrap .chest-lock');
+  document.body.classList.toggle('relic-keys', !!want);
+  if(!want){ if(RK.el){ RK.el.remove(); RK.el = null; RK.ids = ''; cancelAnimationFrame(RK.raf); RK.raf = 0; } return; }
+  const ids = S.relics.join(',');
+  if(!RK.el){ RK.el = el('<div class="rk-layer" aria-label="Relics"><svg class="rk-chain"><path class="rk-c0"/><path class="rk-c1"/><path class="rk-c0 rk-gold"/><path class="rk-c1 rk-gold"/></svg></div>'); document.body.appendChild(RK.el); RK.ids = ''; }
+  if(RK.ids !== ids){
+    const old = new Map(RK.charms.map(c=>[c.id, c]));
+    RK.el.querySelectorAll('.rk-charm').forEach(n=>n.remove());
+    RK.charms = S.relics.map((id,i)=>{ const r = relicById(id); if(!r) return null; const o = old.get(id);
+      const n = el(`<div class="rk-charm"><i class="rk-link"></i>${relicBadgeHTML(r, 'rk-gem')}</div>`); RK.el.appendChild(n);
+      const c = { id, r, n, th: o ? o.th : (Math.random()-.5)*0.4, w: o ? o.w : 0, len: 7 + (i%2)*5 };
+      n.querySelector('.rk-gem').onpointerdown = ev=>{ ev.preventDefault(); ev.stopPropagation(); relicKeyPoke(c, ev); };
+      n.querySelector('.rk-gem').onclick = ev=>{ ev.stopPropagation(); };
+      return c; }).filter(Boolean);
+    RK.ids = ids;
+  }
+  if(!RK.raf) RK.raf = requestAnimationFrame(relicKeysFrame);
+}
+function relicKeyPoke(c, ev){
+  const g = c.n.querySelector('.rk-gem').getBoundingClientRect(), dir = ev && ev.clientX < g.left + g.width/2 ? 1 : -1; // poked on the left side swings it right
+  c.w += dir * (5 + Math.random()*2);
+  if(typeof playTone==='function') playTone('relicJingle');
+  relicKeyLabel(c);
+}
+function relicKeyLabel(c){
+  if(RK.label) RK.label.remove();
+  const t = el(`<button class="rk-label" type="button"><b>${c.r.name}</b><span>${c.r.desc}</span></button>`);
+  document.body.appendChild(t); RK.label = t; t._c = c;
+  t.onclick = ()=>{ t.remove(); RK.label = null; openRunRelicsModal(); };
+  clearTimeout(RK._lt); RK._lt = setTimeout(()=>{ if(RK.label===t){ t.classList.add('out'); setTimeout(()=>t.remove(), 250); RK.label = null; } }, 2600);
+}
+function relicKeysJingle(k){ RK.charms.forEach(c=>{ c.w += (Math.random()-.5) * (k||3); }); }
+let RK_SWIPE = null;
+try{
+  document.addEventListener('pointermove', ev=>{ if(!RK.el || !(ev.buttons&1) && ev.pointerType!=='touch') { RK_SWIPE = null; return; }
+    const prev = RK_SWIPE; RK_SWIPE = { x:ev.clientX, y:ev.clientY }; if(!prev) return; const dx = ev.clientX - prev.x;
+    RK.charms.forEach(c=>{ const g = c.n.querySelector('.rk-gem').getBoundingClientRect(); if(ev.clientX > g.left-4 && ev.clientX < g.right+4 && ev.clientY > g.top-4 && ev.clientY < g.bottom+4) c.w += Math.max(-6, Math.min(6, dx*0.5)); }); }, { passive:true });
+  document.addEventListener('pointerup', ()=>{ RK_SWIPE = null; }, { passive:true });
+}catch(e){}
+function relicKeysFrame(t){
+  RK.raf = 0; if(!RK.el || !RK.el.isConnected) return;
+  const wrap = document.querySelector('.tray-wrap'), lock = document.querySelector('.tray-wrap .chest-lock');
+  if(!wrap || !lock){ RK.raf = requestAnimationFrame(relicKeysFrame); return; }
+  const W = wrap.getBoundingClientRect(), Lr = lock.getBoundingClientRect(), z = Math.max(.6, Lr.width/49); // sizes follow the lock (PC zoom)
+  const lx = Lr.left + Lr.width/2, y0 = Lr.top + Lr.height*0.3, xL = W.left + 14*z, xR = W.right - 14*z, sag = 9*z;
+  // the chain: two drooping swags, from the chest's corners to the padlock's shackle
+  const qy = (a,b,u)=> y0 + 4*sag*u*(1-u); // a gentle sag
+  const P0 = `M${xL} ${y0} Q${(xL+lx)/2} ${y0+2*sag} ${lx-8*z} ${y0}`, P1 = `M${lx+8*z} ${y0} Q${(xR+lx)/2} ${y0+2*sag} ${xR} ${y0}`;
+  const svg = RK.el.querySelector('svg'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight);
+  RK.el.querySelectorAll('.rk-c0').forEach(n=>n.setAttribute('d', P0)); RK.el.querySelectorAll('.rk-c1').forEach(n=>n.setAttribute('d', P1));
+  RK.el.style.setProperty('--rk-z', z);
+  // charms: spread over both swags (left one gets the extra), skipping the padlock
+  const n = RK.charms.length, nl = Math.ceil(n/2), nr = n - nl, reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
+  const at = (k, cnt, a, b)=>{ const u = (k+1)/(cnt+1); return { x: a + (b-a)*u, y: qy(a,b,u) }; };
+  const dt = 1/60, K = 38, C = 1.6;
+  RK.charms.forEach((c,i)=>{
+    const p = i < nl ? at(i, nl, xL, lx-8*z) : at(i-nl, nr, lx+8*z, xR);
+    if(!reduced){ const a = -K*Math.sin(c.th) - C*c.w; c.w += a*dt; c.th += c.w*dt; c.th = Math.max(-1.3, Math.min(1.3, c.th)); } else { c.th = 0; c.w = 0; }
+    c.x = p.x; c.y = p.y;
+    c.n.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${c.th}rad)`; c.n.style.setProperty('--rk-len', (c.len*z)+'px');
+  });
+  // neighbours knock: two gems swinging into each other trade some of their swing
+  for(let i=1;i<n;i++){ const a = RK.charms[i-1], b = RK.charms[i]; if(i===nl) continue;
+    const gap = (b.x + Math.sin(b.th)*20*z) - (a.x + Math.sin(a.th)*20*z);
+    if(gap < 16*z && a.w > b.w){ const m = (a.w - b.w)*0.6; a.w -= m; b.w += m; } }
+  if(RK.label && RK.label._c){ const g = RK.label._c.n.querySelector('.rk-gem').getBoundingClientRect(); RK.label.style.left = Math.max(8, Math.min(innerWidth - RK.label.offsetWidth - 8, g.left + g.width/2 - RK.label.offsetWidth/2))+'px'; RK.label.style.top = (Lr.top - RK.label.offsetHeight - 8)+'px'; }
+  RK.raf = requestAnimationFrame(relicKeysFrame);
 }
 
 // Hero sheet (Nov 26, Jeremy: "build both, use the relics sign to open it"). PC layout only: the hero, the class ability,

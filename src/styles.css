@@ -4453,3 +4453,19 @@ body.reduced-motion .tl, body.reduced-motion .tl::after, body.reduced-motion .tl
 @keyframes heat-puff{ 0%{ opacity:0; transform:translateY(20%) scale(.5); } 15%{ opacity:1; } 100%{ opacity:0; transform:translateY(-110%) scale(2); } }
 body.reduced-motion .fo-fig.boss-p2 .fo-img, body.reduced-motion .heat-steam i{ animation:none; }
 body.reduced-motion .heat-steam i{ opacity:.45; transform:translateY(-40%) scale(1.1); }
+
+/* ==== Relic keychain (Dec 6 mockup): gems dangling on a chain along the chest's front */
+body.relic-keys .fo-player > .relic-strip{ display:none !important; }
+.rk-layer{ position:fixed; inset:0; pointer-events:none; z-index:30; }
+.rk-chain{ position:absolute; left:0; top:0; overflow:visible; }
+.rk-chain path{ fill:none; stroke:#0c0705; stroke-width:calc(4.5px * var(--rk-z,1)); stroke-linecap:round; }
+.rk-chain path{ filter:drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.rk-chain path.rk-gold{ stroke:#d9b45a; stroke-width:calc(2px * var(--rk-z,1)); stroke-dasharray:calc(4px * var(--rk-z,1)) calc(2.5px * var(--rk-z,1)); filter:none; } /* the links */
+.rk-charm{ position:absolute; left:0; top:0; width:0; height:0; transform-origin:0 0; will-change:transform; }
+.rk-link{ position:absolute; left:calc(-2px * var(--rk-z,1)); top:0; width:calc(4px * var(--rk-z,1)); height:var(--rk-len, 8px); border-radius:2px; background:#c9a24a; box-shadow:0 0 0 1.5px #0c0705; }
+.rk-charm .rk-gem{ position:absolute; left:calc(-12px * var(--rk-z,1)); top:calc(var(--rk-len, 8px) - 2px); width:calc(24px * var(--rk-z,1)); height:calc(24px * var(--rk-z,1)); pointer-events:auto; cursor:pointer; touch-action:none; filter:drop-shadow(0 2px 0 rgba(0,0,0,.45)); }
+.rk-charm .rk-gem svg{ width:100%; height:100%; display:block; }
+.rk-label{ position:fixed; z-index:31; max-width:240px; display:flex; flex-direction:column; gap:1px; text-align:left; padding:6px 10px; border-radius:12px; border:2px solid #0c0705; background:#3a2516; color:#f2e4c8; font:13px/1.25 Alegreya, Georgia, serif; filter:drop-shadow(0 3px 0 #0c0705); animation:rk-in .16s ease-out; }
+.rk-label b{ color:#ffd76a; font-size:14px; } .rk-label.out{ opacity:0; transition:opacity .25s; }
+@keyframes rk-in{ from{ transform:translateY(6px); opacity:0; } }
+
