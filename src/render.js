@@ -4496,7 +4496,7 @@ function openSettingsModal(){
         ${inRun ? settingsTileHTML('settings-log-btn', 'btn-log', 'Log', 'log') : ''}
         ${settingsTileHTML('settings-how-to-play-btn', 'btn-howto', 'How to Play', 'howto')}
         ${settingsTileHTML('settings-codex-btn', 'btn-codex', 'Codex', 'codex', 'Bestiary, Dice, Relics, Key')}
-        ${settingsTileHTML('settings-records-btn', 'btn-records', 'Records', 'records', 'Run History, Achievements')}
+        ${settingsTileHTML('settings-records-btn', 'btn-records', 'Heroes', 'records', 'Hall of Heroes, Run History, Achievements')}
         ${BUILD.release ? settingsTileHTML('settings-credits-btn', 'btn-credits', 'Credits', 'credits') : settingsTileHTML('settings-export-data-btn', 'btn-export', 'Export Data', 'export', 'Export Play Data')}
       </div>
       <div class="settings-danger-row">
@@ -4505,7 +4505,7 @@ function openSettingsModal(){
         <button id="settings-reset-progress-btn" class="danger-outline">Reset Progress</button>
       </div>
       ${desktopApp() ? '<button id="settings-quit-btn" class="settings-quit-btn">Quit Game</button>' : ''}
-      <p class="hint" style="margin:10px 0 0;">v${GAME_VERSION}</p>
+      <p class="hint" style="margin:10px 0 0;">v${GAME_VERSION} &middot; Player <span class="settings-pid">${getTelePlayerId()}</span></p>
     </div></div>`);
   overlay.classList.add('menu-overlay'); openModal(overlay);
   const close = ()=> closeModal(overlay);

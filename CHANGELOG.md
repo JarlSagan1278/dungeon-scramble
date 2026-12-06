@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.191 (Dec 6, 2026)
+- Settings: your player ID is shown beside the version (it matches the Player column of the shared play data).
+
 ## 1.42.190 (Dec 6, 2026)
 - Character creation: the portrait arrows have a bigger tap area, so they are easier to hit on a phone.
 

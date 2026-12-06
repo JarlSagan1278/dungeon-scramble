@@ -4512,3 +4512,5 @@ body.relic-keys .fo-player > .relic-strip{ display:none !important; }
 @keyframes pm-hop{ 0%{ transform:translateY(0) scale(.7); opacity:.3; } 45%{ transform:translateY(-38%) scale(1.08); opacity:1; } 75%{ transform:translateY(0) scale(.94,1.06); } 100%{ transform:none; } }
 body.old-text .pet-mini i em, body.old-text .pet-mini i.pm-path b{ -webkit-text-stroke:0; text-shadow:0 0 2px #0c0705, 0 0 2px #0c0705, 1px 1px 0 #0c0705, -1px -1px 0 #0c0705; }
 
+/* Settings: the player ID (Dec 6, Jeremy) beside the version, selectable so it can be copied into a message */
+.settings-pid{ user-select:text; -webkit-user-select:text; font-variant-numeric:tabular-nums; letter-spacing:.02em; }
