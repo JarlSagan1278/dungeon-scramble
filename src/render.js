@@ -266,6 +266,8 @@ function maybeScreenTransition(key){
 // tab, or the location.reload() a run ends with), which is exactly the
 // "always land on the title screen" behavior wanted.
 let preGameScreen = 'title';
+// Play Again / Try Again on an end screen (Dec 6, Nick: the way back to the menu was unclear) goes straight to setup; Menu lands on the title
+try{ if(sessionStorage.getItem('dsAgain')){ sessionStorage.removeItem('dsAgain'); preGameScreen = 'setup'; } }catch(e){}
 
 function render(){
   if(typeof relicKeysSync==='function' && RK.el && !(S && S.screen==='game')) relicKeysSync();
@@ -1322,7 +1324,7 @@ function renderSetup(){
       <button class="primary" id="start-btn" disabled>Enter the Dungeon</button>
     </div>
   `;
-  const depthState = depthMenuUnlocked() ? initialDepthState() : { mods:{} };
+  const depthState = depthMenuUnlocked() ? initialDepthState((CLASSES.find(k=>!k.debug && isClassUnlocked(k.id))||{}).id) : { mods:{} };
   wireDepthMenu(depthState);
   document.getElementById('setup-back-btn').onclick = ()=>{ preGameScreen='title'; render(); };
 
@@ -1396,7 +1398,7 @@ function renderSetup(){
       const c = el(`<button type="button" class="class-tab-btn ${k.id===chosenClass?'selected':''} ${previewing?'previewing':''} ${unlocked?'':'locked'} ${CLASS_UNLOCKS[k.id]?'class-tab-new':''}" style="--class-color:${k.color}">${unlocked?'':lockSVG(10)+' '}${k.name}</button>`);
       c.onclick = ()=>{
         previewedClassId = k.id;
-        if(unlocked) chosenClass = k.id; else showLockHint(k.name, CLASS_UNLOCKS[k.id].hint, c.getBoundingClientRect());
+        if(unlocked){ chosenClass = k.id; if(depthState.setClass) depthState.setClass(k.id); } else showLockHint(k.name, CLASS_UNLOCKS[k.id].hint, c.getBoundingClientRect());
         renderClassTabs();
         renderClassShowcaseNow();
         checkReady();
@@ -7083,7 +7085,7 @@ function endScreenHTML(o){
       <div class="end-details" hidden>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-pc ') : ''}${renownHTML(typeof pcMode==='function' && pcMode())}${o.seal}${o.relic}${newClassesHTML()}${newAchievementsHTML(S.newAchievements)}${newBoonsHTML()}${summaryStatsHTML()}
         ${BUILD.release ? '' : '<button class="btn-export end-send-btn" onclick="openExportDataModal()">Send Play Data</button>'}</div>
     </div>
-    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button class="primary" onclick="location.reload()">${o.again}</button></div>
+    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="try{sessionStorage.setItem('dsAgain','1')}catch(e){} location.reload()" title="Straight to the character screen">${o.again}</button></div>
     <button id="end-details-btn" class="end-details-btn"><span class="end-details-word">Details</span><small>${(news.length > 4 ? [...news.slice(0, 3), `+${news.length - 3} more`] : news).join(' &middot; ')}</small></button>
     ${shareDataAskHTML()}
   </div>`;

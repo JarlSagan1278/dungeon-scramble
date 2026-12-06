@@ -88,15 +88,12 @@ function maxSelectableDepth(){ return Math.max(DEPTH_BEST.overall, 1) + 2; }
 // Next-depth suggestion (Jeremy, Oct 26): after a win, the next Setup opens on the next depth's preset, marked
 // "Suggested"; otherwise it opens on the depth last played. Either way the player can step it back with the - button.
 const LAST_DEPTH_KEY = 'dungeonScrambleLastDepth_v1', NEXT_DEPTH_KEY = 'dungeonScrambleNextDepth_v1';
-function initialDepthState(){
-  try{
-    const next = parseInt(localStorage.getItem(NEXT_DEPTH_KEY), 10);
-    if(next > 0){ const n = Math.min(next, depthLabel(maxSelectableDepth())); return { mods: depthPreset(n), suggested: true }; }
-    const last = JSON.parse(localStorage.getItem(LAST_DEPTH_KEY) || '{}');
-    const mods = {}; Object.keys(last||{}).forEach(k=>{ const m = DEPTH_MOD_BY_ID[k], r = last[k]|0; if(m && r>0) mods[k] = Math.min(r, m.max); });
-    if(depthFromMods(mods) <= maxSelectableDepth()) return { mods };
-  }catch(e){}
-  return { mods:{} };
+// Dec 6 (Jeremy): the suggestion is always one past the chosen class's best clear (the class badge), not the depth
+// last played, and it follows the class picked until the player changes the depth by hand.
+function suggestedDepthFor(cid){ const b = ((DEPTH_BEST.byClass||{})[cid]||{}).depth||0; return b>0 ? Math.min(depthLabel(b)+1, depthLabel(maxSelectableDepth())) : 0; }
+function initialDepthState(cid){
+  const n = suggestedDepthFor(cid);
+  return { mods: n>0 ? depthPreset(n) : {}, suggested: n>0, auto: true };
 }
 function rememberDepthChoice(mods){ try{ localStorage.setItem(LAST_DEPTH_KEY, JSON.stringify(mods||{})); localStorage.removeItem(NEXT_DEPTH_KEY); }catch(e){} }
 function depthMenuUnlocked(){ return (META.lifetime.victories||0) >= 1 || (typeof debugArmed!=='undefined' && debugArmed); }
@@ -294,13 +291,15 @@ function wireDepthMenu(state){
         <div class="depth-step"><button type="button" data-id="${m.id}" data-dir="-1" ${r?'':'disabled'}>&minus;</button><span>${r}/${m.max}</span><button type="button" data-id="${m.id}" data-dir="1" ${canUp?'':'disabled'}>+</button></div></div>`;
     }).join('');
     rows.querySelectorAll('button').forEach(b=>{
-      b.onclick = ()=>{ const id=b.dataset.id; const v=(state.mods[id]||0)+Number(b.dataset.dir); state.mods[id]=Math.max(0,v); if(!state.mods[id]) delete state.mods[id]; draw(); };
+      b.onclick = ()=>{ const id=b.dataset.id; const v=(state.mods[id]||0)+Number(b.dataset.dir); state.mods[id]=Math.max(0,v); if(!state.mods[id]) delete state.mods[id]; state.auto = false; draw(); };
     });
   }
   // Preset stepper: one depth shallower/deeper, as that depth's ready-made set (replaces any custom picks).
   const step = (dir)=>{ const shown = depthLabel(depthFromMods(state.mods)); const n = Math.max(0, Math.min(depthLabel(maxSelectableDepth()), shown+dir));
-    Object.keys(state.mods).forEach(k=>delete state.mods[k]); Object.assign(state.mods, depthPreset(n)); state.suggested = false; draw(); };
+    Object.keys(state.mods).forEach(k=>delete state.mods[k]); Object.assign(state.mods, depthPreset(n)); state.suggested = false; state.auto = false; draw(); };
   document.getElementById('depth-minus').onclick = (ev)=>{ ev.stopPropagation(); step(-1); };
   document.getElementById('depth-plus').onclick = (ev)=>{ ev.stopPropagation(); step(1); };
+  state.setClass = (cid)=>{ if(!state.auto) return; const n = suggestedDepthFor(cid);
+    Object.keys(state.mods).forEach(k=>delete state.mods[k]); if(n>0) Object.assign(state.mods, depthPreset(n)); state.suggested = n>0; draw(); };
   draw();
 }

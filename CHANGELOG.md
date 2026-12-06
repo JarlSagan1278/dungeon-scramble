@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.193 (Dec 6, 2026)
+- Faerie Fire (Pixie relic) adds up to +6 per path (was +2).
+- End screens: a Menu button goes back to the title; Play Again / Try Again goes straight to the character screen (Nick: the way back to the menu was hard to find after a win).
+- Depth: Setup suggests one past the chosen class's best clear, and follows the class you pick until you change the depth yourself (it could stay on the depth last played).
+
 ## 1.42.192 (Dec 6, 2026)
 - Fix: the Ranger's tray showed stray text instead of Pointer on its die (since 1.42.189). The regression sim now fails on any such leak.
 - Ranger: Fetch! is visible. Pointer runs to the dice it brings, or shakes his head when there is nothing to fetch.

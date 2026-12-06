@@ -26,3 +26,5 @@ Relic tiers, gating, gem look and names; the shrine overhaul, shrine value rule 
 - **Relic gem outline (Jeremy, Oct 16, 1.41.39):** gems get a thicker black outline (9 of 112 units) even though they're small -- the chunky-outline look holds at every size.
 
 - **Dec 6, 2026 (Jeremy): Freeze stays as it is for now** (a tester found it strong); maybe a study later.
+
+- **Dec 6, 2026:** Faerie Fire's cap goes from +2 to +6 per path (Jeremy: "up that cap significantly, otherwise its no fun"; study: cap 4/6/none all within 2 points of each other, nothing breaks).
