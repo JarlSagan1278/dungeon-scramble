@@ -1890,7 +1890,7 @@ function useClassAbility(idx){
   if(S.classAbilityUsed) return;
   // Nov 25 prototypes: two-tap Skills. Print (Engineer): first any die (the face to copy), then a zone die. Sleight of Hand
   // (Trickster): first a zone die, then any die, and they swap. Both go through the tray-action flow (S.trayAct).
-  if(S.klass.skill==='fetch'){ S.fetchArmed = true; S.classAbilityUsed = true; teleLog('class_ability', {klass:S.klass.id, turn:S.turnNumber, floor:S.floorIdx+1}); logMsg('sys', 'Fetch! Pointer will run 2 more steps from the end of your path.'); fastTrayRender(); return; }
+  if(S.klass.skill==='fetch'){ S.fetchArmed = true; S.classAbilityUsed = true; teleLog('class_ability', {klass:S.klass.id, turn:S.turnNumber, floor:S.floorIdx+1}); logMsg('sys', 'Fetch! After your path, Pointer brings its die and one beside it.'); fastTrayRender(); return; }
   if(S.klass.skill==='print'){ const c = S.tray[idx]; if(!c || c.minion || c.spent || S.path.includes(idx)) return; const f = currentFace(c); if(!f || f.type==='blank') return;
     S.trayAct = {kind:'print', src:idx, token:false, first:null, skill:true, face:clone(f)}; logMsg('sys', 'Print: now tap a die in your zone to copy that face onto it.'); fastTrayRender(); return; }
   if(S.klass.skill==='sleight'){ if(!inZone(idx)) return; const c = S.tray[idx]; if(!c || c.minion || c.spent || S.path.includes(idx)) return;
@@ -1964,20 +1964,29 @@ function pathFaceForIdx(idx){
 // Ranger (Nov 25): the four dice beside Pointer get +1 on any face with a number (not Boost, a multiplier).
 function petNear(idx){ if(!S || !S.klass || !S.klass.pet || S.petIdx==null) return false; const a = trayRC(idx), b = trayRC(S.petIdx); return Math.abs(a.r-b.r) + Math.abs(a.c-b.c) === 1; }
 function petFace(idx, f){ if(f && f.value && f.type!=='boost' && petNear(idx)) return Object.assign({}, f, {value: f.value + 1}); return f; }
-// Fetch!: Pointer runs 2 straight steps from the path's last die onto the best dice it can reach (not used, no Minion, not blank).
-// A Boost is only worth fetching first if a real action sits beside it for the second step.
+// Fetch! (Dec 6, Jeremy, option A): after your path, Pointer adds the die it sits on, then runs one step toward the end of
+// your path (when a usable die lies that way; otherwise its best other neighbour), so its spot matters twice: the +1 dice
+// around it are what it fetches. Up to 2 dice, never a used die, a Minion, a spent die or a blank; never ends on a Boost
+// (a Boost is only taken first, with a real action after it).
+function fetchUsable(i, path, out){ const c = S.tray[i]; return !path.includes(i) && !out.includes(i) && !c.minion && !c.spent && pathFaceForIdx(i).type!=='blank'; }
 function fetchHasNext(i, path, out){ const {r,c} = trayRC(i); return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inBounds(a,b)).map(([a,b])=>trayIdx(a,b))
-  .some(j=> j!==i && !path.includes(j) && !out.includes(j) && !S.tray[j].minion && !S.tray[j].spent && !['blank','boost'].includes(pathFaceForIdx(j).type)); }
+  .some(j=> j!==i && fetchUsable(j, path, out.concat(i)) && pathFaceForIdx(j).type!=='boost'); }
 function petFetchSteps(path){
-  if(!path.length) return [];
-  const score = i=>{ const f = pathFaceForIdx(i); return f.type==='blank' ? -1 : ({hit:3, combo:4, dot:2, heal:2, block:2, leech:2, hot:1, boost:3, freeze:2, nullify:1})[f.type]*(f.value||1) || 0.5; };
-  const out = []; let at = path[path.length-1];
-  for(let k=0; k<2; k++){
-    const {r,c} = trayRC(at); const opts = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inBounds(a,b)).map(([a,b])=>trayIdx(a,b))
-      .filter(i=>!path.includes(i) && !out.includes(i) && !S.tray[i].minion && !S.tray[i].spent && score(i)>0)
-      .filter(i=> !(pathFaceForIdx(i).type==='boost' && (k===1 || !fetchHasNext(i, path, out)))) // Dec 6 (Jeremy): never end Fetch on a Boost (it would multiply nothing)
-      .sort((a,b)=>score(b)-score(a));
-    if(!opts.length) break; out.push(opts[0]); at = opts[0];
+  if(!path.length || S.petIdx==null) return [];
+  const score = i=>{ const f = pathFaceForIdx(i); return ({hit:3, combo:4, dot:2, heal:2, block:2, leech:2, hot:1, boost:3, freeze:2, nullify:1})[f.type]*(f.value||1) || 0.5; };
+  const end = trayRC(path[path.length-1]), dist = i=>{ const p = trayRC(i); return Math.abs(p.r-end.r) + Math.abs(p.c-end.c); };
+  const out = [];
+  const okLast = (i, k)=> pathFaceForIdx(i).type!=='boost' || (k===0 && fetchHasNext(i, path, out));
+  if(fetchUsable(S.petIdx, path, out) && okLast(S.petIdx, 0)) out.push(S.petIdx);
+  let at = S.petIdx;
+  while(out.length < 2){
+    const {r,c} = trayRC(at), here = dist(at);
+    const opts = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inBounds(a,b)).map(([a,b])=>trayIdx(a,b))
+      .filter(i=> fetchUsable(i, path, out) && okLast(i, out.length));
+    if(!opts.length) break;
+    const toward = opts.filter(i=> dist(i) < here), pool = toward.length ? toward : opts;
+    const next = pool.sort((x,y)=> score(y)-score(x))[0];
+    out.push(next); at = next;
   }
   return out;
 }
@@ -2368,7 +2377,7 @@ function endTurnButton(){
   // Nov 12 (Jeremy: lock the turn in at Go): save the board with the committed path before it plays out. Nothing is
   // saved while a turn plays, so closing the game mid-turn used to resume before Go and let you play the turn again
   // differently; now Continue finishes this same path (resumeCommittedTurn).
-  if(S.fetchArmed && S.path.length){ const f = petFetchSteps(S.path); if(f.length){ S.path = S.path.concat(f); logMsg('sys', `Fetch! Pointer runs ${f.length} more step${f.length>1?'s':''}.`); } } // Ranger
+  if(S.fetchArmed && S.path.length){ const f = petFetchSteps(S.path); if(f.length){ S.path = S.path.concat(f); logMsg('sys', `Fetch! Pointer brings ${f.length} ${f.length>1?'dice':'die'} to your path.`); } } // Ranger
   S.fetchArmed = false;
   S.committedTurn = { path: S.path.slice(), lw: S._lw || null };
   saveGame();

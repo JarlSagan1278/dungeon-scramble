@@ -359,7 +359,7 @@ const CLASSES = [
     zone:(r,c)=> c===0, skill:'print'},
   {id:'trickster', name:'Trickster', color:'#3d7fd0', ability:'Once per turn, Sleight of Hand: tap a die in your zone (the four corners), then any other die: they trade places.',
     zone:(r,c)=> (r===0||r===3) && (c===0||c===3), skill:'sleight'},
-  {id:'ranger', name:'Ranger', color:'#6f8f2f', ability:'Your dog Pointer lands on a die: the four beside it get +1. Once per turn, Fetch!: after your path, Pointer runs 2 more steps and uses those dice too.',
+  {id:'ranger', name:'Ranger', color:'#6f8f2f', ability:'Your dog Pointer lands on a die: the four beside it get +1. Once per turn, Fetch!: after your path, Pointer adds its own die and one beside it, heading your way.',
     zone:(r,c)=> false, pet:true, skill:'fetch'},
   {id:'debug', name:'Debug', color:'#9aa3ab', ability:'No class ability. Starting tray is a random assortment of every die type in the game, for testing.',
     zone:(r,c)=> false, debug:true},
