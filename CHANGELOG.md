@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.188 (Dec 6, 2026)
+- Title screen: the two dice painted beside the logo are real 3D dice (an Attack die and the Dwarf die) that rattle now and then. Tap one and it pops out of its slot, tumbles down and lands above New Run, where it turns slowly; tap it again to roll it.
+
 ## 1.42.187 (Dec 5, 2026)
 - Camp Train: the three dice rise as 3D cubes, spin together and knock into one, and the upgraded die pops out before settling into its tile.
 - Back Pocket save: the die that saves you rolls in across the room as a cube and lands on the face that saved you.

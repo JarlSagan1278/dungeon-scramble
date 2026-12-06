@@ -1046,6 +1046,7 @@ function renderTitle(){
       </div>
     </div>
   `;
+  requestAnimationFrame(()=> mountTitleDice()); // the logo's dice (Dec 6)
   { const rb = document.getElementById('title-rank-btn'); if(rb) rb.onclick = ()=> openRecordsModal('rank'); }
   { const db = document.getElementById('title-daily-btn'); if(db) db.onclick = ()=>{ const t = dailyToday(), r = dailyResult(t.key);
       if(r){ shareText(dailyShareText(r)); return; }
@@ -2465,7 +2466,10 @@ function pocketSaveCube(saver, base, then){
 // Title dice mockups (Dec 5, Jeremy: "let's see some dice on the title"; off unless ?titledice=a|b|c or localStorage
 // dungeonScrambleTitleDice). A: the two dice painted beside the logo become live cubes. B: three dice spill in and
 // land in front of the heroes. C: a small die on the New Run button. Every cube turns slowly; tap one to roll it.
-function titleDiceMode(){ try{ const m = (location.search.match(/[?&]titledice=([abcd])/)||[])[1] || localStorage.getItem('dungeonScrambleTitleDice'); return /^[abcd]$/.test(m||'') ? m : null; }catch(e){ return null; } }
+function titleDiceMode(){ try{ // D is on for everyone since 1.42.188 (Jeremy, Dec 6); ?titledice=0 turns it off; a|b|c are the old mockups; tests opt in
+  const m = (location.search.match(/[?&]titledice=([abcd0])/)||[])[1] || localStorage.getItem('dungeonScrambleTitleDice');
+  if(m==='0') return null; if(/^[abcd]$/.test(m||'')) return m;
+  if(typeof navigator!=='undefined' && navigator.webdriver) return null; return 'd'; }catch(e){ return null; } }
 function spinCube(cubeEl, rest){ // idle turn + tap to roll (lands on a random side, at the rest tilt)
   const spin = cubeEl.querySelector('.tc-spin'), half = parseFloat(cubeEl.style.width)/2;
   let rx = rest[0], ry = rest[1], busy = false, alive = true;
@@ -2493,7 +2497,7 @@ function mountTitleDiceD(layer, W, A){
   const lead = f=> [...f.filter(x=>x && x.type!=='blank'), ...f.filter(x=>!x || x.type==='blank')]; // a real face on the front, where the painting shows
   const dice = [ { cat:'attack', faces:()=> lead(basic('attack',3).faces), cx:177, cy:278, tilt:-30, land:0.36 }, { cat:'origin', faces:()=> lead((ORIGINS.find(o=>o.id==='dwarf')||ORIGINS[0]).faces), cx:736, cy:290, tilt:27, land:0.62 } ].map(d=>{
     const x = ax(d.cx/860) - W.left, y = ay(d.cy/1021) - W.top;
-    const sock = el(`<div class="title-socket" style="left:${x - sz/2}px;top:${y - sz/2}px;width:${sz}px;height:${sz}px;transform:rotate(${d.tilt}deg)"></div>`);
+    const sock = el(`<div class="title-socket" style="left:${x - sz/2 - 1}px;top:${y - sz/2 - 1}px;width:${sz+2}px;height:${sz+2}px;transform:rotate(${d.tilt}deg)"></div>`);
     // Dec 6 (Jeremy: blurry): built at its landed size and shown at half size on the logo, so it is never scaled up
     const c = el(dieCubeHTML(d.faces(), d.cat, sz*2, 'title-cube face-cube')); c.style.left = (x - sz)+'px'; c.style.top = (y - sz)+'px'; c.style.transform = 'scale(.5)';
     layer.appendChild(sock); layer.appendChild(c);
@@ -2512,10 +2516,10 @@ function mountTitleDiceD(layer, W, A){
   setTimeout(twitch, 900);
   // the spill: both pop out, arc down past the logo and bounce to a stop in front of the heroes, on a random face
   const below = document.querySelector('.title-content'); // the rank line, then New Run
-  const landY = (below ? below.getBoundingClientRect().top : ay(0.9)) - W.top - sz*1.1; // resting just above the New Run button (Dec 6)
-  const spill = ()=>{ if(dice.some(d=>d.out)) return; if(typeof playDiceRollSound==='function') playDiceRollSound();
-    dice.forEach((d,i)=>{ d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out'); d.sock.classList.add('open');
-      const big = 1, tx = W.width*d.land - d.x, ty = landY - d.y, dur = 1150, t0 = performance.now() + i*90;
+  const landY = (below && !document.body.classList.contains('pc') ? (below.getBoundingClientRect().top - W.raw.top)/W.z : Math.min(ay(0.9), W.height - 6)) - sz*1.1; // PC: the buttons are in the other column // resting just above the New Run button (Dec 6)
+  const spill = d=>{ if(d.out) return; if(typeof playDiceRollSound==='function') playDiceRollSound(); // one die per tap (Dec 6, Jeremy)
+    const i = dice.indexOf(d); { d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out');
+      const big = 1, tx = W.width*d.land - d.x, ty = landY - d.y, dur = 1150, t0 = performance.now();
       const fx = d.rx, fy = d.ry, fz = d.rz, ex = -22 + 360*(2+i), ey = (i?-1:1)*(30 + 90*Math.floor(Math.random()*4)) + 360*(i?-2:2), ez = 0;
       // keyframes along x: steady; y: up a little, fall, two bounces
       const yAt = u=> u<.62 ? (-0.18 + 1.18*Math.pow(u/.62, 2))*ty - Math.sin(Math.min(1,u/.25)*Math.PI/2)*0 : ty - Math.abs(Math.sin((u-.62)/.38*Math.PI*2))*(1-(u-.62)/.38)*ty*0.12;
@@ -2525,7 +2529,7 @@ function mountTitleDiceD(layer, W, A){
         const s = .5 + (big-.5)*Math.min(1,u/.62);
         d.c.style.transform = `translate(${tx*Math.min(1,u/.7)}px, ${yAt(u)}px) scale(${s})`; draw(d);
         if(u<1) requestAnimationFrame(step); else { d.busy = false; d.rx = -22; d.ry = ey % 360; d.rz = 0; draw(d); lie(d); } };
-      requestAnimationFrame(step); });
+      requestAnimationFrame(step); }
   };
   const lie = d=>{ // landed: it now behaves like the other title cubes (tap to roll), at a three-quarter view
     const idle = ()=>{ if(!d.c.isConnected) return; if(!d.busy && !reduced){ d.ry += 0.25; draw(d); } requestAnimationFrame(idle); }; requestAnimationFrame(idle); // only once rolled out does it turn slowly (Dec 6)
@@ -2536,13 +2540,20 @@ function mountTitleDiceD(layer, W, A){
         d.c.style.transform = base + ` translateY(${-16*Math.sin(u*Math.PI)}px)`; if(u<1) requestAnimationFrame(step); else { d.c.style.transform = base; d.rx = -22; d.busy = false; draw(d); } };
       requestAnimationFrame(step); };
   };
-  dice.forEach(d=>{ d.c.style.pointerEvents = 'auto'; d.c.style.cursor = 'pointer'; d.c.onclick = ev=>{ ev.stopPropagation(); spill(); }; });
-  window.__titleSpill = spill; // for the mockup's screenshots
+  dice.forEach(d=>{ d.c.style.pointerEvents = 'auto'; d.c.style.cursor = 'pointer'; d.c.onclick = ev=>{ ev.stopPropagation(); spill(d); }; });
+  window.__titleSpill = k=> k==null ? dice.forEach(spill) : spill(dice[k]); // for the mockup's screenshots
 }
+try{ addEventListener('resize', ()=>{ clearTimeout(mountTitleDice._t); mountTitleDice._t = setTimeout(()=>{ const l = document.querySelector('.title-art-wrap .title-dice'); if(l){ l.remove(); mountTitleDice(); } }, 200); }); }catch(e){}
 function mountTitleDice(){
   const mode = titleDiceMode(); const wrap = document.querySelector('.title-art-wrap'), art = document.querySelector('.title-cover-art');
   if(!mode || !wrap || !art || wrap.querySelector('.title-dice')) return;
-  const W = wrap.getBoundingClientRect(), A = art.getBoundingClientRect();
+  if(!art.complete || !art.naturalWidth){ art.addEventListener('load', ()=> mountTitleDice(), { once:true }); return; }
+  // measured in the wrap's own units (PC layout and short phones zoom it), on the picture as drawn (PC crops it: object-fit cover)
+  const z = wrap.currentCSSZoom || 1, Wr = wrap.getBoundingClientRect(), Ar = art.getBoundingClientRect();
+  const W = { left:0, top:0, width:Wr.width/z, height:Wr.height/z, z, raw:Wr };
+  const bw = Ar.width/z, bh = Ar.height/z, fit = getComputedStyle(art).objectFit==='cover' ? Math.max(bw/art.naturalWidth, bh/art.naturalHeight) : bw/art.naturalWidth;
+  const dw = art.naturalWidth*fit, dh = art.naturalHeight*fit;
+  const A = { left:(Ar.left - Wr.left)/z + (bw - dw)/2, top:(Ar.top - Wr.top)/z + (bh - dh)/2, width:dw, height:dh };
   const layer = el('<div class="title-dice" aria-hidden="true"></div>'); wrap.appendChild(layer);
   const put = (faces, cat, size, cx, cy, rest, extra)=>{ const c = el(dieCubeHTML(faces, cat, size, 'title-cube')); c.style.left = (cx - W.left - size/2)+'px'; c.style.top = (cy - W.top - size/2)+'px'; layer.appendChild(c); spinCube(c, rest); return c; };
   if(mode==='d'){ mountTitleDiceD(layer, W, A); return; }
