@@ -608,3 +608,37 @@ bot at internal depth 7 (x7), expert at depth 0 (x0, only the first cells: it wi
 Read: a Block face on Maneuver I helps experts most (x7 +8 points); Pivot alone helps regular players but barely
 experts. +1 damage on Floor 1 kills 8% of regular runs on Floor 1 (the onboarding floor): rejected. All +15% HP hits the
 Armsmaster hardest (51%). The expert bot at depth 0 is not a difficulty target (99% today); depth is its difficulty.
+
+## Maneuver I and difficulty, round 2; Faerie Fire cap; Monk (Dec 6, 2026, build 1.42.191)
+Same harness and profiles as round 1. PB = Maneuver I blanks -> Pivot + Block 1; BL = one blank -> Block 1.
+Today: r0 82%, x7 74% (classes r0 arca 88 / arms 79 / dung 84 / guar 77; x7 68 / 71 / 73 / 83).
+
+| Combo (640 runs per cell) | r0 win | r0 deaths F1/F2/F3 | x7 win | x7 deaths F1/F2/F3 | weakest class r0 / x7 |
+|---|---|---|---|---|---|
+| PB + Floors 2-3 foes +15% HP | 81% | 0/8/10% | 80% | 0/11/8% | arms 76 / arms 76 |
+| PB + all foes +10% HP | 85% | 1/8/7% | 79% | 2/12/7% | guar 80 / dung 74 |
+| PB + all foes +15% HP | 81% | 1/10/9% | 73% | 3/15/8% | arms 77 / arca 66 |
+| PB + Elite/Deadly +25% HP + bosses +20% | 78% | 1/12/9% | 70% | **4**/17/9% | arms 66 / arms 64 |
+| BL + Floors 2-3 foes +15% HP | 78% | 0/8/14% | 72% | 0/17/10% | arms 68 / arms 67 |
+
+Read: the Maneuver buff helps experts more than +15% HP hurts them, so PB needs HP on every floor to stay as hard.
+BL + Floors 2-3 +15% HP is the only combo harder for both bots that leaves Floor 1 alone; Armsmaster pays most.
+
+Faerie Fire cap (Pixie with glimmer_dust forced, 4 classes x 80 runs): cap 2 / 4 / 6 / none = r0 85 / 88 / 88 / 87%,
+x7 82 / 83 / 86 / 82%. Above 4 the cap barely matters (paths rarely hold more than 4 Dodge/Leap/Pivot), so a high cap is
+safe and only adds fun.
+
+Monk prototype (patchJs: no zone ability; 4 origins x 80 runs). Flurry A = +max(0, basic dice in path - 2) damage on the
+last damaging step; Flurry B = +floor(basic dice / 2); "free Train" = Train doesn't use the camp fire.
+
+| Monk | r0 win | x7 win | x7 deaths F1/F2 |
+|---|---|---|---|
+| no passive | 71% | 35% | 25/35% |
+| Flurry A | 78% | 53% | 9/30% |
+| Flurry B | 82% | 57% | 7/28% |
+| Flurry A + free Train | 87% | 65% | 6/21% |
+| Flurry B + free Train | 85% | 60% | 9/22% |
+| Flurry A + free Train + PB Maneuver I | 90% | 88% | 0/6% |
+
+Read: Flurry A + free Train is the only combo inside the class range on both bots (r0 87 = top, x7 65 = just under
+Arcanist 68). The PB row isn't a Monk-only option (PB would change every class).
