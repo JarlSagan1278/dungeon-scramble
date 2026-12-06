@@ -2505,14 +2505,16 @@ function mountTitleDiceD(layer, W, A){
   const twitch = ()=>{ if(!layer.isConnected) return; const d = dice[Math.floor(Math.random()*dice.length)];
     if(!d.out && !d.busy && !reduced){ const t0 = performance.now(), ax2 = (Math.random()<.5?-1:1);
       const step = t=>{ if(d.out) return; const u = Math.min(1,(t-t0)/420), w = Math.sin(u*Math.PI*3)*(1-u);
-        d.rz = d.tilt + 5*ax2*w; d.rx = 7*w; d.ry = -6*ax2*w; draw(d); d.c.style.translate = `0 ${-2*Math.abs(w)}px`; if(u<1) requestAnimationFrame(step); else d.c.style.translate = ''; };
+        d.rz = d.tilt + 6*ax2*w; draw(d); d.c.style.translate = `0 ${-2*Math.abs(w)}px`; if(u<1) requestAnimationFrame(step); else d.c.style.translate = ''; };
       requestAnimationFrame(step); if(typeof playSound==='function'){} }
     setTimeout(twitch, 1800 + Math.random()*2200); };
   setTimeout(twitch, 900);
   // the spill: both pop out, arc down past the logo and bounce to a stop in front of the heroes, on a random face
+  const below = document.querySelector('.title-content'); // the rank line, then New Run
+  const landY = (below ? below.getBoundingClientRect().top : ay(0.9)) - W.top - sz*1.1; // resting just above the New Run button (Dec 6)
   const spill = ()=>{ if(dice.some(d=>d.out)) return; if(typeof playDiceRollSound==='function') playDiceRollSound();
     dice.forEach((d,i)=>{ d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out'); d.sock.classList.add('open');
-      const big = 2, tx = W.width*d.land - d.x, ty = ay(0.83) - W.top - d.y, dur = 1150, t0 = performance.now() + i*90;
+      const big = 2, tx = W.width*d.land - d.x, ty = landY - d.y, dur = 1150, t0 = performance.now() + i*90;
       const fx = d.rx, fy = d.ry, fz = d.rz, ex = -22 + 360*(2+i), ey = (i?-1:1)*(30 + 90*Math.floor(Math.random()*4)) + 360*(i?-2:2), ez = 0;
       // keyframes along x: steady; y: up a little, fall, two bounces
       const yAt = u=> u<.62 ? (-0.18 + 1.18*Math.pow(u/.62, 2))*ty - Math.sin(Math.min(1,u/.25)*Math.PI/2)*0 : ty - Math.abs(Math.sin((u-.62)/.38*Math.PI*2))*(1-(u-.62)/.38)*ty*0.12;
@@ -2525,6 +2527,7 @@ function mountTitleDiceD(layer, W, A){
       requestAnimationFrame(step); });
   };
   const lie = d=>{ // landed: it now behaves like the other title cubes (tap to roll), at a three-quarter view
+    const idle = ()=>{ if(!d.c.isConnected) return; if(!d.busy && !reduced){ d.ry += 0.25; draw(d); } requestAnimationFrame(idle); }; requestAnimationFrame(idle); // only once rolled out does it turn slowly (Dec 6)
     d.c.onclick = ev=>{ ev.stopPropagation(); if(d.busy) return; d.busy = true; if(typeof playDiceRollSound==='function') playDiceRollSound();
       const fx = d.rx, fy = d.ry, tx2 = -22 + 360*(1+Math.floor(Math.random()*2)), ty2 = d.ry + 270 + 90*Math.floor(Math.random()*4), t0 = performance.now();
       const base = d.c.style.transform;
