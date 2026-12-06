@@ -55,7 +55,7 @@ Track who joined in the table at the bottom: the 14 days only count while at lea
 ## Log
 - Nov 25, 2026: posted to r/AndroidClosedTesting and r/TestersCommunity (text posts with the one-turn clip, docs/release/media/reddit_turn.mp4/.gif, made by tools/media/clip.js).
 - Nov 28, 2026: Play Console: 12 testers opted in for 4 days in a row (the clock started Nov 24), 22 device acquisitions, tester group at 33 members. The 14 days finish **Dec 8**; apply for production that day (Dashboard > Apply for access to production; Google's review takes up to ~7 days). Keep the swaps going until then: if fewer than 12 stay opted in, the count restarts.
-- Dec 6, 2026: Play Console: 12 testers opted in for 11 days in a row (one day behind the Nov 28 count, so Google's day count lags or restarted once). At this pace the 14 days finish about **Dec 9**; exactly 12 means no spare, so the test-for-test post went back up.
+- Dec 6, 2026: Play Console: 12 testers opted in for 11 days in a row (one day behind the Nov 28 count, so Google's day count lags or restarted once). At this pace the 14 days finish about **Dec 9**; exactly 12 means no spare, so Claude suggested reposting the test-for-test post.
 - Nov 30, 2026: Play Console: 25 device acquisitions, 18 first opens, 19 monthly active devices.  Production box: 12 testers for 5 days (Console lags a day or so; not a reset). Day 14 lands Dec 8-9.
 - Dec 2, 2026: production box: 12 testers for 7 days.
 - Dec 3, 2026: production box: 12 testers for 8 days.
