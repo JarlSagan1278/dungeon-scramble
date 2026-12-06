@@ -517,6 +517,23 @@ function recordRunHistory(outcome){
   } catch(e){ /* storage unavailable/full -- history is a bonus, fail silently */ }
 }
 
+// Hall of Heroes (Dec 6, Jeremy: "a gallery of heroes ... the victory image of the winners and their items"): each win
+// keeps what its victory picture needs -- the portrait (which look of which origin, or a small uploaded picture), the
+// class, the loot dice it ended with (gear and trophies), its relics -- so the gallery can redraw that scene.
+const HEROES_KEY = 'dungeonScrambleHeroes_v1', MAX_HEROES = 60;
+function getHeroes(){ try{ const v = JSON.parse(localStorage.getItem(HEROES_KEY) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+function recordHero(){
+  try{
+    const p = S.portrait || {}, por = (p.origin && p.idx!=null) ? { origin:p.origin, idx:p.idx } : (p.img && !p.placeholder && String(p.img).length < 160000 ? { img:p.img } : null);
+    const own = [...(S.tray||[]).map(c=>c && !c.minion && c.die), ...(S.backPocket||[])].filter(d=> d && typeof LOOT_ART!=='undefined' && LOOT_ART[d.name]);
+    const seen = new Set(), dice = []; own.forEach(d=>{ if(!seen.has(d.name)){ seen.add(d.name); dice.push({ name:d.name, cat:d.cat }); } });
+    const list = getHeroes();
+    list.unshift({ date:Date.now(), name:(S.charName||'').trim(), origin:S.origin.id, originName:S.origin.name, klass:S.klass.id, className:S.klass.name,
+      portrait:por, dice, relics:(S.relics||[]).slice(), depth:currentDepth(), turns:S.stats.turnsTaken, damage:Math.round(S.stats.damageDealt||0), daily:!!S.daily });
+    if(list.length > MAX_HEROES) list.length = MAX_HEROES;
+    localStorage.setItem(HEROES_KEY, JSON.stringify(list));
+  }catch(e){ /* the gallery is a bonus: fail quietly */ }
+}
 function clearRunHistory(){
   try{ localStorage.removeItem(RUN_HISTORY_KEY); } catch(e){}
 }
@@ -1097,6 +1114,11 @@ function rerollSetupPortrait(originId){ // a different picture than the one show
   for(let i=0; i<60 && cur && p.idx===cur.idx; i++) p = pickPortrait(originId); // Oct 28: 6 tries let a tap show the same look now and then
   setupPortraitCache[originId] = p;
   return p;
+}
+function stepSetupPortrait(originId, dir){ // the next or previous look, in order, wrapping around (Dec 6)
+  const arr = originPortraitArray(originId); if(!arr || !arr.length) return;
+  const cur = getSetupPreviewPortrait(originId), idx = (((cur.idx||0) + dir) % arr.length + arr.length) % arr.length;
+  setupPortraitCache[originId] = { img: arr[idx], placeholder:false, tone:'original', origin:originId, idx };
 }
 function getSetupPreviewPortrait(originId){
   if(!setupPortraitCache[originId]) setupPortraitCache[originId] = pickPortrait(originId);

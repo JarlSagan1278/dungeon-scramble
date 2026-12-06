@@ -1040,7 +1040,7 @@ function renderTitle(){
                        : `<button class="title-daily-btn" id="title-daily-btn" title="Today's dungeon is the same for everyone: one try">Daily Dungeon #${t.n}${dailyStreak()>0?` <small>&middot; keep your ${dailyStreak()}-day streak</small>`:''}</button>`; })()}
             <div class="title-links">
               <button id="title-codex-btn" class="btn-codex">Codex</button>
-              <button id="title-history-btn" class="btn-records">Records</button>
+              <button id="title-history-btn" class="btn-records">Heroes</button>
               <button id="title-howto-btn" class="btn-howto">How to Play</button>
             </div>
           </div>
@@ -1182,7 +1182,7 @@ function originShowcaseHTML(o, unlocked){
   const dieArt = LOOT_ART[o.die];
   return `
     <div class="origin-showcase-top">
-      <div class="osp-wrap"><div class="origin-showcase-portrait ${unlocked?'':'dim'}">${portraitHTML}</div>${unlocked && !portrait.placeholder ? `<button class="portrait-reroll" id="portrait-reroll" title="Randomize your look" aria-label="Randomize your look"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20.5 4.5v6.5H14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}</div>
+      <div class="osp-wrap"><div class="origin-showcase-portrait ${unlocked?'':'dim'}">${portraitHTML}</div>${unlocked && !portrait.placeholder ? `<button class="portrait-step ps-prev" data-step="-1" title="Previous look" aria-label="Previous look"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="portrait-step ps-next" data-step="1" title="Next look" aria-label="Next look"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}${unlocked && !portrait.placeholder ? `<button class="portrait-reroll" id="portrait-reroll" title="Randomize your look" aria-label="Randomize your look"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20.5 4.5v6.5H14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : ''}</div>
       <div class="origin-showcase-name-col">
         <div class="origin-showcase-name">${o.name}</div>
         ${unlocked?'':`<div class="origin-lock-hint">${lockSVG(11)} ${ORIGIN_UNLOCK_HINT[o.id]||'Locked.'}</div>`}
@@ -1344,6 +1344,8 @@ function renderSetup(){
   renderOriginShowcaseNow();
   // Oct 16 (Jeremy): the little refresh button on the portrait re-rolls the character's look (another portrait; skin tones removed Oct 31).
   originShowcase.addEventListener('click', ev=>{
+    const st = ev.target.closest && ev.target.closest('.portrait-step'); // Dec 6 (Jeremy): arrows step through the origin's looks in order
+    if(st){ stepSetupPortrait(previewedOriginId, +st.dataset.step); if(typeof playTone==='function') playTone('uiTick'); renderOriginShowcaseNow(); return; }
     const b = ev.target.closest && ev.target.closest('#portrait-reroll'); if(!b) return;
     rerollSetupPortrait(previewedOriginId);
     if(typeof playTone==='function') playTone('uiTick');
@@ -4374,6 +4376,26 @@ function spawnConfettiRain(){
   }
 }
 
+// Victory loot rain (Dec 6, Jeremy: "a rain of all the portraits of owned items"): every loot die the hero finished with
+// (tray and Back Pocket, those with a picture) tumbles down the screen with the confetti, each a few times over, in two
+// waves. Big enough to recognise, a dark ink outline like the art's.
+function spawnLootRain(){
+  if(PREFS.reducedMotion || !S) return;
+  const own = [...(S.tray||[]).map(c=>c && !c.minion && c.die), ...(S.backPocket||[])].filter(d=> d && LOOT_ART[d.name] && d.cat!=='attack' && d.cat!=='maneuver');
+  const names = [...new Set(own.map(d=>d.name))]; if(!names.length) return;
+  let layer = document.getElementById('particle-layer'); if(!layer){ layer = document.createElement('div'); layer.id = 'particle-layer'; document.body.appendChild(layer); }
+  const total = Math.max(14, Math.min(juiceLow() ? 16 : 30, names.length*4)), W = window.innerWidth;
+  for(let i=0;i<total;i++){
+    const name = names[i % names.length], im = document.createElement('img');
+    im.className = 'loot-rain'; im.src = LOOT_ART[name]; im.alt = '';
+    const size = 40 + Math.random()*26;
+    im.style.width = size+'px'; im.style.left = ((i/total)*W + (Math.random()-.5)*W/total*2 - size/2)+'px';
+    im.style.animationDelay = (0.25 + (i%2)*1.1 + Math.random()*0.9)+'s'; im.style.animationDuration = (2.6 + Math.random()*1.6)+'s';
+    im.style.setProperty('--drift', (Math.random()*120-60)+'px'); im.style.setProperty('--rot', (Math.random()*540-270)+'deg');
+    layer.appendChild(im); im.addEventListener('animationend', ()=> im.remove());
+  }
+}
+
 // Oct 28 (Jeremy picked 8B): Settings' links are toy tiles, an icon over the word, each its own color; no Close tile (the X closes).
 // Oct 31 (Jeremy, S1): chunky drawn icons in the toy style (filled, dark outline) instead of thin generic line icons.
 const SETTINGS_TILE_ICONS = {
@@ -4619,18 +4641,47 @@ function achievementsHTML(){
     <div class="achv-medals">${medals}</div><div class="achv-detail" id="achv-detail"></div>`;
 }
 // Records (Oct 13): Run History + Achievements in one tabbed window (shorter settings menu).
+// Hall of Heroes gallery (Dec 6): each winner's victory picture redrawn from what recordHero kept -- rays in the class
+// colour, the hero wearing their gear, the name plinth -- with their trophies and relics under it. Older wins (from
+// before the gallery) are listed as plaques. The drawing helpers read S, so a stand-in S is swapped in while drawing.
+function heroPortraitImg(h){ const P = h.portrait; if(!P) return null; if(P.img) return P.img; const arr = typeof originPortraitArray==='function' ? originPortraitArray(P.origin) : null; return arr && arr[P.idx] || null; }
+function hallCardHTML(h){
+  const klass = CLASSES.find(k=>k.id===h.klass) || {}, color = klass.color || '#d4af52', img = heroPortraitImg(h);
+  const stand = { tray:(h.dice||[]).map(d=>({ die:d })), backPocket:[], klass, relics:h.relics||[] };
+  const real = S; let gearB = '', gearF = '', prop = '';
+  try{ S = stand; gearB = heroGearHTML('back'); gearF = heroGearHTML(); prop = classPropHTML(); } finally { S = real; }
+  const g = (()=>{ const r = S; try{ S = stand; return heroGear(); } finally { S = r; } })();
+  const worn = new Set([g.back, g.float, g.head, ...(g.ground||[])].filter(Boolean).map(x=>x.name));
+  const order = {magic:0, gilded:1, alloy:2, origin:3};
+  const trophies = (h.dice||[]).filter(d=> d.cat!=='attack' && d.cat!=='maneuver' && !worn.has(d.name)).sort((a,b)=>(order[a.cat]??9)-(order[b.cat]??9));
+  const date = new Date(h.date).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
+  const who = (h.name ? h.name.replace(/</g,'&lt;') : `${h.originName} ${h.className}`);
+  return `<div class="hall-card" style="--rc-class:${color}">
+    <div class="vic-stage hall-stage"><div class="vic-rays" aria-hidden="true"></div>
+      ${img ? `<div class="vic-hero-wrap">${gearB}<img class="vic-hero" src="${img}" alt="">${gearF}${prop}</div>` : `<div class="vic-hero-wrap">${mysteryFigureHTML('height:70px;width:56px;')}</div>`}
+      <div class="vic-plinth"><span>${who}${depthLabel(h.depth||0) ? ` &middot; Depth ${depthLabel(h.depth)}` : ''}</span></div></div>
+    <div class="hall-meta">${h.name ? `${h.originName} ${h.className} &middot; ` : ''}${h.turns} turns &middot; ${date}${h.daily?' &middot; Daily':''}</div>
+    ${trophies.length || (h.relics||[]).length ? `<div class="hall-loot">${trophies.map(d=>`<img class="hall-trophy t-${d.cat}" src="${LOOT_ART[d.name]}" alt="${d.name}" title="${d.name}">`).join('')}${(h.relics||[]).map(id=>{ const r = relicById(id); return r ? relicBadgeHTML(r, 'hall-gem') : ''; }).join('')}</div>` : ''}
+  </div>`;
+}
+function hallOfHeroesHTML(){
+  const heroes = getHeroes(), newest = heroes.length ? heroes[heroes.length-1].date : Infinity;
+  const older = getRunHistory().filter(r=> r.outcome==='victory' && r.date < newest - 5000);
+  if(!heroes.length && !older.length) return `<div class="hall-empty"><div class="hall-frame-empty" aria-hidden="true">?</div><p>No heroes yet.</p><p class="hint">Conquer the dungeon and your hero's victory portrait hangs here, with the gear and relics they won with.</p></div>`;
+  return `<div class="hall">${heroes.map(hallCardHTML).join('')}</div>${older.length ? `<div class="cx-floor"><span>Earlier victories</span></div><div class="hall-plaques">${older.map(r=>`<div class="hall-plaque"><b>${(r.charName||`${r.origin} ${r.klass}`).replace(/</g,'&lt;')}</b><span>${r.charName?`${r.origin} ${r.klass} &middot; `:''}${r.turnsTaken} turns &middot; ${new Date(r.date).toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div>`).join('')}</div>` : ''}`;
+}
 function openRecordsModal(tab){
   const overlay = el(`<div class="modal-overlay"><div class="modal codex-modal records-ledger" style="text-align:center; max-width:400px;">
       <button class="modal-x-btn" id="records-x-btn" title="Close">✕</button>
-      <h2 style="margin-top:0;">Records</h2>
-      <div class="codex-tabs"><button class="codex-tab" data-tab="rank">Rank</button><button class="codex-tab" data-tab="history">Run History</button><button class="codex-tab" data-tab="achievements">Achievements</button></div>
+      <h2 style="margin-top:0;">Hall of Heroes</h2>
+      <div class="codex-tabs"><button class="codex-tab" data-tab="heroes">Heroes</button><button class="codex-tab" data-tab="rank">Rank</button><button class="codex-tab" data-tab="history">Run History</button><button class="codex-tab" data-tab="achievements">Achievements</button></div>
       <div class="codex-body" id="records-body"></div>
     </div></div>`);
   overlay.classList.add('menu-overlay'); openModal(overlay);
   const body = overlay.querySelector('#records-body');
   const show = t=>{
     overlay.querySelectorAll('.codex-tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===t));
-    body.innerHTML = t==='achievements' ? achievementsHTML() : t==='backup' ? backupPanelHTML() : t==='rank' ? rankLadderHTML() : runHistoryHTML();
+    body.innerHTML = t==='heroes' ? hallOfHeroesHTML() : t==='achievements' ? achievementsHTML() : t==='backup' ? backupPanelHTML() : t==='rank' ? rankLadderHTML() : runHistoryHTML();
     if(t==='backup') wireBackupPanel(body);
     body.querySelectorAll('.achv-medal').forEach(m=> m.onclick = ()=>{
       body.querySelectorAll('.achv-medal').forEach(x=>x.classList.toggle('picked', x===m));
@@ -4644,7 +4695,7 @@ function openRecordsModal(tab){
       clr._t = setTimeout(()=>{ if(clr.isConnected){ delete clr.dataset.armed; clr.textContent = 'Clear History'; } }, 3000); };
   };
   overlay.querySelectorAll('.codex-tab').forEach(b=> b.onclick = ()=> show(b.dataset.tab));
-  show(tab || 'history');
+  show(tab || 'heroes');
   const close = ()=> closeModal(overlay);
   overlay.querySelector('#records-x-btn').onclick = close;
   overlay.onclick = (ev)=>{ if(ev.target===overlay) close(); };
@@ -7164,11 +7215,12 @@ function openExportDataModal(){
 function renderVictory(){
   if(!S.gameOverRecorded){
     S.gameOverRecorded = true;
-    recordRunHistory('victory');
+    recordRunHistory('victory'); recordHero();
     S.newAchievements = recordMetaProgress('victory'); rankUpFx();
     clearSave();
     if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); // Oct 13: the run-win sting
     if(typeof spawnConfettiRain==='function') spawnConfettiRain();
+    spawnLootRain();
     if(S.newOriginRelic) setTimeout(()=>{ if(typeof playTone==='function') playTone('relicProc'); }, 700);
   }
   app.innerHTML = endScreenHTML({ outcome:'victory', title:'Dungeon Conquered!', lede:'You defeated the Big Boss and cleared all three floors. Well fought, Adventurer.',
