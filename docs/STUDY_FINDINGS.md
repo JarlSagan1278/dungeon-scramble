@@ -276,6 +276,9 @@ for the Elite path, so the deeper die pays for the harder rooms over a run. The 
 that is a player-power edge (fine by the balance philosophy), and the Standard door stays the safer short-term choice.
 
 
+## Known player IDs in the play-data sheet (Dec 6, 2026, Jeremy's estimate)
+Colour-coded across the whole row on the Runs tab (legend in S1:U1). Blue = Jeremy: p-ivfk7sddzy65, p-b1xld6j0skhs (411x786 phone), p-jptt45y5zxj1, p-qp07r1qnxrjl (PC). Yellow = Kat: p-7ksdnezyasjt, p-aqcmiim0wh1p (360x722 phone), p-w2ufd840ax42 (411x822). Green = Dylan: p-sskpzx89hrp7 (384x744). Unknown, asked Dec 6: p-ymq0yc74cp82 (360x699, 7 runs from Nov 24, several wins). Leave these out when counting strangers.
+
 ## Play data check (Nov 12, 2026)
 Sheet `1W1TyynfdWTlxMqzr7TJOTZKMY6sOPBVPfXVd41kcGSM`, 40 run records. **One** stranger so far (desktop, Nov 6, demo 1.42.66, first run): guided fight done, picked the Elite door at the first fork, cleared the (Floor 1) demo in 9.3 min, never below 10 HP, used the Armsmaster Skill on 11 of 15 turns, paths grew from 3 to 8 dice; no second run (the demo was Floor 1 only then). Everything else is 5 tester devices: 32 finished runs, 27 wins / 5 losses (84%), full runs 20-43 min, deaths at depth 1-2 to Floor 2 bosses/elites and on Floor 3. Live in_progress copies arrive (1.42.94 run today). **Too little for the funnel report (needs ~10 first runs); the bottleneck is new players, not analysis.** Next: compare itch views/plays with shares (Jeremy's dashboard) to tell "few players" from "players saying no to the ask".
 
