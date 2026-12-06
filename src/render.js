@@ -1217,13 +1217,42 @@ function originRelicLineHTML(o){
 // Class showcase: the selected Class's name, ability text, and its action
 // icon (or Dungeoneer's own wrap glyph), in a fixed-height panel so nothing
 // reflows as the player taps between the 4 tabs above it.
+const PET_TOKEN_SVG = '<svg class="pet-token" viewBox="0 0 40 40" aria-label="Pointer"><g transform="translate(20 20.5) scale(0.62) translate(-42 -33)"><path d="M28 17 L16 24 L25 33 Z" fill="#5d636b" stroke="#0c0705" stroke-width="4.8" stroke-linejoin="round"/><path d="M56 17 L68 24 L59 33 Z" fill="#5d636b" stroke="#0c0705" stroke-width="4.8" stroke-linejoin="round"/><path d="M26 23 C26 15 32 12 42 12 C52 12 58 15 58 23 L58 37 C58 45 55 51 50 53 L46 51 L42 54 L38 51 L34 53 C29 51 26 45 26 37 Z" fill="#8f949a" stroke="#0c0705" stroke-width="4.8" stroke-linejoin="round"/><path d="M30.5 31 C30.5 42 33 49 35 50.5 L38 48.5 L42 51.5 L46 48.5 L49 50.5 C51 49 53.5 42 53.5 31 C49 34 35 34 30.5 31 Z" fill="#e3e6e9"/><path d="M42 35 L42 47" stroke="#a3a9af" stroke-width="2.2" stroke-linecap="round"/><path d="M28 21 C32 15 38 16 41 20 L38 23 C35 21 31 21 28 23 Z" fill="#eef0f2"/><path d="M56 21 C52 15 46 16 43 20 L46 23 C49 21 53 21 56 23 Z" fill="#eef0f2"/><circle cx="35" cy="26.5" r="2.7" fill="#0c0705"/><circle cx="49" cy="26.5" r="2.7" fill="#0c0705"/><ellipse cx="42" cy="32" rx="5" ry="3.6" fill="#0c0705"/></g></svg>';
+// Ranger mini tray (Dec 6, Jeremy: "a more illustrative image ... with the hopping loop"): Pointer hops between a few dice
+// every ~1.6 s (petMiniHop), the four dice beside it glow with +1, and a short gold path with two paw steps after it shows Fetch!.
+const PET_MINI_SPOTS = [5, 2, 7, 4], PET_MINI_PATH = [12, 13], PET_MINI_FETCH = [14, 10];
+function petMiniTrayHTML(k){
+  const near = (a,b)=> Math.abs((a>>2)-(b>>2)) + Math.abs((a&3)-(b&3)) === 1, spot = PET_MINI_SPOTS[0];
+  const paw = '<svg class="pm-paw" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="13" rx="4.6" ry="3.8"/><circle cx="4.6" cy="8" r="2.1"/><circle cx="8.2" cy="4.6" r="2.1"/><circle cx="11.8" cy="4.6" r="2.1"/><circle cx="15.4" cy="8" r="2.1"/></svg>';
+  const cells = [];
+  for(let i=0;i<16;i++){
+    const n = PET_MINI_SPOTS.filter(sp=>near(sp,i)).join(' ');
+    const pi = PET_MINI_PATH.indexOf(i), fi = PET_MINI_FETCH.indexOf(i);
+    cells.push(`<i data-i="${i}"${n?` data-n="${n}"`:''} class="${pi>=0?'pm-path':''}${fi>=0?'pm-fetch':''}${n.split(' ').includes(String(spot))?' pm-near':''}">${pi>=0?`<b>${pi+1}</b>`:''}${fi>=0?paw:''}${n?'<em>+1</em>':''}${i===spot?`<span class="pm-dog">${PET_TOKEN_SVG}</span>`:''}</i>`);
+  }
+  petMiniHop();
+  return `<div class="class-mini-tray pet-mini" style="--class-color:${k.color}" data-spot="${spot}" title="Pointer gives the four dice beside it +1; Fetch! runs 2 steps past your path">${cells.join('')}</div>`;
+}
+let petMiniTimer = null, petMiniStep = 0;
+function petMiniHop(){
+  if(petMiniTimer) return;
+  petMiniTimer = setInterval(()=>{
+    const t = document.querySelector('.pet-mini');
+    if(!t){ clearInterval(petMiniTimer); petMiniTimer = null; return; }
+    if(document.body.classList.contains('reduced-motion') || document.hidden) return;
+    petMiniStep = (petMiniStep + 1) % PET_MINI_SPOTS.length; const sp = PET_MINI_SPOTS[petMiniStep];
+    const dog = t.querySelector('.pm-dog'), cell = t.querySelector(`i[data-i="${sp}"]`); if(!dog || !cell) return;
+    t.dataset.spot = sp; cell.appendChild(dog); dog.classList.remove('hop'); void dog.offsetWidth; dog.classList.add('hop');
+    t.querySelectorAll('i').forEach(c=> c.classList.toggle('pm-near', (c.dataset.n||'').split(' ').includes(String(sp))));
+  }, 1600);
+}
 function classShowcaseHTML(k){
   const unlocked = isClassUnlocked(k.id); // a locked class shows its goal where the depth badge sits (it has no wins yet)
   // A little 4x4 tray with this class's zone lit up in the class color.
   const cells = [];
   for(let r=0;r<4;r++) for(let c=0;c<4;c++) cells.push(`<i class="${k.zone(r,c)?'zone':''}"></i>`);
   return `
-    <div class="class-mini-tray" style="--class-color:${k.color}" title="Your zone is highlighted">${cells.join('')}</div>
+    ${k.pet ? petMiniTrayHTML(k) : `<div class="class-mini-tray" style="--class-color:${k.color}" title="Your zone is highlighted">${cells.join('')}</div>`}
     <div class="class-showcase-text">
       <div class="class-showcase-head">
         <div class="class-action-icon" style="--class-color:${k.color}">${classActionIconHTML(k)}</div>
@@ -1785,7 +1814,7 @@ function renderDie(cell, idx){
   const foeNull = !!(foeSt && foeSt.rule==='null' && !cell.minion && (f.type===foeSt.nullType || (foeSt.nullType==='dot' && f.type==='leech')));
   return `<div class="die ${dieTypeCls} ${(typeof petNear==='function' && petNear(idx))?'pet-aura':''} ${cell.forcedFace && cell.forcedFace.printed ? 'printed' : ''} ${foeNull?'foe-nulled':''} ${isBlank?'blank':''} ${inPath?'in-path':''} ${isLastMove?'undoable':''} ${clickable?'selectable':'used'} ${(!ta && selectable && !inPath && S.path.length && !cell.minion) ? 'reach' : ''} ${(!ta && !clickable && !inPath && S.path.length && !S.transitioning && !isBlank && !cell.minion) ? 'dim-l' : ''} ${zoneCls} ${shakeCls} ${strongGlint?'glint-strong':''} ${rippleCls} ${convertCls} ${forcedCls} ${boostTargetCls} ${boostReachCls} ${resolveCls} ${minionClearCls} ${comboActiveCls} ${trayActCls}"
             data-idx="${idx}" title="${isLastMove?'Click to undo this move':(cell.minion?'Minion die':(taReady?`Tap to ${LABEL[trayActFaceAt(idx)]}`:cell.die.name))}" ${shakeDelay}>
-            ${num?`<div class="pathnum">${num}</div>`:''}${S.klass && S.klass.pet && S.petIdx===idx ? '<svg class="pet-token" viewBox="0 0 40 40" aria-label="Pointer"><g transform="translate(20 20.5) scale(0.62) translate(-42 -33)"><path d="M28 17 L16 24 L25 33 Z" fill="#5d636b" stroke="#0c0705" stroke-width="4.8" stroke-linejoin="round"/><path d="M56 17 L68 24 L59 33 Z" fill="#5d636b" stroke="#0c0705" stroke-width="4.8" stroke-linejoin="round"/><path d="M26 23 C26 15 32 12 42 12 C52 12 58 15 58 23 L58 37 C58 45 55 51 50 53 L46 51 L42 54 L38 51 L34 53 C29 51 26 45 26 37 Z" fill="#8f949a" stroke="#0c0705" stroke-width="4.8" stroke-linejoin="round"/><path d="M30.5 31 C30.5 42 33 49 35 50.5 L38 48.5 L42 51.5 L46 48.5 L49 50.5 C51 49 53.5 42 53.5 31 C49 34 35 34 30.5 31 Z" fill="#e3e6e9"/><path d="M42 35 L42 47" stroke="#a3a9af" stroke-width="2.2" stroke-linecap="round"/><path d="M28 21 C32 15 38 16 41 20 L38 23 C35 21 31 21 28 23 Z" fill="#eef0f2"/><path d="M56 21 C52 15 46 16 43 20 L46 23 C49 21 53 21 56 23 Z" fill="#eef0f2"/><circle cx="35" cy="26.5" r="2.7" fill="#0c0705"/><circle cx="49" cy="26.5" r="2.7" fill="#0c0705"/><ellipse cx="42" cy="32" rx="5" ry="3.6" fill="#0c0705"/></g></svg>' : ''}
+            ${num?`<div class="pathnum">${num}</div>`:''}${S.klass && S.klass.pet && S.petIdx===idx ? '${PET_TOKEN_SVG}' : ''}
             ${boostReachCls==='boost-yes'?`<span class="boost-reach-chip" aria-hidden="true">${iconSpan('boost')}</span>`:''}
             ${cell.minion?`<div class="minion-eyes" aria-hidden="true" style="${minionEyeStyle(idx)}"><i class="minion-eye"></i><i class="minion-eye"></i></div>`:''}
             ${(cell.forcedFace || boostTargetCls) ? `<div class="corner-badges">
