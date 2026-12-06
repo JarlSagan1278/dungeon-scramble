@@ -4410,11 +4410,15 @@ body.bevel3d .reach-dim{ box-shadow:2px 4px 0 rgba(12,7,5,.6); }
 .title-cube .tc-face{ border-width:4px; }
 .title-cube .tc-face::after{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:radial-gradient(ellipse at 50% 45%, rgba(255,250,235,0) 55%, rgba(40,24,10,.28) 100%), var(--paper-tile) repeat; background-size:auto, 110px 110px; mix-blend-mode:multiply; opacity:.55; }
 .title-cube .tc-face{ isolation:isolate; }
-.face-cube .tc-face{ border-width:2.5px; box-shadow:none; }
-.face-cube .tc-face > .mini-face{ border:0 !important; box-shadow:none !important; }
-.face-cube .tc-face::after{ background:var(--paper-tile) repeat; background-size:110px 110px; opacity:.3; } /* lighter than the other title cubes: bright like the painting */
-.face-cube{ filter:drop-shadow(1px 0 0 #0c0705) drop-shadow(-1px 0 0 #0c0705) drop-shadow(0 1px 0 #0c0705) drop-shadow(0 -1px 0 #0c0705); }
-.face-cube.out{ filter:drop-shadow(1px 0 0 #0c0705) drop-shadow(-1px 0 0 #0c0705) drop-shadow(0 1px 0 #0c0705) drop-shadow(0 -1px 0 #0c0705) drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
-.title-socket{ position:absolute; border-radius:18%; background:radial-gradient(circle at 62% 66%, #1d1a2a 0%, #0a0810 70%); opacity:0; transition:opacity .15s; box-shadow:0 0 0 2.5px #0c0705, 0 0 0 4px rgba(120,135,190,.45), inset 5px 6px 7px rgba(0,0,0,.95), inset -2px -2px 3px rgba(110,120,170,.25); }
+/* Title dice D (Dec 6, Jeremy: the faces spaced as in the game): the tray die's layout, measured on a 64.5 px die --
+   icon 47% wide in the middle, the word 16% tall 3 px off the bottom, 3 px ink, 12 px corners -- scaled to the cube */
+.face-cube .tc-face{ border-width:calc(var(--cs) * .062); border-radius:19%; box-shadow:none; }
+.face-cube .tc-face > .mini-face{ border:0 !important; box-shadow:none !important; position:relative; display:block; }
+.face-cube .tc-face > .mini-face .icon-svg{ position:absolute; left:50%; top:50%; width:calc(var(--cs) * .473); height:calc(var(--cs) * .473); font-size:calc(var(--cs) * .473); margin:calc(var(--cs) * -.2365) 0 0 calc(var(--cs) * -.2365); }
+.face-cube .tc-face > .mini-face small{ position:absolute; left:0; right:0; bottom:calc(var(--cs) * .03); text-align:center; font-size:calc(var(--cs) * .163); font-weight:900; line-height:1.1; }
+.face-cube .tc-face::after{ background:var(--paper-tile) repeat; background-size:110px 110px; opacity:.3; } /* light grain: bright like the painting */
+.face-cube{ filter:drop-shadow(2px 0 0 #0c0705) drop-shadow(-2px 0 0 #0c0705) drop-shadow(0 2px 0 #0c0705) drop-shadow(0 -2px 0 #0c0705); transform-origin:50% 50%; }
+.face-cube.out{ filter:drop-shadow(2px 0 0 #0c0705) drop-shadow(-2px 0 0 #0c0705) drop-shadow(0 2px 0 #0c0705) drop-shadow(0 -2px 0 #0c0705) drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
+.title-socket{ position:absolute; box-sizing:border-box; border-radius:19%; background:#2a1b10; border:2.5px solid #0c0705; box-shadow:inset 0 3px 5px rgba(0,0,0,.6); opacity:0; transition:opacity .15s; } /* the hole left behind looks like the game's empty die slot (Dec 6) */
 .title-socket.open{ opacity:1; }
 #title-newrun-btn .title-cube{ position:absolute; filter:drop-shadow(0 3px 0 #0c0705); }

@@ -2494,11 +2494,12 @@ function mountTitleDiceD(layer, W, A){
   const dice = [ { cat:'attack', faces:()=> lead(basic('attack',3).faces), cx:177, cy:278, tilt:-30, land:0.36 }, { cat:'origin', faces:()=> lead((ORIGINS.find(o=>o.id==='dwarf')||ORIGINS[0]).faces), cx:736, cy:290, tilt:27, land:0.62 } ].map(d=>{
     const x = ax(d.cx/860) - W.left, y = ay(d.cy/1021) - W.top;
     const sock = el(`<div class="title-socket" style="left:${x - sz/2}px;top:${y - sz/2}px;width:${sz}px;height:${sz}px;transform:rotate(${d.tilt}deg)"></div>`);
-    const c = el(dieCubeHTML(d.faces(), d.cat, sz, 'title-cube face-cube')); c.style.left = (x - sz/2)+'px'; c.style.top = (y - sz/2)+'px';
+    // Dec 6 (Jeremy: blurry): built at its landed size and shown at half size on the logo, so it is never scaled up
+    const c = el(dieCubeHTML(d.faces(), d.cat, sz*2, 'title-cube face-cube')); c.style.left = (x - sz)+'px'; c.style.top = (y - sz)+'px'; c.style.transform = 'scale(.5)';
     layer.appendChild(sock); layer.appendChild(c);
     return Object.assign(d, { c, sock, x, y, spin:c.querySelector('.tc-spin'), rz:d.tilt, rx:0, ry:0, out:false, busy:false });
   });
-  const half = sz/2;
+  const half = sz;
   const draw = d=>{ d.spin.style.transform = `translateZ(${-half}px) rotateZ(${d.rz}deg) rotateX(${d.rx}deg) rotateY(${d.ry}deg)`; };
   dice.forEach(draw);
   // the twitch: a quick little rattle in its socket, one die at a time, every 2-4 s
@@ -2514,14 +2515,14 @@ function mountTitleDiceD(layer, W, A){
   const landY = (below ? below.getBoundingClientRect().top : ay(0.9)) - W.top - sz*1.1; // resting just above the New Run button (Dec 6)
   const spill = ()=>{ if(dice.some(d=>d.out)) return; if(typeof playDiceRollSound==='function') playDiceRollSound();
     dice.forEach((d,i)=>{ d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out'); d.sock.classList.add('open');
-      const big = 2, tx = W.width*d.land - d.x, ty = landY - d.y, dur = 1150, t0 = performance.now() + i*90;
+      const big = 1, tx = W.width*d.land - d.x, ty = landY - d.y, dur = 1150, t0 = performance.now() + i*90;
       const fx = d.rx, fy = d.ry, fz = d.rz, ex = -22 + 360*(2+i), ey = (i?-1:1)*(30 + 90*Math.floor(Math.random()*4)) + 360*(i?-2:2), ez = 0;
       // keyframes along x: steady; y: up a little, fall, two bounces
       const yAt = u=> u<.62 ? (-0.18 + 1.18*Math.pow(u/.62, 2))*ty - Math.sin(Math.min(1,u/.25)*Math.PI/2)*0 : ty - Math.abs(Math.sin((u-.62)/.38*Math.PI*2))*(1-(u-.62)/.38)*ty*0.12;
       const step = t=>{ const u = Math.max(0, Math.min(1, (t-t0)/dur)), e = 1 - Math.pow(1-Math.min(1,u/.62), 2);
         d.rx = fx + (ex-fx)*Math.min(1, e*1.0 + (u>.62? 0:0)); d.ry = fy + (ey-fy)*e; d.rz = fz + (ez-fz)*e;
         if(u>=.62){ d.rx = ex; d.ry = ey; d.rz = ez; }
-        const s = 1 + (big-1)*Math.min(1,u/.62);
+        const s = .5 + (big-.5)*Math.min(1,u/.62);
         d.c.style.transform = `translate(${tx*Math.min(1,u/.7)}px, ${yAt(u)}px) scale(${s})`; draw(d);
         if(u<1) requestAnimationFrame(step); else { d.busy = false; d.rx = -22; d.ry = ey % 360; d.rz = 0; draw(d); lie(d); } };
       requestAnimationFrame(step); });
