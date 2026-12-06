@@ -294,6 +294,7 @@ function render(){
   if(S.screen==='shrine'){ clearPathTrail(); renderShrineEncounter(); syncChestArt(); decorateArch(); maybeAutosave(); maybeScreenTransition('shrine'); syncForkCallout(); return; }
   placeVs._inRender = true;
   try{ renderGame(); } finally { placeVs._inRender = false; }
+  bossPhaseFx();
   pcFitFight();
   // Nov 4 (speed pass): measure everything first, write after -- the chips are fitted while the layout placeVs already
   // forced is still clean, the arch decoration measures before it writes, and the VS mark's position is applied last.
@@ -1968,7 +1969,7 @@ function renderEncounterCard(e, mode){
         </div><!--/z2-->
         <!--z3--><div class="fo-vs"><span class="fo-vs-txt${(performance.now()-UIFX.vsAt)<3400?' vs-intro':''}" style="animation-delay:-${Math.max(0,Math.round(performance.now()-UIFX.vsAt))}ms">vs</span></div><!--/z3-->
         <!--z4--><div class="fo-side fo-enemy${isBoss?' fo-boss-side':''}">
-          ${doorDustHTML}<div class="fo-fig enc-portrait ${(BOSS_DROP_PENDING&&/Boss/.test(e.type))?'boss-drop-wait ':''}${sz>1.05?'fo-big ':''}${(sz>1.05&&/Boss/.test(e.type))?'fo-bossbig ':''}${(e.curHealth<=0 && S.resolvingIdx==null)?"fo-dead ":""}${fx.cls==='flash-damage'?'dmg-flash':fx.cls==='flash-heal'?'heal-flash':''}" style="--sz:${sz}">${monsterFig}</div><div class="fo-floor"></div>
+          ${doorDustHTML}<div class="fo-fig enc-portrait ${bossPhaseCls(e)}${(BOSS_DROP_PENDING&&/Boss/.test(e.type))?'boss-drop-wait ':''}${sz>1.05?'fo-big ':''}${(sz>1.05&&/Boss/.test(e.type))?'fo-bossbig ':''}${(e.curHealth<=0 && S.resolvingIdx==null)?"fo-dead ":""}${fx.cls==='flash-damage'?'dmg-flash':fx.cls==='flash-heal'?'heal-flash':''}" style="--sz:${sz}">${monsterFig}${/heat-cool/.test(bossPhaseCls(e))?'<span class="heat-steam" aria-hidden="true"><i></i><i></i><i></i><i></i></span>':''}</div><div class="fo-floor"></div>
           <div class="fo-hpwrap status-tooltip-target" ${statusTip?`title="${statusTip}"`:''} style="position:relative;">${isBoss ? bossArcBarHTML({hpPct, prevLeft:dmgPreviewLeftPct, prevW:dmgPreviewWidthPct, shieldVal:e.curShield, shieldMax:e.maxHealth, cls:`${fx.cls} ${killHint?'bar-'+killHint.state:''}`, numHTML:`<span class="bar-num">${curHealthClamped.toFixed(0)}${shieldNumHTML(e.curShield)}/${e.maxHealth}</span>`}) : `<div class="bar ${fx.cls} ${killHint?'bar-'+killHint.state:''}">
               ${hpFillHTML('enemy','hp',hpPct)}
               ${dmgPreviewWidthPct>0?`<div class="bar-fill dmg-preview" style="left:${dmgPreviewLeftPct}%; width:${dmgPreviewWidthPct}%;" title="Projected damage from your current path"></div>`:''}
@@ -2135,6 +2136,28 @@ function openTokensModal(){
     logMsg('sys', `Boost token armed: your next path action gets x${S.boostTokenValue}.`);
     closeModal(overlay, render);
   };
+}
+
+// Boss phase looks (Dec 6, Jeremy + Kat): a Big Boss in phase 2 gets a dark red rim of light that throbs slowly; the
+// Heating Elemental (no rules phase 2) cools below half health: it darkens and steams. The moment either starts it
+// gets a jolt and a sound (bossPhaseFx); after a reload it just shows the look.
+function bossPhaseCls(e){
+  if(!e || !/Boss/.test(e.type||'') || !(e.curHealth>0)) return '';
+  return (e.phase===2 ? 'boss-p2 ' : '') + (e.name==='Heating Elemental' && e.curHealth <= e.maxHealth/2 ? 'heat-cool ' : '');
+}
+const BOSS_PHASE_SEEN = new WeakMap();
+function bossPhaseFx(){
+  const e = S && S.encounter; if(!e || !/Boss/.test(e.type||'')) return;
+  const st = bossPhaseCls(e), prev = BOSS_PHASE_SEEN.get(e); BOSS_PHASE_SEEN.set(e, st);
+  if(prev===undefined || prev===st) return; // first sight of this fight (or a resumed save): no fanfare
+  const fig = document.querySelector('.fo-enemy .fo-fig.enc-portrait') || document.querySelector('.fo-fig.enc-portrait');
+  const reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
+  const newly = c=> st.includes(c) && !prev.includes(c);
+  if(newly('heat-cool')){ if(typeof playTone==='function') playTone('sizzle');
+    if(fig && !reduced){ fig.animate([{ transform:'translateX(0)' },{ transform:'translateX(-3px)' },{ transform:'translateX(3px)' },{ transform:'translateX(-2px)' },{ transform:'translateX(2px)' },{ transform:'translateX(0)' }], { duration:420, easing:'linear' });
+      const puff = el('<span class="heat-puff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>'); fig.appendChild(puff); setTimeout(()=>puff.remove(), 1700); } }
+  if(newly('boss-p2')){ if(typeof playTone==='function') playTone('bossPhase');
+    if(fig && !reduced) fig.animate([{ transform:'scale(1)', filter:'brightness(1)' },{ transform:'scale(1.12)', filter:'brightness(1.8) saturate(1.4)', offset:.25 },{ transform:'scale(.97)', filter:'brightness(.9)', offset:.6 },{ transform:'scale(1)', filter:'brightness(1)' }], { duration:900, easing:'cubic-bezier(.3,1.3,.5,1)' }); }
 }
 
 function renderGame(){
@@ -3755,6 +3778,8 @@ function playTone(kind, pitchStep){
   if(!PREFS.sound) return;
   const ctx = getAudioCtx();
   if(!ctx) return;
+  if(kind==='sizzle') return playSizzle(ctx);
+  if(kind==='bossPhase') return playBossPhase(ctx);
   const notes = TONE_SEQUENCES[kind];
   if(!notes) return;
   const now = ctx.currentTime;
@@ -3866,6 +3891,33 @@ function playNoiseBurst(ctx, startTime, dur, gainPeak, filterType, filterFreq, f
 // varied pitch -- irregular gaps and per-knock randomness read as several
 // loose objects colliding, where evenly-spaced identical clicks read as a
 // machine. Knocks taper off in both volume and spacing as they "settle".
+// Boss phase sounds (Dec 6). Sizzle (Kat's idea: the Heating Elemental cools and hisses at half health): a hiss that
+// swells and fades (high-passed noise) with a scatter of tiny pops, like water on a hot pan.
+function playSizzle(ctx){
+  const now = ctx.currentTime + 0.01, out = sfxOut(ctx), dur = 1.4;
+  const len = Math.floor(ctx.sampleRate*dur), buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
+  for(let j=0;j<len;j++){ const u = j/len, env = Math.min(1, u*8) * Math.pow(1-u, 1.4); d[j] = (Math.random()*2-1) * env * (0.55 + 0.45*Math.random()); }
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(5200, now); hp.frequency.linearRampToValueAtTime(3200, now+dur);
+  const g = ctx.createGain(); g.gain.value = 0.16;
+  src.connect(hp).connect(g).connect(out); src.start(now); src.stop(now+dur+0.02);
+  for(let k=0;k<14;k++){ const t = now + 0.04 + Math.pow(Math.random(), 1.6)*1.0; playNoiseBurst(ctx, t, 0.012 + Math.random()*0.02, 0.10 + Math.random()*0.12, 'bandpass', 2500 + Math.random()*4000, 4); }
+}
+// A Big Boss entering phase 2: a low growl that falls (two detuned saws through a closing low-pass) under a deep thump
+// and a dark minor-second clang (D and Eb, in the music's key).
+function playBossPhase(ctx){
+  const now = ctx.currentTime + 0.01, out = sfxOut(ctx);
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(1400, now); lp.frequency.exponentialRampToValueAtTime(220, now+1.1); lp.Q.value = 6;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.linearRampToValueAtTime(0.2, now+0.06); g.gain.exponentialRampToValueAtTime(0.0001, now+1.2);
+  lp.connect(g).connect(out);
+  [73.4, 75.2].forEach(f=>{ const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f*1.5, now); o.frequency.exponentialRampToValueAtTime(f*0.75, now+1.1); o.connect(lp); o.start(now); o.stop(now+1.25); });
+  const th = ctx.createOscillator(), tg = ctx.createGain(); th.type = 'sine'; th.frequency.setValueAtTime(120, now); th.frequency.exponentialRampToValueAtTime(38, now+0.35);
+  tg.gain.setValueAtTime(0.35, now); tg.gain.exponentialRampToValueAtTime(0.0001, now+0.4); th.connect(tg).connect(out); th.start(now); th.stop(now+0.45);
+  [587.3, 622.3].forEach((f,i)=>{ const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'square'; o.frequency.value = f;
+    og.gain.setValueAtTime(0.0001, now+0.05); og.gain.linearRampToValueAtTime(0.05, now+0.06); og.gain.exponentialRampToValueAtTime(0.0001, now+0.9); o.connect(og).connect(out); o.start(now+0.05); o.stop(now+0.95); });
+  playNoiseBurst(ctx, now, 0.25, 0.25, 'lowpass', 900, 1);
+}
+
 // Kill impact (Nov 14, Jeremy: no sound played at the impact frame of a plain kill): the blow itself, landing with the ink
 // panel: a fast downward noise slash, a deep thump and a sharp crack; heavier for bosses and overkills. Plays even when
 // Reduce Motion skips the frame (the sound is not motion).

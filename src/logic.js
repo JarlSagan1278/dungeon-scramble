@@ -2773,8 +2773,7 @@ function bossTakeTurn(e, frozen){
     e.phase = 2; e.specialIdx = 0;
     const t = `${e.name} enters ${e.kit.phase2.name}!`;
     logMsg('sys', t); parts.push(t);
-    if(typeof screenShake==='function') screenShake('small');
-    if(typeof playTone==='function') playTone('closeCall');
+    if(typeof screenShake==='function') screenShake('small'); // its sound and look: bossPhaseFx (render.js, Dec 6)
     teleLog('boss_phase', {name:e.name, phase:2});
   }
   { const t = bossHerald(e); if(t) parts.push(t); }

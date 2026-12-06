@@ -4434,3 +4434,22 @@ body.bevel3d .reach-dim{ box-shadow:2px 4px 0 rgba(12,7,5,.6); }
 body.reduced-motion .tl, body.reduced-motion .tl::after, body.reduced-motion .tl-spark{ animation:none !important; }
 .title-socket{ position:absolute; box-sizing:border-box; border-radius:19%; background:#2a1b10; border:2.5px solid #0c0705; box-shadow:inset 0 3px 5px rgba(0,0,0,.6); } /* always there under the die, so the painted pip die never shows through (Dec 6, Jeremy) */ /* the hole left behind looks like the game's empty die slot (Dec 6) */
 #title-newrun-btn .title-cube{ position:absolute; filter:drop-shadow(0 3px 0 #0c0705); }
+
+/* ==== Boss phase looks (Dec 6, Jeremy + Kat): Big Boss phase 2 = a dark red rim of light that throbs; the Heating
+   Elemental below half health = cooled dark, steaming */
+.fo-fig.boss-p2 .fo-img{ filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 5px rgba(200,20,30,.85)) drop-shadow(0 0 12px rgba(150,0,20,.55)); animation:boss-p2-throb 2.4s ease-in-out infinite; }
+@keyframes boss-p2-throb{ 0%,100%{ filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 4px rgba(200,20,30,.7)) drop-shadow(0 0 9px rgba(150,0,20,.4)); } 50%{ filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) drop-shadow(0 0 7px rgba(220,30,40,.95)) drop-shadow(0 0 16px rgba(170,0,20,.7)); } }
+.fo-fig.heat-cool .fo-img{ filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)) brightness(.62) saturate(.7) contrast(1.12) sepia(.25); }
+.heat-steam{ position:absolute; left:20%; right:20%; top:6%; height:60%; pointer-events:none; z-index:3; }
+.heat-steam i, .heat-puff i{ position:absolute; bottom:0; width:26%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle, rgba(235,235,240,.55) 0%, rgba(220,220,230,.22) 45%, rgba(220,220,230,0) 70%); opacity:0; }
+.heat-steam i{ animation:heat-steam 3.2s ease-out infinite; }
+.heat-steam i:nth-child(1){ left:8%; animation-delay:0s; } .heat-steam i:nth-child(2){ left:38%; animation-delay:-.8s; }
+.heat-steam i:nth-child(3){ left:64%; animation-delay:-1.6s; } .heat-steam i:nth-child(4){ left:24%; animation-delay:-2.4s; }
+@keyframes heat-steam{ 0%{ opacity:0; transform:translateY(0) scale(.6); } 20%{ opacity:.9; } 100%{ opacity:0; transform:translateY(-120%) translateX(8%) scale(1.7); } }
+.heat-puff{ position:absolute; inset:10% 10% 30%; pointer-events:none; z-index:4; }
+.heat-puff i{ width:40%; animation:heat-puff 1.6s ease-out both; }
+.heat-puff i:nth-child(1){ left:0; } .heat-puff i:nth-child(2){ left:30%; animation-delay:.08s; } .heat-puff i:nth-child(3){ left:60%; animation-delay:.04s; }
+.heat-puff i:nth-child(4){ left:15%; animation-delay:.2s; } .heat-puff i:nth-child(5){ left:48%; animation-delay:.16s; }
+@keyframes heat-puff{ 0%{ opacity:0; transform:translateY(20%) scale(.5); } 15%{ opacity:1; } 100%{ opacity:0; transform:translateY(-110%) scale(2); } }
+body.reduced-motion .fo-fig.boss-p2 .fo-img, body.reduced-motion .heat-steam i{ animation:none; }
+body.reduced-motion .heat-steam i{ opacity:.45; transform:translateY(-40%) scale(1.1); }
