@@ -585,3 +585,26 @@ z ~4): the third loot choice compounds. Avoiding Elites at low health lands in b
 away from Elite doors**; if anything, the fork screen could say what an Elite pays ("Pick 1 of 3 loot dice" already does).
 The Floor 1 newcomer wall stays the boss (Nov 25 study: the Rogue Golemancer kills 8.8% of novices; the wind-up tip since
 1.42.171 can't be measured by a bot, only by play data). Re-running that boss study would repeat it, so it wasn't.
+
+## Maneuver I and difficulty, round 1 (Dec 6, 2026, build 1.42.191)
+study_maneuver.js, 4 classes x 4 origins, 40 runs each = 640 runs per cell. Regular profile at depth 0 (r0), expert
+bot at internal depth 7 (x7), expert at depth 0 (x0, only the first cells: it wins 96-99% whatever we try).
+"Close wins" = won runs where some fight dropped the hero to 25% HP or less.
+
+| Cell | r0 win | r0 deaths F1/F2/F3 | r0 close wins | x7 win |
+|---|---|---|---|---|
+| Today | 82% | 1/7/11% | 56% | 74% |
+| Maneuver I: one blank -> Pivot | 87% | 0/5/7% | 52% | 77% |
+| Maneuver I: both blanks -> Pivot | 86% | 0/7/7% | 52% | 77% |
+| Maneuver I: one blank -> Block 1 | 87% | 0/6/7% | 42% | 82% |
+| Maneuver I: blanks -> Pivot + Block 1 | 89% | 0/5/6% | 42% | 82% |
+| All foes +15% HP | 71% (Armsmaster 51%) | 2/15/12% | 64% | |
+| Elite/Deadly +25% HP | 76% | 1/12/12% | 61% | |
+| Elite/Deadly +1 damage per hit | 76% | 2/14/8% | 67% | |
+| +1 damage per hit on Floor 1 | 74% | **8**/10/8% | 78% | |
+| Bosses +20% HP | 75% | 1/13/11% | 66% | |
+| +15% HP and Elite/Deadly +1 damage | 60% | 4/24/12% | 74% | |
+
+Read: a Block face on Maneuver I helps experts most (x7 +8 points); Pivot alone helps regular players but barely
+experts. +1 damage on Floor 1 kills 8% of regular runs on Floor 1 (the onboarding floor): rejected. All +15% HP hits the
+Armsmaster hardest (51%). The expert bot at depth 0 is not a difficulty target (99% today); depth is its difficulty.
