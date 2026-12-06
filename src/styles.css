@@ -4410,11 +4410,11 @@ body.bevel3d .reach-dim{ box-shadow:2px 4px 0 rgba(12,7,5,.6); }
 .title-cube .tc-face{ border-width:4px; }
 .title-cube .tc-face::after{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:inherit; background:radial-gradient(ellipse at 50% 45%, rgba(255,250,235,0) 55%, rgba(40,24,10,.28) 100%), var(--paper-tile) repeat; background-size:auto, 110px 110px; mix-blend-mode:multiply; opacity:.55; }
 .title-cube .tc-face{ isolation:isolate; }
-.pip-cube .tc-face.pip-face{ background:var(--pip); border-width:2.5px; border-radius:16%; box-shadow:none; }
-.pip-cube .tc-face.pip-face::after{ opacity:.35; background:var(--paper-tile) repeat; background-size:110px 110px; } /* lighter grain: at rest it should read as the painting */
-.pip-face i{ position:absolute; width:21%; height:21%; margin:-10.5% 0 0 -10.5%; border-radius:50%; background:#0c0705; }
-.pip-cube{ filter:drop-shadow(1px 0 0 #0c0705) drop-shadow(-1px 0 0 #0c0705) drop-shadow(0 1px 0 #0c0705) drop-shadow(0 -1px 0 #0c0705); transform-origin:50% 50%; }
-.pip-cube.out{ filter:drop-shadow(1px 0 0 #0c0705) drop-shadow(-1px 0 0 #0c0705) drop-shadow(0 1px 0 #0c0705) drop-shadow(0 -1px 0 #0c0705) drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
-.title-socket{ position:absolute; border-radius:18%; background:#0c0705; opacity:0; transition:opacity .15s; box-shadow:inset 0 0 0 3px #0c0705, inset 3px 4px 8px rgba(80,90,140,.35); }
+.face-cube .tc-face{ border-width:2.5px; box-shadow:none; }
+.face-cube .tc-face > .mini-face{ border:0 !important; box-shadow:none !important; }
+.face-cube .tc-face::after{ background:var(--paper-tile) repeat; background-size:110px 110px; opacity:.3; } /* lighter than the other title cubes: bright like the painting */
+.face-cube{ filter:drop-shadow(1px 0 0 #0c0705) drop-shadow(-1px 0 0 #0c0705) drop-shadow(0 1px 0 #0c0705) drop-shadow(0 -1px 0 #0c0705); }
+.face-cube.out{ filter:drop-shadow(1px 0 0 #0c0705) drop-shadow(-1px 0 0 #0c0705) drop-shadow(0 1px 0 #0c0705) drop-shadow(0 -1px 0 #0c0705) drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
+.title-socket{ position:absolute; border-radius:18%; background:radial-gradient(circle at 62% 66%, #1d1a2a 0%, #0a0810 70%); opacity:0; transition:opacity .15s; box-shadow:0 0 0 2.5px #0c0705, 0 0 0 4px rgba(120,135,190,.45), inset 5px 6px 7px rgba(0,0,0,.95), inset -2px -2px 3px rgba(110,120,170,.25); }
 .title-socket.open{ opacity:1; }
 #title-newrun-btn .title-cube{ position:absolute; filter:drop-shadow(0 3px 0 #0c0705); }
