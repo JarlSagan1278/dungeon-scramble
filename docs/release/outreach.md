@@ -89,6 +89,7 @@ Tips:
 | r/playtesters | planned Nov 10 | | |
 | r/indiegames | Nov 2 (video, no link) | | almost no clicks |
 | Indie Games Plus (press email) | Oct 31 (pitch to editors@indiegamesplus.com, clip_turn from 1.42.36 attached); Dec 3 one follow-up (howto.gif + path shot) | | no reply yet |
+| YouTube Shorts | Nov 25 (trailer Short https://youtube.com/shorts/nnYn4LTtMsg); Dec 6 (clip_turns, "Roll 16 dice, draw one path", https://youtube.com/shorts/lNe5S-_doZ4) | | TikTok for Dec 6 not confirmed yet |
 | itch devlog | Oct 27 ("Floor 1 is free to play"); Oct 28 ("Faster start: three taps to your first die"); Oct 31 ("Doors, dice and a lot of polish", 4 screenshots: door, monster note, How to Play, lid sticker); Nov 9 ("The free demo now includes Floor 2", Update, Floor 2 screenshot; text in devlog_2026-11-09.md); Nov 29 ("Five classes to unlock, a dog named Pointer, and a PC layout", Update, 2 shots + small GIF; start of the Nov 29 - Dec 12 plan, posts_dec.md) | | Oct 28: demo 1.41.94 uploaded (quick start: first run opens on the guided fight); Oct 29: demo 1.42.2 uploaded (new font, toy buttons, grain cover, screen passes); Oct 30: demo 1.42.9 zip made (playtest fixes, tutorial Hit vs Combo and dice colours, no early shrine); Oct 31: demo 1.42.35 zip made (character pass: doors, action notes, settings, How to Play pictures, stickers, speed), then 1.42.36 (Rest subtitle), uploaded to itch Oct 31 |
 
 ### itch numbers, Oct 29 (last 30 days, from the dashboard)
