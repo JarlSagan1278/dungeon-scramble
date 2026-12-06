@@ -3765,7 +3765,7 @@ const SFX_KEY_PCS = [2,4,5,7,9,10,1];
 // Tones that keep their own pitch: percussion, metal, deliberate dissonance, and the victory's D-major (Picardy) ending.
 const SFX_FREE_PITCH = new Set(['squeak','heartbeat','enemyDrum','windup','sour','overkill','alloyShine','grandVictory']);
 // The music moves up a key on Floors 2 and 3 (MUSIC_FLOORS in music.js); the sound effects follow it.
-function sfxShift(){ return (typeof MUSIC_FLOORS!=='undefined' && typeof S!=='undefined' && S) ? (MUSIC_FLOORS[Math.max(0,Math.min(2,S.floorIdx||0))].shift||0) : 0; }
+function sfxShift(){ return ((typeof MUSIC_FLOORS!=='undefined' && typeof S!=='undefined' && S) ? (MUSIC_FLOORS[Math.max(0,Math.min(2,S.floorIdx||0))].shift||0) : 0) + ((typeof musicLift==='function' && audioCtx) ? musicLift(audioCtx.currentTime) : 0); } // + phase 2's half-step lift (Dec 6)
 function sfxInScale(m){ return SFX_KEY_PCS.includes((((m - sfxShift())%12)+12)%12); }
 function sfxInKey(freq, step){
   const m0 = 69 + 12*Math.log2(freq/440) + sfxShift(); // transposed into the floor's key first, then snapped

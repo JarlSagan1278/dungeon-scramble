@@ -28,6 +28,9 @@ const MUSIC_NOTES = {
 
 // Hand-written parts (beats; [t, dur, midi, velocity]).
 const MUSIC_EXTRA = {
+  // Dec 6: a boss winding up its big move -- a plucked A pedal in eighths that swells over the block, leaning on Bb at
+  // the end of each bar (A over the Dm | Dm | Bb | A chords: tense over Bb, home on A).
+  tension: Array.from({length:64}, (_,i)=>[i*0.5, 0.35, (i%8===6) ? 82 : 81, 38 + Math.round(52*i/63)]),
   // Floor 2+ downtime: a plucked countermelody fills the bass-only rounds (same Dm | Dm | Bb | A harmony).
   counter: (()=>{ const q = [57,62,65,62, 57,62,64,65, 58,62,65,62, 57,61,64,61, 62,65,69,65, 64,65,62,57, 62,65,70,65, 61,64,69,64];
     return q.map((p,i)=>[i, 0.5, p, i%4===0 ? 70 : 56]); })(),
@@ -111,7 +114,8 @@ function musicVolume(){ const v = (typeof PREFS!=='undefined' && PREFS.musicVol!
 function musicSetVolume(){ const ctx = audioCtx; if(!ctx || !Music.gain) return; const t = ctx.currentTime; try{ Music.gain.gain.cancelScheduledValues(t); Music.gain.gain.setTargetAtTime(musicVolume(), t, 0.05); }catch(e){} }
 const LEAD_LEVEL = 0.09; // melody level under the bass (Jeremy: lower the melody)
 const DRUM_LEVEL = 0.6;
-const Music = { holdUntil:0, on:false, kind:null, floor:0, origin:0, bpm:130, blockBeats:32, barBeats:4, gain:null, timer:null, mode:null, drums:false, drumsFrom:Infinity, groups:{} };
+let MUSIC_V2 = (()=>{ try{ return localStorage.getItem('dungeonScrambleMusicV2')!=='0'; }catch(e){ return true; } })();
+const Music = { layers:{}, holdUntil:0, on:false, kind:null, floor:0, origin:0, bpm:130, blockBeats:32, barBeats:4, gain:null, timer:null, mode:null, drums:false, drumsFrom:Infinity, groups:{} };
 function musicCtx(){ // music plays even with sound effects off, so it doesn't go through getAudioCtx()'s Sound check
   if(!audioCtx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; try{ audioCtx = new C(); }catch(e){ return null; } }
   if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
@@ -132,12 +136,24 @@ function musicArrange(k){
     ['act.bass','down.lead'], ['act.bass','down.lead','counter'],
     ['act.bass','act.lead','counter'], ['act.bass','act.lead','act.drums','counter'], ['act.bass','act.lead','act.drums','counter'],
     ['act.bass'], ['act.bass']];
+  // Dec 6 (Jeremy: "stretch the theme music out a bit more to avoid repetition in combat"): MUSIC_V2 gives each fight
+  // a longer cycle of the same notes -- breathers (bass and clicks only), the melody on the music box, a sparse
+  // melody -- plus layers that follow the fight (musicSetLayer): a boss's wind-up, phase 2's key lift, low health.
+  // Old cycles: bosses and Elite/Deadly fights repeated one 8-bar block; fights 4 blocks.
+  const B = ['bass'].concat(F.lowBass?['bassLow']:[]), W = F.wood?['wood']:[], FX = MUSIC_V2 ? ['tension','tensionKick','heart'] : [];
+  if(k==='act' && MUSIC_V2) return [ // 8 blocks, about 2 minutes on Floor 1
+    [...B,'lead','drums',...FX], [...B,'lead','drums','counter',...FX], [...B,'drums','woodAll',...FX], [...B,'leadBox','drums',...FX],
+    [...B,'lead','drums',...FX], [...B,'lead','drums','counter',...FX], [...B,'down.lead','drums',...W,...FX], [...B,'leadSparse','drums','woodAll',...FX] ];
+  if(k==='mid' && MUSIC_V2) return [ // 6 blocks, about 90 s
+    [...B,'down.lead',...W,...FX], [...B,'down.lead','counter',...W,...FX], [...B,'woodAll',...FX],
+    [...B,'downLeadBox',...W,...FX], [...B,'down.lead',...W,...FX], [...B,'leadSparse',...W,...FX] ];
   if(k==='act') return [['bass','lead','drums'].concat(F.lowBass?['bassLow']:[])];
   // Oct 31 (Jeremy): a middle intensity for Elite and Deadly fights, between the lonely downtime bass and the full boss
   // arrangement. Nov 1: the action version's pumping bass (plus its low octave and the wood clicks on later floors) under
   // the downtime melody -- both share the same eight-bar chords (Dm Dm Bb A) and tempo.
   if(k==='mid') return [['bass','down.lead'].concat(F.lowBass?['bassLow']:[], F.wood?['wood']:[])];
   const quiet = ['bass'].concat(F.counter?['counter']:[], F.wood?['wood']:[]), loud = ['bass','lead'].concat(F.wood?['wood']:[]);
+  if(MUSIC_V2) return [quiet, quiet, loud, loud, quiet, quiet, ['bass','downLeadBox'].concat(F.wood?['wood']:[]), loud].map(b=>b.concat(FX)); // 8 blocks, about 2 minutes: more bass-only time
   return [quiet, quiet, loud, loud];
 }
 function musicPartNotes(k, part){
@@ -147,6 +163,13 @@ function musicPartNotes(k, part){
   if(part.includes('.')){ const [a,b] = part.split('.'); return (MUSIC_NOTES[a]||{})[b] || []; }
   const N = MUSIC_NOTES[k==='mid' ? 'act' : k] || {}; // mid plays the action version's own bass parts
   if(part==='counter') return MUSIC_EXTRA.counter;
+  if(part==='leadBox') return (MUSIC_NOTES.act.lead||[]).map(n=>[n[0], n[1], n[2], Math.round(n[3]*0.9)]);
+  if(part==='downLeadBox') return (MUSIC_NOTES.down.lead||[]).map(n=>[n[0], n[1], n[2], n[3]]);
+  if(part==='leadSparse') return (MUSIC_NOTES.act.lead||[]).filter(n=> Math.abs(n[0] - Math.round(n[0])) < 0.01 && Math.round(n[0])%2===0).map(n=>[n[0], 1.6, n[2], n[3]]); // only the notes on beats 1 and 3, held
+  if(part==='woodAll') return (MUSIC_NOTES.act.drums||[]).filter(n=>n[2]===76||n[2]===77).map(n=>[n[0],n[1],n[2],Math.round(n[3]*0.7)]);
+  if(part==='tension') return MUSIC_EXTRA.tension;
+  if(part==='tensionKick') return [0,4,8,12,16,20,24,28].map(t=>[t, 0.3, 36, 60 + t]);
+  if(part==='heart') return [0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30].flatMap(t=>[[t, 0.3, 36, 78], [t+0.4, 0.3, 36, 52]]);
   if(part==='bassLow') return (N.bass||[]).map(n=>[n[0],n[1],n[2]-12,n[3]]);
   if(part==='wood') return (MUSIC_NOTES.act.drums||[]).filter(n=>n[2]===76||n[2]===77).map(n=>[n[0],n[1],n[2],Math.round(n[3]*0.6)]);
   return N[part] || [];
@@ -155,7 +178,7 @@ function musicStart(kind, mode){
   const ctx = musicCtx(); if(!ctx) return;
   musicStop(false); // the old piece fades out while the new one fades in
   const t = ctx.currentTime + 0.1;
-  Music.on = true; Music.kind = kind; Music.origin = t; Music.mode = mode; Music.drums = false; Music.drumsFrom = Infinity;
+  Music.on = true; Music.kind = kind; Music.origin = t; Music.mode = mode; Music.drums = false; Music.drumsFrom = Infinity; Music.layers = {};
   if(kind==='camp'){ Music.bpm = 84; Music.blockBeats = 48; Music.barBeats = 3; Music.floor = musicFloorIdx(); }
   else if(kind==='shrine'){ Music.bpm = 96; Music.blockBeats = 32; Music.barBeats = 4; Music.floor = musicFloorIdx(); }
   else if(kind==='theme'){ Music.bpm = MUSIC_FLOORS[0].bpm; Music.blockBeats = 32; Music.barBeats = 4; Music.floor = 0; }
@@ -187,10 +210,20 @@ function musicSwitch(mode){
   // full rounds are bass only, then the melody rounds. Blocks before arrBase play round 1's parts.
   newG.arrBase = Math.floor((bar - Music.origin)/(Music.blockBeats*musicSpb()) + 1e-6) + 1;
   try{ newG.gain.gain.cancelScheduledValues(0); newG.gain.gain.setValueAtTime(1, bar); }catch(e){}
-  if(mode!=='act'){ Music.drums = false; Music.drumsFrom = Infinity; }
+  if(mode!=='act'){ Music.drums = false; Music.drumsFrom = Infinity; ['tension','lift'].forEach(n=>{ const L = Music.layers[n]; if(L && L.until > cut) L.until = cut; }); }
   if(mode==='mid') newG.arrBase = 0;
   Music.mode = mode;
 }
+// Layers that follow the fight (Dec 6): each starts and stops on a bar line. tension = the boss winds up its big move;
+// lift = phase 2 (the music, and the sound effects with it, go up a half step); heart = low health (a heartbeat kick).
+function musicLayerOn(name, at){ const L = Music.layers[name]; return !!L && at >= L.from && at < L.until; }
+function musicSetLayer(name, on){
+  const ctx = audioCtx; if(!ctx || !Music.on) return;
+  const L = Music.layers[name] || (Music.layers[name] = { from:Infinity, until:0 }), bar = musicNextBar(ctx.currentTime);
+  if(on){ if(L.until===Infinity) return; L.from = bar; L.until = Infinity; }
+  else { if(L.until!==Infinity) return; L.until = bar; }
+}
+function musicLift(at){ return (MUSIC_V2 && musicLayerOn('lift', at)) ? 1 : 0; }
 function musicSetDrums(on){
   const ctx = audioCtx; if(!ctx || !Music.on || Music.drums===on) return;
   Music.drums = on; Music.drumsFrom = on ? musicNextBar(ctx.currentTime) : Infinity;
@@ -217,7 +250,7 @@ function musicTick(){
       if(at > ahead) break;
       g.idx++;
       if(at < now - 0.02 || at < g.from - 0.001 || at >= g.until) continue;
-      musicVoice(ctx, e.role, /drums|wood/.test(e.role) ? e.p : e.p + shift, at, e.d*spb, e.v, g.gain);
+      musicVoice(ctx, e.role, /drums|wood|heart|tensionKick/.test(e.role) ? e.p : e.p + shift + musicLift(at), at, e.d*spb, e.v, g.gain);
     }
   }
 }
@@ -231,6 +264,11 @@ function musicFillAt(ctx, bar, out){
   });
 }
 function musicVoice(ctx, role, p, at, d, v, out){
+  if(role==='tension' || role==='tensionKick'){ if(!musicLayerOn('tension', at)) return; return role==='tension' ? musicPluck(ctx, p, at, d, v, out) : musicDrum(ctx, p, at, v, out); }
+  if(role==='heart'){ if(!musicLayerOn('heart', at)) return; return musicDrum(ctx, p, at, v, out); }
+  if(role==='woodAll') return musicDrum(ctx, p, at, v, out);
+  if(role==='leadBox' || role==='downLeadBox') return musicBox(ctx, p, at, d, v, out);
+  if(role==='leadSparse') return musicLead(ctx, p, at, d, v, out);
   if(role==='drums'){ const F = MUSIC_FLOORS[Music.floor]; if(at >= Music.drumsFrom || (F.drumsAlways && Music.mode==='act')) musicDrum(ctx, p, at, v, out); return; }
   if(role==='wood') return musicDrum(ctx, p, at, v, out);
   if(role==='bass' || role==='bassLow') return (Music.kind==='dungeon' && MUSIC_FLOORS[Music.floor].bassVoice==='pulse') ? musicPulseBass(ctx, p, at, d, v, out) : musicBass(ctx, p, at, d, v, out, Music.kind==='camp' ? 0.3 : 0.42);
@@ -355,10 +393,12 @@ function musicWanted(){
   const fight = S.screen==='game' && e && e.type!=='Shrine' && e.curHealth>0 && !S.lootChoice && !S.pendingLootDie;
   if(!fight) return {kind:'dungeon', mode:'down', drums:false};
   const boss = e.type==='Boss' || e.type==='Big Boss', tier = encounterTier(e);
-  if(boss) return {kind:'dungeon', mode:'act', drums: e.phase===2};
-  if(tier==='elite' || tier==='deadly') return {kind:'dungeon', mode:'mid', drums:false}; // Oct 31 (Jeremy): the full action music is for bosses
+  const heart = S.health>0 && S.health <= S.maxHealth*0.25;
+  if(boss){ const nx = (typeof enemyNextTurnPreview==='function') ? enemyNextTurnPreview(e) : null;
+    return {kind:'dungeon', mode:'act', drums: e.phase===2, lift: e.phase===2, tension: !!(nx && nx.heavy), heart}; }
+  if(tier==='elite' || tier==='deadly') return {kind:'dungeon', mode:'mid', drums:false, heart}; // Oct 31 (Jeremy): the full action music is for bosses
 
-  return {kind:'dungeon', mode:'down', drums:false};
+  return {kind:'dungeon', mode:'down', drums:false, heart};
 }
 // Phones keep audio locked until a tap, and a context made before that (or one the OS shut off while the app was
 // closed -- iOS reports 'interrupted') may never start. So music waits for the first tap (Jeremy, Oct 16: reopened
@@ -370,9 +410,10 @@ function musicUpdate(){
     if(Music.holdUntil && performance.now() < Music.holdUntil) return; // an end-of-run sting is still playing
     const w = musicWanted();
     if(!w){ if(Music.on) musicStop(); return; }
-    if(!Music.on || Music.kind!==w.kind || ((w.kind==='dungeon' || w.kind==='shrine') && Music.floor!==musicFloorIdx())){ musicStart(w.kind, w.mode); return; } // new screen type or new floor: fade into it
+    if(!Music.on || Music.kind!==w.kind || ((w.kind==='dungeon' || w.kind==='shrine') && Music.floor!==musicFloorIdx())) musicStart(w.kind, w.mode); // new screen type or new floor: fade into it (then the drums and layers below)
     musicSwitch(w.mode);
     musicSetDrums(w.mode==='act' && w.drums);
+    if(Music.kind==='dungeon'){ musicSetLayer('tension', !!(MUSIC_V2 && w.tension)); musicSetLayer('lift', !!(MUSIC_V2 && w.lift)); musicSetLayer('heart', !!(MUSIC_V2 && w.heart)); }
   }catch(e){}
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) musicStop(true); else { try{ if(audioCtx && audioCtx.state!=='running') audioCtx.resume().catch(()=>{}); }catch(e){} musicUpdate(); } });
