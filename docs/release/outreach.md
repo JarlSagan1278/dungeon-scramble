@@ -89,7 +89,7 @@ Tips:
 | r/playtesters | planned Nov 10 | | |
 | r/indiegames | Nov 2 (video, no link) | | almost no clicks |
 | Indie Games Plus (press email) | Oct 31 (pitch to editors@indiegamesplus.com, clip_turn from 1.42.36 attached); Dec 3 one follow-up (howto.gif + path shot) | | no reply yet |
-| YouTube Shorts | Nov 25 (trailer Short https://youtube.com/shorts/nnYn4LTtMsg); Dec 6 (clip_turns, "Roll 16 dice, draw one path", https://youtube.com/shorts/lNe5S-_doZ4) | | TikTok for Dec 6 not confirmed yet |
+| YouTube Shorts | Nov 25 (trailer Short https://youtube.com/shorts/nnYn4LTtMsg); Dec 6 (clip_turns, "Roll 16 dice, draw one path", https://youtube.com/shorts/lNe5S-_doZ4) | | No TikTok account yet (Dec 6), YouTube only |
 | itch devlog | Oct 27 ("Floor 1 is free to play"); Oct 28 ("Faster start: three taps to your first die"); Oct 31 ("Doors, dice and a lot of polish", 4 screenshots: door, monster note, How to Play, lid sticker); Nov 9 ("The free demo now includes Floor 2", Update, Floor 2 screenshot; text in devlog_2026-11-09.md); Nov 29 ("Five classes to unlock, a dog named Pointer, and a PC layout", Update, 2 shots + small GIF; start of the Nov 29 - Dec 12 plan, posts_dec.md) | | Oct 28: demo 1.41.94 uploaded (quick start: first run opens on the guided fight); Oct 29: demo 1.42.2 uploaded (new font, toy buttons, grain cover, screen passes); Oct 30: demo 1.42.9 zip made (playtest fixes, tutorial Hit vs Combo and dice colours, no early shrine); Oct 31: demo 1.42.35 zip made (character pass: doors, action notes, settings, How to Play pictures, stickers, speed), then 1.42.36 (Rest subtitle), uploaded to itch Oct 31 |
 
 ### itch numbers, Oct 29 (last 30 days, from the dashboard)
@@ -116,3 +116,12 @@ Totals: 58 views, 22 plays (38%). Referrers (30 days): reddit.com 13, dungeonscr
 - Dec 3 (afternoon read): itch 157 views all time (+32 since Dec 1). New shared runs Dec 2-3: 2 new itch players cleared the demo on their first run (one on a 2560x1440 PC); 2 new players left within 2 minutes (fight 1-2, both on 1.42.180, before the share question moved); p-8rn0 is on run 4 and has unlocked the Alchemist and the Ranger in the demo; p-imd5 cleared the demo twice in a row.
 - Dec 4: r/IndieGaming video post (howto.mp4) with a full GenAI disclosure (the sub requires it: art partly AI-generated and being repainted, code with an AI assistant, some names/text and post drafts with AI help).
 - Dec 5 itch dashboard (Jeremy): views / browser plays per day: Nov 30 22/11, Dec 1 24/19, Dec 2 15/9, Dec 3 12/4, Dec 4 21/15 (r/IndieGaming day), Dec 5 6/4 so far. Since Nov 30: 100 views, 62 plays (62%). Referrers (30 days): Reddit ~52 visits (reddit.com 38, r/WebGames 9, the r/WebGames post itself 3, old.reddit 2), itch 3, dungeonscramble.com 3, an itch forum thread 2. Jeremy has no Bluesky or Twitter: Bluesky items dropped from the plan.
+
+### itch numbers, week 1 of the Nov 29 - Dec 12 plan (dashboard, read Dec 6)
+| Day | Nov 30 | Dec 1 | 2 | 3 | 4 | 5 | 6 (part) |
+|---|---|---|---|---|---|---|---|
+| Views | 22 | 24 | 15 | 12 | 21 | 16 | 2 |
+| Browser plays | 11 | 19 | 9 | 4 | 15 | 11 | 1 |
+
+Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against about 1 view a day and almost no plays in the three weeks before. Every day of the plan stayed above 12 views, so it was not one post's spike. Referrers (last 30 days): Reddit about 59 visits (reddit.com 44, r/WebGames 13 across its links, old.reddit 2), dungeonscramble.com 3, itch.io 3, the itch forum thread 2. Per-post Reddit numbers not given yet.
+
