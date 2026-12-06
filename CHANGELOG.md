@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.42.189 (Dec 6, 2026)
+- Hall of Heroes replaces Records: every win keeps its victory picture (portrait, class, gear, trophies, relics) in a gallery; Rank, Run History and Achievements stay as tabs. The title button reads Heroes.
+- Victory: the art of every loot die you own rains down with the confetti.
+- Character creation: arrows beside the portrait step through the origin's portraits.
+- Ranger: Fetch! now starts from Pointer: it adds the die it sits on and one die beside it toward the end of your path, and never ends on a Boost. The class picture shows Pointer hopping, its +1 dice and the Fetch.
+- Relic gems dangle from a keychain on the chest and swing when poked or when the room shakes; tap the tag to see your relics.
+- Bosses' second phase: a throbbing red outline, a sting and the music lifts; the Heating Elemental darkens and sizzles below half health.
+- Music: longer arrangements with bass-only stretches, a tension layer before a heavy enemy turn and a heartbeat at low health.
+- Title screen: the torches flicker, the doorway glows and the orb pulses.
+
 ## 1.42.188 (Dec 6, 2026)
 - Title screen: the two dice painted beside the logo are real 3D dice (an Attack die and the Dwarf die) that rattle now and then. Tap one and it pops out of its slot, tumbles down and lands above New Run, where it turns slowly; tap it again to roll it.
 

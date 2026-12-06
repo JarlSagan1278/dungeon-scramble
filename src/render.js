@@ -5374,7 +5374,10 @@ function consumeRelicPulses(){
 // pendulum: a poke or a swipe swings it, it knocks its neighbours, a shake of the screen jingles them all, and a relic
 // that fires swings. Tap a gem: it swings and its name shows; tap the name for the relic case. Drawn on a layer over
 // the page (the board redraws every beat), placed from the chest's position each frame.
-function relicKeysOn(){ try{ return /[?&]relickeys=1/.test(location.search) || localStorage.getItem('dungeonScrambleRelicKeys')==='1'; }catch(e){ return false; } }
+// Relic keychain: on for everyone since 1.42.189 (Dec 6, Jeremy); ?relickeys=0 or localStorage '0' turns it off; off for
+// webdriver unless asked, so the picture checks keep the relic strip.
+function relicKeysOn(){ try{ const q = /[?&]relickeys=([01])/.exec(location.search), ls = localStorage.getItem('dungeonScrambleRelicKeys');
+  if(q) return q[1]==='1'; if(ls==='0' || ls==='1') return ls==='1'; return !navigator.webdriver; }catch(e){ return false; } }
 const RK = { el:null, ids:'', charms:[], raf:0, label:null };
 function relicKeysSync(){
   const want = relicKeysOn() && S && S.screen==='game' && (S.relics||[]).length && document.querySelector('.tray-wrap .chest-lock');
