@@ -1965,13 +1965,18 @@ function pathFaceForIdx(idx){
 function petNear(idx){ if(!S || !S.klass || !S.klass.pet || S.petIdx==null) return false; const a = trayRC(idx), b = trayRC(S.petIdx); return Math.abs(a.r-b.r) + Math.abs(a.c-b.c) === 1; }
 function petFace(idx, f){ if(f && f.value && f.type!=='boost' && petNear(idx)) return Object.assign({}, f, {value: f.value + 1}); return f; }
 // Fetch!: Pointer runs 2 straight steps from the path's last die onto the best dice it can reach (not used, no Minion, not blank).
+// A Boost is only worth fetching first if a real action sits beside it for the second step.
+function fetchHasNext(i, path, out){ const {r,c} = trayRC(i); return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inBounds(a,b)).map(([a,b])=>trayIdx(a,b))
+  .some(j=> j!==i && !path.includes(j) && !out.includes(j) && !S.tray[j].minion && !S.tray[j].spent && !['blank','boost'].includes(pathFaceForIdx(j).type)); }
 function petFetchSteps(path){
   if(!path.length) return [];
   const score = i=>{ const f = pathFaceForIdx(i); return f.type==='blank' ? -1 : ({hit:3, combo:4, dot:2, heal:2, block:2, leech:2, hot:1, boost:3, freeze:2, nullify:1})[f.type]*(f.value||1) || 0.5; };
   const out = []; let at = path[path.length-1];
   for(let k=0; k<2; k++){
     const {r,c} = trayRC(at); const opts = [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inBounds(a,b)).map(([a,b])=>trayIdx(a,b))
-      .filter(i=>!path.includes(i) && !out.includes(i) && !S.tray[i].minion && !S.tray[i].spent && score(i)>0).sort((a,b)=>score(b)-score(a));
+      .filter(i=>!path.includes(i) && !out.includes(i) && !S.tray[i].minion && !S.tray[i].spent && score(i)>0)
+      .filter(i=> !(pathFaceForIdx(i).type==='boost' && (k===1 || !fetchHasNext(i, path, out)))) // Dec 6 (Jeremy): never end Fetch on a Boost (it would multiply nothing)
+      .sort((a,b)=>score(b)-score(a));
     if(!opts.length) break; out.push(opts[0]); at = opts[0];
   }
   return out;
