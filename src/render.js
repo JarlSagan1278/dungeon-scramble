@@ -1046,7 +1046,7 @@ function renderTitle(){
       </div>
     </div>
   `;
-  requestAnimationFrame(()=> mountTitleDice()); // the logo's dice (Dec 6)
+  requestAnimationFrame(()=>{ mountTitleLight(); mountTitleDice(); }); // the torchlight and the logo's dice (Dec 6)
   { const rb = document.getElementById('title-rank-btn'); if(rb) rb.onclick = ()=> openRecordsModal('rank'); }
   { const db = document.getElementById('title-daily-btn'); if(db) db.onclick = ()=>{ const t = dailyToday(), r = dailyResult(t.key);
       if(r){ shareText(dailyShareText(r)); return; }
@@ -2543,17 +2543,40 @@ function mountTitleDiceD(layer, W, A){
   dice.forEach(d=>{ d.c.style.pointerEvents = 'auto'; d.c.style.cursor = 'pointer'; d.c.onclick = ev=>{ ev.stopPropagation(); spill(d); }; });
   window.__titleSpill = k=> k==null ? dice.forEach(spill) : spill(dice[k]); // for the mockup's screenshots
 }
-try{ addEventListener('resize', ()=>{ clearTimeout(mountTitleDice._t); mountTitleDice._t = setTimeout(()=>{ const l = document.querySelector('.title-art-wrap .title-dice'); if(l){ l.remove(); mountTitleDice(); } }, 200); }); }catch(e){}
-function mountTitleDice(){
-  const mode = titleDiceMode(); const wrap = document.querySelector('.title-art-wrap'), art = document.querySelector('.title-cover-art');
-  if(!mode || !wrap || !art || wrap.querySelector('.title-dice')) return;
-  if(!art.complete || !art.naturalWidth){ art.addEventListener('load', ()=> mountTitleDice(), { once:true }); return; }
-  // measured in the wrap's own units (PC layout and short phones zoom it), on the picture as drawn (PC crops it: object-fit cover)
+// The cover picture as drawn, in the art wrap's own units (PC layout and short phones zoom it; PC crops it with
+// object-fit cover). W = the wrap, A = the whole picture (860 x 1021 px of art), so art px x maps to A.left + A.width*x/860.
+function titleArtGeom(wrap, art){
   const z = wrap.currentCSSZoom || 1, Wr = wrap.getBoundingClientRect(), Ar = art.getBoundingClientRect();
   const W = { left:0, top:0, width:Wr.width/z, height:Wr.height/z, z, raw:Wr };
   const bw = Ar.width/z, bh = Ar.height/z, fit = getComputedStyle(art).objectFit==='cover' ? Math.max(bw/art.naturalWidth, bh/art.naturalHeight) : bw/art.naturalWidth;
   const dw = art.naturalWidth*fit, dh = art.naturalHeight*fit;
-  const A = { left:(Ar.left - Wr.left)/z + (bw - dw)/2, top:(Ar.top - Wr.top)/z + (bh - dh)/2, width:dw, height:dh };
+  return { W, A:{ left:(Ar.left - Wr.left)/z + (bw - dw)/2, top:(Ar.top - Wr.top)/z + (bh - dh)/2, width:dw, height:dh } };
+}
+// Title light (Dec 6, Jeremy: "flicker torches or do something with the light"): warm glows that flicker over the four
+// torch flames, each with a faint wash on the stone around it; the doorway's light slowly breathes; the wizard's orb
+// pulses with a sparkle now and then. Only glows laid over the picture (screen blend), no repainting; CSS animations,
+// all stopped by Reduced motion. Off for webdriver unless localStorage dungeonScrambleTitleLight; ?titlelight=0 turns it off.
+function titleLightOn(){ try{ if(/[?&]titlelight=0/.test(location.search) || localStorage.getItem('dungeonScrambleTitleLight')==='0') return false;
+  if(typeof navigator!=='undefined' && navigator.webdriver) return /[?&]titlelight=1/.test(location.search) || localStorage.getItem('dungeonScrambleTitleLight')==='1'; return true; }catch(e){ return false; } }
+const TITLE_LIGHTS = [ // art px: x, y, size (glow diameter), kind
+  { x:146, y:42, r:70, k:'torch', d:'1.9s', o:'-.4s' }, { x:196, y:486, r:110, k:'torch', d:'2.3s', o:'-1.1s' },
+  { x:336, y:444, r:80, k:'torch', d:'1.7s', o:'-.7s' }, { x:692, y:478, r:75, k:'torch', d:'2.1s', o:'-1.6s' },
+  { x:472, y:490, r:360, k:'door', d:'5.2s', o:'0s' }, { x:728, y:598, r:120, k:'orb', d:'2.8s', o:'-.5s' } ];
+function mountTitleLight(){
+  const wrap = document.querySelector('.title-art-wrap'), art = document.querySelector('.title-cover-art');
+  if(!titleLightOn() || !wrap || !art || wrap.querySelector('.title-light')) return;
+  if(!art.complete || !art.naturalWidth){ art.addEventListener('load', ()=> mountTitleLight(), { once:true }); return; }
+  const { A } = titleArtGeom(wrap, art), k = A.width/860;
+  const html = TITLE_LIGHTS.map(L=>{ const size = L.r*k, x = A.left + L.x*k - size/2, y = A.top + L.y*k - size/2;
+    return `<div class="tl tl-${L.k}" style="left:${x}px;top:${y}px;width:${size}px;height:${size}px;--tl-d:${L.d};--tl-o:${L.o}">${L.k==='orb'?'<i class="tl-spark"></i>':''}</div>`; }).join('');
+  wrap.insertBefore(el(`<div class="title-light" aria-hidden="true">${html}</div>`), wrap.querySelector('.title-art-fade'));
+}
+try{ addEventListener('resize', ()=>{ clearTimeout(mountTitleDice._t); mountTitleDice._t = setTimeout(()=>{ const l = document.querySelector('.title-art-wrap .title-dice'); if(l){ l.remove(); mountTitleDice(); } const g = document.querySelector('.title-art-wrap .title-light'); if(g){ g.remove(); mountTitleLight(); } }, 200); }); }catch(e){}
+function mountTitleDice(){
+  const mode = titleDiceMode(); const wrap = document.querySelector('.title-art-wrap'), art = document.querySelector('.title-cover-art');
+  if(!mode || !wrap || !art || wrap.querySelector('.title-dice')) return;
+  if(!art.complete || !art.naturalWidth){ art.addEventListener('load', ()=> mountTitleDice(), { once:true }); return; }
+  const { W, A } = titleArtGeom(wrap, art);
   const layer = el('<div class="title-dice" aria-hidden="true"></div>'); wrap.appendChild(layer);
   const put = (faces, cat, size, cx, cy, rest, extra)=>{ const c = el(dieCubeHTML(faces, cat, size, 'title-cube')); c.style.left = (cx - W.left - size/2)+'px'; c.style.top = (cy - W.top - size/2)+'px'; layer.appendChild(c); spinCube(c, rest); return c; };
   if(mode==='d'){ mountTitleDiceD(layer, W, A); return; }

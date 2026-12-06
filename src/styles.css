@@ -4419,5 +4419,18 @@ body.bevel3d .reach-dim{ box-shadow:2px 4px 0 rgba(12,7,5,.6); }
 .face-cube .tc-face::after{ background:var(--paper-tile) repeat; background-size:110px 110px; opacity:.3; } /* light grain: bright like the painting */
 .face-cube{ filter:drop-shadow(2px 0 0 #0c0705) drop-shadow(-2px 0 0 #0c0705) drop-shadow(0 2px 0 #0c0705) drop-shadow(0 -2px 0 #0c0705); transform-origin:50% 50%; }
 .face-cube.out{ filter:drop-shadow(2px 0 0 #0c0705) drop-shadow(-2px 0 0 #0c0705) drop-shadow(0 2px 0 #0c0705) drop-shadow(0 -2px 0 #0c0705) drop-shadow(0 6px 5px rgba(0,0,0,.45)); }
+/* Title light (Dec 6): glows over the picture's torches, doorway and orb */
+.title-light{ position:absolute; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.tl{ position:absolute; border-radius:50%; mix-blend-mode:screen; will-change:opacity, transform; }
+.tl-torch{ background:radial-gradient(circle, rgba(255,214,120,.55) 0%, rgba(255,150,40,.28) 28%, rgba(255,110,20,.08) 55%, rgba(255,100,20,0) 70%); animation:tl-flicker var(--tl-d) linear var(--tl-o) infinite; }
+.tl-torch::after{ content:""; position:absolute; inset:-60%; border-radius:50%; background:radial-gradient(circle, rgba(255,140,50,.16) 0%, rgba(255,120,40,.06) 40%, rgba(255,120,40,0) 65%); animation:inherit; animation-duration:calc(var(--tl-d) * 1.7); } /* the warm wash on the stone around it */
+@keyframes tl-flicker{ 0%{ opacity:.85; transform:scale(1); } 9%{ opacity:1; transform:scale(1.06) translateY(-1%); } 17%{ opacity:.7; transform:scale(.96); } 26%{ opacity:.95; transform:scale(1.03); } 34%{ opacity:.78; transform:scale(.98) translateY(1%); } 47%{ opacity:1; transform:scale(1.07) translateY(-1.5%); } 55%{ opacity:.82; } 63%{ opacity:.66; transform:scale(.95); } 74%{ opacity:.92; transform:scale(1.02); } 83%{ opacity:.74; transform:scale(.99); } 91%{ opacity:.97; transform:scale(1.05) translateY(-1%); } 100%{ opacity:.85; transform:scale(1); } }
+.tl-door{ background:radial-gradient(ellipse 50% 56% at 50% 46%, rgba(255,236,140,.30) 0%, rgba(255,214,100,.22) 30%, rgba(255,200,90,.09) 50%, rgba(255,200,90,0) 70%); animation:tl-breathe var(--tl-d) ease-in-out var(--tl-o) infinite; }
+@keyframes tl-breathe{ 0%,100%{ opacity:.25; } 50%{ opacity:1; } }
+.tl-orb{ background:radial-gradient(circle, rgba(200,245,255,.6) 0%, rgba(110,200,255,.3) 30%, rgba(80,170,255,.08) 55%, rgba(80,170,255,0) 70%); animation:tl-pulse var(--tl-d) ease-in-out var(--tl-o) infinite; }
+@keyframes tl-pulse{ 0%,100%{ opacity:.45; transform:scale(.94); } 50%{ opacity:1; transform:scale(1.06); } }
+.tl-spark{ position:absolute; left:58%; top:30%; width:22%; height:22%; background:radial-gradient(circle, #fff 0%, rgba(255,255,255,.7) 18%, rgba(255,255,255,0) 50%); clip-path:polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); opacity:0; animation:tl-spark 4.6s ease-out 1.2s infinite; }
+@keyframes tl-spark{ 0%,78%{ opacity:0; transform:scale(.2) rotate(0deg); } 84%{ opacity:1; transform:scale(1.2) rotate(40deg); } 92%,100%{ opacity:0; transform:scale(.3) rotate(80deg); } }
+body.reduced-motion .tl, body.reduced-motion .tl::after, body.reduced-motion .tl-spark{ animation:none !important; }
 .title-socket{ position:absolute; box-sizing:border-box; border-radius:19%; background:#2a1b10; border:2.5px solid #0c0705; box-shadow:inset 0 3px 5px rgba(0,0,0,.6); } /* always there under the die, so the painted pip die never shows through (Dec 6, Jeremy) */ /* the hole left behind looks like the game's empty die slot (Dec 6) */
 #title-newrun-btn .title-cube{ position:absolute; filter:drop-shadow(0 3px 0 #0c0705); }
