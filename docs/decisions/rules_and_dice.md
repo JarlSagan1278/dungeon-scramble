@@ -49,3 +49,5 @@ Core rules: minions, Shield and Block, loot and boons, Swap/Reroll, the Back Poc
 - **Nov 9 — Maneuver I stays as is (Jeremy):** after the study (A: one Block 1 = 90%/88%, B: two Block 1 = 94%/97%, C: Pivot = 87%/77%, today 85%/74%; STUDY_FINDINGS), Maneuver I keeps Sidestep, Sidestep, Leap, Leap, blank, blank.
 - **Nov 10 (Jeremy):** keep the name **Straightedge**; **Square Root** reward drops to +3 damage (it was the easiest poster, 75% done when aiming).
 - **Nov 12 — The turn locks in at Go (Jeremy):** closing the game mid-turn no longer lets you replay the turn; Continue finishes the committed path (1.42.83).
+
+- **Dec 6, 2026:** Train always puts the upgraded die in the Tray (Nick saw it go to the Back Pocket). If all three copies came from the Pocket, it replaces the weakest Tray die of its kind, which goes to the Pocket; Tray slots freed by consumed copies refill with a Pocket die of the same kind first (was: the last Pocket die, whatever it was).

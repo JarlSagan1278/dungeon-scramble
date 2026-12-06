@@ -3412,21 +3412,31 @@ function campUpgrade(cat, level){
   consumedBP.sort((a,b)=>b-a).forEach(i=> S.backPocket.splice(i,1));
 
   const newDie = clone(basic(cat, level+1));
+  // Dec 6 (Nick): the upgraded die always lands in the Tray. When every copy came from the Back Pocket, it takes the
+  // place of the weakest Tray die of its kind (that die goes to the Pocket); only a Tray with none of its kind keeps it
+  // in the Pocket. A Tray slot freed by a consumed copy is refilled from the Pocket with a die of the same kind first.
+  const pocketPick = ()=>{ let best = -1;
+    S.backPocket.forEach((d,i)=>{ if(d.cat===cat && (best<0 || (d.level||1) > (S.backPocket[best].level||1))) best = i; });
+    return best >= 0 ? S.backPocket.splice(best,1)[0] : S.backPocket.pop(); };
+  let landIdx = -1;
   if(consumedTray.length===0){
-    S.backPocket.push(newDie);
+    S.tray.forEach((c,i)=>{ const d = c && c.die; if(d && d.cat===cat && (d.level||1) <= level && (landIdx<0 || (d.level||1) < (S.tray[landIdx].die.level||1))) landIdx = i; });
+    if(landIdx >= 0){ S.backPocket.push(S.tray[landIdx].die); S.tray[landIdx].die = newDie; S.tray[landIdx].faceIdx = 0; }
+    else S.backPocket.push(newDie);
   } else {
-    S.tray[consumedTray[0]].die = newDie;
-    S.tray[consumedTray[0]].faceIdx = 0;
+    landIdx = consumedTray[0];
+    S.tray[landIdx].die = newDie;
+    S.tray[landIdx].faceIdx = 0;
     for(let k=1;k<consumedTray.length;k++){
       const slot = consumedTray[k];
-      S.tray[slot].die = S.backPocket.pop(); // canUpgrade() already guaranteed enough spares exist
+      S.tray[slot].die = pocketPick(); // canUpgrade() already guaranteed enough spares exist
       S.tray[slot].faceIdx = 0;
     }
   }
   S.campUpgrades[cat] = true;
   campFireUsedBy('train');
   S.organizeSelection = null; // the Bag/Tray just changed shape; any held selection is now stale
-  S._fuseFx = { name:newDie.name, type: consumedTray.length ? 'tray' : 'bp', idx: consumedTray.length ? consumedTray[0] : S.backPocket.length-1 };
+  S._fuseFx = { name:newDie.name, type: landIdx>=0 ? 'tray' : 'bp', idx: landIdx>=0 ? landIdx : S.backPocket.length-1 };
   const label = cat.charAt(0).toUpperCase()+cat.slice(1);
   logMsg('sys', `Upgraded 3 ${label} Die ${ROMAN[level]} into one ${newDie.name}.`, 'good');
   render();

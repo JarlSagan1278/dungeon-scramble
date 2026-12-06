@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.194 (Dec 6, 2026)
+- Camp Train: the upgraded die always lands in the Tray (it went to the Back Pocket when all three copies came from there, Nick). It takes the place of a die of its kind, which moves to the Pocket; refilled Tray slots take a die of the same kind first.
+
 ## 1.42.193 (Dec 6, 2026)
 - Faerie Fire (Pixie relic) adds up to +6 per path (was +2).
 - End screens: a Menu button goes back to the title; Play Again / Try Again goes straight to the character screen (Nick: the way back to the menu was hard to find after a win).
