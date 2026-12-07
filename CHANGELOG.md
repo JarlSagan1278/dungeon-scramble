@@ -1,5 +1,7 @@
 # Changelog
 
+## 1.42.202 (Dec 7, 2026)
+- Title: no more runs and victories count (it made players afraid to spoil their ratio); a Win streak shows instead once you have one (best streak on hover). A defeat or an abandoned run ends it (Jeremy).
 ## 1.42.201 (Dec 7, 2026)
 - Foe H.O.T. is capped at 3x what one channel adds (Ergot Eruption: 9). It used to grow every turn without limit, so a long fight could turn unwinnable (loop census: a foe healed from 37 back to 97). The tooltip says how much a foe can store.
 ## 1.42.200 (Dec 7, 2026)
