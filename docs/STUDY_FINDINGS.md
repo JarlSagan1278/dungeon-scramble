@@ -697,3 +697,26 @@ two-Freeze die 1 fight in 6 has back-to-back freezes. Thaw removes chains comple
 | Depth 7 | 76% | 71% | 74% | 71% | **73%** |
 
 The class average on this build (Pivot + Floors 2-3 HP study) is 77% regular / 71% Depth 7, and the classes span about 78-87% / 55-84%. The Knuckleduster sits near the top of that range but inside it, so no change is needed. (The 1.42.191 prototype ran 87% / 65%; the harder Floors 2-3 since then pulled the regular bot down.)
+
+## Loop census (Dec 7, 2026, build 1.42.200)
+Looking for the next "Freeze lock": a per-turn trace of every fight (foe health and Shield, player health and Block,
+Minions on the tray, path damage, Freeze, Nullify, healing, Block), all ten classes x 2 origins, both bots, 40 runs per
+cell (1,600 runs; 12,007 regular-bot and 10,878 Depth-7 fights). A streak = the same thing 3+ turns in a row.
+
+| Pattern | Regular 3+ | Depth 7 3+ | Longest | Notes |
+|---|---|---|---|---|
+| Foe loses no health over a round | 0.0% | 0.0% | 4 / 6 | no foe-side lock anywhere |
+| Foe Shield up at your turn | 3.6% | 2.0% | 8 / 6 | Eelagator Escapee 42%, Half-life Host 40%, Ditched Heist 37%: slows, never stalls |
+| 6+ Minions on the tray | 0.0% | 0.2% | 8 / 10 | Self-Replicating Forge, Myceleus at Depth 7 (Swarming) |
+| Path deals 0 damage | 0.0% | 0.0% | 5 / 7 | |
+| You lose no health over a round | 10.5% | 6.5% | 12 / 13 | boss build-up turns (Extruzeon, Ergot, Toadtaur, The Punished) |
+| Freeze landed | 0.0% | 0.0% | 1 | Thaw works: never twice in a row |
+| Nullify used | 2.7% | 1.7% | 6 / 8 | Extruzeon fights; tokens + faces |
+| Healing path | 7.8% | 8.5% | 10 / 8 | Necrorancher, The Punished, Extruzeon |
+
+Fights: median 3 turns, p90 6/5, p99 9/8. One outlier: a 28-turn Ergot Eruption fight (Field Medic, Floor 3) where the
+foe healed from 37 back to 97. Foe H.O.T. **stacks without a cap** (each turn adds its `hot`, the pool only drains 1 a
+turn: Ergot +3/turn grows its heal by 2 a turn, ~20-25 a turn by turn 15). It only bites when a fight drags: a foe
+out-heals a round by 8+ in 0.5% of Ergot fights and 2.2% of Rogue Technician fights, and Ergot's death rate is 1.4%.
+A soft enrage, not a lock. Option if testers ever meet it: cap a foe's H.O.T. pool (e.g. at 3x its `hot`).
+Also seen: Whence Wolf kills the Depth-7 bot in 10.9% of its fights (the deadliest regular foe at Depth 7).
