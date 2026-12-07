@@ -363,7 +363,7 @@ const CLASSES = [
     zone:(r,c)=> false, pet:true, skill:'fetch'},
   // Dec 7 (Jeremy; tester's Monk idea, renamed Knuckleduster): no zone and no Skill. Flurry rewards plain dice, Dedication
   // frees Training from the campfire. Study (1.42.191): 87% regular bot, 65% Depth 7 bot, inside the other classes' range.
-  {id:'knuckleduster', name:'Knuckleduster', color:'#5b7a99', ability:'Flurry: your last damaging die deals +1 for each plain Attack or Maneuver die in your path past the first two. Dedication: Training at camp doesn\'t use the campfire, so you can Rest and Train.',
+  {id:'knuckleduster', name:'Knuckleduster', color:'#5b7a99', ability:'Flurry: your last hit deals +1 per plain Attack or Maneuver die in your path past the first two. Dedication: Training doesn\'t use the campfire.',
     zone:(r,c)=> false, flurry:true, dedication:true},
   {id:'debug', name:'Debug', color:'#9aa3ab', ability:'No class ability. Starting tray is a random assortment of every die type in the game, for testing.',
     zone:(r,c)=> false, debug:true},

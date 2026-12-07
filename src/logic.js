@@ -55,7 +55,7 @@ const RUN_FIELDS = [
   'campOpen','campChoice','campFireOut','campRested','campHealed','campUpgrades','skipNextRest','segmentShrineUsed','segmentTrapUsed',
   'usedCards','usedLootNames','_stickerSalt',
   // records of the run
-  'log','stats','tele','_roomStartedAt','saveVersion','classesAtStart',
+  'log','stats','tele','_roomStartedAt','classesAtStart','saveVersion',
 ];
 const SCREEN_FIELDS = [
   // turn playback
