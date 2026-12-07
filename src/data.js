@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.194';
+const GAME_VERSION = '1.42.195';
 // Build flags (Oct 21, release prep). build.js replaces this line: `node build.js` = tester build (both false),
 // `--release` = store/public build (no Debug unlock), `--demo` = free Floor-1-only build (also release).
 var BUILD = { demo:false, release:false, app:false, steam:false };
@@ -240,7 +240,7 @@ const BASIC_DICE = [
   {id:'atk1', name:'Attack Die I', cat:'attack', level:1, faces:faces(['Hit1','Hit1','Combo1','blank','blank','blank'])},
   {id:'atk2', name:'Attack Die II', cat:'attack', level:2, faces:faces(['Hit2','Hit2','Combo2','Hit1','blank','blank'])},
   {id:'atk3', name:'Attack Die III', cat:'attack', level:3, faces:faces(['Hit3','Hit3','Combo3','Hit2','Hit1','blank'])},
-  {id:'man1', name:'Maneuver Die I', cat:'maneuver', level:1, faces:faces(['Dodge','Dodge','Leap','Leap','blank','blank'])},
+  {id:'man1', name:'Maneuver Die I', cat:'maneuver', level:1, faces:faces(['Dodge','Dodge','Leap','Leap','Pivot','blank'])},
   // Oct 13 (Jeremy): high Maneuver dice scale with a small Block ladder, so an upgraded Maneuver is worth as much as an
   // upgraded Attack (regular bot: II 92% vs Attack II 89%, III 95% vs Attack III 95%; 2026-10-13 study, docs/STUDY_FINDINGS.md).
   {id:'man2', name:'Maneuver Die II', cat:'maneuver', level:2, faces:faces(['Dodge','Dodge','Leap','Pivot','Block2','Block2'])},

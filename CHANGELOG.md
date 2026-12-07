@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.195 (Dec 7, 2026)
+- Maneuver Die I: one blank face is now Pivot (Dodge, Dodge, Leap, Leap, Pivot, blank). Floors 2-3 enemies have 10% more HP. Study round 3: Maneuver I is worth more and the game is a bit harder (bot wins 82 -> 77%, Depth 7 bot 73 -> 71%).
+
 ## 1.42.194 (Dec 6, 2026)
 - Camp Train: the upgraded die always lands in the Tray (it went to the Back Pocket when all three copies came from there, Nick). It takes the place of a die of its kind, which moves to the Pocket; refilled Tray slots take a die of the same kind first.
 

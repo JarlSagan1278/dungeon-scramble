@@ -28,3 +28,5 @@ The depth system and its modifiers, dice finishes, and the balance philosophy be
 - **Nov 25, 2026 (Jeremy picked 1, 3, 4, 6 from the content census, 14,240 runs):** (1) Null Hypothesis plaque shows next turn's immunity; (3) Odd Permutation right parity x1.25 (was x1.5), Gnome Chomper 28 -> 32 HP; (4) Greathammer +Block2, Greaterhammer +Combo2, Longsword +Hit2, Grappling Set +Combo2 (each replacing a blank), Humor-inverter one Fumble -> Heal2; (6) Rationing Rations rank 2 costs 2 Depth (max Depth 28). Not done: Whence Wolf health (2). Report: https://claude.ai/artifact/2TEXSTQ4rfA76qPnq2N1kk
 
 - **Dec 6, 2026:** Setup suggests one depth past the chosen class's best clear (Jeremy: it seemed stuck on the last depth touched), and the suggestion follows the class picked until the player changes the depth by hand. Replaces the Oct 26 rule (next depth after a win, else the depth last played).
+
+- **Dec 7, 2026 (Jeremy):** Maneuver Die I gets Pivot in place of one blank, and Floors 2-3 enemy HP +10% (BASE_HP_MUL 1.9/2.2 -> 2.09/2.42), from study round 3 (STUDY_FINDINGS). Monk loot-to-upgrade not added (a loot die is worth far more than one or two upgrades).
