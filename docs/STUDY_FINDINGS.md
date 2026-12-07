@@ -669,3 +669,21 @@ Monk (Flurry A + free Train), n=320 per variant, always converting every loot di
 Read: a loot die is worth far more than one or two levels. The one-die row is so low (80% die on Floor 2) that the
 patch may also be hurting the bot; treat it as "much worse", not an exact number. As an optional choice it can't
 hurt a player who ignores it, but it would almost never be the right pick.
+
+### Freeze and Thaw (Dec 7, build 1.42.195)
+Does Freeze lock enemies? Option B "Thaw": an enemy frozen on its last turn can't be frozen on its next one. 4 classes x
+4 origins x 40 runs (n=640) per row; the Gorget rows give every run Glacial Gorget (two Freeze faces) at the start (n=320).
+The bot doesn't see Thaw, so it sometimes spends a Freeze on a thawing enemy (a player would see the chip).
+
+| Rules | Win | Enemy turns frozen | Boss turns frozen | Fights with 2+ frozen turns in a row | 3+ in a row |
+|---|---|---|---|---|---|
+| r0 current | 81% | 17.7% | 23.8% | 7.4% | 1.9% |
+| r0 Thaw | 76% | 14.0% | 18.2% | 0 | 0 |
+| x7 current | 67% | 19.8% | 26.2% | 7.1% | 1.7% |
+| x7 Thaw | 66% | 15.7% | 20.1% | 0 | 0 |
+| r0 Gorget, current | 95% | 34.9% | 37.9% | 16.0% | 3.9% |
+| r0 Gorget, Thaw | 95% | 28.8% | 30.0% | 0 | 0 |
+
+Read: Freeze is common (about 1 enemy turn in 6 is skipped) but full locks are rare because fights are short; with a
+two-Freeze die 1 fight in 6 has back-to-back freezes. Thaw removes chains completely and costs 0-5 points of win rate
+(part of that is the bot wasting Freezes). Freeze dice stay strong (Gorget runs win 95% either way).
