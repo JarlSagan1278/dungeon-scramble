@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.197 (Dec 7, 2026)
+- Thaw: while the enemy thaws, your Freeze dice (and the Freeze token) turn icy blue, so you can see they won't work this turn (Jeremy).
+
 ## 1.42.196 (Dec 7, 2026)
 - Thaw: an enemy that was frozen thaws for its next turn, so a Freeze (face, token or quest reward) can't stop it twice in a row. A slashed Freeze chip shows on a thawing enemy, a Freeze in the path counter greys out, the Freeze token waits, and a Freeze quest reward becomes a token instead. Freeze study: ends freeze chains (7% of fights) for 0-5 points of bot win rate.
 

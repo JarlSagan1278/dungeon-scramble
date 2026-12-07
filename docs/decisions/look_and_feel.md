@@ -175,3 +175,5 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 - **Dec 6, 2026 (Jeremy; tester ideas):** tiered achievements sit together in their families, lowest tier first; in the loot swap, tapping the picked die again unpicks it (the button says Suggest again); the Codex Dice tab shows the six basic dice (Attack and Maneuver I-III) first. A Run History breakdown is not needed: the Hall of Heroes covers it.
 
 - **Dec 6, 2026:** End screens get a Menu button (to the title) beside Play Again, which now goes straight to the character screen (Nick, tester ax42: hard to get back to the main menu after a win).
+
+- **Dec 7, 2026 (Jeremy, 1.42.197):** while the enemy thaws, Freeze faces on the Tray (and the Freeze token) are tinted icy blue (first grey, then "blue it out to go with the freeze motif").
