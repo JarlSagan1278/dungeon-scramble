@@ -40,3 +40,4 @@ Class zones, Skills and passives; origin balance and origin dice. Jeremy's decis
 
 - **Dec 6, 2026 (Jeremy; tester idea): pet Pointer at the campfire.** The Ranger's dog sits right of the fire, tail wagging; a tap pets him (wiggle, hearts, bark), and quick repeat pets wag the tail faster.
 - **Dec 7, 2026 (Jeremy):** Goblins and Ents are saved for a later content pack (not the next build's work).
+- **Dec 7, 2026:** Monk mockup for Jeremy (Flurry + Discipline = free Train; no zone): https://claude.ai/artifact/1oe4rcTKJCyXptGLhNcCSC. Waiting on his calls (names, signature object, unlock, counter).
