@@ -4545,3 +4545,7 @@ body.old-text .pet-mini i em, body.old-text .pet-mini i.pm-path b{ -webkit-text-
 .token-coin.thawing{ opacity:.6; filter:grayscale(1) sepia(1) hue-rotate(165deg) saturate(2) drop-shadow(0 4px 0 var(--line)); }
 .tray .die.thaw-greyed{ filter:grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.4) brightness(.85) drop-shadow(0 4px 0 var(--line)); }
 body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)) drop-shadow(1px 1px 0 var(--line)) grayscale(1) sepia(1) hue-rotate(165deg) saturate(2.4) brightness(.85); }
+/* Dec 7 (Jeremy): the description sat below the medals, out of sight unless scrolled to the end; it now stays pinned to the bottom of the list */
+.achv-detail{ position:sticky; bottom:0; z-index:2; margin-bottom:-2px; }
+.achv-detail:not(:empty){ background:var(--b2); border-top:3px solid var(--line); padding:8px 8px 6px; box-shadow:0 -6px 10px rgba(0,0,0,.35); }
+.achv-detail:empty{ min-height:0; margin-top:0; }

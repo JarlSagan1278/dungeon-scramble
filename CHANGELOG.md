@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.198 (Dec 7, 2026)
+- Achievements: the tapped medal's description stays pinned to the bottom of the list, so it shows without scrolling to the end (Jeremy).
+
 ## 1.42.197 (Dec 7, 2026)
 - Thaw: while the enemy thaws, your Freeze dice (and the Freeze token) turn icy blue, so you can see they won't work this turn (Jeremy).
 
