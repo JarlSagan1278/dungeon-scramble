@@ -49,7 +49,7 @@ We released about 50 updates during the test. Based on tester feedback: a Menu b
 
 **How did you decide your app is ready for production?**
 ```
-Every build runs an automated test suite in a real browser (computer-played games with every class, saving and resuming, every screen photographed on two phone sizes and checked for layout and text that is cut off), plus a longer bug hunt of over 100 automated games. In the last week of the test, testers reported no crashes and no new blocking bugs, the play data shows new players finishing Floor 1 and full runs, and the last feedback was about polish rather than problems. The in-app purchase and the free Floor 1 limit have been tested.
+Every build runs an automated test suite in a real browser (computer-played games with every class, saving and resuming, every screen photographed on two phone sizes and checked for layout and text that is cut off), plus a longer bug hunt of over 100 automated games. In the last week of the test, testers reported no crashes and no new blocking bugs, the play data shows new players finishing Floor 1 and full runs, and the last feedback was about polish rather than problems. The free Floor 1 limit and the unlock screen have been tested; the purchase goes live with the production release after a license test purchase.
 ```
 
 ---
@@ -57,10 +57,7 @@ Every build runs an automated test suite in a real browser (computer-played game
 ## Before pressing Submit
 - Dashboard shows 12+ testers for **14 days** (it lags a day; don't apply early, the box stays locked anyway).
 - Keep the closed test running and testers opted in until Google answers (if the count drops the review can fail).
-- The last answer says the purchase was tested. Google's form is due before `full_game` exists (Jeremy, Nov 25: create it
-  after the test). Either create `full_game` + License testing + one test purchase first (a day's work), or change that
-  sentence to: "The free Floor 1 limit and the unlock screen have been tested; the purchase goes live with the
-  production release after a license test purchase."
+- Purchase wording (Jeremy, Dec 7): the last answer uses the softer sentence; `full_game` is created after approval.
 
 ## After approval
 1. Create in-app product `full_game` ("Full Dungeon", $4.99, one-time) if not done; License testing on Jeremy's account; one test purchase.

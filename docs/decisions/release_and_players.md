@@ -87,3 +87,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Dec 5, 2026 (Jeremy): the phone unlock launches at $4.99** (was planned $5.99). Comparables on Play: Balatro and Slay the Spire $9.99, but both arrived famous; an unknown game starts lower and can raise the price with a content update. One-time Play product `full_game` ("Full Dungeon"). Payments profile verification pending (Dec 5). Steam price still open ($7.99 in the Oct plan, $9.99 in the Dec 2 study).
 
 - **Dec 6, 2026:** Tester ID p-w2ufd840ax42 is Nick, not Dylan (Jeremy). Play-data sheet legend updated.
+- **Dec 7, 2026 (Jeremy):** the Play production application says the free Floor 1 limit and unlock screen are tested and the purchase goes live after a license test purchase; full_game is created after approval.
