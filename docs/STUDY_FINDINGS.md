@@ -687,3 +687,13 @@ The bot doesn't see Thaw, so it sometimes spends a Freeze on a thawing enemy (a 
 Read: Freeze is common (about 1 enemy turn in 6 is skipped) but full locks are rare because fights are short; with a
 two-Freeze die 1 fight in 6 has back-to-back freezes. Thaw removes chains completely and costs 0-5 points of win rate
 (part of that is the bot wasting Freezes). Freeze dice stay strong (Gorget runs win 95% either way).
+
+## Knuckleduster confirming study (Dec 7, 2026, build 1.42.199)
+80 runs per origin, both bots, shipped rules (Flurry +1 per plain Attack/Maneuver die past the first two; Dedication).
+
+| Bot | Dwarf | Gnome | Halfling | Pixie | All |
+|---|---|---|---|---|---|
+| Regular | 75% | 85% | 91% | 80% | **83%** |
+| Depth 7 | 76% | 71% | 74% | 71% | **73%** |
+
+The class average on this build (Pivot + Floors 2-3 HP study) is 77% regular / 71% Depth 7, and the classes span about 78-87% / 55-84%. The Knuckleduster sits near the top of that range but inside it, so no change is needed. (The 1.42.191 prototype ran 87% / 65%; the harder Floors 2-3 since then pulled the regular bot down.)
