@@ -642,3 +642,30 @@ last damaging step; Flurry B = +floor(basic dice / 2); "free Train" = Train does
 
 Read: Flurry A + free Train is the only combo inside the class range on both bots (r0 87 = top, x7 65 = just under
 Arcanist 68). The PB row isn't a Monk-only option (PB would change every class).
+
+### Round 3 (Dec 7, build 1.42.193): Pivot on Maneuver I; Monk loot-to-upgrade
+16 class/origin cells x 40 runs per variant (n=640), r0 = regular bot, x7 = depth 7 bot.
+
+| Maneuver I variant | r0 win | x7 win | Floor 2/3 deaths r0 |
+|---|---|---|---|
+| base (current faces) | 82% | 73% | 8/10% |
+| blank -> Pivot | 84% | 76% | 7/8% |
+| Pivot + Floors 2-3 enemy HP +10% | 77% | 71% | 12/11% |
+| Pivot + Floors 2-3 enemy HP +15% | 74% | 67% | 12/14% |
+| Block1 + Floors 2-3 enemy HP +15% | 79% | 73% | 9/12% |
+
+Read: Pivot alone is worth about as much as Block1 was in round 1 (+2-3 points, biggest for Armsmaster 72->84).
+Pivot + 10% is the only package that makes Maneuver I better AND the game harder on both bots; close-wins rise
+to 60% (r0). +15% overshoots (Arcanist x7 59).
+
+Monk (Flurry A + free Train), n=320 per variant, always converting every loot die:
+
+| Variant | r0 | x7 |
+|---|---|---|
+| keep loot (mkAt) | 86% | 65% |
+| loot -> upgrade one basic die | 2% | 0% |
+| loot -> upgrade two basic dice | 71% | 29% |
+
+Read: a loot die is worth far more than one or two levels. The one-die row is so low (80% die on Floor 2) that the
+patch may also be hurting the bot; treat it as "much worse", not an exact number. As an optional choice it can't
+hurt a player who ignores it, but it would almost never be the right pick.
