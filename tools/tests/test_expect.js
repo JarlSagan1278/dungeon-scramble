@@ -129,5 +129,19 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.maxPool === 9, 'foe H.O.T. stops at 3x one channel (Ergot Eruption: 9)', r));
     await p.close();
   }
+  // 8. Title (Dec 7, Jeremy): no runs/victories ratio, only a win streak; a defeat or an abandoned run ends it
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const L = META.lifetime; L.runsPlayed = 12; L.victories = 5; L.winStreak = 0;
+      newGame('dwarf', 'guard'); recordMetaProgress('victory'); newGame('dwarf', 'guard'); recordMetaProgress('victory');
+      const two = L.winStreak; S = null; render(); const line = (document.querySelector('.title-rank-line') || {}).textContent || '';
+      newGame('dwarf', 'guard'); recordMetaProgress('defeat'); const afterLoss = L.winStreak;
+      newGame('dwarf', 'guard'); recordMetaProgress('victory'); finalizeTelemetry('abandoned'); const afterAbandon = L.winStreak;
+      return { two, line: line.replace(/\s+/g, ' ').trim(), afterLoss, afterAbandon, best: L.bestWinStreak };
+    });
+    out.push(line(r.two === 2 && /Win streak 2/.test(r.line) && !/\d+ runs?|victor/i.test(r.line) && r.afterLoss === 0 && r.afterAbandon === 0 && r.best === 2, 'title: a win streak, no runs/victories count; a defeat or abandon ends it', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

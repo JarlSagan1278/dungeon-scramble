@@ -331,6 +331,7 @@ function teleLog(type, data){
 function buildFlavour(){ return BUILD.app ? 'app' : BUILD.steam ? 'steam' : BUILD.demo ? 'demo' : BUILD.release ? 'release' : 'tester'; }
 function finalizeTelemetry(outcome){
   try{
+    if(outcome==='abandoned' && META && META.lifetime && META.lifetime.winStreak){ META.lifetime.winStreak = 0; try{ saveMeta(); }catch(e){} } // giving up ends a streak too
     if(!S.tele) S.tele = newTelemetry();
     teleLog('run_end', {outcome});
     const rec = {
@@ -564,7 +565,7 @@ const DEFAULT_LIFETIME = {
   runsPlayed:0, victories:0, bestFloorReached:0, totalDamageDealt:0,
   totalEncountersDefeated:0, totalOverkills:0, totalShrinesVisited:0,
   victoriesByOrigin:{}, victoriesByClass:{},
-  bestTurnDamage:0, bestOverkillBy:0, bestPathLen:0, totalClever:0, trainings:0,
+  bestTurnDamage:0, bestOverkillBy:0, bestPathLen:0, totalClever:0, trainings:0, winStreak:0, bestWinStreak:0,
 };
 function loadMeta(){
   try{
@@ -838,6 +839,10 @@ function recordMetaProgress(outcome){
   awardRenown(outcome);
   L.runsPlayed++;
   if(outcome==='victory') L.victories++;
+  // Win streak (Dec 7, Jeremy: the title showed runs and wins, which made players afraid to ruin their ratio; a streak
+  // starts fresh). A defeat (or an abandoned run, below) ends it; a demo clear leaves it alone.
+  if(outcome==='victory'){ L.winStreak = (L.winStreak||0) + 1; L.bestWinStreak = Math.max(L.bestWinStreak||0, L.winStreak); }
+  else if(outcome==='defeat') L.winStreak = 0;
   L.bestFloorReached = Math.max(L.bestFloorReached, S.floorIdx+1);
   L.totalDamageDealt += Math.round(S.stats.damageDealt);
   L.totalEncountersDefeated += S.stats.encountersDefeated;

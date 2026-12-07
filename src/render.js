@@ -1019,7 +1019,7 @@ function renderTitle(){
   const saved = hasSave() ? peekSave() : null;
   const L = META.lifetime;
   const lifetimeLine = L.runsPlayed>0
-    ? `<p class="hint title-rank-line" style="text-align:center; margin:0 0 6px;"><button class="title-rank-btn" id="title-rank-btn" title="Your Guild Rank: see what each rank gives">${rankBadgeHTML(rankNow())} ${RANKS[rankNow()].name}</button> &middot; ${L.runsPlayed} run${L.runsPlayed===1?'':'s'} &middot; ${L.victories} victor${L.victories===1?'y':'ies'}</p>`
+    ? `<p class="hint title-rank-line" style="text-align:center; margin:0 0 6px;"><button class="title-rank-btn" id="title-rank-btn" title="Your Guild Rank: see what each rank gives">${rankBadgeHTML(rankNow())} ${RANKS[rankNow()].name}</button> ${(L.winStreak||0) >= 1 ? ` &middot; <span class="title-streak" title="Wins in a row${L.bestWinStreak>L.winStreak?` (best: ${L.bestWinStreak})`:''}">Win streak ${L.winStreak}</span>` : ''}</p>` /* Dec 7 (Jeremy): no runs/victories count, only a win streak */
     : '';
   const continueBtn = saved ? `
       <button class="primary" id="title-continue-btn">Continue Saved Game</button>
