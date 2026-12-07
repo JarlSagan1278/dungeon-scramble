@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.195';
+const GAME_VERSION = '1.42.196';
 // Build flags (Oct 21, release prep). build.js replaces this line: `node build.js` = tester build (both false),
 // `--release` = store/public build (no Debug unlock), `--demo` = free Floor-1-only build (also release).
 var BUILD = { demo:false, release:false, app:false, steam:false };
@@ -73,7 +73,7 @@ const FACE_DESC = {
   dodge: "Continues the path in an adjacent diagonal direction.",
   leap: "Continues your path to a non-adjacent die, and clears a Minion die it jumps clean over.",
   pivot: "Continues your path in any adjacent direction.",
-  freeze: "The enemy skips its next action.",
+  freeze: "The enemy skips its next action. Not twice in a row: a frozen enemy thaws for a turn.",
   swap: "Tap it, then tap any die: they trade places (works mid-path too, on dice outside the path). This die then becomes a Pivot for the rest of the turn. Clear undoes it.",
   reroll: "Tap it, then tap any die to reroll it to a different non-blank face (works mid-path too, on dice outside the path). This die then becomes a Pivot for the rest of the turn.",
   heal: "Restores your health immediately.",

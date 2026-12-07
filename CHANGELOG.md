@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.196 (Dec 7, 2026)
+- Thaw: an enemy that was frozen thaws for its next turn, so a Freeze (face, token or quest reward) can't stop it twice in a row. A slashed Freeze chip shows on a thawing enemy, a Freeze in the path counter greys out, the Freeze token waits, and a Freeze quest reward becomes a token instead. Freeze study: ends freeze chains (7% of fights) for 0-5 points of bot win rate.
+
 ## 1.42.195 (Dec 7, 2026)
 - Maneuver Die I: one blank face is now Pivot (Dodge, Dodge, Leap, Leap, Pivot, blank). Floors 2-3 enemies have 10% more HP. Study round 3: Maneuver I is worth more and the game is a bit harder (bot wins 82 -> 77%, Depth 7 bot 73 -> 71%).
 

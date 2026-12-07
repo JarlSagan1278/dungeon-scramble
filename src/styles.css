@@ -4537,3 +4537,9 @@ body.old-text .pet-mini i em, body.old-text .pet-mini i.pm-path b{ -webkit-text-
 @keyframes dog-wag{ from{ transform:rotate(-14deg); } to{ transform:rotate(16deg); } }
 /* end screen Menu button (Dec 6): a third, narrower button between Save/Share Card and Play Again */
 .end-actions .end-menu-btn{ flex:0 1 88px; background:#5f7f9a; }
+
+/* ==== Thaw (Dec 7): a foe frozen last turn can't be frozen again ==== */
+.enemy-action-badge.thaw-chip{ position:relative; color:#9fd4e8 !important; }
+.enemy-action-badge.thaw-chip::before{ content:""; position:absolute; left:18%; right:18%; top:50%; height:3px; margin-top:-1.5px; background:#e05a4a; box-shadow:0 0 0 1px #1a120c; transform:rotate(-45deg); border-radius:2px; }
+.pcf-thawed{ opacity:.45; filter:grayscale(1); text-decoration:line-through; }
+.token-coin.thawing{ opacity:.5; filter:grayscale(.8) drop-shadow(0 4px 0 var(--line)); }

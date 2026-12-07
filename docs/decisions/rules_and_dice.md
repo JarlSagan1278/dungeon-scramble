@@ -51,3 +51,5 @@ Core rules: minions, Shield and Block, loot and boons, Swap/Reroll, the Back Poc
 - **Nov 12 — The turn locks in at Go (Jeremy):** closing the game mid-turn no longer lets you replay the turn; Continue finishes the committed path (1.42.83).
 
 - **Dec 6, 2026:** Train always puts the upgraded die in the Tray (Nick saw it go to the Back Pocket). If all three copies came from the Pocket, it replaces the weakest Tray die of its kind, which goes to the Pocket; Tray slots freed by consumed copies refill with a Pocket die of the same kind first (was: the last Pocket die, whatever it was).
+
+- **Dec 7, 2026 (Jeremy, 1.42.196):** Thaw. An enemy (regular or boss) frozen on its last turn can't be frozen on its next one: a Freeze face does nothing, the Freeze token can't be used, a Freeze quest reward becomes a Freeze token. Shown by a slashed Freeze chip on the enemy and a greyed Freeze in the path counter. From the Freeze study (STUDY_FINDINGS): chains were in 7% of fights (16% with a two-Freeze die); Thaw cost 0-5 points of bot win rate. Replaces the Dec 6 "Freeze stays as it is".

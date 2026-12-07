@@ -2197,7 +2197,7 @@ function applyPathStep(step){
   if(step.blockGain) S.playerBlock += step.blockGain;
   if(step.healGain) healPlayer(step.healGain);
   if(step.selfDot){ S.playerDOT += step.selfDot; if(typeof dotLandFx==='function') dotLandFx('player', step.selfDot); }
-  if(step.freeze) S.freezeNext = true;
+  if(step.freeze && !foeThawing()) S.freezeNext = true; // Thaw (Dec 7): no Freeze on the turn after a frozen one
   if(step.nullify) applyNullify();
   // One minion cleared per point of damage dealt (any damaging die: Hits, Combos, bonuses).
   { const m0 = S.tray.filter(c=>c.minion).length;
@@ -2356,7 +2356,7 @@ function applyQuestReward(e, rewardText){
   if(low.includes('dot')) { e.curDOT += amt; geometryMirror(e, 'dot', amt); if(typeof dotLandFx==='function') dotLandFx('enemy', amt); }
   else if(low.includes('hot')) { addPlayerHOT(amt); }
   else if(low.includes('nullify')) { applyNullify(); }
-  else if(low.includes('freeze')) { S.freezeNext = true; logMsg('sys', `Quest reward: ${e.name} will skip its next action.`); }
+  else if(low.includes('freeze')) { if(foeThawing()){ S.freezeTokens = (S.freezeTokens||0) + 1; logMsg('sys', `Quest reward: ${e.name} is thawing, so you get a Freeze token instead.`); } else { S.freezeNext = true; logMsg('sys', `Quest reward: ${e.name} will skip its next action.`); } }
   else if(amt>0){
     // Every quest pays what its paper says (Oct 17, Jeremy: Quest Health removed after the quest study).
     e.curHealth = capUpper(e.curHealth-absorbWithShield(e, amt), e.maxHealth);
@@ -2833,11 +2833,14 @@ function enemyHeavyStat(e){
   return best;
 }
 
+// Thaw (Jeremy, Dec 7, Freeze study): the enemy was frozen on its last turn, so a Freeze does nothing this turn.
+function foeThawing(){ const e = S && S.encounter; return !!(e && e.thaw); }
 function runEncounterAction(){
   const e = S.encounter;
   initEnemyTurnState(e);
   const frozen = !!S.freezeNext;
   S.freezeNext = false;
+  if(e) e.thaw = frozen; // Thaw (Jeremy, Dec 7): a foe frozen this turn can't be frozen on its next one
   if(e.kit) return bossTakeTurn(e, frozen);
   const heavy = enemyHeavyNext(e);
   e.turnsActed = (e.turnsActed||0) + 1;
@@ -2918,7 +2921,7 @@ function playerLethalRisk(){
     if(ef.totalDamage >= e.curHealth + (e.curShield||0)) return null; // this path kills it first
     block += ef.blockGain||0; dot += ef.selfDot||0; hot += ef.hotToPlayer||0;
     if(ef.nullifyCount) dot = 0;
-    if(ef.freeze) frozen = true;
+    if(ef.freeze && !foeThawing()) frozen = true;
   }
   const hpAfterPath = S.health + (ef ? (ef.healGain||0) : 0);
   if((e.curDOT||0) > 0 && e.curDOT >= e.curHealth - (ef ? ef.totalDamage : 0)) return null; // its own D.O.T. tick kills it

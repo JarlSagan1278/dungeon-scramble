@@ -1931,6 +1931,8 @@ function renderEncounterCard(e, mode){
   const nextTurn = enemyNextTurnPreview(e);
   // Nov 12: hit numbers are what you'll take before Block, so relics that cut hits show in them (tooltip says which)
   const relicHitNote = ward => { const r = [ward?'Warding Bell halves it':'', hasRelic('gambeson')?'Gambeson -1':''].filter(Boolean); return r.length ? ` (${r.join(', ')})` : ''; };
+  // Thaw (Dec 7): frozen last turn, so Freeze won't work on its next one
+  const thawChip = e.thaw ? `<span class="boss-cycle-item next enemy-action-badge thaw-chip" title="Thawing: it was frozen last turn, so a Freeze won't stop its next turn">${iconSpanSolid('freeze')}</span>` : '';
   const regularActionsRow = (!isBoss) ? (()=>{
     // v1.35.0: elite/deadly enemies telegraph a heavy turn (one stat doubled).
     const hs = nextTurn.heavy ? nextTurn.heavyStat : null;
@@ -1945,7 +1947,7 @@ function renderEncounterCard(e, mode){
     // Oct 14 (Jeremy): icon + a readable number, no word (the number squeezed inside the icon was illegible); names are for boss specials only.
     const relicNote = relicHitNote(nextTurn.ward);
     const chips = items.map(it=>{ const v0 = (it.stat===hs ? it.val*2 : it.val) + (it.stat==='dmg' ? zealBonus(!!hs) : 0); const v = it.stat==='dmg' ? enemyHitTaken(v0, nextTurn.ward) : v0; return `<span class="boss-cycle-item next enemy-action-badge${it.stat===hs?' heavy':''}" title="${it.label} ${v}${it.stat===hs?' (heavy turn: doubled)':''}${it.stat==='dmg'&&v!==v0?relicNote:''}: ${enemyActionTooltip(it.type, v)}">${iconSpanSolid(it.type)}<b class="enc-n">${v}</b></span>`; }).join('');
-    return `<div class="boss-cycle-row"><span class="hint" style="margin:0;">Each turn:</span>${chips}</div>`;
+    return `<div class="boss-cycle-row"><span class="hint" style="margin:0;">Each turn:</span>${chips}${thawChip}</div>`;
   })() : '';
   const art = e.inverse ? ((S.portrait && !S.portrait.placeholder) ? S.portrait.img : null) : ART_WRONG.has(e.name) ? null : MONSTER_ART[e.name]; // the Easter egg wears your own portrait
   // v1.35.0: a boss's base attack (every turn) plus its next special, named.
@@ -1972,7 +1974,7 @@ function renderEncounterCard(e, mode){
     const spTip = `${sp.name}: ${sp.herald?`(brought ${sp.herald.value} Minions with its warning) `:''}${sp.acts.map(a=>actText({...a,_hv:true})).join(', ')}${frozen?' (canceled by Freeze)':''}${relicNote}`;
     const spNum = !spMain.value ? '' : spMain.type==='dmgPerMinion' ? perMinNum(spMain, true) : `<b class="enc-n">${spMain.value}</b>`;
     const special = `<span class="boss-cycle-item next enemy-action-badge boss-special${sp.windup&&!frozen?' heavy':''}${frozen?' frozen':''}" title="${spTip}">${iconKey[spMain.type]?iconSpanSolid(iconKey[spMain.type]):''}${spNum} ${sp.name}</span>`;
-    return `<div class="boss-cycle-row${kit.each.length>1?' crowded':''}"><span class="hint" style="margin:0;">Next turn:</span>${base}${special}</div>`;
+    return `<div class="boss-cycle-row${kit.each.length>1?' crowded':''}"><span class="hint" style="margin:0;">Next turn:</span>${base}${special}${thawChip}</div>`;
   })() : '';
   if(mode==='faceoff'){
     // The doorway face-off: your hero on the left, the monster (mirrored to face you) on the
@@ -2104,7 +2106,7 @@ function pathCounterHTML(){
   if(preview.hotToPlayer) extras.push(`+${preview.hotToPlayer}${iconSpan('hot')}`);
   if(preview.selfDot) extras.push(`+${preview.selfDot}${iconSpan('fumble')}`);
   if(preview.nullifyCount) extras.push(iconSpan('nullify'));
-  if(preview.freeze) extras.push(iconSpan('freeze'));
+  if(preview.freeze) extras.push(foeThawing() ? `<span class="pcf-thawed" title="Thawing: this Freeze does nothing this turn">${iconSpan('freeze')}</span>` : iconSpan('freeze'));
   // Nov 10: a path with no damage but other effects shows just those (a big "0 damage" read as a wasted path)
   for(let k=0;k<extras.length;k++) extras[k] = `<span class="pcf-x">${extras[k]}</span>`; // Nov 11: one element per effect (layout options)
   // Foe rules on the counter (Nov 24): the parity this path has, or the bounty it would collect
@@ -2126,7 +2128,7 @@ function pathCounterHTML(){
 function tokensRowHTML(){
   const btns = [];
   if(S.nullifyTokens>0) btns.push(`<button id="use-nullify-token" class="token-coin tc-nullify" title="Use a Nullify token">${iconSpan('nullify')}<small>Nullify</small><span class="token-count">${S.nullifyTokens}</span></button>`);
-  if(S.freezeTokens>0) btns.push(`<button id="use-freeze-token" class="token-coin tc-freeze" title="Use a Freeze token">${iconSpan('freeze')}<small>Freeze</small><span class="token-count">${S.freezeTokens}</span></button>`);
+  if(S.freezeTokens>0) btns.push(`<button id="use-freeze-token" class="token-coin tc-freeze${foeThawing()?' thawing':''}" ${foeThawing()?'disabled ':''}title="${foeThawing()?'Thawing: it was frozen last turn, so a Freeze won\'t work now':'Use a Freeze token'}">${iconSpan('freeze')}<small>Freeze</small><span class="token-count">${S.freezeTokens}</span></button>`);
   if((S.swapTokens||0)>0) btns.push(`<button id="use-swap-token" class="token-coin tc-swap" title="Use a Swap token">${iconSpan('swap')}<small>Swap</small><span class="token-count">${S.swapTokens}</span></button>`);
   if((S.rerollTokens||0)>0) btns.push(`<button id="use-reroll-token" class="token-coin tc-reroll" title="Use a Reroll token">${iconSpan('reroll')}<small>Reroll</small><span class="token-count">${S.rerollTokens}</span></button>`);
   if(S.boostTokenCharges>0) btns.push(`<button id="use-boost-token" class="token-coin tc-boost" title="Use a x${S.boostTokenValue} Boost token" ${S.pendingFreeBoost?'disabled':''}>${iconSpan('boost')}<small>Boost x${S.boostTokenValue}</small><span class="token-count">${S.boostTokenCharges}</span></button>`);
@@ -2146,7 +2148,7 @@ function openTokensModal(){
   };
   const freezeBtn = overlay.querySelector('#use-freeze-token');
   if(freezeBtn) freezeBtn.onclick = ()=>{
-    if(S.transitioning || !S.encounter || S.freezeTokens<=0) return;
+    if(S.transitioning || !S.encounter || S.freezeTokens<=0 || foeThawing()) return;
     S.freezeTokens--;
     S.freezeNext = true;
     logMsg('sys', 'Freeze token used: the enemy skips its next action.');
