@@ -26,7 +26,7 @@ Dungeon Scramble is a turn-based dice roguelike. Each turn, sixteen dice land in
 Maneuver faces like Leap, Sidestep and Pivot bend the rules of the path. Boost doubles the next die. Combo grows with the attacking dice beside it. Chain them right and a modest roll becomes a monster-flattening turn.
 
 WHAT'S INSIDE
-- 4 origins and 9 classes: 4 to start and 5 to unlock, including a Ranger with Pointer, a gray schnauzer who gives +1 to the dice around him. Each class has its own zone of the tray and a once-per-turn skill.
+- 4 origins and 10 classes: 4 to start and 6 to unlock, including a Ranger with Pointer, a gray schnauzer who gives +1 to the dice around him. Each class has its own zone of the tray and a once-per-turn skill.
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
 - 50+ six-sided loot dice to find, equip and unlock as starting boons
 - 20+ relics and 32 shrines
@@ -34,7 +34,7 @@ WHAT'S INSIDE
 - The Daily Dungeon: the same dungeon for everyone each day, one scored try, a result to share
 - Guild Rank: every run earns renown toward a permanent rank, with a starting gift at each step
 - Depth: 10 stackable difficulty modifiers for when the dungeon gets easy
-- 36 achievements
+- 37 achievements
 
 FAIR PRICE, NO ADS
 Floor 1 is free to play, start to finish. One purchase unlocks the full dungeon for good. No ads, no energy timers, no account. Your progress stays on your phone, and the game plays offline.
