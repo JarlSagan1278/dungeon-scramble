@@ -285,6 +285,12 @@ function getTelePlayerId(){
   } catch(e){ return 'p-unknown'; }
 }
 
+// Tester name (Dec 7, Jeremy): an optional name typed in Settings, sent with shared play data so the play data can say
+// who is who (device ids had to be guessed). Letters, digits, spaces and a few marks; at most 20 characters.
+const TELE_NICK_KEY = 'dungeonScrambleTesterName_v1';
+function cleanTesterName(v){ return String(v||'').replace(/[^\p{L}\p{N} .'_-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20); }
+function getTesterName(){ try{ return cleanTesterName(localStorage.getItem(TELE_NICK_KEY)); }catch(e){ return ''; } }
+function setTesterName(v){ try{ const n = cleanTesterName(v); if(n) localStorage.setItem(TELE_NICK_KEY, n); else localStorage.removeItem(TELE_NICK_KEY); return n; }catch(e){ return ''; } }
 function getTelemetryRuns(){
   try{ return JSON.parse(localStorage.getItem(TELE_KEY)) || []; }
   catch(e){ return []; }
@@ -396,7 +402,7 @@ function flushRunUploads(){
     const q = JSON.parse(localStorage.getItem(UPLOAD_QUEUE_KEY)||'[]'); if(!q.length) return;
     _flushing = true;
     const rec = q[0];
-    const body = JSON.stringify({ kind:'run', player:getTelePlayerId(), screen:(typeof window!=='undefined' ? window.innerWidth+'x'+window.innerHeight : ''), rec });
+    const body = JSON.stringify({ kind:'run', player:getTelePlayerId(), name:getTesterName() || undefined, screen:(typeof window!=='undefined' ? window.innerWidth+'x'+window.innerHeight : ''), rec });
     // text/plain: a "simple" request, so no CORS preflight. Apps Script answers through a redirect that allows any origin,
     // so the reply can be read: a run only counts as sent when the server says ok/duplicate (or ignored: a bad record, no use retrying) (Oct 16: with no-cors a
     // failing server looked like success and the run was dropped). Anything else stays queued for the next launch.
@@ -430,7 +436,7 @@ function sendLiveRun(why){
       outcome:'in_progress', build:buildFlavour(), floorReached:S.floorIdx+1, runNo:((S.tele.events.find(e=>e.e==='run_start')||{}).runNo)||null,
       depth:(typeof currentDepth==='function') ? currentDepth() : 1, stats:{...S.stats, damageDealt:Math.round(S.stats.damageDealt)},
       relics:(S.relics||[]).slice(), events:S.tele.events };
-    const body = JSON.stringify({ kind:'run', player:getTelePlayerId(), screen:(typeof window!=='undefined' ? window.innerWidth+'x'+window.innerHeight : ''), rec });
+    const body = JSON.stringify({ kind:'run', player:getTelePlayerId(), name:getTesterName() || undefined, screen:(typeof window!=='undefined' ? window.innerWidth+'x'+window.innerHeight : ''), rec });
     if(why==='hide' && navigator.sendBeacon){ navigator.sendBeacon(PLAYDATA_URL, new Blob([body], {type:'text/plain;charset=utf-8'})); return; }
     fetch(PLAYDATA_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body, keepalive: body.length < 60000 }).catch(()=>{});
   }catch(e){}
@@ -450,7 +456,7 @@ function buildPlayDataExport(){
   } catch(e){}
   return {
     game: 'Dungeon Scramble', exportFormat: 1, version: (typeof GAME_VERSION!=='undefined'?GAME_VERSION:''),
-    exportedAt: new Date().toISOString(), playerId: getTelePlayerId(),
+    exportedAt: new Date().toISOString(), playerId: getTelePlayerId(), testerName: getTesterName() || undefined,
     device: { viewport: [window.innerWidth, window.innerHeight], touch: ('ontouchstart' in window) },
     lifetime: META.lifetime, achievementsUnlocked: Object.keys(META.achievements||{}),
     summary: summarizePlayData(runs), runs, inProgress,

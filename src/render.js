@@ -4548,6 +4548,7 @@ function openSettingsModal(){
         ${canFullscreen() ? settingsToggleRowHTML('pref-fullscreen', 'Fullscreen (F11)', isFullscreenNow()) : ''}
         ${pcMode() ? `<p class="hint" id="pc-pad-status" style="text-align:left;margin:2px 0 0;">${pcPadStatusText()}</p>` : ''}
         ${PLAYDATA_URL ? settingsToggleRowHTML('pref-share-data', 'Share play data automatically', shareDataPref()==='yes') : ''}
+        ${PLAYDATA_URL && shareDataPref()==='yes' ? `<label class="settings-toggle-row settings-name-row" for="pref-tester-name"><span>Your name for the developer <small>(optional)</small></span><input type="text" id="pref-tester-name" maxlength="20" autocomplete="nickname" placeholder="e.g. Nick" value="${getTesterName()}"></label>` : ''}
       </div>
       ${hasKeyboardPointer() ? `<p class="hint" style="text-align:left;">Keyboard shortcuts ${infoDot('Enter = Go · Backspace = Clear · 1234/qwer/asdf/zxcv tap a tray die (matches its grid position)')}</p>` : ''}
       <div class="settings-btn-grid">
@@ -4577,7 +4578,8 @@ function openSettingsModal(){
   overlay.querySelector('#settings-records-btn').onclick = ()=>{ close(); openRecordsModal(); };
   { const ex = overlay.querySelector('#settings-export-data-btn'); if(ex) ex.onclick = ()=>{ close(); openExportDataModal(); }; }
   { const cr = overlay.querySelector('#settings-credits-btn'); if(cr) cr.onclick = ()=>{ close(); openCreditsModal(); }; }
-  { const sh = overlay.querySelector('#pref-share-data'); if(sh) sh.onchange = ()=> setShareData(sh.checked); }
+  { const sh = overlay.querySelector('#pref-share-data'); if(sh) sh.onchange = ()=> { setShareData(sh.checked); const row = overlay.querySelector('.settings-name-row'); if(row) row.hidden = !sh.checked; }; }
+  { const nm = overlay.querySelector('#pref-tester-name'); if(nm){ nm.onchange = ()=>{ nm.value = setTesterName(nm.value); }; nm.onkeydown = ev=>{ ev.stopPropagation(); if(ev.key==='Enter') nm.blur(); }; } } // keys type here, not into the game's shortcuts
   overlay.onclick = (ev)=>{ if(ev.target===overlay) close(); };
   // Volume sliders (Oct 13): 0 turns that channel off; the effects slider plays a test tone when you let go.
   const sfxSl = overlay.querySelector('#pref-sound'), musSl = overlay.querySelector('#pref-music');

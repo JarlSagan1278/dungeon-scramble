@@ -19,9 +19,9 @@ def load(paths):
         try: d = json.load(open(f))
         except Exception: continue
         if isinstance(d, dict) and d.get('kind') == 'run' and isinstance(d.get('rec'), dict):
-            r = d['rec']; runs[r.get('runId')] = (d.get('player'), d.get('screen'), r)
+            r = d['rec']; runs[r.get('runId')] = ((d.get('player') or '') + (' (' + d['name'] + ')' if d.get('name') else ''), d.get('screen'), r)  # Dec 7: tester name, if given
         elif isinstance(d, dict) and isinstance(d.get('runs'), list):
-            for r in d['runs']: runs[r.get('runId')] = (d.get('playerId'), None, r)
+            for r in d['runs']: runs[r.get('runId')] = ((d.get('playerId') or '') + (' (' + d['testerName'] + ')' if d.get('testerName') else ''), None, r)
     return [v for k, v in runs.items() if k]
 
 def pct(a, b): return f"{(100 * a / b):.0f}%" if b else '-'

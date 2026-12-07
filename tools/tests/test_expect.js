@@ -103,5 +103,19 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.text && r.top >= r.boxTop - 1 && r.bottom <= r.boxBottom + 1, 'a tapped achievement\'s description shows without scrolling', r));
     await p.close();
   }
+  // 6. Tester name (Dec 7): cleaned, kept, sent with every shared run and in the export; clearing it stops sending it
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(async () => {
+      const sent = []; const f0 = window.fetch; window.fetch = (u, o) => { sent.push(JSON.parse(o.body)); return Promise.resolve({ text: () => 'ok' }); };
+      setShareData(true); const kept = setTesterName('  Kat <script>  ');
+      localStorage.setItem(UPLOAD_QUEUE_KEY, JSON.stringify([{ runId: 'r-test1', outcome: 'defeat', events: [] }])); flushRunUploads();
+      await new Promise(res => setTimeout(res, 50));
+      const exp = buildPlayDataExport().testerName; setTesterName(''); const cleared = getTesterName(), expAfter = buildPlayDataExport().testerName;
+      window.fetch = f0; return { kept, sentName: sent[0] && sent[0].name, exp, cleared, expAfter };
+    });
+    out.push(line(r.kept === 'Kat script' && r.sentName === 'Kat script' && r.exp === 'Kat script' && r.cleared === '' && r.expAfter === undefined, 'tester name: cleaned, sent with shared runs and the export, cleared on empty', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

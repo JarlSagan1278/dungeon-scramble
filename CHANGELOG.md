@@ -1,5 +1,7 @@
 # Changelog
 
+## 1.42.200 (Dec 7, 2026)
+- Settings: with Share play data on, an optional "Your name for the developer" line (up to 20 letters). It's sent with each shared run and the Export, so play data says who is who. Privacy policy and the play-data server script updated (new Name column).
 ## 1.42.199 (Dec 7, 2026)
 - New unlockable class: the **Knuckleduster** (a tester's Monk idea; Jeremy named it). No zone, no Skill. Flurry: the last damaging die deals +1 for each plain Attack or Maneuver die in the path past the first two (beads on the damage counter keep score, and a "+N Flurry" pops on the hit). Dedication: Training at camp doesn't use the campfire, so it can Rest and Train. Unlocks after Training 15 times at camp; signature object is a bead abacus.
 - Class picker: the six unlockable classes sit in two rows of three. The end screen now notices a class unlocked mid-run.

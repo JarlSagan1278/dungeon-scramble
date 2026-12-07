@@ -13,7 +13,7 @@ const MAX_BODY = 800000;          // bytes; a full 2,500-event run is ~300-500 K
 const MAX_RUNS_PER_HOUR = 20;     // per device id; real players finish far fewer
 const RETENTION_DAYS = 730;       // 2 years (privacy policy)
 const OUTCOMES = ['victory', 'defeat', 'abandoned', 'demo', 'in_progress']; // in_progress (Nov 9): a live copy of a run, replaced by each newer copy
-const HEADERS = ['Received','Player','Run','Version','Origin','Class','Outcome','Floor reached','Depth','Run #','Active minutes','Rooms','Turns','Ended by','Relics','Screen','Full record'];
+const HEADERS = ['Received','Player','Run','Version','Origin','Class','Outcome','Floor reached','Depth','Run #','Active minutes','Rooms','Turns','Ended by','Relics','Screen','Full record','Name'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -47,7 +47,7 @@ function doPost(e) {
     const endedBy = r.outcome === 'victory' ? '' : (lastRoom ? (lastRoom.name || lastRoom.type || '') : '');
     sh.appendRow([new Date(), String(d.player || ''), r.runId, r.version || '', r.origin || '', r.klass || '', r.outcome || '',
       r.floorReached || '', (r.depth || 1) - 1, r.runNo || '', Math.round(endT / 6000) / 10, rooms.length,
-      ev.filter(x => x.e === 'turn').length, endedBy, (r.relics || []).join(', '), d.screen || '', file.getUrl()]);
+      ev.filter(x => x.e === 'turn').length, endedBy, (r.relics || []).join(', '), d.screen || '', file.getUrl(), d.name || '']); // Name (Dec 7): the tester's optional name from Settings
     return ContentService.createTextOutput('ok');
   } finally {
     lock.releaseLock();
@@ -60,6 +60,7 @@ function valid_(d) {
   const r = d.rec, str = (v, n) => v == null || (typeof v === 'string' && v.length <= n);
   if (!/^p-[a-z0-9-]{4,24}$/.test(String(d.player || ''))) return false;
   if (!/^r-[a-z0-9]{4,24}$/.test(String(r.runId || ''))) return false;
+  if (!str(d.name, 20) || (d.name && !/^[\p{L}\p{N} .'_-]+$/u.test(d.name))) return false;
   if (!str(d.screen, 12) || (d.screen && !/^\d{2,5}x\d{2,5}$/.test(d.screen))) return false;
   if (!str(r.version, 16) || !str(r.origin, 24) || !str(r.klass, 24)) return false;
   if (OUTCOMES.indexOf(r.outcome) < 0) return false;
@@ -110,6 +111,7 @@ function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName('Runs') || ss.insertSheet('Runs');
   if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
+  else if (sh.getRange(1, HEADERS.length).getValue() !== HEADERS[HEADERS.length - 1]) sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]); // a column added later (Name, Dec 7)
   return sh;
 }
 function folder_() {

@@ -178,3 +178,4 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 
 - **Dec 7, 2026 (Jeremy, 1.42.197):** while the enemy thaws, Freeze faces on the Tray (and the Freeze token) are tinted icy blue (first grey, then "blue it out to go with the freeze motif").
 - **Dec 7, 2026 (Jeremy, 1.42.198):** the Achievements description (how to earn the tapped medal) is pinned to the bottom of the scrolling list; it was only visible when scrolled to the end.
+- **Dec 7, 2026 (Jeremy, "do 3"):** testers can give an optional name in Settings (shown only while Share play data is on); it goes with each shared run and the Export so the play data stops guessing who is who.
