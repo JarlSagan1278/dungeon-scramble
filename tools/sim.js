@@ -195,6 +195,7 @@ async function main() {
     ['halfling', 'ranger'],
     ['pixie', 'alchemist'],
     ['dwarf', 'engineer'],
+    ['gnome', 'knuckleduster'], // Dec 7
     ['dwarf', 'debug'],
   ];
 

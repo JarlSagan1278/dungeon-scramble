@@ -55,7 +55,7 @@ const RUN_FIELDS = [
   'campOpen','campChoice','campFireOut','campRested','campHealed','campUpgrades','skipNextRest','segmentShrineUsed','segmentTrapUsed',
   'usedCards','usedLootNames','_stickerSalt',
   // records of the run
-  'log','stats','tele','_roomStartedAt','saveVersion',
+  'log','stats','tele','_roomStartedAt','saveVersion','classesAtStart',
 ];
 const SCREEN_FIELDS = [
   // turn playback
@@ -170,15 +170,24 @@ function isWrapStep(prevIdx, idx, prevType){
 // Class passives on path steps (Oct 16, Jeremy, from the Dungeoneer study): each wrap crossing (a step from one edge
 // column straight to the other) adds seamDamage to the next damaging die, the one landed on included; crossings stack.
 function applyClassToSteps(steps){
-  const amt = S.klass && S.klass.seamDamage;
-  if(!amt) return steps;
-  let carry = 0;
-  steps.forEach((s,i)=>{
-    if(i>0 && isWrapStep(steps[i-1].idx, s.idx, steps[i-1].type)) carry += amt;
-    if(s.dmg>0 && carry){ s.dmg += carry; s.seamBonus = carry; carry = 0; }
-  });
+  const K = (S && S.klass) || {}, amt = K.seamDamage;
+  if(amt){
+    let carry = 0;
+    steps.forEach((s,i)=>{
+      if(i>0 && isWrapStep(steps[i-1].idx, s.idx, steps[i-1].type)) carry += amt;
+      if(s.dmg>0 && carry){ s.dmg += carry; s.seamBonus = carry; carry = 0; }
+    });
+  }
+  // Knuckleduster's Flurry (Dec 7, Jeremy): the last damaging die gets +1 per plain Attack/Maneuver die in the path past the first two
+  if(K.flurry){ const add = flurryBonus(steps.map(s=>s.idx)); let last = null; steps.forEach(s=>{ if(s.dmg>0) last = s; }); if(add>0 && last){ last.dmg += add; last.flurryBonus = add; } }
   return steps;
 }
+// Knuckleduster (Dec 7): plain dice = the basic Attack and Maneuver dice (any level); loot, origin and magic dice don't count
+const FLURRY_FREE = 2;
+function flurryPlainCount(idxs){ const seen = new Set(); let n = 0; (idxs||[]).forEach(i=>{ if(seen.has(i)) return; seen.add(i); const c = S.tray[i], d = c && c.die; if(d && (d.cat==='attack' || d.cat==='maneuver')) n++; }); return n; }
+function flurryBonus(idxs){ return Math.max(0, flurryPlainCount(idxs) - FLURRY_FREE); }
+// Dedication (Dec 7, Jeremy): the Knuckleduster's Training doesn't use the campfire, so it can Rest and Train at one Camp
+function dedicated(){ return !!(S && S.klass && S.klass.dedication); }
 function applyRelicsToSteps(steps, path){
   if(!S.relics || !S.relics.length) return steps;
   const lastDmgStep = ()=>{ for(let i=steps.length-1;i>=0;i--) if(steps[i].dmg>0) return steps[i]; return null; };
@@ -549,7 +558,7 @@ const DEFAULT_LIFETIME = {
   runsPlayed:0, victories:0, bestFloorReached:0, totalDamageDealt:0,
   totalEncountersDefeated:0, totalOverkills:0, totalShrinesVisited:0,
   victoriesByOrigin:{}, victoriesByClass:{},
-  bestTurnDamage:0, bestOverkillBy:0, bestPathLen:0, totalClever:0,
+  bestTurnDamage:0, bestOverkillBy:0, bestPathLen:0, totalClever:0, trainings:0,
 };
 function loadMeta(){
   try{
@@ -810,6 +819,7 @@ const CLASS_UNLOCKS = {
   ranger:    { hint:'Reach the Rational Guild Rank to unlock.', ok:()=> (META.renown||0) >= (RANKS.find(r=>r.name==='Rational')||{at:1e9}).at },
   alchemist: { hint:'Beat every foe that follows a rule (Rule Breaker) to unlock.', ok:()=> !!(META.achievements||{}).rule_breaker },
   engineer:  { hint:'Win a run at Depth 3 or deeper to unlock.', ok:()=> depthLabel(DEPTH_BEST.overall) >= 3 },
+  knuckleduster: { hint:'Train 15 times at camp to unlock.', ok:()=> (META.lifetime.trainings||0) >= 15 }, // Dec 7, Jeremy
 };
 function isClassUnlocked(id){
   const u = CLASS_UNLOCKS[id]; if(!u) return true;
@@ -818,7 +828,7 @@ function isClassUnlocked(id){
 function unlockedNewClassIds(){ return Object.keys(CLASS_UNLOCKS).filter(isClassUnlocked); }
 function recordMetaProgress(outcome){
   const L = META.lifetime;
-  const classesBefore = unlockedNewClassIds();
+  const classesBefore = (S && S.classesAtStart) || unlockedNewClassIds();
   awardRenown(outcome);
   L.runsPlayed++;
   if(outcome==='victory') L.victories++;
@@ -1179,6 +1189,7 @@ function newGame(originId, classId, boonDieName, charName, depthMods){
   }
 
   S = {
+    classesAtStart: unlockedNewClassIds(), // Dec 7: a class can unlock mid-run (Knuckleduster: Trainings), so the end screen compares with the run's start
     screen:'game',
     // Purely cosmetic (shown in Run History) -- never read by any gameplay
     // logic, so an empty/whitespace-only entry is just as valid as a real
@@ -2060,7 +2071,7 @@ function computePathEffects(path){
 
   // Relics adjust the per-die steps (see applyRelicsToSteps); take the totals
   // from them so the live preview includes every relic bonus.
-  if((S.relics && S.relics.length) || (S.klass && S.klass.seamDamage) || (S.encounter && /^(parity|pythag|asymptote)$/.test(S.encounter.rule||''))){ // these foe rules: totals from the steps
+  if((S.relics && S.relics.length) || (S.klass && (S.klass.seamDamage || S.klass.flurry)) || (S.encounter && /^(parity|pythag|asymptote)$/.test(S.encounter.rule||''))){ // these foe rules: totals from the steps
     const st = computePathSteps(path);
     totalDamage = st.reduce((a,x)=>a+x.dmg,0);
     dotToEncounter = st.reduce((a,x)=>a+x.dotToEncounter,0);
@@ -2184,6 +2195,7 @@ function applyPathStep(step){
   if(step.revealIdx!=null) revealMinionAt(step.revealIdx);
   if(step.relicFx) step.relicFx.forEach(r=>fireRelic(r.id, r.text));
   if(step.seamBonus){ if(!S._relicQ) S._relicQ = []; S._relicQ.push({die:step.idx, text:'+'+step.seamBonus+' Wrap'}); } // Dungeoneer passive: pops on the die it boosted
+  if(step.flurryBonus){ if(!S._relicQ) S._relicQ = []; S._relicQ.push({die:step.idx, text:'+'+step.flurryBonus+' Flurry'}); } // Knuckleduster passive
   if(step.foeDiag && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Diagonal! \u00d71.5', 'e'); }
   if(step.foeCapped && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Capped!', 'e'); }
   if(step.foeNulled && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Immune!', 'e'); } // Null Hypothesis bit: once per turn
@@ -3394,7 +3406,7 @@ function canUpgrade(cat, level){
 // slots it would empty, rather than padding the gap with fresh dice.
 function campUpgrade(cat, level){
   if(S.campUpgrades[cat]) return;
-  if(!isBaseCamp() && (S.campFireOut || S.campChoice==='rest')) return; // the fire went to Rest (or is out)
+  if(!isBaseCamp() && !dedicated() && (S.campFireOut || S.campChoice==='rest')) return; // the fire went to Rest (or is out); Dedication trains anyway
   if(!canUpgrade(cat, level)){
     logMsg('sys', `Not enough spare dice to fully back that upgrade, so nothing changed.`, 'bad');
     render();
@@ -3437,7 +3449,8 @@ function campUpgrade(cat, level){
     }
   }
   S.campUpgrades[cat] = true;
-  campFireUsedBy('train');
+  if(dedicated()) teleLog('camp_train_free', {cat, level}); else campFireUsedBy('train');
+  if(typeof META!=='undefined' && META && META.lifetime){ META.lifetime.trainings = (META.lifetime.trainings||0) + 1; try{ saveMeta(); }catch(e){} } // the Knuckleduster unlock
   S.organizeSelection = null; // the Bag/Tray just changed shape; any held selection is now stale
   S._fuseFx = { name:newDie.name, type: landIdx>=0 ? 'tray' : 'bp', idx: landIdx>=0 ? landIdx : S.backPocket.length-1 };
   const label = cat.charAt(0).toUpperCase()+cat.slice(1);

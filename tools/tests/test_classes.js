@@ -131,8 +131,49 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
   ok(d.faerie.preview === d.faerie.dealt, `whetstone/buckler/venom + wrap preview ${d.faerie.preview} == dealt ${d.faerie.dealt}`);
   out.push(`info FTLeporter teleport (0,0)->(3,3): canSelect ${d.tp ? d.tpCan : '?'}, dmg ${d.tp.dmg}, seamBonus ${d.tp.seam}, tags ${d.tp.tags}`);
 
+  // ---------------- Knuckleduster (Dec 7) ----------------
+  await setup('dwarf', 'knuckleduster');
+  r = await page.evaluate(() => {
+    const res = {}; const i = T.idx;
+    const run = (setupFn, path, relics, shield) => { T.calm(); T.fill(T.F('blank')); setupFn(); S.relics = relics || []; if (shield) S.encounter.curShield = shield; S.path = path; const steps = computePathSteps(S.path).map(s => s.dmg); render(); const beads = document.querySelectorAll('.pcf-beads i').length, plus = (document.querySelector('.pcf-beads b') || {}).textContent || ''; const p = T.play(); p.steps = steps; p.beads = beads; p.plus = plus; p.pops = p.relicQ.map(x => x.text).filter(t => /Flurry/.test(t)); return p; };
+    const row = n => { for (let k = 0; k < n; k++) T.set(k, T.F('hit', 1)); };
+    res.five = run(() => row(4) || T.set(i(1, 3), T.F('hit', 1)), [0, 1, 2, 3, i(1, 3)]);
+    res.two = run(() => row(2), [0, 1]);
+    res.three = run(() => row(3), [0, 1, 2]);
+    // the bonus lands on the LAST damaging die, even with a Dodge after it
+    res.lastDmg = run(() => { row(3); T.set(3, T.F('dodge')); }, [0, 1, 2, 3]);
+    // loot dice (cat = a tier) don't count but don't break it
+    res.loot = run(() => { row(4); S.tray[1].die.cat = 'rare'; }, [0, 1, 2, 3]);
+    res.shield = run(() => row(4), [0, 1, 2, 3], [], 3);
+    res.relic = run(() => row(4), [0, 1, 2, 3], ['whetstone']);
+    // Dedication: Rest and Train at the same camp, in either order
+    const camp = () => { S.screen = 'camp'; S.campUpgrades = {}; S.campFireOut = false; S.campChoice = null; S.campRested = false; S.floorIdx = 0; S.routeStep = 2; const m = () => clone(basic('attack', 1)); S.backPocket = [m(), m(), m(), clone(basic('maneuver', 1)), clone(basic('maneuver', 1)), clone(basic('maneuver', 1))]; S.health = 5; };
+    camp(); res.base = isBaseCamp(); const t0 = META.lifetime.trainings || 0;
+    campRest(); const hpAfterRest = S.health; campUpgrade('attack', 1); res.restThenTrain = { rested: S.campChoice, trained: !!S.campUpgrades.attack, hp: hpAfterRest };
+    campUpgrade('maneuver', 1); res.both = !!S.campUpgrades.maneuver;
+    camp(); campUpgrade('attack', 1); const ch = S.campChoice; campRest(); res.trainThenRest = { choiceAfterTrain: ch, rested: S.campChoice, hp: S.health };
+    res.trainings = (META.lifetime.trainings || 0) - t0;
+    render(); res.dedChip = !!document.querySelector('.cf-dedication'); res.locked = document.querySelectorAll('.upgrade-locked').length;
+    // the unlock
+    META.lifetime.trainings = 14; res.locked14 = !CLASS_UNLOCKS.knuckleduster.ok(); META.lifetime.trainings = 15; res.open15 = CLASS_UNLOCKS.knuckleduster.ok();
+    return res;
+  });
+  const kd = r;
+  ok(kd.five.preview === 8 && kd.five.dealt === 8, `Flurry: 5 plain Hit 1 = 5 + 3 (preview ${kd.five.preview}, dealt ${kd.five.dealt}, steps ${kd.five.steps})`);
+  ok(kd.five.pops.length === 1 && kd.five.pops[0] === '+3 Flurry', `"+3 Flurry" pop queued (${JSON.stringify(kd.five.pops)})`);
+  ok(kd.five.beads === 5 && kd.five.plus === '+3', `bead counter: 5 beads, +3 (${kd.five.beads}, ${kd.five.plus})`);
+  ok(kd.two.preview === 2 && kd.two.dealt === 2 && kd.three.dealt === 4, `Flurry starts from the third plain die (2 dice ${kd.two.dealt}, 3 dice ${kd.three.dealt})`);
+  ok(kd.lastDmg.steps[2] === 3 && kd.lastDmg.steps[3] === 0 && kd.lastDmg.dealt === 5, `Flurry (4 plain incl. the Dodge: +2) lands on the last damaging die, not the Dodge after it (steps ${kd.lastDmg.steps}, dealt ${kd.lastDmg.dealt})`);
+  ok(kd.loot.preview === 5 && kd.loot.dealt === 5, `a loot die doesn't count toward Flurry (3 plain of 4: +1) (preview ${kd.loot.preview}, dealt ${kd.loot.dealt})`);
+  ok(kd.shield.preview === 6 && kd.shield.dealt === 3, `Shield 3 soaks Flurry damage (preview ${kd.shield.preview}, HP lost ${kd.shield.dealt})`);
+  ok(kd.relic.preview === kd.relic.dealt, `Whetstone + Flurry preview ${kd.relic.preview} == dealt ${kd.relic.dealt}`);
+  ok(!kd.base && kd.restThenTrain.rested === 'rest' && kd.restThenTrain.trained && kd.both, `Dedication: Rest, then Train Attack and Maneuver (${JSON.stringify(kd.restThenTrain)}, both ${kd.both})`);
+  ok(kd.trainThenRest.choiceAfterTrain === null && kd.trainThenRest.rested === 'rest', `Dedication: Train leaves the fire for Rest (${JSON.stringify(kd.trainThenRest)})`);
+  ok(kd.trainings === 3 && kd.dedChip && kd.locked === 0, `Trainings counted (${kd.trainings}); camp shows the Dedication badge (${kd.dedChip}), no locked rows (${kd.locked})`);
+  ok(kd.locked14 && kd.open15, `Knuckleduster unlocks at 15 Trainings (${kd.locked14}, ${kd.open15})`);
+
   // ---------------- Save / load per class ----------------
-  for (const [o, k] of [['pixie', 'arcanist'], ['gnome', 'dungeoneer'], ['dwarf', 'armsmaster'], ['halfling', 'guard']]) {
+  for (const [o, k] of [['pixie', 'arcanist'], ['gnome', 'dungeoneer'], ['dwarf', 'armsmaster'], ['halfling', 'guard'], ['dwarf', 'knuckleduster']]) {
     await setup(o, k);
     // Carry the save string across the reload by hand: headless Chromium sometimes drops ALL of a file:// page's
     // localStorage on reload (every key, not just the save), which made this check fail ~1 run in 6 (Oct 17).
@@ -149,9 +190,10 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
       if (S.klass.id === 'arcanist') { set(0, { type: 'boost', value: 2 }); set(1, { type: 'hit', value: 2 }); res.v = computePathEffects([0, 1]).totalDamage; res.diag = (S.path = [i(1, 1)], canSelect(i(2, 2))); S.path = []; set(i(1, 1), { type: 'hit', value: 1 }); set(i(2, 2), { type: 'hit', value: 1 }); S.path = [i(1, 1)]; res.diag = canSelect(i(2, 2)); S.path = []; }
       if (S.klass.id === 'dungeoneer') { set(3, { type: 'hit', value: 1 }); set(0, { type: 'hit', value: 1 }); S.path = [3]; res.wrapCan = canSelect(0); S.path = []; res.v = computePathEffects([3, 0]).totalDamage; }
       if (S.klass.convertTo) { res.zoneFn = typeof S.klass.zone; }
+      if (S.klass.id === 'knuckleduster') { for (let j = 0; j < 4; j++) set(j, { type: 'hit', value: 1 }); res.v = computePathEffects([0, 1, 2, 3]).totalDamage; }
       return res;
     });
-    const exp = k === 'arcanist' ? s.v === 6 && s.diag : k === 'dungeoneer' ? s.v === 3 && s.wrapCan : s.okLoad && !s.err;
+    const exp = k === 'arcanist' ? s.v === 6 && s.diag : k === 'dungeoneer' ? s.v === 3 && s.wrapCan : k === 'knuckleduster' ? s.v === 6 : s.okLoad && !s.err;
     ok(exp, `save/load ${o}/${k}: ${JSON.stringify(s)}`);
   }
 

@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.198';
+const GAME_VERSION = '1.42.199';
 // Build flags (Oct 21, release prep). build.js replaces this line: `node build.js` = tester build (both false),
 // `--release` = store/public build (no Debug unlock), `--demo` = free Floor-1-only build (also release).
 var BUILD = { demo:false, release:false, app:false, steam:false };
@@ -361,6 +361,10 @@ const CLASSES = [
     zone:(r,c)=> (r===0||r===3) && (c===0||c===3), skill:'sleight'},
   {id:'ranger', name:'Ranger', color:'#6f8f2f', ability:'Your dog Pointer lands on a die: the four beside it get +1. Once per turn, Fetch!: after your path, Pointer adds its own die and one beside it, heading your way.',
     zone:(r,c)=> false, pet:true, skill:'fetch'},
+  // Dec 7 (Jeremy; tester's Monk idea, renamed Knuckleduster): no zone and no Skill. Flurry rewards plain dice, Dedication
+  // frees Training from the campfire. Study (1.42.191): 87% regular bot, 65% Depth 7 bot, inside the other classes' range.
+  {id:'knuckleduster', name:'Knuckleduster', color:'#5b7a99', ability:'Flurry: your last damaging die deals +1 for each plain Attack or Maneuver die in your path past the first two. Dedication: Training at camp doesn\'t use the campfire, so you can Rest and Train.',
+    zone:(r,c)=> false, flurry:true, dedication:true},
   {id:'debug', name:'Debug', color:'#9aa3ab', ability:'No class ability. Starting tray is a random assortment of every die type in the game, for testing.',
     zone:(r,c)=> false, debug:true},
 ];

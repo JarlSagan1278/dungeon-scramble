@@ -1164,7 +1164,7 @@ function dieFaceChipsHTML(faceArr, toneCls){
 // glance the same way the Origin die's faces do. Dungeoneer's path-wrapping
 // rule has no equivalent die-face icon, so it gets its own distinct glyph
 // instead of being stretched onto an unrelated one.
-const CLASS_ACTION_ICON = { guard:'block', armsmaster:'hit', arcanist:'dodge', medic:'heal', alchemist:'dot', engineer:'reroll', trickster:'swap', ranger:'leap' }; // Nov 25: the five new classes too (their badge was an empty square)
+const CLASS_ACTION_ICON = { guard:'block', armsmaster:'hit', arcanist:'dodge', medic:'heal', alchemist:'dot', engineer:'reroll', trickster:'swap', ranger:'leap', knuckleduster:'combo' }; // Nov 25: the five new classes too (their badge was an empty square)
 const CLASS_WRAP_ICON_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path><path d="M3 21v-5h5"></path></svg>`;
 function classActionIconHTML(k){
   if(k.id==='dungeoneer') return CLASS_WRAP_ICON_SVG;
@@ -1224,6 +1224,12 @@ const PET_TOKEN_SVG = '<svg class="pet-token" viewBox="0 0 40 40" aria-label="Po
 // every ~1.6 s (petMiniHop), the four dice beside it glow with +1, and paw marks show Fetch!: its own die and the +1 die toward
 // the end of the gold path.
 const PET_MINI_SPOTS = [5, 2, 7, 4], PET_MINI_PATH = [12, 13], PET_MINI_FETCH = {5:9, 2:6, 7:11, 4:8}; // Fetch: Pointer's die + its step toward the path's end
+// Knuckleduster (Dec 7): no zone, so the mini tray shows a Flurry: five plain dice in a path, the last one hits +3
+function flurryMiniTrayHTML(k){
+  const path = [12, 8, 9, 5, 6], cells = [];
+  for(let i=0;i<16;i++){ const p = path.indexOf(i); cells.push(`<i class="${p>=0?'zone':''}${p===path.length-1?' kd-last':''}">${p>=0?`<b>${p===path.length-1?'+3':p+1}</b>`:''}</i>`); }
+  return `<div class="class-mini-tray kd-mini" style="--class-color:${k.color}" title="Flurry: five plain dice in a path, so the last hit deals +3">${cells.join('')}</div>`;
+}
 function petMiniTrayHTML(k){
   const near = (a,b)=> Math.abs((a>>2)-(b>>2)) + Math.abs((a&3)-(b&3)) === 1, spot = PET_MINI_SPOTS[0];
   const paw = '<svg class="pm-paw" viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="13" rx="4.6" ry="3.8"/><circle cx="4.6" cy="8" r="2.1"/><circle cx="8.2" cy="4.6" r="2.1"/><circle cx="11.8" cy="4.6" r="2.1"/><circle cx="15.4" cy="8" r="2.1"/></svg>';
@@ -1255,7 +1261,7 @@ function classShowcaseHTML(k){
   const cells = [];
   for(let r=0;r<4;r++) for(let c=0;c<4;c++) cells.push(`<i class="${k.zone(r,c)?'zone':''}"></i>`);
   return `
-    ${k.pet ? petMiniTrayHTML(k) : `<div class="class-mini-tray" style="--class-color:${k.color}" title="Your zone is highlighted">${cells.join('')}</div>`}
+    ${k.pet ? petMiniTrayHTML(k) : k.flurry ? flurryMiniTrayHTML(k) : `<div class="class-mini-tray" style="--class-color:${k.color}" title="Your zone is highlighted">${cells.join('')}</div>`}
     <div class="class-showcase-text">
       <div class="class-showcase-head">
         <div class="class-action-icon" style="--class-color:${k.color}">${classActionIconHTML(k)}</div>
@@ -2101,6 +2107,9 @@ function pathCounterHTML(){
   const size = Math.min(46, Math.round(22 + Math.sqrt(Math.max(val,0))*11)); // Nov 11: capped (a 33 used to swallow the tray); the color/glow tiers still escalate
   const big = val>=8;
   const extras = [];
+  // Knuckleduster (Dec 7, Jeremy: the beads are the Flurry counter): a bead per plain die; past the first two they score
+  if(S.klass && S.klass.flurry && val>0){ const n = flurryPlainCount(S.path), add = Math.max(0, n - FLURRY_FREE);
+    if(n){ let b = ''; for(let i=0;i<Math.min(n,10);i++) b += `<i${i>=FLURRY_FREE?' class="on"':''}></i>`; extras.push(`<span class="pcf-beads" title="Flurry: ${n} plain ${n===1?'die':'dice'}${add?', +'+add+' damage on your last hit':' (scores from the third)'}">${b}${add?`<b>+${add}</b>`:''}</span>`); } }
   if(preview.healGain) extras.push(`+${preview.healGain}${iconSpan('heal')}`);
   if(preview.blockGain) extras.push(`+${preview.blockGain}${iconSpan('block')}`);
   if(preview.dotToEncounter) extras.push(`+${preview.dotToEncounter}${iconSpan('dot')}`);
@@ -2764,6 +2773,7 @@ const ABILITY_COACH = {
   engineer:'Once every turn, tap <b>Skill</b>, then <b>any</b> die to copy its face, then a die in your dashed zone (the left column) to print it there. A printed die keeps that face for the <b>whole fight</b>, so build up your column turn by turn.',
   trickster:'Once every turn, tap <b>Skill</b>, then a die in your dashed zone (the four corners), then any other die: they swap places. Pull a strong die into reach of your path, or move a Blank out of the way.',
   ranger:'Meet <b>Pointer</b>! Your dog lands on a die each turn, and the four dice beside it get <b>+1</b>. Tap <b>Skill</b> for <b>Fetch!</b>: after your path, Pointer adds the die it sits on and one <b>+1</b> die beside it (heading toward the end of your path). End your path on a Boost to multiply them.',
+  knuckleduster:'Always on: <b>Flurry</b>. Your last damaging die deals <b>+1 for every plain Attack or Maneuver die</b> in your path past the first two (the beads on the counter keep score). Loot dice don\'t count. And <b>Dedication</b>: at camp you can Rest <b>and</b> Train.',
   armsmaster:'Once every turn, tap <b>Skill</b>, then any die in your dashed zone (the right column) to turn it into a Hit (2). <b>Blanks too!</b> A blank in your zone is a free Hit 2 waiting. Use it every turn: it is free damage.',
   guard:'Once every turn, tap <b>Skill</b>, then any die in your dashed zone (the 2x2 square, middle right) to turn it into a Block (1). <b>Blanks too!</b> A blank in your zone becomes a Block. Use it every turn: Block stops damage before it lands.',
   dungeoneer:'Always on: your dashed zone is the left and right edges, and your path can wrap from one edge straight to the other on any row. Each wrap adds +1 damage to your next attacking die. Look for long paths that cross the sides.',
@@ -3023,6 +3033,7 @@ function touchReward(ev){
     else if(id==='alchemist'){ touchWiggle(cp, [{scale:'1'},{scale:'1.08 .92'},{scale:'.96 1.05'},{scale:'1'}], 420); touchSprinkle(x, y-8, ['#9be36e','#c9f7a8','#7ad04f'], 6, 30); snd('glass'); }
     else if(id==='engineer'){ touchWiggle(cp, [{translate:'0 0'},{translate:'-2px 0'},{translate:'2px 0'},{translate:'-1px 0'},{translate:'0 0'}], 380); touchSprinkle(x, y-12, ['#9fd0ff','#c7902c'], 3, 34); snd('woodKnock'); }
     else if(id==='medic'){ touchWiggle(cp, [{translate:'0 0'},{translate:'0 -7px'},{translate:'0 0'},{translate:'0 -2px'},{translate:'0 0'}], 460); touchSprinkle(x, y-10, ['#d0565a','#f3a3a0'], 3, 28, 'heart'); snd('woodKnock'); }
+    else if(id==='knuckleduster'){ touchWiggle(cp, [{translate:'0 0'},{translate:'3px 0'},{translate:'-3px 0'},{translate:'1px 0'},{translate:'0 0'}], 360); touchSprinkle(x, y-10, ['#f2c14e','#5b7a99'], 3, 26); snd('woodKnock'); }
     else if(id==='trickster'){ touchWiggle(cp, [{rotate:'0deg'},{rotate:'-10deg'},{rotate:'8deg'},{rotate:'0deg'}], 480); touchSprinkle(x, y-8, ['#f2c14e','#3d7fd0'], 4, 26); snd('glass'); }
     return true; }
   const dog = t.closest('.camp-dog'); if(dog){ _touchAt = now; petCampDog(dog, x, y); return true; }
@@ -6262,6 +6273,17 @@ function trainBlockedText(){
 function campfireChoiceHTML(){
   if(S.campFireOut) return `<div class="campfire-choice out"><div class="cf-label">The campfire is out ${infoDot('Goldman&#39;s Rube Machine took all night: no Rest or upgrades at this Camp.')}</div></div>`;
   const ch = S.campChoice, n = campFusionsReady(), est = restHealEstimate();
+  if(dedicated()){ // Dec 7: Training is free for the Knuckleduster, so the fire only offers Rest
+    const rs = ch==='rest' ? `Healed +${S.campHealed||0}` : (S.health>=S.maxHealth ? 'Already at full health' : (est>0 ? 'Scramble &amp; heal' : 'Heals nothing here'));
+    return `<div class="campfire-choice dedication${ch?' done':''}">
+      <div class="cf-label">${ch ? 'Campfire used' : 'Campfire'} ${infoDot('Dedication: your Training doesn\'t use the campfire. Rest here, and combine dice below too (one Attack and one Maneuver per Camp).')}</div>
+      <div class="cf-row">
+        <button id="rest-btn" class="cf-btn cf-rest${ch==='rest'?' chosen':''}" ${ch?'disabled':''} title="Scramble your Tray's faces, then heal for half the non-blank faces showing"><span class="cf-name">${ch==='rest'?MARK_CHECK+' ':''}Rest</span><small>${rs}</small></button>
+        <span class="cf-or">and</span>
+        <div class="cf-btn cf-train cf-dedication" title="Dedication: Training doesn't use the campfire"><span class="cf-name">Train</span><small>Dedication: free</small></div>
+      </div>
+    </div>`;
+  }
   // Oct 31 (Jeremy): Rest gets a subtitle like Train's (what it does, still no number: Oct 16 decision)
   const restSub = ch==='rest' ? `Healed +${S.campHealed||0}` : (S.health>=S.maxHealth ? 'Already at full health' : (est>0 ? 'Scramble &amp; heal' : 'Heals nothing here'));
   const trainSub = ch==='train' ? ((S.campUpgrades.attack||S.campUpgrades.maneuver) ? 'Dice combined' : 'Combine dice below') : (n ? 'Unlocks combining below' : trainBlockedText());
@@ -6279,7 +6301,7 @@ function campfireChoiceHTML(){
 // Oct 16 (Jeremy): the first Rest or combine at a Camp asks once, briefly, since it uses up the fire's other option.
 // Not asked at the base camp (combining is free there) or once the choice is made.
 function confirmCampfire(kind, go){
-  if(S.campChoice || S.campFireOut || isBaseCamp()) return go();
+  if(S.campChoice || S.campFireOut || isBaseCamp() || dedicated()) return go(); // Dedication: nothing to give up
   const rest = kind==='rest';
   const overlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
       <h2>${rest ? 'Rest here?' : 'Train here?'}</h2>
@@ -6587,14 +6609,14 @@ function renderCamp(){
   const organizeSel = S.organizeSelection;
   const upgradeRows = [];
   // Oct 16 (Jeremy): combining is locked (striped cover + lock) until Train is picked at the campfire; Base Camp is free.
-  const trainLocked = !baseCamp && !S.campChoice && !S.campFireOut;
+  const trainLocked = !baseCamp && !S.campChoice && !S.campFireOut && !dedicated(); // Dedication: always open
   ['attack','maneuver'].forEach(cat=>{
     [1,2].forEach(level=>{
       const count = upgradeAvailability(cat, level);
       if(count<3 && S.campUpgrades[cat]) return; // hide impossible/irrelevant rows once used, keep list short
       if(count===0) return; // nothing of this tier exists yet -- would-be-empty row, pure clutter
       const label = cat.charAt(0).toUpperCase()+cat.slice(1);
-      const fireOk = baseCamp || (!S.campFireOut && S.campChoice!=='rest'); // Train and Rest share the campfire
+      const fireOk = baseCamp || dedicated() || (!S.campFireOut && S.campChoice!=='rest'); // Train and Rest share the campfire
       const eligible = canUpgrade(cat, level) && !S.campUpgrades[cat] && fireOk;
       const locked = eligible && trainLocked; // Oct 16 (Jeremy): pick Train at the top first
       const disabled = !eligible; // a locked one keeps its glow and normal look; its tap is refused in the handler (Oct 16, Jeremy)
@@ -6631,8 +6653,8 @@ function renderCamp(){
       </div>
 
       <div class="camp-section">
-        <h3 class="camp-section-title" id="camp-upgrade-title">${baseCamp?'Upgrade Dice':'Train: Upgrade Dice'} ${infoDot(baseCamp?'Combine 3 matching Basic dice into 1 of the next tier. You can upgrade 1 Attack and 1 Maneuver die per Camp.':'Combine 3 matching Basic dice into 1 of the next tier (1 Attack and 1 Maneuver per Camp). Training uses the campfire, so you can\'t also Rest here.')}</h3>
-        <div class="upgrade-rows-col">${(!baseCamp && S.campChoice==='rest' && upgradeRows.length) ? '<span class="camp-rows-note">You rested at this fire, so no training here</span>' : (!baseCamp && S.campFireOut && upgradeRows.length) ? '<span class="camp-rows-note">The campfire is out</span>' : ''}${upgradeRows.length? upgradeRows.join('') : '<span class="hint">No matching sets of 3 Basic dice to combine right now.</span>'}</div>
+        <h3 class="camp-section-title" id="camp-upgrade-title">${baseCamp?'Upgrade Dice':'Train: Upgrade Dice'} ${infoDot(baseCamp?'Combine 3 matching Basic dice into 1 of the next tier. You can upgrade 1 Attack and 1 Maneuver die per Camp.':'Combine 3 matching Basic dice into 1 of the next tier (1 Attack and 1 Maneuver per Camp). '+(dedicated()?'Dedication: your Training doesn\'t use the campfire.':'Training uses the campfire, so you can\'t also Rest here.'))}</h3>
+        <div class="upgrade-rows-col">${(!baseCamp && !dedicated() && S.campChoice==='rest' && upgradeRows.length) ? '<span class="camp-rows-note">You rested at this fire, so no training here</span>' : (!baseCamp && !dedicated() && S.campFireOut && upgradeRows.length) ? '<span class="camp-rows-note">The campfire is out</span>' : ''}${upgradeRows.length? upgradeRows.join('') : '<span class="hint">No matching sets of 3 Basic dice to combine right now.</span>'}</div>
       </div>
 
       <div class="camp-section">
@@ -6664,7 +6686,7 @@ function renderCamp(){
     if(baseCamp || S.campChoice || S.campFireOut){ campLeave(); return; } // Oct 16 (Jeremy): only ask when the fire is still unused
     const overlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
         <h2>Break Camp?</h2>
-        <p>${S.campRested ? "You can't come back to upgrade dice until the next Camp." : "You haven't used the campfire (Rest or Train). Leave without it?"}</p>
+        <p>${S.campRested ? "You can't come back to upgrade dice until the next Camp." : (dedicated() ? "You haven't Rested at this fire. Leave without it?" : "You haven't used the campfire (Rest or Train). Leave without it?")}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="confirm-leave-cancel">Stay a Moment</button>
           <button class="primary" id="confirm-leave-go">Break Camp</button>
@@ -7000,6 +7022,11 @@ const CLASS_PROP_SVG = {
   medic: `<svg viewBox="0 0 84 84"><path d="M30 30 v-10 a4 4 0 0 1 4 -4 h16 a4 4 0 0 1 4 4 v10" fill="none" stroke="#0c0705" stroke-width="13.5"/><path d="M30 30 v-10 a4 4 0 0 1 4 -4 h16 a4 4 0 0 1 4 4 v10" fill="none" stroke="#8a5a32" stroke-width="4.5"/>
     <rect x="8" y="28" width="68" height="50" rx="8" fill="#f1e4c3" stroke="#0c0705" stroke-width="4.5"/><path d="M8 40 h68" stroke="#0c0705" stroke-width="4.5"/><rect x="8" y="28" width="68" height="12" rx="6" fill="#d9c7a0" stroke="#0c0705" stroke-width="4.5"/>
     <path d="M42 72 C30 64 25 58 25 51 C25 46 29 43 33.5 43 C37 43 40 45 42 48 C44 45 47 43 50.5 43 C55 43 59 46 59 51 C59 58 54 64 42 72 Z" fill="#d0565a" stroke="#0c0705" stroke-width="4.5" stroke-linejoin="round"/><path d="M31 50 C31 47 33 46 35 46" fill="none" stroke="#f3a3a0" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  knuckleduster: `<svg viewBox="0 0 84 84"><rect x="10" y="20" width="64" height="56" rx="6" fill="none" stroke="#0c0705" stroke-width="13"/><rect x="10" y="20" width="64" height="56" rx="6" fill="none" stroke="#8a5a32" stroke-width="5"/>
+    <path d="M14 38 h56 M14 58 h56" stroke="#0c0705" stroke-width="4.5"/>
+    <g stroke="#0c0705" stroke-width="4"><circle cx="22" cy="38" r="6" fill="#5b7a99"/><circle cx="34" cy="38" r="6" fill="#5b7a99"/><circle cx="62" cy="38" r="6" fill="#f2c14e"/>
+    <circle cx="22" cy="58" r="6" fill="#5b7a99"/><circle cx="50" cy="58" r="6" fill="#f2c14e"/><circle cx="62" cy="58" r="6" fill="#f2c14e"/></g>
+    <path d="M18 76 l-4 6 M66 76 l4 6" stroke="#0c0705" stroke-width="4.5" stroke-linecap="round"/><path d="M42 20 C40 12 46 8 50 10" fill="none" stroke="#0c0705" stroke-width="4.5" stroke-linecap="round"/></svg>`,
   trickster: `<svg viewBox="0 0 84 84"><g transform="rotate(-16 30 50)"><rect x="12" y="22" width="34" height="50" rx="6" fill="#f1e4c3" stroke="#0c0705" stroke-width="4.5"/><path d="M29 38 l7 9 l-7 9 l-7 -9z" fill="#d0565a" stroke="#0c0705" stroke-width="4.5"/></g>
     <g transform="rotate(14 54 48)"><rect x="38" y="20" width="34" height="50" rx="6" fill="#3d7fd0" stroke="#0c0705" stroke-width="4.5"/><rect x="43" y="25" width="24" height="40" rx="4" fill="none" stroke="#9fc4f0" stroke-width="3"/><path d="M55 36 l6 9 l-6 9 l-6 -9z" fill="#f2c14e" stroke="#0c0705" stroke-width="4.5"/></g></svg>`,
 };

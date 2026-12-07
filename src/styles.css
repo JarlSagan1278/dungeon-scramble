@@ -4059,7 +4059,7 @@ body.calm .die .inv-flip, body.calm .die .inv-tint, body.calm .die-sheen.sheen-i
 /* ==== Class picker, two rows (Nov 25: nine classes): the starting four on top, the five unlockable classes below */
 #class-tab-row{ flex-wrap:wrap; row-gap:8px; }
 #class-tab-row .class-tab-btn{ flex:1 1 calc(25% - 6px); height:34px !important; font-size:12px; }
-#class-tab-row .class-tab-btn.class-tab-new{ flex:1 1 calc(20% - 6px); }
+#class-tab-row .class-tab-btn.class-tab-new{ flex:1 1 calc(33.3% - 6px); } /* Dec 7: six unlockable classes = two rows of 3 */
 .class-lock-goal{ width:74px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font-size:11px; line-height:1.2; color:var(--parchment-dim); }
 .class-lock-goal svg{ opacity:.85; }
 /* Nov 25: fit6 (nine classes in two rows): the last tightening step for a 360x722 phone */
@@ -4549,3 +4549,16 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
 .achv-detail{ position:sticky; bottom:0; z-index:2; margin-bottom:-2px; }
 .achv-detail:not(:empty){ background:var(--b2); border-top:3px solid var(--line); padding:8px 8px 6px; box-shadow:0 -6px 10px rgba(0,0,0,.35); }
 .achv-detail:empty{ min-height:0; margin-top:0; }
+
+/* ==== Knuckleduster (Dec 7) */
+/* Dedication: Train isn't a fire choice for this class, so its slot at the campfire is a flat badge, not a button. */
+.cf-btn.cf-dedication{ background:#3a4f63; color:#dbe6f1; border:2px solid var(--line); border-radius:12px; justify-content:center; cursor:default; box-shadow:inset 0 0 0 2px #5b7a99; }
+/* Flurry's abacus beads on the path counter: one per plain die, the first two (free) dim, the scoring ones gold */
+.pcf-beads{ display:inline-flex; gap:2px; align-items:center; padding:2px 5px; border-radius:9px; background:rgba(12,7,5,.55); border:2px solid var(--line); vertical-align:middle; }
+.pcf-beads i{ width:8px; height:8px; border-radius:50%; background:#7d8fa0; box-shadow:inset 0 -2px 0 rgba(0,0,0,.35); display:block; }
+.pcf-beads i.on{ background:#f2c14e; }
+.pcf-beads b{ font-size:12px; color:#f2c14e; margin-left:3px; font-weight:bold; }
+.class-mini-tray.kd-mini i{ display:flex; align-items:center; justify-content:center; }
+.class-mini-tray.kd-mini i b{ font-size:10px; line-height:1; color:#f1e4c3; text-shadow:0 1px 0 var(--line); }
+.class-mini-tray.kd-mini i.kd-last{ background:#f2c14e; box-shadow:inset 0 2px 0 rgba(255,255,255,.45), 0 0 6px #f2c14e; }
+.class-mini-tray.kd-mini i.kd-last b{ color:#3a2414; text-shadow:none; }

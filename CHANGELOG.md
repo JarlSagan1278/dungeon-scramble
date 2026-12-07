@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.199 (Dec 7, 2026)
+- New unlockable class: the **Knuckleduster** (a tester's Monk idea; Jeremy named it). No zone, no Skill. Flurry: the last damaging die deals +1 for each plain Attack or Maneuver die in the path past the first two (beads on the damage counter keep score, and a "+N Flurry" pops on the hit). Dedication: Training at camp doesn't use the campfire, so it can Rest and Train. Unlocks after Training 15 times at camp; signature object is a bead abacus.
+- Class picker: the six unlockable classes sit in two rows of three. The end screen now notices a class unlocked mid-run.
 ## 1.42.198 (Dec 7, 2026)
 - Achievements: the tapped medal's description stays pinned to the bottom of the list, so it shows without scrolling to the end (Jeremy).
 
