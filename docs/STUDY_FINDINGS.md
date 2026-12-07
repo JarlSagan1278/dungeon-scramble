@@ -720,3 +720,26 @@ turn: Ergot +3/turn grows its heal by 2 a turn, ~20-25 a turn by turn 15). It on
 out-heals a round by 8+ in 0.5% of Ergot fights and 2.2% of Rogue Technician fights, and Ergot's death rate is 1.4%.
 A soft enrage, not a lock. Option if testers ever meet it: cap a foe's H.O.T. pool (e.g. at 3x its `hot`).
 Also seen: Whence Wolf kills the Depth-7 bot in 10.9% of its fights (the deadliest regular foe at Depth 7).
+
+## Real players since the share-ask move, Dec 2-7 (play-data read, Dec 7, 2026, builds 1.42.180-1.42.198)
+Sources: the Runs sheet (rows since Dec 2) and the full records of 13 new itch-demo devices plus the regular testers.
+No new Play-app device shared a run in this window (the closed testers who play are the known ones). Only players who
+said yes are here; their first copy is sent the moment they say yes, so nothing before the question is ever seen.
+
+- **The one-minute exit is still at the Guild question.** 5 of 13 newcomers said yes (after the guided fight and the
+  first loot, ~55-78 s into the run) and sent nothing more: 4 left within 15 s of answering (no leave copy), 1 sixteen
+  seconds later. Moving the question onto the closed door (1.42.183) did not move this point. 4 of the 5 had just won the
+  guided fight with a 3-8 die path, so it is not confusion. Either the question itself prompts the exit, or it is simply
+  the first pause where itch browsers leave anyway; the data can't tell these apart.
+- **The rest play on:** 4 left during Floor 1 after 4-16 minutes (one right after beating the Floor 1 boss), 1 was
+  25 minutes in on Floor 2, 1 cleared the demo on the first run (70 min), 1 lost on Floor 2 and retried. No newcomer
+  died on Floor 1 in this window (the Rogue Golemancer was beaten by the one who met it).
+- **Paths and tutorial skippers:** both guide skippers chained at once (4; then 5, 5, 7, 10). The chain tip fired once
+  (a 1-die Go) and the next path was 6 dice. One old-build player (1.42.180) made seven 1-die moves in the guided fight.
+- **Skills:** 3 of 4 Armsmaster newcomers with 10+ turns used the Skill (9/17, 32/40, 11/23 turns); one never did (0/11).
+- **Regulars:** Nick (ax42) won 6 of 8 (Depth up to 9 as shown, several unlocked classes); Dylan's device won 3 in a row
+  and abandoned a Depth 5 Engineer run after 3 turns; Nick abandoned two Depth 8 Halfling Armsmaster runs early.
+
+**Read:** the funnel's one clear leak is the first minute, and the only visible marker is our own question. Cheapest test:
+ask at the end of fight 2 instead (a win, a natural pause), and compare how many itch plays per day send a record and
+where the first copy lands. Everything after the first minute looks healthy for a small sample.
