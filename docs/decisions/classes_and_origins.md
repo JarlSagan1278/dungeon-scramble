@@ -41,3 +41,4 @@ Class zones, Skills and passives; origin balance and origin dice. Jeremy's decis
 - **Dec 6, 2026 (Jeremy; tester idea): pet Pointer at the campfire.** The Ranger's dog sits right of the fire, tail wagging; a tap pets him (wiggle, hearts, bark), and quick repeat pets wag the tail faster.
 - **Dec 7, 2026 (Jeremy):** Goblins and Ents are saved for a later content pack (not the next build's work).
 - **Dec 7, 2026:** Monk mockup for Jeremy (Flurry + Discipline = free Train; no zone): https://claude.ai/artifact/1oe4rcTKJCyXptGLhNcCSC. Waiting on his calls (names, signature object, unlock, counter).
+- **Dec 7, 2026 (Jeremy, Monk mockup calls):** keep the name Flurry; the camp passive is called **Dedication** (not Discipline); unlock = Train 15 times at camp (lifetime). Open: the bead abacus as a live Flurry counter (proposed), whether Dedication should allow more than one Training per camp (as studied it only frees the fire), the damage counter, portraits.
