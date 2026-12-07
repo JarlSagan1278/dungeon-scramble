@@ -1,5 +1,7 @@
 # Changelog
 
+## 1.42.201 (Dec 7, 2026)
+- Foe H.O.T. is capped at 3x what one channel adds (Ergot Eruption: 9). It used to grow every turn without limit, so a long fight could turn unwinnable (loop census: a foe healed from 37 back to 97). The tooltip says how much a foe can store.
 ## 1.42.200 (Dec 7, 2026)
 - Settings: with Share play data on, an optional "Your name for the developer" line (up to 20 letters). It's sent with each shared run and the Export, so play data says who is who. Privacy policy and the play-data server script updated (new Name column).
 ## 1.42.199 (Dec 7, 2026)

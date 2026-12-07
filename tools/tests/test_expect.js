@@ -117,5 +117,17 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.kept === 'Kat script' && r.sentName === 'Kat script' && r.exp === 'Kat script' && r.cleared === '' && r.expAfter === undefined, 'tester name: cleaned, sent with shared runs and the export, cleared on empty', r));
     await p.close();
   }
+  // 7. Foe H.O.T. cap (Dec 7, loop census): a foe channelling H.O.T. every turn never stores more than 3x one channel
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      META.lifetime.victories = 3; newGame('dwarf', 'guard'); S.guide = null; S.encounter = drawEncounter('enemy');
+      const e = S.encounter; e.hot = 3; e.curHOT = 0; let maxPool = 0;
+      for (let t = 0; t < 15; t++) { addFoeHot(e, e.hot); maxPool = Math.max(maxPool, e.curHOT); e.curHOT = Math.max(0, e.curHOT - 1); }
+      return { maxPool };
+    });
+    out.push(line(r.maxPool === 9, 'foe H.O.T. stops at 3x one channel (Ergot Eruption: 9)', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

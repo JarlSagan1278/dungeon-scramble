@@ -2791,7 +2791,7 @@ function applyEnemyAct(e, act){
     case 'minion': enemySound('squeak'); return spawnMinions(e, v) || `${e.name} tries to summon minions, but your Tray has no room.`;
     case 'shield': enemySound('clank'); e.curShield += v; return `${e.name} gains ${v} shield.`;
     case 'heal': enemySound('enemyBell'); e.curHealth = cap(e.curHealth+v, e.maxHealth); return `${e.name} heals ${v}.`;
-    case 'hot': enemySound('enemyBell'); e.curHOT += v; return `${e.name} channels ${v} H.O.T.`;
+    case 'hot': enemySound('enemyBell'); addFoeHot(e, v); return `${e.name} channels ${v} H.O.T.`;
     case 'dot': enemySound('pluck'); S.playerDOT += v; if(typeof dotLandFx==='function') dotLandFx('player', v); return `You gain ${v} D.O.T.`;
     case 'dmgPerMinion': {
       const n = S.tray.filter(c=>c.minion).length;
@@ -2852,6 +2852,11 @@ function enemyHeavyStat(e){
 }
 
 // Thaw (Jeremy, Dec 7, Freeze study): the enemy was frozen on its last turn, so a Freeze does nothing this turn.
+// Foe H.O.T. cap (Dec 7, Jeremy, from the loop census): a foe's pool adds its H.O.T. each turn and drains only 1, so
+// a long fight used to grow its heal without limit (Ergot Eruption healed 37 -> 97). The pool now stops at 3x what
+// one channel adds; a bigger pool from another source is kept, never raised.
+const FOE_HOT_CAP_MUL = 3;
+function addFoeHot(e, v){ e.curHOT = Math.max(e.curHOT||0, Math.min((e.curHOT||0) + v, FOE_HOT_CAP_MUL * v)); }
 function foeThawing(){ const e = S && S.encounter; return !!(e && e.thaw); }
 function runEncounterAction(){
   const e = S.encounter;
@@ -2882,7 +2887,7 @@ function runEncounterAction(){
   S._heavyHit = false;
   if(e.shield>0){ enemySound('clank'); e.curShield += e.shield*x('shield'); parts.push(`${e.name} gains ${e.shield*x('shield')} shield.`); }
   if(e.heal>0){ enemySound('enemyBell'); e.curHealth = cap(e.curHealth+e.heal, e.maxHealth); parts.push(`${e.name} heals ${e.heal}.`); }
-  if(e.hot>0){ enemySound('enemyBell'); e.curHOT += e.hot; parts.push(`${e.name} channels ${e.hot} H.O.T.`); }
+  if(e.hot>0){ enemySound('enemyBell'); addFoeHot(e, e.hot); parts.push(`${e.name} channels ${e.hot} H.O.T.`); }
   if(e.dot>0){ enemySound('pluck'); S.playerDOT += e.dot*x('dot'); if(typeof dotLandFx==='function') dotLandFx('player', e.dot*x('dot')); parts.push(`You gain ${e.dot*x('dot')} D.O.T.`); }
   if(e.minion>0){
     enemySound('squeak');
