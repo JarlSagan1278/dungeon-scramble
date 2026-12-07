@@ -1,4 +1,4 @@
-// Mid-run play-data ask (Nov 9): asked once after the first loot pick; Yes sends a live 'in_progress' copy of the run
+// Mid-run play-data ask (Nov 9): asked once after a loot pick once two fights are won (Dec 7; was the first pick); Yes sends a live 'in_progress' copy of the run
 // (and again on room starts / page hide, throttled); No sends nothing and never asks again. Network is intercepted.
 // usage: node tools/tests/test_shareask.js   (prints ok/FAIL lines)
 const path = require('path');
@@ -15,7 +15,10 @@ async function run(browser, answer) {
     for (let g = 0; g < 10 && !(S.screen === 'game' && S.encounter); g++) { if (S.screen === 'camp') campLeave(); else advanceRoute(); }
     S.transitioning = false; S.newRoomFx = false; S.needRoll = false; render();
     document.querySelectorAll('.modal-overlay,#room-callout,#room-callout-scrim').forEach(n => n.remove());
-    S.pendingLootDie = JSON.parse(JSON.stringify(ALLOY[0])); swapInLootDie(3); });
+    teleLog('room_win', { type: 'Enemy' }); maybeShareAskMidRun(); });
+  await page.waitForTimeout(300);
+  const askedEarly = (await page.locator('.share-ask-modal').count()) + (await page.evaluate(() => S.tele.shareAsked ? 1 : 0)); // one fight won: not yet
+  await page.evaluate(() => { teleLog('room_win', { type: 'Enemy' }); S.pendingLootDie = JSON.parse(JSON.stringify(ALLOY[0])); swapInLootDie(3); });
   await page.waitForTimeout(1400);
   const blockedByBanner = await page.locator('.share-ask-modal').count() > 0 && await page.locator('#room-callout').count() > 0;
   await page.evaluate(() => { const rc = document.getElementById('room-callout'); if (rc) rc.click(); });
@@ -29,12 +32,13 @@ async function run(browser, answer) {
   await page.waitForTimeout(1400);
   const askedAgain = await page.locator('.share-ask-modal').count();
   await page.close();
-  return { blockedByBanner, asked, after, n1, n2: posts.length, live: posts.filter(p => p.rec && p.rec.outcome === 'in_progress').length, askedAgain, errors };
+  return { askedEarly, blockedByBanner, asked, after, n1, n2: posts.length, live: posts.filter(p => p.rec && p.rec.outcome === 'in_progress').length, askedAgain, errors };
 }
 (async () => {
   const browser = await chromium.launch(); const out = [];
   const y = await run(browser, true), n = await run(browser, false);
-  out.push((y.asked === 1 && !y.blockedByBanner ? 'ok   ' : 'FAIL ') + `asked once after the first loot pick, after the room banner (${y.asked})`);
+  out.push((y.askedEarly === 0 && n.askedEarly === 0 ? 'ok   ' : 'FAIL ') + 'not asked after the first fight\'s loot');
+  out.push((y.asked === 1 && !y.blockedByBanner ? 'ok   ' : 'FAIL ') + `asked once after fight 2's loot pick, after the room banner (${y.asked})`);
   out.push((y.after.pref === 'yes' && y.n1 >= 1 && y.live === y.n2 ? 'ok   ' : 'FAIL ') + `Yes: sharing on, live in_progress copy sent at once (${y.n1} posts, all in_progress: ${y.live === y.n2})`);
   out.push((y.n2 > y.n1 ? 'ok   ' : 'FAIL ') + `a room start sends a newer live copy (${y.n1} -> ${y.n2})`);
   out.push((y.askedAgain === 0 && n.askedAgain === 0 ? 'ok   ' : 'FAIL ') + 'never asked twice in a run');

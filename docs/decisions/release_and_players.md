@@ -88,3 +88,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 
 - **Dec 6, 2026:** Tester ID p-w2ufd840ax42 is Nick, not Dylan (Jeremy). Play-data sheet legend updated.
 - **Dec 7, 2026 (Jeremy):** the Play production application says the free Floor 1 limit and unlock screen are tested and the purchase goes live after a license test purchase; full_game is created after approval.
+- **Dec 7, 2026 (Jeremy: sure):** the mid-run play-data question waits until two fights are won (after that fight's loot, over the next closed door), to test whether the question itself causes the one-minute exits (5 of 13 itch newcomers left within seconds of it, Dec 2-7).

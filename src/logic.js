@@ -3312,7 +3312,7 @@ function swapInLootDie(trayIndex){
   S.pendingLootDie = null;
   logMsg('sys', `Equipped ${cell.die.name}.`, 'good');
   S.stats.lootCollected++;
-  if(typeof maybeShareAskMidRun==='function') setTimeout(maybeShareAskMidRun, 700); // Nov 9: ask after the first loot pick (Dec 2: over the next room's closed door)
+  if(typeof maybeShareAskMidRun==='function') setTimeout(maybeShareAskMidRun, 700); // Nov 9: ask after a loot pick, over the next room's closed door (Dec 7: only once fight 2 is won)
   if(typeof playTone==='function') playTone('equip');
   if(typeof spawnParticleBurstAtEl==='function') spawnParticleBurstAtEl('.panel', ['#ffd76a','#8fd0ff','#fff5d6']);
   finishStep();

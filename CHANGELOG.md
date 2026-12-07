@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.203 (Dec 7, 2026)
+- The Guild's play-data question now comes after your second won fight (it came right after the guided fight, where several new players left within seconds of it).
+
 ## 1.42.202 (Dec 7, 2026)
 - Title: no more runs and victories count (it made players afraid to spoil their ratio); a Win streak shows instead once you have one (best streak on hover). A defeat or an abandoned run ends it (Jeremy).
 ## 1.42.201 (Dec 7, 2026)

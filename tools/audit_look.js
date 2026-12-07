@@ -37,7 +37,7 @@ const ITEMS = [
   ['relic_choice', FIGHT + "S.relicChoice={ name:'Relic Shrine', options:RELICS.filter(r=>!r.origin).slice(0,3).map(r=>r.id), left:1 }; render();"],
   ['shrine_choice', FIGHT + "S.shrineChoice={ name:'Half-Full Fountain', options:[{label:'Drink: heal 6'},{label:'Toss a coin: a Reroll token'},{label:'Gaze into your reflection'}].map(o=>({label:o.label, action:()=>{}})) }; render();"],
   ['equip_swap', FIGHT + "S.pendingLootDie=clone(ALLOY[2]); render();"],
-  ['share_ask_midrun', "localStorage.setItem('dungeonScrambleShareAskTest','1'); try{localStorage.removeItem(SHARE_KEY);}catch(e){} " + FIGHT + " S.tele.shareAsked=false; maybeShareAskMidRun();", { wait: 800 }],
+  ['share_ask_midrun', "localStorage.setItem('dungeonScrambleShareAskTest','1'); try{localStorage.removeItem(SHARE_KEY);}catch(e){} " + FIGHT + " S.tele.shareAsked=false; teleLog('room_win',{type:'Enemy'}); teleLog('room_win',{type:'Enemy'}); maybeShareAskMidRun();", { wait: 800 }],
   ['camp_break_confirm', CAMP, { click: '#leave-btn' }],
   ['camp_rest_confirm', CAMP + "confirmCampfire('rest', ()=>{});"],
   ['camp_empty_pocket', CAMP + "confirmEmptyPocket(()=>{});"],
