@@ -33,6 +33,8 @@ const ALL = [
   ['savefields', 'tools/tests/test_savefields.js'], // every S field is RUN (saved) or SCREEN (not); saves round-trip (Nov 12)
   ['morph',      'tools/tests/test_morph.js'],      // camp redraws in place (morphHTML) and always equals a fresh draw (Nov 12)
   ['egg',        'tools/tests/test_egg.js'],        // Additive Inverse Easter egg, echo, loot, save; Skill not on path dice; quest poster; path feats (Nov 25)
+  ['expect',     'tools/tests/test_expect.js'],    // player expectations: Train lands in the Tray, Depth suggestion, Menu on end screens, Thaw, achievement text in view (Dec 7)
+  ['reveal',     'tools/tests/test_reveal.js'],    // every tap on records, Codex, settings, camp, fight: what it shows is in view (Dec 7)
   ['pc',         'tools/tests/test_pc.js'],         // PC layout (?pc=1): split fight, hover panel, key letters, off on phones (Nov 13)
 ];
 const QUICK = new Set(['sim', 'pathrender', 'trayfast', 'playback', 'ui', 'scramble']);

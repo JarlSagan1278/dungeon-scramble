@@ -46,8 +46,13 @@ const TICK_FN = () => {
     // (see renderSwapModal(), render.js) rather than its own S.screen
     // value, so this checks the die itself instead of S.screen === 'swap'.
     // swapInLootDie replaces a random tray slot with the pending loot die.
-    swapInLootDie(Math.floor(Math.random() * 16));
-    return { done: false, note: 'swap' };
+    // Expectation (Dec 7): the new die is in the Tray and the die it replaced is in the Back Pocket
+    const nd = S.pendingLootDie, wi = Math.floor(Math.random() * 16), old = S.tray[wi] && S.tray[wi].die, pk = (S.backPocket||[]).length;
+    swapInLootDie(wi);
+    const fails = [];
+    if (nd && nd.name && !S.tray.some(c => c.die && c.die.name === nd.name)) fails.push('loot die ' + nd.name + ' not in the Tray after equipping');
+    if (old && (S.backPocket||[]).length !== pk + 1) fails.push('equipping loot: the replaced die did not go to the Back Pocket (' + pk + ' -> ' + (S.backPocket||[]).length + ')');
+    return { done: false, note: 'swap', expect: fails };
   }
   if (S.screen === 'camp') {
     // Randomly rest (once), randomly attempt an upgrade, then always leave
@@ -60,8 +65,10 @@ const TICK_FN = () => {
       const cat = Math.random() < 0.5 ? 'attack' : 'maneuver';
       const level = S.campUpgrades[cat] ? null : 1;
       if (level && typeof canUpgrade === 'function' && canUpgrade(cat, level)) {
+        // Expectation (Dec 7, Nick's bug): the upgraded die always lands in the Tray, never only in the Back Pocket
+        const cnt = () => S.tray.filter(c => c.die && c.die.cat === cat && (c.die.level||1) === level + 1).length, before = cnt(), room = S.tray.some(c => c.die && c.die.cat === cat && (c.die.level||1) <= level);
         campUpgrade(cat, level);
-        return { done: false, note: 'camp-upgrade' };
+        return { done: false, note: 'camp-upgrade', expect: (cnt() > before || !room || !S.campUpgrades[cat]) ? [] : [cat + ' upgrade to level ' + (level + 1) + ' did not land in the Tray (Tray had a ' + cat + ' die to replace; ' + JSON.stringify({fx:S._fuseFx, tray:S.tray.filter(c=>c.die&&c.die.cat===cat).map(c=>c.die.name+'/'+c.die.level), pocket:(S.backPocket||[]).filter(d=>d.cat===cat).map(d=>d.name+'/'+d.level), relicFx:(S.relics||[]).length}) + ')'] }; // no die of its kind at that level or lower in the Tray: the Pocket keeps it, by design
       }
     }
     campLeave();
@@ -95,6 +102,10 @@ const TICK_FN = () => {
       if (S.trayAct) cancelTrayAct();
     }
     if ((S.swapLog||[]).length && Math.random() < 0.3) clearPathAll();
+    if ((S.freezeTokens||0) > 0 && Math.random() < 0.3) { // Dec 7: the Freeze token, as its button does (it waits while the foe thaws)
+      const btnOk = !(typeof foeThawing === 'function' && foeThawing());
+      if (btnOk) { const n0 = S.freezeTokens; S.freezeTokens--; S.freezeNext = true; if (S.freezeTokens !== n0 - 1) return { done: false, note: 'freeze-token', expect: ['Freeze token not spent'] }; }
+    }
     const maxLen = 1 + Math.floor(Math.random() * 4);
     let steps = 0;
     while (S.path.length < maxLen && steps < 20) {
@@ -133,6 +144,9 @@ const CHECK=()=>{
       if(!(e.maxHealth>0)) bad.push('maxHealth '+e.name);
     }
     if(S.path&&new Set(S.path).size!==S.path.length) bad.push('dup path');
+    // Expectations (Dec 7): rules the player relies on
+    if(e&&S.screen==='game'&&e.thaw&&S.freezeNext) bad.push('Freeze queued on a thawing foe '+e.name);
+    ['freezeTokens','nullifyTokens','swapTokens','rerollTokens'].forEach(k=>{ if(S[k]!=null&&(!f(S[k])||S[k]<0)) bad.push(k+' '+S[k]); });
   }
   const vw=innerWidth; const off=[];
   document.querySelectorAll('#app *').forEach(el=>{ const r=el.getBoundingClientRect(); if(r.width>0&&r.height>0&&(r.right>vw+3||r.left<-3)){ const cs=getComputedStyle(el); if(cs.position==='fixed'||el.closest('#room-floor')||el.closest('.hall-fx')||el.closest('svg')||el.closest('.rb-ghost')||/glow|ghost|particle|confetti|sunray|delta-float|torch|sconce|fo-fig|enc-art|fo-img/.test(el.className&&el.className.baseVal===undefined?el.className:'')) return; off.push((el.className||el.tagName)+''); } });
@@ -169,7 +183,9 @@ const CHECK=()=>{
     let result='TIMEOUT'; const label=quick?'quickstart dwarf/armsmaster'+(resume?'+resume':''):`${o}/${c}${relics?'+relics':''}${resume?'+resume':''}`;
     for(let t=0;t<MAXT&&!errs.length;t++){
       let tk; try{ tk=await page.evaluate(TICK_FN); }catch(e){ errs.push('eval: '+e.message); break; }
-      if(tk.done){ result=tk.result; if(result==='DEMOEND'){ await page.waitForTimeout(1500); (await page.evaluate(CHECK)).forEach(b=>errs.push('INVARIANT '+b+' on demo end')); } break; }
+      if(tk.expect&&tk.expect.length) tk.expect.forEach(x=>{ const k='EXPECT '+x.replace(/[\d.]+/g,'#'); if(!seen.has(k)){ seen.add(k); errs.push('EXPECT '+x+' @tick '+t); } });
+      if(tk.done){ result=tk.result;
+        if(result==='VICTORY'||result==='GAMEOVER'){ await page.waitForTimeout(400); await page.evaluate(()=>{ const k=document.querySelector('#carryover-list .swap-item'); if(k) k.click(); }); await page.waitForTimeout(600); const menu=await page.evaluate(()=>{ if(document.querySelector('.defeat-keep')) return 'stuck on Keep a die after tapping one'; const b=document.getElementById('end-menu-btn'); if(!b) return 'no Menu button'; const r=b.getBoundingClientRect(); return (r.width>0&&r.bottom<=innerHeight+1&&r.top>=-1)?'':'Menu button off screen'; }); if(menu) errs.push('EXPECT end screen ('+result+'): '+menu); } if(result==='DEMOEND'){ await page.waitForTimeout(1500); (await page.evaluate(CHECK)).forEach(b=>errs.push('INVARIANT '+b+' on demo end')); } break; }
       if(t%3===0){ const bad=await page.evaluate(CHECK); bad.forEach(b=>{ if(!seen.has(b.replace(/[\d.]+/g,'#'))){ seen.add(b.replace(/[\d.]+/g,'#')); errs.push('INVARIANT '+b+' @tick '+t+' note '+tk.note); } }); }
       if(resume && t>0 && t%40===0){ // save, reload the page, resume, and keep going
         const ok=await page.evaluate(()=>{ if(S.transitioning||S.lootChoice||S.shrineChoice||S.relicChoice||S.pendingLootDie||S.shrineResult) return false; try{saveGame();return hasSave();}catch(e){return false;} });

@@ -39,3 +39,4 @@ Class zones, Skills and passives; origin balance and origin dice. Jeremy's decis
 - **Dec 6, 2026 (Jeremy): Fetch! shows itself.** At Go, Pointer runs from its die to each die it brings (dashed trail, "Fetch!" tag, a bark); with nothing to bring, a "Nothing to fetch" tag and a head shake.
 
 - **Dec 6, 2026 (Jeremy; tester idea): pet Pointer at the campfire.** The Ranger's dog sits right of the fire, tail wagging; a tap pets him (wiggle, hearts, bark), and quick repeat pets wag the tail faster.
+- **Dec 7, 2026 (Jeremy):** Goblins and Ents are saved for a later content pack (not the next build's work).

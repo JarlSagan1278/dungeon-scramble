@@ -1,0 +1,107 @@
+// Player expectations (Dec 7): bugs testers found that crashed nothing -- the game just did something the player didn't
+// expect or showed it where they couldn't see it. Each one is a rule here so it can't come back.
+//   Train lands in the Tray (Nick, Dec 6) | the suggested Depth is one past that class's best (Dec 6) | every end screen
+//   reaches the title (Nick, Dec 6) | Thaw: no Freeze twice in a row, the token waits, a quest Freeze becomes a token
+//   (Dec 7) | a tapped achievement's description is on screen without scrolling (Dec 7).
+// usage: node tools/tests/test_expect.js   (prints ok/FAIL lines)
+const path = require('path');
+let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
+const URL_ = 'file://' + path.resolve(__dirname, '../../dist/dungeon_scramble.html');
+async function page(browser) {
+  const p = await browser.newPage({ viewport: { width: 395, height: 769 } });
+  const errors = []; p.on('pageerror', e => errors.push(e.message)); p._errors = errors;
+  await p.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} });
+  await p.goto(URL_); await p.waitForTimeout(500);
+  return p;
+}
+const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' + JSON.stringify(info));
+(async () => {
+  const browser = await chromium.launch(); const out = [];
+  // 1. Train: every copy from the Back Pocket, a Maneuver I in the Tray -> the new die replaces it in the Tray
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      META.lifetime.victories = 3; newGame('dwarf', 'guard'); S.guide = null;
+      const m1 = () => clone(basic('maneuver', 1));
+      S.backPocket = [m1(), m1(), m1()]; S.screen = 'camp'; S.campUpgrades = {}; S.campFireOut = false; S.campChoice = null;
+      const before = S.tray.filter(c => c.die.cat === 'maneuver' && c.die.level === 2).length;
+      campUpgrade('maneuver', 1);
+      return { before, after: S.tray.filter(c => c.die.cat === 'maneuver' && c.die.level === 2).length, fx: S._fuseFx, pocket: S.backPocket.map(d => d.name) };
+    });
+    out.push(line(r.after === r.before + 1, 'Train from the Back Pocket lands in the Tray', r));
+    // ...and with copies in the Tray, it lands in one of their slots
+    const r2 = await p.evaluate(() => {
+      newGame('dwarf', 'guard'); S.guide = null; S.backPocket = []; S.screen = 'camp'; S.campUpgrades = {}; S.campFireOut = false; S.campChoice = null;
+      const before = S.tray.filter(c => c.die.cat === 'attack' && c.die.level === 2).length;
+      const ok = canUpgrade('attack', 1); campUpgrade('attack', 1);
+      return { ok, before, after: S.tray.filter(c => c.die.cat === 'attack' && c.die.level === 2).length };
+    });
+    out.push(line(!r2.ok || r2.after === r2.before + 1, 'Train from Tray copies lands in the Tray', r2));
+    if (p._errors.length) out.push('FAIL page errors: ' + p._errors.slice(0, 3).join(' | '));
+    await p.close();
+  }
+  // 2. Depth suggestion: one past the class's own best clear; a class with none suggests base Depth
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      DEPTH_BEST.byClass = { guard: { depth: 3 }, armsmaster: { depth: 1 } }; DEPTH_BEST.overall = 3;
+      return { guard: suggestedDepthFor('guard'), arms: suggestedDepthFor('armsmaster'), dung: suggestedDepthFor('dungeoneer'), cap: depthLabel(maxSelectableDepth()) };
+    });
+    out.push(line(r.guard === Math.min(3, r.cap) && r.arms === 1 && r.dung === 0, 'suggested Depth = one past that class\'s best clear', r));
+    await p.close();
+  }
+  // 3. End screens: Menu is on screen (after keeping a die on a defeat) and goes to the title
+  for (const kind of ['victory', 'gameover']) {
+    const p = await page(browser);
+    await p.evaluate((kind) => {
+      META.lifetime.victories = 3; newGame('dwarf', 'guard'); S.guide = null;
+      if (kind === 'victory') { S.floorIdx = FLOORS.length - 1; S.routeStep = S.route.length; advanceRoute(); render(); }
+      else { S.encounter = drawEncounter('enemy'); S.backPocket = []; S.health = 0; onPlayerDefeated(); }
+    }, kind);
+    await p.waitForTimeout(800);
+    await p.evaluate(() => { document.querySelectorAll('.modal-overlay').forEach(n => n.remove()); const k = document.querySelector('#carryover-list .swap-item'); if (k) k.click(); });
+    await p.waitForTimeout(800);
+    await p.evaluate(() => document.querySelectorAll('.modal-overlay, .rank-cert, .end-moment').forEach(n => n.remove()));
+    const r = await p.evaluate(() => { const b = document.getElementById('end-menu-btn'); if (!b) return { found: false, screen: S.screen }; const q = b.getBoundingClientRect(); return { found: true, onScreen: q.width > 0 && q.top >= -1 && q.bottom <= innerHeight + 1 }; });
+    let title = false;
+    if (r.found) { await Promise.all([p.waitForNavigation({ timeout: 5000 }).catch(() => {}), p.click('#end-menu-btn', { force: true })]); await p.waitForTimeout(800); title = await p.evaluate(() => !!document.getElementById('title-newrun-btn') || !!(typeof S !== 'undefined' && S && S.screen === 'title')); }
+    out.push(line(r.found && r.onScreen && title, `${kind} screen: Menu is on screen and goes to the title`, { ...r, title }));
+    await p.close();
+  }
+  // 4. Thaw
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      META.lifetime.victories = 3; newGame('pixie', 'guard'); S.guide = null;
+      for (let g = 0; g < 10 && !(S.screen === 'game' && S.encounter && S.encounter.type !== 'Shrine'); g++) { if (S.screen === 'camp') campLeave(); S.forkChoice = null; advanceRoute(); }
+      S.transitioning = false; S.newRoomFx = false; S.needRoll = false;
+      const e = S.encounter; e.curHealth = e.maxHealth = 999;
+      S.freezeNext = true; runEncounterAction();
+      const thaw = e.thaw, thawing = foeThawing();
+      // a Freeze face resolved on the thawing turn does nothing
+      const step = { idx: 0, type: 'freeze', freeze: true, dmg: 0 };
+      try { applyPathStep(step); } catch (err) {}
+      const faceSet = !!S.freezeNext;
+      // a quest Freeze becomes a token
+      const tok0 = S.freezeTokens; try { applyQuestReward(e, '1 freeze'); } catch (err) {}
+      const tokenGiven = S.freezeTokens === tok0 + 1 && !S.freezeNext;
+      S.freezeNext = false; runEncounterAction();
+      return { thaw, thawing, faceSet, tokenGiven, after: e.thaw };
+    });
+    out.push(line(r.thaw && r.thawing && !r.faceSet && r.tokenGiven && r.after === false, 'Thaw: no Freeze on a thawing foe, a quest Freeze becomes a token, it thaws after one turn', r));
+    if (p._errors.length) out.push('FAIL page errors: ' + p._errors.slice(0, 3).join(' | '));
+    await p.close();
+  }
+  // 5. Achievements: the tapped medal's description is on screen without scrolling
+  {
+    const p = await page(browser);
+    await p.evaluate(() => { document.querySelectorAll('.modal-overlay').forEach(n => n.remove()); openRecordsModal('achievements'); });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => { [...document.querySelectorAll('.codex-tab')].find(b => b.dataset.tab === 'achievements').click(); });
+    await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const m = document.querySelectorAll('.achv-medal'); m[0].click(); const d = document.getElementById('achv-detail'), body = d.closest('.codex-body'); const a = d.getBoundingClientRect(), b = body.getBoundingClientRect(); return { text: d.textContent.trim().slice(0, 30), top: Math.round(a.top), bottom: Math.round(a.bottom), boxTop: Math.round(b.top), boxBottom: Math.round(b.bottom) }; });
+    out.push(line(r.text && r.top >= r.boxTop - 1 && r.bottom <= r.boxBottom + 1, 'a tapped achievement\'s description shows without scrolling', r));
+    await p.close();
+  }
+  console.log(out.join('\n')); await browser.close();
+})();
