@@ -737,8 +737,8 @@ said yes are here; their first copy is sent the moment they say yes, so nothing 
 - **Paths and tutorial skippers:** both guide skippers chained at once (4; then 5, 5, 7, 10). The chain tip fired once
   (a 1-die Go) and the next path was 6 dice. One old-build player (1.42.180) made seven 1-die moves in the guided fight.
 - **Skills:** 3 of 4 Armsmaster newcomers with 10+ turns used the Skill (9/17, 32/40, 11/23 turns); one never did (0/11).
-- **Regulars:** Nick (ax42) won 6 of 8 (Depth up to 9 as shown, several unlocked classes); Dylan's device won 3 in a row
-  and abandoned a Depth 5 Engineer run after 3 turns; Nick abandoned two Depth 8 Halfling Armsmaster runs early.
+- **Regulars:** Nick (ax42) won 8 of 10 (up to Depth 9, with four of the unlockable classes); his other 2 were Depth 8
+  Halfling Armsmaster runs abandoned early. Dylan's device won 3 in a row, then abandoned 2 runs within 3 turns.
 
 **Read:** the funnel's one clear leak is the first minute, and the only visible marker is our own question. Cheapest test:
 ask at the end of fight 2 instead (a win, a natural pause), and compare how many itch plays per day send a record and
