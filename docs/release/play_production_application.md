@@ -3,7 +3,7 @@
 Where: Play Console > Dashboard > "Apply for access to production" (the box unlocks once the closed test shows
 **12 testers opted in for 14 days**; on Dec 6 it read 11 days, so expect Dec 8 or 9). Google's review takes up to
 ~7 days. The question wording below is from memory of Google's form and may differ a little; the answers fit either way.
-Be plain and specific: Google rejects vague or copy-paste answers.
+Be plain and specific: Google rejects vague or copy-paste answers. Each answer must be under 300 characters (Jeremy, Dec 8: the form's limit); all are 244-288.
 
 ---
 
@@ -11,31 +11,31 @@ Be plain and specific: Google rejects vague or copy-paste answers.
 
 **How did you recruit users for your closed test?**
 ```
-Three ways. First, friends and family who already played the web version of the game (it started as a board game my wife and I designed). Second, players of our free web demo who offered to help. Third, tester-exchange communities (r/AndroidClosedTesting, r/TestersCommunity and "12 testers" Google Groups), where I tested other developers' apps for the full 14 days in return. Everyone joined through our Google Group and the Play opt-in link.
+Friends and family who played our web version, players of our free web demo, and tester-exchange groups (r/AndroidClosedTesting, r/TestersCommunity, Google Groups), where I tested their apps for 14 days in return. All joined via our Google Group and the Play opt-in link.
 ```
 
 **How easy was it to recruit testers?** Neither easy nor difficult (friends came quickly; the last few needed exchanges).
 
 **Describe the engagement you received from testers.**
 ```
-33 people joined the tester group, about 25 installed the app, and 12 or more stayed opted in for the whole 14 days. Installed devices held steady at about 20 across the US, Germany, Brazil and Belgium. Testers who turned on the optional "Share play data" setting sent anonymous run records (rooms reached, turns, how a run ended), so we could see where players got stuck, not just what they told us. Several testers played many runs, unlocked new classes and sent detailed written notes.
+33 joined the group, about 25 installed, and 12+ stayed opted in all 14 days. About 20 devices stayed installed (US, Germany, Brazil, Belgium). Testers who opted in shared anonymous run records, so we saw where players got stuck. Several played many runs and sent written notes.
 ```
 
 **Summarize the feedback you received and how you collected it.**
 ```
-We collected feedback by email, by replies in the tester group and Reddit threads, from written notes testers sent after playing, and from the opt-in anonymous play data. Main points: it was hard to get back to the main menu after a win; the quest sign could be hidden behind large monster art; one class skill could change a die already in the path (an exploit); new players who skipped the tutorial made one-die moves and lost early; the first boss-like enemy on Floor 1 killed many beginners; some effects stuttered on budget phones; testers wanted tiered achievements and more classes. Testers also told us what they enjoyed: planning a path around the enemy's shown next move, and the class unlocks.
+Collected by email, group and Reddit replies, written notes and opt-in play data. Main points: hard to return to the menu after a win, a quest sign hidden by monster art, a skill exploit, tutorial skippers making weak moves, a tough Floor 1 boss, stutter on budget phones.
 ```
 
 ## Part 2: About your app or game
 
 **Who is the intended audience?**
 ```
-Teens and adults (mild cartoon fantasy combat, no blood) who like turn-based strategy, puzzle and roguelike games such as dice and deck-building games, and board-game players. It suits short sessions on the phone: a fight takes a few minutes and a run 20 to 40 minutes, playable offline.
+Teens and adults who like turn-based strategy, puzzle and roguelike games (dice and deck-builders), and board-game players. Mild cartoon fantasy combat, no blood. Short sessions: a fight takes minutes, a run 20-40 minutes, and it plays offline.
 ```
 
 **How does your app provide value to users?**
 ```
-Dungeon Scramble is a strategy puzzle in every turn: sixteen dice land in a 4x4 tray and you draw one path through them, and each die you step on attacks, blocks or heals in order. Enemies always show their next move, so luck is in the roll but the win comes from planning. It has 10 classes, 37 achievements, a Daily Dungeon that is the same for everyone, and difficulty levels for experienced players. No ads, no account, no energy timers, and it works offline. Floor 1 is free; one purchase unlocks the full game.
+A strategy puzzle every turn: 16 dice land in a 4x4 tray and you draw one path; each die attacks, blocks or heals in order. Enemies show their next move, so planning wins. 10 classes, a Daily Dungeon, difficulty levels. No ads, no account, offline. Floor 1 free, one purchase unlocks all.
 ```
 
 **How many installs do you expect in your first year?** 0 - 10K.
@@ -44,12 +44,12 @@ Dungeon Scramble is a strategy puzzle in every turn: sixteen dice land in a 4x4 
 
 **What changes did you make based on what you learned during the closed test?**
 ```
-We released about 50 updates during the test. Based on tester feedback: a Menu button on the end screens; tapping the quest sign opens it as a large poster that monsters can't cover; the skill exploit was closed; a one-time hint teaches beginners to chain dice into longer paths; the Floor 1 boss warns a turn early with a clear tip, and the defeat screen explains what killed you; slow phones switch to lighter effects automatically; tiered achievements and six unlockable classes were added; a bug that stopped testers after Floor 1 was fixed the same day. We also fixed iPhone and small-screen display problems and added an optional tester name to the play data.
+About 50 updates during the test: a Menu button on end screens, a quest poster monsters can't cover, the skill exploit closed, a hint to chain dice, a boss warning tip, a defeat screen that explains the loss, lighter effects on slow phones, tiered achievements, new classes.
 ```
 
 **How did you decide your app is ready for production?**
 ```
-Every build runs an automated test suite in a real browser (computer-played games with every class, saving and resuming, every screen photographed on two phone sizes and checked for layout and text that is cut off), plus a longer bug hunt of over 100 automated games. In the last week of the test, testers reported no crashes and no new blocking bugs, the play data shows new players finishing Floor 1 and full runs, and the last feedback was about polish rather than problems. The free Floor 1 limit and the unlock screen have been tested; the purchase goes live with the production release after a license test purchase.
+Every build passes automated tests in a real browser (bot-played games with every class, save/resume, screens checked on two phone sizes) and a 100+ game bug hunt. The last week brought no crashes or blocking bugs, and play data shows new players finishing runs.
 ```
 
 ---
