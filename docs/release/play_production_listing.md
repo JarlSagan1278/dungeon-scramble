@@ -44,7 +44,7 @@ Made by Jeremy and Katlynn Friedman, from the board game we designed together.
 
 ## Graphics
 - **Phone screenshots (1080x1920):** `play_1_path.png`, `play_2_boss.png`, `play_3_shrine.png`, `play_4_victory.png`
-  (remade Dec 3 on 1.42.183: `node build.js --release && node tools/media/shots.js path,boss,shrine,victory && node tools/media/play.js`;
+  (remade Dec 9 on 1.42.204, victory without the loot rain: `node build.js --release && node tools/media/shots.js path,boss,shrine,victory && node tools/media/play.js`;
   in docs/release/media/, git-ignored).
 - **Feature graphic (1024x500):** `play_feature_1024x500.png`. **Icon (512x512):** `play_icon_512.png`.
 - **Video:** Play only takes a **YouTube link**. Upload `docs/release/posts/howto.mp4` to YouTube (public or unlisted,

@@ -24,5 +24,5 @@ const L=require('./lib');const which=process.argv[2]||'all';
    await p.click('#title-codex-btn'); await L.sleep(1500); await p.screenshot({path:L.OUT+'06_codex.png'}); await ctx.close(); }
  if(want('victory')){ const {ctx,p}=await L.openPage(b); await L.seedMeta(p); await L.startRun(p,'Gnome','Arcanist');
    await p.evaluate(()=>{ S.floorIdx=2; S.routeStep=8; S.route=buildRoute(); const sl=pickN(S.tray.map((c,i)=>i).filter(i=>S.tray[i].die.cat!=='origin'),10); [...pickN(GILDED,4),...pickN(ALLOY,3),...pickN(MAGIC,3)].forEach((d,k)=>{S.tray[sl[k]].die=d;}); Object.assign(S.stats,{damageBlocked:118,turnsTaken:61,damageDealt:742,encountersDefeated:18,shrinesVisited:3,overkills:9,lootCollected:7,bestTurn:46,bestTurnFoe:'',longestPath:9}); S.health=22; S.maxHealth=34; advanceRoute(); render(); });
-   await L.sleep(3000); await p.evaluate(()=>{const n=document.getElementById('share-ask'); if(n) n.remove();}); await L.sleep(300); await p.screenshot({path:L.OUT+'07_victory.png'}); await ctx.close(); }
+   await L.sleep(3000); await p.evaluate(()=>{const n=document.getElementById('share-ask'); if(n) n.remove(); document.querySelectorAll('.loot-rain').forEach(x=>x.remove()); /* Dec 9: the loot rain (1.42.189) covered the title in store shots */}); await L.sleep(300); await p.screenshot({path:L.OUT+'07_victory.png'}); await ctx.close(); }
  await b.close();})();
