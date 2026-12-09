@@ -4560,6 +4560,7 @@ function openSettingsModal(){
       </div>
       <div class="settings-danger-row">
         <button id="settings-backup-btn" class="settings-backup-btn">Back up progress</button>
+        ${BUILD.app ? '<button id="settings-unlock-btn" class="btn-records">Full Dungeon</button>' : ''}
         ${inRun ? '<button id="settings-restart-btn" class="danger">Abandon Run</button>' : ''}
         <button id="settings-reset-progress-btn" class="danger-outline">Reset Progress</button>
       </div>
@@ -4574,6 +4575,7 @@ function openSettingsModal(){
   if(logBtn) logBtn.onclick = ()=>{ close(); openInfoModal('Log', logViewHTML()); const j = document.getElementById('log-journal'); if(j) j.scrollTop = j.scrollHeight; };
   overlay.querySelector('#settings-how-to-play-btn').onclick = ()=>{ close(); openTutorialModal(0); };
   overlay.querySelector('#settings-backup-btn').onclick = ()=>{ close(); const o = openInfoModal('Back Up Progress', backupPanelHTML()); wireBackupPanel(o.querySelector('#info-modal-body')); }; // Nov 27: moved here from Records
+  { const ub = overlay.querySelector('#settings-unlock-btn'); if(ub) ub.onclick = ()=>{ close(); openUnlockPanel(); }; } // Dec 9 (Jeremy): buy, restore and check the store from Settings
   overlay.querySelector('#settings-codex-btn').onclick = ()=>{ close(); openCodexModal(); };
   overlay.querySelector('#settings-records-btn').onclick = ()=>{ close(); openRecordsModal(); };
   { const ex = overlay.querySelector('#settings-export-data-btn'); if(ex) ex.onclick = ()=>{ close(); openExportDataModal(); }; }
@@ -7379,6 +7381,42 @@ function renderVictory(){
 // play data as 'demo' (not a win: no depth badge, achievements or origin relic), and the screen points to the full game.
 // Store app, end of Floor 1 without the unlock (Oct 26): the run waits here (it is saved) until the player unlocks the
 // full dungeon (the same run carries on into Floor 2), restores an earlier purchase, or ends the run here like the demo.
+// Settings > Full Dungeon (Dec 9, Jeremy: test the purchase without finishing Floor 1): whether this phone has the full
+// game, what Google Play answered about full_game, and Unlock / Restore / Check again. Store app only.
+function unlockStoreLine(){
+  const i = (typeof window!=='undefined' && window.DSStoreInfo) || null, price = STORE.price();
+  if(STORE.native()) return `Google Play: Full Dungeon found${price ? ` (${price})` : ''}.`;
+  if(!i) return 'Google Play is not available here, so unlocking is a free test unlock.';
+  if(i.state==='checking') return 'Asking Google Play...';
+  if(i.state==='error') return `Google Play answered with an error: ${i.err}. Unlocking is a free test unlock for now.`;
+  return `Google Play has not offered Full Dungeon to this phone yet (${i.count||0} products returned). Unlocking is a free test unlock for now; a new product can take a few hours to arrive.`;
+}
+function openUnlockPanel(){
+  const body = ()=> `<div class="unlock-panel" style="text-align:left;">
+      <p><strong>${hasFullGame() ? 'This phone has the full dungeon.' : 'This phone has Floor 1 (free).'}</strong></p>
+      <p class="hint" id="unlock-store-line">${unlockStoreLine()}</p>
+      <div class="small-btn-row" style="justify-content:center; flex-wrap:wrap;">
+        ${hasFullGame() ? '' : `<button class="primary" id="up-buy">Unlock${STORE.price() ? ` &middot; ${STORE.price()}` : ''}</button>`}
+        <button class="btn-records" id="up-restore">Restore purchase</button>
+        <button id="up-check">Check store again</button>
+      </div>
+      <p class="hint" id="up-msg" style="min-height:1.2em;"></p></div>`;
+  const o = openInfoModal('Full Dungeon', body());
+  const wire = ()=>{ const b = o.querySelector('#info-modal-body'); if(!b) return;
+    const msg = t=>{ const m = b.querySelector('#up-msg'); if(m) m.textContent = t; };
+    const busy = on=> b.querySelectorAll('button').forEach(x=>x.disabled = on);
+    const redraw = t=>{ b.innerHTML = body(); wire(); if(t) msg(t); };
+    const buy = b.querySelector('#up-buy');
+    if(buy) buy.onclick = ()=>{ const test = !STORE.native(); busy(true); msg('Opening the store...');
+      STORE.buy().then(ok=>{ if(ok){ grantFullGame(test ? 'test' : 'purchase'); redraw(test ? 'Unlocked (free test unlock).' : 'Unlocked. Thank you!'); }
+        else { busy(false); msg(window.DSStore && window.DSStore.pending ? 'Your payment is pending; the full dungeon unlocks when Google confirms it.' : 'The purchase did not go through. Nothing was charged.'); } }); };
+    b.querySelector('#up-restore').onclick = ()=>{ busy(true); msg('Checking for an earlier purchase...');
+      STORE.restore().then(ok=>{ if(ok){ grantFullGame('restore'); redraw('Purchase restored.'); } else { busy(false); msg(STORE.native() ? 'No earlier purchase was found on this account.' : 'No store to restore from yet.'); } }); };
+    b.querySelector('#up-check').onclick = ()=>{ busy(true); msg('Asking Google Play...');
+      const c = window.DSStoreCheck; (c ? c() : Promise.resolve(false)).then(()=> redraw(STORE.native() ? 'Found it.' : 'Still not offered.')); };
+  };
+  wire();
+}
 function renderUnlock(){
   if(!S._unlockFx){ S._unlockFx = true; if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); if(typeof spawnConfettiRain==='function') spawnConfettiRain(); }
   const price = STORE.price(), test = !STORE.native();

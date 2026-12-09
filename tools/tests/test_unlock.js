@@ -32,6 +32,24 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     ok(a.app && a.gate === 'unlock' && a.floor === 0, `app build waits on the unlock screen after Floor 1 (${a.gate})`);
     ok(a.fits && a.saved === 'unlock', `unlock screen fits the card and the run is saved there (${a.fits}, ${a.saved})`);
     ok(a.after !== 'unlock' && a.afterFloor === 1 && a.unlocked, `buying carries the same run into Floor 2 (${a.after}, floor ${a.afterFloor + 1})`);
+    // Dec 9: Settings > Full Dungeon unlocks without finishing Floor 1 (no store in a browser: free test unlock)
+    const page = await browser.newPage({ viewport: { width: 395, height: 769 } }); page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} });
+    await page.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await page.waitForTimeout(500);
+    const sp = await page.evaluate(async () => {
+      const r = { before: hasFullGame() }; openSettingsModal(); const b = document.getElementById('settings-unlock-btn'); r.btn = !!b; if (!b) return r;
+      b.click(); await new Promise(res => setTimeout(res, 500));
+      const panel = document.querySelector('.unlock-panel'); r.panel = !!panel; r.line = (document.getElementById('unlock-store-line') || {}).textContent;
+      const box = panel && panel.closest('.modal').getBoundingClientRect(); r.inView = !!box && box.top >= 0 && box.bottom <= innerHeight;
+      document.getElementById('up-check').click(); await new Promise(res => setTimeout(res, 300));
+      document.getElementById('up-buy').click(); await new Promise(res => setTimeout(res, 900));
+      r.after = hasFullGame(); r.msg = (document.getElementById('up-msg') || {}).textContent; r.buyGone = !document.getElementById('up-buy');
+      return r; });
+    await page.close();
+    ok(sp.btn && sp.panel && sp.inView && !sp.before && sp.after && sp.buyGone, `Settings > Full Dungeon unlocks without finishing Floor 1 (${JSON.stringify(sp)})`);
+    const tb = await browser.newPage(); await tb.goto('file://' + path.resolve(__dirname, '../../dist/dungeon_scramble.html')); await tb.waitForTimeout(400);
+    const noBtn = await tb.evaluate(() => { openSettingsModal(); return !document.getElementById('settings-unlock-btn'); }); await tb.close();
+    ok(noBtn, 'no Full Dungeon button outside the store app');
   } else ok(true, 'no app build (dist/app) to check; run `node build.js --app`');
   console.log(errors.length ? 'PAGE ERRORS: ' + errors.join(' | ') : 'ok   no page errors');
   await browser.close();

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.204 (Dec 9, 2026)
+- Phone app: Settings > Full Dungeon shows whether this phone has the full game and whether Google Play offers it, with Unlock, Restore purchase and Check store again (test the purchase without finishing Floor 1).
+
 ## 1.42.203 (Dec 7, 2026)
 - The Guild's play-data question now comes after your second won fight (it came right after the guided fight, where several new players left within seconds of it).
 

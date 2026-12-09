@@ -162,8 +162,15 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
     buy: async ()=>{ try{ const t = await IAP.purchaseProduct({productIdentifier:PID, productType:TYPE}); return settle([t]); }catch(e){ DS.pending = false; return false; } },
     restore: async ()=>{ try{ if(IAP.restorePurchases) await IAP.restorePurchases().catch(()=>{}); const r = await IAP.getPurchases({productType:TYPE}); return settle(r && r.purchases); }catch(e){ return false; } },
   };
-  IAP.getProducts({productIdentifiers:[PID], productType:TYPE}).then(r=>{ const p = r && r.products && r.products.find(x=>x.identifier===PID);
-    if(p){ DS.price = p.priceString || null; window.DSStore = DS; if(typeof S!=='undefined' && S && S.screen==='unlock') render(); } }).catch(()=>{});
+  // Dec 9: what Google answered is kept in window.DSStoreInfo (Settings > Full Dungeon shows it), and DSStoreCheck() asks
+  // again without a restart (a new product can take hours to reach phones).
+  window.DSStoreInfo = { state:'checking' };
+  const check = ()=> IAP.getProducts({productIdentifiers:[PID], productType:TYPE}).then(r=>{ const list = (r && r.products) || [], p = list.find(x=>x.identifier===PID);
+    window.DSStoreInfo = { state: p ? 'found' : 'missing', count: list.length, at: Date.now() };
+    if(p){ DS.price = p.priceString || null; window.DSStore = DS; if(typeof S!=='undefined' && S && S.screen==='unlock') render(); } return !!p; })
+    .catch(e=>{ window.DSStoreInfo = { state:'error', err: String((e && (e.message || e.code)) || e).slice(0, 160), at: Date.now() }; return false; });
+  window.DSStoreCheck = check;
+  check();
   DS.restore().then(ok=>{ if(ok && typeof hasFullGame==='function' && !hasFullGame() && typeof grantFullGame==='function'){ grantFullGame('restore');
     if(typeof S!=='undefined' && S && S.screen==='unlock'){ S._unlockFx = false; continueAfterUnlock(); render(); } } });
 })();
