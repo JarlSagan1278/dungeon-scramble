@@ -47,8 +47,7 @@ Made by Jeremy and Katlynn Friedman, from the board game we designed together.
   (remade Dec 9 on 1.42.204, victory without the loot rain: `node build.js --release && node tools/media/shots.js path,boss,shrine,victory && node tools/media/play.js`;
   in docs/release/media/, git-ignored).
 - **Feature graphic (1024x500):** `play_feature_1024x500.png`. **Icon (512x512):** `play_icon_512.png`.
-- **Video:** Play only takes a **YouTube link**. Upload `docs/release/posts/howto.mp4` to YouTube (public or unlisted,
-  ads off), then paste the link. It shows the core idea in the first 10 seconds, which is what Play recommends.
+- **Video (Dec 10):** use the trailer, https://youtu.be/JPX5PqwpdOg (38 s, landscape). Play takes a plain YouTube link, not a Shorts link; keep the video public or unlisted, with ads off.
 
 ## Settings to check
 - Category: Role Playing (or Strategy); tags: Roguelike, Dungeon crawler, Turn-based, Fantasy, Offline, Single player.
