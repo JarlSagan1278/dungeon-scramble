@@ -47,6 +47,19 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
       return r; });
     await page.close();
     ok(sp.btn && sp.panel && sp.inView && !sp.before && sp.after && sp.buyGone, `Settings > Full Dungeon unlocks without finishing Floor 1 (${JSON.stringify(sp)})`);
+    // Dec 10: in the phone app (Play billing present) a store that can't find the product never unlocks for free
+    const np = await browser.newPage({ viewport: { width: 395, height: 769 } }); np.on('pageerror', e => errors.push(e.message));
+    await np.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} window.__checks = 0;
+      window.DSStoreCheck = () => { window.__checks++; return Promise.resolve(false); }; window.DSStoreInfo = { state: 'error', err: 'Product not found' }; });
+    await np.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await np.waitForTimeout(500);
+    const nf = await np.evaluate(async () => {
+      const r = {}; openSettingsModal(); document.getElementById('settings-unlock-btn').click(); await new Promise(res => setTimeout(res, 400));
+      r.line = (document.getElementById('unlock-store-line') || {}).textContent;
+      document.getElementById('up-buy').click(); await new Promise(res => setTimeout(res, 900));
+      r.unlocked = hasFullGame(); r.checks = window.__checks; r.msg = (document.getElementById('up-msg') || {}).textContent;
+      r.free = /free test/i.test(document.querySelector('.unlock-panel').textContent); return r; });
+    await np.close();
+    ok(!nf.unlocked && nf.checks >= 1 && /answering/.test(nf.msg) && !nf.free, `phone app with no product found never unlocks for free (${JSON.stringify(nf)})`);
     const tb = await browser.newPage(); await tb.goto('file://' + path.resolve(__dirname, '../../dist/dungeon_scramble.html')); await tb.waitForTimeout(400);
     const noBtn = await tb.evaluate(() => { openSettingsModal(); return !document.getElementById('settings-unlock-btn'); }); await tb.close();
     ok(noBtn, 'no Full Dungeon button outside the store app');

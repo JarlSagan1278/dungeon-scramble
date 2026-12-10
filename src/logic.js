@@ -1595,9 +1595,18 @@ function hasFullGame(){ if(!BUILD.app) return true; try{ return localStorage.get
 function grantFullGame(how){ try{ localStorage.setItem(UNLOCK_KEY, 'yes'); }catch(e){} teleLog('unlock', {how}); }
 const STORE = {
   native(){ return typeof window!=='undefined' && !!window.DSStore; },
+  // Dec 10: inside the real phone app (Google Play billing present: DSStoreCheck) there is never a free unlock. If Google
+  // hasn't answered with the product yet, ask again; if it still hasn't, the purchase fails with STORE.offline set.
+  // The free test unlock is only for builds with no store at all (a browser, the tests).
+  hasBilling(){ return typeof window!=='undefined' && typeof window.DSStoreCheck==='function'; },
+  freeTest(){ return !this.native() && !this.hasBilling(); },
+  offline: false,
   price(){ return (this.native() && window.DSStore.price) || null; },
-  buy(){ return this.native() ? Promise.resolve(window.DSStore.buy()).catch(()=>false) : new Promise(r=>setTimeout(()=>r(true), 400)); },
-  restore(){ return this.native() ? Promise.resolve(window.DSStore.restore()).catch(()=>false) : Promise.resolve(false); },
+  buy(){ this.offline = false;
+    if(this.native()) return Promise.resolve(window.DSStore.buy()).catch(()=>false);
+    if(this.hasBilling()) return Promise.resolve(window.DSStoreCheck()).catch(()=>false).then(found=>{ if(found && this.native()) return Promise.resolve(window.DSStore.buy()).catch(()=>false); this.offline = true; return false; });
+    return new Promise(r=>setTimeout(()=>r(true), 400)); },
+  restore(){ const f = this.native() ? window.DSStore.restore : (typeof window!=='undefined' && window.DSStoreRestore); return f ? Promise.resolve(f()).catch(()=>false) : Promise.resolve(false); },
 };
 // After a purchase on the Floor 1 unlock screen the same run carries on into Floor 2.
 function continueAfterUnlock(){ if(!S || S.screen!=='unlock') return; S.screen='game'; advanceRoute(); }

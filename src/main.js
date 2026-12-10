@@ -155,8 +155,8 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
       if(st==='1'){ owned = true; if(t.isAcknowledged===false && t.purchaseToken && IAP.acknowledgePurchase) IAP.acknowledgePurchase({purchaseToken:t.purchaseToken}).catch(()=>{}); }
       else if(st==='2') pending = true; });
     DS.pending = pending && !owned; return owned; };
-  // Nov 25: the bridge goes live only once Google offers the product. Until full_game exists in Play Console (and in tracks
-  // where it isn't offered), STORE falls back to the free test unlock, as before billing, so testers are never stuck.
+  // Nov 25: the bridge goes live only once Google offers the product. Dec 10: there is no free fallback any more in the
+  // phone app (DSStoreCheck exists): Unlock asks Google again and, if it still has no answer, says so and charges nothing.
   const DS = {
     price: null, pending: false,
     buy: async ()=>{ try{ const t = await IAP.purchaseProduct({productIdentifier:PID, productType:TYPE}); return settle([t]); }catch(e){ DS.pending = false; return false; } },
@@ -169,8 +169,11 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
     window.DSStoreInfo = { state: p ? 'found' : 'missing', count: list.length, at: Date.now() };
     if(p){ DS.price = p.priceString || null; window.DSStore = DS; if(typeof S!=='undefined' && S && S.screen==='unlock') render(); } return !!p; })
     .catch(e=>{ window.DSStoreInfo = { state:'error', err: String((e && (e.message || e.code)) || e).slice(0, 160), at: Date.now() }; return false; });
-  window.DSStoreCheck = check;
-  check();
+  window.DSStoreRestore = ()=> DS.restore();
+  window.DSStoreCheck = ()=> check().then(ok=> ok || (window.DSStore === DS));
+  // Dec 10: Google sometimes answers "Product not found" right after launch; ask again a few times before the player gets to the unlock.
+  let tries = 0; const retry = ()=> check().then(ok=>{ if(!ok && window.DSStore !== DS && ++tries < 4) setTimeout(retry, [5000, 20000, 60000][tries-1]); });
+  retry();
   DS.restore().then(ok=>{ if(ok && typeof hasFullGame==='function' && !hasFullGame() && typeof grantFullGame==='function'){ grantFullGame('restore');
     if(typeof S!=='undefined' && S && S.screen==='unlock'){ S._unlockFx = false; continueAfterUnlock(); render(); } } });
 })();

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.206 (Dec 10, 2026)
+- Phone app: Unlock never gives the full dungeon away for free. If Google Play hasn't found the purchase yet, the game asks again (and retries a few times after launch); if it still can't, it says so and charges nothing.
+
 ## 1.42.205 (Dec 10, 2026)
 - Free demo: once the game is out on Google Play, the end of the demo offers "Get the full game on Google Play" (off until launch day).
 - Phone app: the play data counts how often the unlock screen is shown, next to purchases.
