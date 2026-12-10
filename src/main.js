@@ -137,6 +137,14 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
   });
 })();
 
+// Google Play's rating sheet (Dec 10; store app only): maybeAskRating (logic.js) decides when.
+(function(){
+  const cap = typeof window!=='undefined' && window.Capacitor;
+  if(typeof BUILD==='undefined' || !BUILD.app || !cap || !cap.isNativePlatform || !cap.isNativePlatform() || !cap.registerPlugin) return;
+  const R = cap.registerPlugin('InAppReview');
+  window.DSReview = ()=> R.requestReview();
+})();
+
 // Google Play Billing for the unlock (Nov 25; store app only): window.DSStore is what STORE (logic.js) talks to. One
 // one-time product, 'full_game' (Play Console > Monetize > One-time products). The price shown is Google's, in the player's
 // currency. A purchase still pending (cash or slow payment methods) unlocks later, on the next launch or Restore. On every

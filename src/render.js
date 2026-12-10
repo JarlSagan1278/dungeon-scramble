@@ -6606,6 +6606,7 @@ function morphNode(f, t){
 }
 
 function renderCamp(){
+  if(RATE_PENDING){ const w = RATE_PENDING; RATE_PENDING = null; maybeAskRating(w); }
   try{ ensureRoomTextures(); }catch(e){} // the camp scene reuses the dungeon's (paper) wall and floor (Oct 15)
   const baseCamp = S.floorIdx===0 && S.routeStep===0;
   const campFx = healthFX(S.health, S._lastPlayerHealth);
@@ -7361,6 +7362,7 @@ function openExportDataModal(){
 }
 
 function renderVictory(){
+  maybeAskRating('victory');
   if(!S.gameOverRecorded){
     S.gameOverRecorded = true;
     recordRunHistory('victory'); recordHero();
@@ -7381,39 +7383,30 @@ function renderVictory(){
 // play data as 'demo' (not a win: no depth badge, achievements or origin relic), and the screen points to the full game.
 // Store app, end of Floor 1 without the unlock (Oct 26): the run waits here (it is saved) until the player unlocks the
 // full dungeon (the same run carries on into Floor 2), restores an earlier purchase, or ends the run here like the demo.
-// Settings > Full Dungeon (Dec 9, Jeremy: test the purchase without finishing Floor 1): whether this phone has the full
-// game, what Google Play answered about full_game, and Unlock / Restore / Check again. Store app only.
-function unlockStoreLine(){
-  const i = (typeof window!=='undefined' && window.DSStoreInfo) || null, price = STORE.price();
-  if(STORE.native()) return `Google Play: Full Dungeon found${price ? ` (${price})` : ''}.`;
-  if(!i) return 'Google Play is not available here, so unlocking is a free test unlock.';
-  if(i.state==='checking') return 'Asking Google Play...';
-  if(i.state==='error') return `Google Play answered: ${i.err}. Tap Check store again in a minute.`;
-  return `Google Play has not offered Full Dungeon to this phone yet (${i.count||0} products returned). Tap Check store again in a minute.`;
-}
+// Settings > Full Dungeon (Dec 9, Jeremy: test the purchase without finishing Floor 1; Dec 10: a player-facing card, the
+// tester diagnostics (what Google answered, Check store) are gone; a failed Unlock asks Google again by itself). Store app only.
 function openUnlockPanel(){
-  const body = ()=> `<div class="unlock-panel" style="text-align:left;">
-      <p><strong>${hasFullGame() ? 'This phone has the full dungeon.' : 'This phone has Floor 1 (free).'}</strong></p>
-      <p class="hint" id="unlock-store-line">${unlockStoreLine()}</p>
-      <div class="small-btn-row" style="justify-content:center; flex-wrap:wrap;">
-        ${hasFullGame() ? '' : `<button class="primary" id="up-buy">Unlock${STORE.price() ? ` &middot; ${STORE.price()}` : ''}</button>`}
+  const owned = ()=> hasFullGame();
+  const body = ()=> `<div class="unlock-panel">
+      <p class="up-lede"><strong>${owned() ? 'You have the full dungeon.' : 'Floor 1 is free.'}</strong></p>
+      <p class="hint">${owned() ? 'Thank you for supporting Dungeon Scramble!' : 'The full dungeon adds two more floors, every loot die and relic, and the depth challenges. One purchase, no ads.'}</p>
+      ${owned() ? '' : `<div class="small-btn-row up-row">
+        <button class="primary" id="up-buy">Unlock${STORE.price() ? ` &middot; ${STORE.price()}` : ''}</button>
         <button class="btn-records" id="up-restore">Restore purchase</button>
-        <button id="up-check">Check store again</button>
-      </div>
-      <p class="hint" id="up-msg" style="min-height:1.2em;"></p></div>`;
+      </div>`}
+      <p class="hint" id="up-msg" style="min-height:1.2em;">${STORE.freeTest() && !owned() ? 'Test build: unlocking here is free.' : ''}</p></div>`;
   const o = openInfoModal('Full Dungeon', body());
   const wire = ()=>{ const b = o.querySelector('#info-modal-body'); if(!b) return;
     const msg = t=>{ const m = b.querySelector('#up-msg'); if(m) m.textContent = t; };
     const busy = on=> b.querySelectorAll('button').forEach(x=>x.disabled = on);
     const redraw = t=>{ b.innerHTML = body(); wire(); if(t) msg(t); };
     const buy = b.querySelector('#up-buy');
-    if(buy) buy.onclick = ()=>{ const test = STORE.freeTest(); busy(true); msg('Opening the store...');
-      STORE.buy().then(ok=>{ if(ok){ grantFullGame(test ? 'test' : 'purchase'); redraw(test ? 'Unlocked (free test unlock).' : 'Unlocked. Thank you!'); }
+    if(buy) buy.onclick = ()=>{ const test = STORE.freeTest(); busy(true); msg('Opening Google Play...');
+      STORE.buy().then(ok=>{ if(ok){ grantFullGame(test ? 'test' : 'purchase'); redraw(test ? 'Unlocked (free test unlock).' : ''); }
         else { redraw(STORE.offline ? 'Google Play isn\'t answering right now. Check your connection and try again in a minute.' : window.DSStore && window.DSStore.pending ? 'Your payment is pending; the full dungeon unlocks when Google confirms it.' : 'The purchase did not go through. Nothing was charged.'); } }); };
-    b.querySelector('#up-restore').onclick = ()=>{ busy(true); msg('Checking for an earlier purchase...');
-      STORE.restore().then(ok=>{ if(ok){ grantFullGame('restore'); redraw('Purchase restored.'); } else { busy(false); msg(STORE.native() || STORE.hasBilling() ? 'No earlier purchase was found on this account.' : 'No store to restore from yet.'); } }); };
-    b.querySelector('#up-check').onclick = ()=>{ busy(true); msg('Asking Google Play...');
-      const c = window.DSStoreCheck; (c ? c() : Promise.resolve(false)).then(()=> redraw(STORE.native() ? 'Found it.' : 'Still not offered.')); };
+    const rs = b.querySelector('#up-restore');
+    if(rs) rs.onclick = ()=>{ busy(true); msg('Checking for an earlier purchase...');
+      STORE.restore().then(ok=>{ if(ok){ grantFullGame('restore'); redraw('Purchase restored.'); } else { busy(false); msg(STORE.native() || STORE.hasBilling() ? 'No earlier purchase was found on this Google account.' : 'No store to restore from here.'); } }); };
   };
   wire();
 }

@@ -4570,3 +4570,8 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
 .settings-name-row small{ opacity:.75; font-size:11px; }
 .settings-name-row input{ flex:0 0 120px; width:120px; min-width:0; font:italic 15px var(--font-ui, inherit); color:inherit; padding:2px 4px; background:rgba(255,255,255,.28); border:0; border-bottom:2px solid currentColor; border-radius:4px 4px 0 0; box-shadow:none; box-sizing:border-box; outline-offset:2px; }
 .settings-name-row input::placeholder{ color:inherit; opacity:.45; }
+
+/* Settings > Full Dungeon card (Dec 10) */
+.unlock-panel { text-align:center; }
+.unlock-panel .up-lede { margin-bottom:2px; }
+.unlock-panel .up-row { justify-content:center; flex-wrap:wrap; }

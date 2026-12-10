@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.207 (Dec 10, 2026)
+- Phone app: Google Play's own rating sheet is offered at two happy moments (the first camp after beating a Floor 2 or later boss, and the first victory), once each. Google decides whether it shows.
+- Settings > Full Dungeon is now a proper card for players: what the full game adds, Unlock with the price, Restore purchase (the tester diagnostics are gone).
+
 ## 1.42.206 (Dec 10, 2026)
 - Phone app: Unlock never gives the full dungeon away for free. If Google Play hasn't found the purchase yet, the game asks again (and retries a few times after launch); if it still can't, it says so and charges nothing.
 

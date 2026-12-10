@@ -1593,6 +1593,21 @@ function advanceRoute(){
 const UNLOCK_KEY = 'dungeonScrambleFullGame_v1';
 function hasFullGame(){ if(!BUILD.app) return true; try{ return localStorage.getItem(UNLOCK_KEY)==='yes'; }catch(e){ return false; } }
 function grantFullGame(how){ try{ localStorage.setItem(UNLOCK_KEY, 'yes'); }catch(e){} teleLog('unlock', {how}); }
+// Dec 10 (Jeremy: ratings decide how visible a new game is on Play): Google's own rating sheet (in-app review, store app
+// only: window.DSReview from main.js). Asked at most once per moment, at a happy calm one: the first camp after beating a
+// floor boss on Floor 2 or later, and the first victory screen. Google decides whether the sheet actually shows (it
+// limits how often), and nothing in the game changes if it doesn't.
+const RATE_KEY = 'dungeonScrambleRateAsked';
+let RATE_PENDING = null;
+function maybeAskRating(why){
+  if(typeof window==='undefined' || typeof window.DSReview!=='function' || !why) return false;
+  let asked = []; try{ asked = JSON.parse(localStorage.getItem(RATE_KEY) || '[]') || []; }catch(e){ asked = []; }
+  if(asked.indexOf(why) >= 0) return false;
+  asked.push(why); try{ localStorage.setItem(RATE_KEY, JSON.stringify(asked)); }catch(e){}
+  teleLog('rate_ask', {why});
+  setTimeout(()=>{ try{ Promise.resolve(window.DSReview()).catch(()=>{}); }catch(e){} }, 1500);
+  return true;
+}
 const STORE = {
   native(){ return typeof window!=='undefined' && !!window.DSStore; },
   // Dec 10: inside the real phone app (Google Play billing present: DSStoreCheck) there is never a free unlock. If Google
@@ -3231,6 +3246,7 @@ function onEncounterDefeated(){
   if(deeper){ const d = pickLootNUnused(FLOORS[S.floorIdx+1].lootPool, 1)[0]; if(d){ options = options.slice(0, Math.max(1, options.length-1)).concat([d]); } }
   S.lootChoice = { options, lootName: floor.lootName, overkill, nearMiss, final: isFinal };
   teleLog('room_win', {name:e.name, type:e.type, turns:S.turnNumber+1, ms:(S._roomStartedAt!=null)?Math.max(0,teleActiveMs()-S._roomStartedAt):null, overkill, overBy:Math.max(0,Math.round(-e.curHealth)), nearMiss, offered:options.length, hp:S.health});
+  if(isBoss && !isFinal && S.floorIdx >= 1) RATE_PENDING = 'floorBoss';
   if(!isFinal) teleLog('loot_offer', {tier:(options[0]&&options[0].cat)||null, overkill, offered:options.map(o=>o.name)});
   if(typeof markDiceDiscovered==='function') S.lootChoice.fresh = peekFreshDice(options);
   // A Boss/Big Boss kill or an Overkill each get a distinct sound + a big

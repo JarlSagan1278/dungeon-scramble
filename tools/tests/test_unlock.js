@@ -39,9 +39,8 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     const sp = await page.evaluate(async () => {
       const r = { before: hasFullGame() }; openSettingsModal(); const b = document.getElementById('settings-unlock-btn'); r.btn = !!b; if (!b) return r;
       b.click(); await new Promise(res => setTimeout(res, 500));
-      const panel = document.querySelector('.unlock-panel'); r.panel = !!panel; r.line = (document.getElementById('unlock-store-line') || {}).textContent;
+      const panel = document.querySelector('.unlock-panel'); r.panel = !!panel;
       const box = panel && panel.closest('.modal').getBoundingClientRect(); r.inView = !!box && box.top >= 0 && box.bottom <= innerHeight;
-      document.getElementById('up-check').click(); await new Promise(res => setTimeout(res, 300));
       document.getElementById('up-buy').click(); await new Promise(res => setTimeout(res, 900));
       r.after = hasFullGame(); r.msg = (document.getElementById('up-msg') || {}).textContent; r.buyGone = !document.getElementById('up-buy');
       return r; });
@@ -54,12 +53,20 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     await np.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await np.waitForTimeout(500);
     const nf = await np.evaluate(async () => {
       const r = {}; openSettingsModal(); document.getElementById('settings-unlock-btn').click(); await new Promise(res => setTimeout(res, 400));
-      r.line = (document.getElementById('unlock-store-line') || {}).textContent;
+     
       document.getElementById('up-buy').click(); await new Promise(res => setTimeout(res, 900));
       r.unlocked = hasFullGame(); r.checks = window.__checks; r.msg = (document.getElementById('up-msg') || {}).textContent;
       r.free = /free test/i.test(document.querySelector('.unlock-panel').textContent); return r; });
     await np.close();
     ok(!nf.unlocked && nf.checks >= 1 && /answering/.test(nf.msg) && !nf.free, `phone app with no product found never unlocks for free (${JSON.stringify(nf)})`);
+    // Dec 10: Google's rating sheet is asked once per moment (first camp after a Floor 2+ boss, first victory), only in the phone app
+    const rp = await browser.newPage(); rp.on('pageerror', e => errors.push(e.message));
+    await rp.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} window.__asks = 0; window.DSReview = () => { window.__asks++; return Promise.resolve(); }; });
+    await rp.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await rp.waitForTimeout(400);
+    const ra = await rp.evaluate(async () => { const a = maybeAskRating('floorBoss'), b = maybeAskRating('floorBoss'), c = maybeAskRating('victory');
+      await new Promise(res => setTimeout(res, 1800)); return { a, b, c, asks: window.__asks }; });
+    await rp.close();
+    ok(ra.a && !ra.b && ra.c && ra.asks === 2, `rating sheet asked once per moment (${JSON.stringify(ra)})`);
     const tb = await browser.newPage(); await tb.goto('file://' + path.resolve(__dirname, '../../dist/dungeon_scramble.html')); await tb.waitForTimeout(400);
     const noBtn = await tb.evaluate(() => { openSettingsModal(); return !document.getElementById('settings-unlock-btn'); }); await tb.close();
     ok(noBtn, 'no Full Dungeon button outside the store app');
