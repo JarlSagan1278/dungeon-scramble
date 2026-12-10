@@ -22,7 +22,7 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
    longer one is on offer. Live since 1.42.173 (Nov 26); watch whether skippers' path lengths grow.
 2. **Google Play closed test:** 12 testers opted in since Nov 24 (33 in the group, 22 installs, Nov 28); the 14 days
    finish Dec 8, then apply for production (review up to ~7 days). The Friday workflow uploads new versions. Before that,
-   create the `full_game` product (~Dec 5), License testing + a test purchase on Jeremy's phone, then production.
+   create the `full_game` product (~Dec 5), full_game made and a test purchase worked on Jeremy's phone (Dec 10); left: restore check, then production.
 3. **Keep reading the play data** (Dec 7 read in STUDY_FINDINGS: the first-minute exit still lands on the Guild question; no Floor 1 newcomer deaths since Dec 2) (sheet `1W1TyynfdWTlxMqzr7TJOTZKMY6sOPBVPfXVd41kcGSM`; records in Drive folder
    "Dungeon Scramble Play Data (runs)"; `tools/playdata/funnel.py`). Watch: Floor 1 deaths in first runs (the Rogue
    Golemancer; does the 1.42.171 wind-up tip help?), tutorial skips, Skill use, who reaches the class unlocks.
