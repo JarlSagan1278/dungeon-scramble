@@ -52,6 +52,25 @@ Track who joined in the table at the bottom: the 14 days only count while at lea
 >
 > If you're also running a closed test and I haven't joined yours yet, reply with the link and I'll opt in.
 
+## Launch thank-you (post in the Google Group when Google approves production)
+**Subject:** Dungeon Scramble is going live: thank you!
+
+> Hi all,
+>
+> Thank you for testing Dungeon Scramble. Thanks to you we passed Google's 14-day closed test, and the game goes live on Google Play once Google finishes its review (any day now).
+>
+> What changes for you:
+> - If you already unlocked the full game during the test, you keep it, free. Thank you.
+> - On a new phone, or after clearing the app's data, Floor 1 is free and the full dungeon is a one-time $4.99 purchase.
+> - You can leave the test group whenever you like now. If you stay, you'll keep getting new versions a few days early.
+>
+> Your notes shaped the game: the Menu button after a win, the quest poster monsters can't cover, the dice-chaining hint, the Floor 1 boss warning, tiered achievements and the new classes all came from you.
+>
+> If you enjoyed it, a short review on the Play Store once it's live would mean a lot to two people who started with a board game at the kitchen table.
+>
+> Jeremy and Katlynn
+> contact@dungeonscramble.com
+
 ## Log
 - Nov 25, 2026: posted to r/AndroidClosedTesting and r/TestersCommunity (text posts with the one-turn clip, docs/release/media/reddit_turn.mp4/.gif, made by tools/media/clip.js).
 - Nov 28, 2026: Play Console: 12 testers opted in for 4 days in a row (the clock started Nov 24), 22 device acquisitions, tester group at 33 members. The 14 days finish **Dec 8**; apply for production that day (Dashboard > Apply for access to production; Google's review takes up to ~7 days). Keep the swaps going until then: if fewer than 12 stay opted in, the count restarts.

@@ -42,6 +42,17 @@ Floor 1 is free to play, start to finish. One purchase unlocks the full dungeon 
 Made by Jeremy and Katlynn Friedman, from the board game we designed together.
 ```
 
+## Release notes for the production release (Dec 10; max 500, this is 432)
+Paste into the production release's "Release notes" box when promoting from Closed testing (the promoted release keeps the testers' notes otherwise).
+```
+Dungeon Scramble is here!
+Roll 16 dice, draw one path, and each die you step on hits, blocks or heals, in order. Monsters show their next move, so every roll is a small puzzle.
+- Floor 1 is free; one purchase ($4.99) unlocks the full dungeon for good
+- 10 classes, 56 loot dice, 27 relics, 9 bosses
+- Daily Dungeon, Guild Rank and Depth challenges
+No ads, no account, plays offline. Thank you to every tester who helped get it here!
+```
+
 ## Graphics
 - **Phone screenshots (1080x1920):** `play_1_path.png`, `play_2_boss.png`, `play_3_shrine.png`, `play_4_victory.png`
   (remade Dec 9 on 1.42.204, victory without the loot rain: `node build.js --release && node tools/media/shots.js path,boss,shrine,victory && node tools/media/play.js`;

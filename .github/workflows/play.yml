@@ -1,6 +1,7 @@
 # Google Play closed test (Nov 21, 2026). Jeremy: small updates pile up and go out together, not one per release.
 # So this runs once a week (Fridays, after the week's releases) and by hand (Actions tab > Google Play > Run workflow).
-# The weekly run only uploads when GAME_VERSION changed in the last 7 days; a hand run always uploads.
+# The weekly run only uploads when GAME_VERSION changed in the last 7 days and that version wasn't already uploaded
+# (Dec 10: a hand upload mid-week, still in Google's review, was about to be sent again); a hand run always uploads.
 # It builds the app flavour (Floor 1 free, then the unlock), signs the bundle with the upload key, and sends it to the
 # closed testing track (track id "alpha" unless another is typed in). Each upload goes through Google's review.
 # Needs repository secrets: DS_UPLOAD_KEYSTORE_B64, DS_UPLOAD_KEY_PASSWORD (the upload key) and
@@ -16,6 +17,7 @@ on:
       track:
         description: 'Play track id (alpha = Closed testing)'
         default: 'alpha'
+permissions: { contents: read, actions: read }
 concurrency: { group: play-upload, cancel-in-progress: false }
 jobs:
   upload:
@@ -30,9 +32,18 @@ jobs:
         with: { fetch-depth: 200 }
       - name: Anything new this week?
         id: gate
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git log --since="7 days ago" -p -- src/data.js | grep -q "^+const GAME_VERSION"; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; echo "No new game version this week; nothing to upload."; fi
+          if ! git log --since="7 days ago" -p -- src/data.js | grep -q "^+const GAME_VERSION"; then echo "go=no" >> "$GITHUB_OUTPUT"; echo "No new game version this week; nothing to upload."; exit 0; fi
+          # Dec 10: skip a version the last successful upload already sent (e.g. a hand upload earlier this week)
+          CUR=$(grep -m1 "const GAME_VERSION" src/data.js); LAST=""
+          for id_sha in $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/play.yml/runs?per_page=15" --jq '.workflow_runs[] | select(.conclusion=="success") | "\(.id):\(.head_sha)"' || true); do
+            id=${id_sha%%:*}; sha=${id_sha##*:}
+            sent=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" --jq '[.jobs[].steps[]? | select(.name=="Send it to Google Play" and .conclusion=="success")] | length' || echo 0)
+            if [ "$sent" != "0" ]; then LAST=$(git show "$sha:src/data.js" 2>/dev/null | grep -m1 "const GAME_VERSION"); break; fi
+          done
+          if [ -n "$LAST" ] && [ "$LAST" = "$CUR" ]; then echo "go=no" >> "$GITHUB_OUTPUT"; echo "$CUR was already uploaded; nothing new to send."; else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-node@v4
         if: steps.gate.outputs.go == 'yes'
         with: { node-version: '22' }
