@@ -73,6 +73,13 @@ Tips:
 
 ---
 
+## Sales goal: the Steam and Apple fees (Dec 10; plan in play_launch.md)
+Target about 50 Play sales (~$200 after Google's 15%). Update from Play Console > Monetize with Play at each morning prompt.
+
+| Date | Play sales (total) | Net so far | Installs | Reviews (avg) | Notes |
+|---|---|---|---|---|---|
+| (launch day) | 0 | $0 | | | |
+
 ## Tracking
 
 | Where | Posted | Players (rough) | Notes |

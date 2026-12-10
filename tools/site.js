@@ -8,6 +8,10 @@
 // press kit links; when tools/media remakes them in docs/release/media/, copy the linked ones over).
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '..'), OUT = path.join(R, 'dist', 'site');
+// Dec 10: the Google Play link appears everywhere once src/data.js says PLAY_LIVE = true (flipped on launch day;
+// DS_PLAY_LIVE=1 node tools/site.js previews it).
+const DATA = fs.readFileSync(path.join(R, 'src/data.js'), 'utf8');
+const PLAY_LIVE = /const PLAY_LIVE = true/.test(DATA) || process.env.DS_PLAY_LIVE === '1', PLAY_URL = (DATA.match(/const PLAY_URL = '([^']+)'/) || [])[1];
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(path.join(OUT, 'privacy'), { recursive: true });
 fs.mkdirSync(path.join(OUT, 'press'), { recursive: true });
@@ -16,7 +20,8 @@ fs.writeFileSync(path.join(OUT, 'privacy', 'index.html'), fs.readFileSync(path.j
 // Public pages never show the drafts' [PLACEHOLDER] notes: drop them, and any table row or paragraph left empty.
 const scrub = h => h.replace(/<!--[\s\S]*?-->\n?/g, '').replace(/ ?<span class="ph">[^<]*<\/span>/g, '').replace(/<p class="ph">[^<]*<\/p>\n?/g, '')
   .replace(/<tr><th>[^<]*<\/th><td>\s*<\/td><\/tr>\n?/g, '').replace(/<p[^>]*>(\s|&nbsp;)*<\/p>\n?/g, '');
-fs.writeFileSync(path.join(OUT, 'press', 'index.html'), scrub(press));
+const pressLive = PLAY_LIVE ? press.replace(/<span class="ph">\[GOOGLE PLAY LINK\]<\/span>/, `<a href="${PLAY_URL}">Google Play</a>`) : press;
+fs.writeFileSync(path.join(OUT, 'press', 'index.html'), scrub(pressLive));
 const MEDIA = path.join(R, 'docs/release/site_media');
 let n = 0;
 if (fs.existsSync(MEDIA)) {
@@ -34,9 +39,9 @@ const home = `<!doctype html>\n${head.replace(/^<!doctype html>\s*/i, '')}<body>
 <h1>Dungeon Scramble</h1>
 <p class="pitch">Roll a 4x4 tray of dice. Draw your path. Every step is an attack, a block or a skill.</p>
 <div class="hero"><figure><img src="press/media/crescendo_turn.gif" alt="A six-die path resolves die by die, then the turn total, 17 DAMAGE, slams onto the monster"></figure></div>
-<p class="lead">Monsters always show their next move, so every turn is a puzzle you can plan for. Four origins, nine classes, 50+ 6-sided loot dice and 20+ powerful relics to challenge threats like Extruzeon, Co-consul of Waste, and Myceleus, Co-consul of Rot.</p>
-<p class="lead"><strong>Coming to iPhone and Android.</strong> Floor 1 is free; one purchase unlocks the full dungeon. No ads. <a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the free demo (the first two floors)</a> in your browser on itch.io.</p>
-<div class="links"><a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the demo</a><a href="https://youtu.be/JPX5PqwpdOg">Watch the trailer</a><a href="press/">Press kit</a><a href="privacy/">Privacy policy</a><a href="mailto:contact@dungeonscramble.com">Contact</a></div>
+<p class="lead">Monsters always show their next move, so every turn is a puzzle you can plan for. Four origins, ten classes, 50+ 6-sided loot dice and 20+ powerful relics to challenge threats like Extruzeon, Co-consul of Waste, and Myceleus, Co-consul of Rot.</p>
+<p class="lead"><strong>${PLAY_LIVE ? `Out now on <a href="${PLAY_URL}">Google Play</a> for Android; coming to iPhone and Steam.` : 'Coming to iPhone and Android.'}</strong> Floor 1 is free; one purchase unlocks the full dungeon. No ads. <a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the free demo (the first two floors)</a> in your browser on itch.io.</p>
+<div class="links">${PLAY_LIVE ? `<a href="${PLAY_URL}">Get it on Google Play</a>` : ''}<a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the demo</a><a href="https://youtu.be/JPX5PqwpdOg">Watch the trailer</a><a href="press/">Press kit</a><a href="privacy/">Privacy policy</a><a href="mailto:contact@dungeonscramble.com">Contact</a></div>
 <p class="foot">Made by Jeremy and Katlynn Friedman &middot; contact@dungeonscramble.com</p>
 </div></body></html>
 `;

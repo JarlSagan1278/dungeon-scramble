@@ -21,7 +21,7 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
     }
     await new Promise(res => setTimeout(res, 300));
     const out = { demo: BUILD.demo, screen: S.screen, before, after: { runs: META.lifetime.runsPlayed, enc: META.lifetime.totalEncountersDefeated },
-      fits: document.documentElement.scrollHeight <= innerHeight + 1, history: (META.runHistory || []).length || null };
+      fits: document.documentElement.scrollHeight <= innerHeight + 1, buyNow: !!document.querySelector('.demo-buy-btn'), playLive: PLAY_LIVE, history: (META.runHistory || []).length || null };
     preGameScreen = 'title'; S = null; render();
     out.daily = !!document.getElementById('title-daily-btn') || !!document.querySelector('.title-daily-btn');
     return out;
@@ -31,6 +31,18 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   ok(r.after.enc === r.before.enc + 9, `and adds to the lifetime totals (foes ${r.before.enc} -> ${r.after.enc})`);
   ok(r.fits, 'the demo end screen fits the phone card');
   ok(r.daily, 'the title shows the Daily Dungeon after a first demo clear');
+  ok(r.buyNow === r.playLive, `the Google Play button shows only once PLAY_LIVE is on (${r.buyNow}, PLAY_LIVE ${r.playLive})`);
+  // Dec 10: with the Play link previewed, the demo end screen still fits both phones and the link goes to the store page
+  for (const [w, h] of [[395, 769], [360, 722]]) {
+    const p2 = await browser.newPage({ viewport: { width: w, height: h } }); p2.on('pageerror', e => errors.push(e.message));
+    await p2.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); localStorage.setItem('dungeonScramblePlayLive', '1'); } catch (e) {} });
+    await p2.goto('file://' + FILE); await p2.waitForTimeout(600);
+    const q = await p2.evaluate(async () => { newGame('dwarf', 'armsmaster'); S.floorIdx = 1; S.screen = 'demoEnd'; render(); await new Promise(res => setTimeout(res, 300));
+      const a = document.querySelector('.demo-buy-btn'), bx = a && a.getBoundingClientRect();
+      return { href: a && a.href, target: a && a.target, inView: !!bx && bx.top >= 0 && bx.bottom <= innerHeight, fits: document.documentElement.scrollHeight <= innerHeight + 1 }; });
+    await p2.close();
+    ok(q.href === 'https://play.google.com/store/apps/details?id=com.dungeonscramble.game' && q.target === '_blank' && q.inView && q.fits, `${w}x${h}: the Google Play button is in view, opens the store page in a new tab, and the card still fits (${JSON.stringify(q)})`);
+  }
   console.log(errors.length ? 'FAIL page errors: ' + errors.join(' | ') : 'ok   no page errors');
   await browser.close();
 })();

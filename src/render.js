@@ -7418,7 +7418,7 @@ function openUnlockPanel(){
   wire();
 }
 function renderUnlock(){
-  if(!S._unlockFx){ S._unlockFx = true; if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); if(typeof spawnConfettiRain==='function') spawnConfettiRain(); }
+  if(!S._unlockFx){ S._unlockFx = true; teleLog('unlock_offer', {price: STORE.price(), store: STORE.native()}); /* Dec 10: unlock screens shown vs purchases (teleLog 'unlock') */ if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); if(typeof spawnConfettiRain==='function') spawnConfettiRain(); }
   const price = STORE.price(), test = !STORE.native();
   app.innerHTML = `<div class="panel end-screen unlock-screen"><h2>Floor 1 Cleared!</h2>
     <p class="end-lede">Unlock the full dungeon and this run keeps going: two more floors, every loot die and relic, and the depth challenges. One purchase, no ads.</p>
@@ -7456,8 +7456,9 @@ const DEMO_TEASER_MAGIC = ['Greatesthammer','Dodecahedron of Future Pasts','Warp
 function demoTeaserHTML(){
   const pickFrom = (names, pool, n)=>pickN(names.map(nm=>pool.find(d=>d.name===nm)).filter(d=>d && LOOT_ART[d.name]), n);
   const dice = BUILD.demo ? pickFrom(DEMO_TEASER_MAGIC, MAGIC, 3) : pickFrom(DEMO_TEASER_GILDED, GILDED, 1).concat(pickFrom(DEMO_TEASER_MAGIC, MAGIC, 2)); // the Floors 1-2 demo already shows Gilded loot
-  if(!dice.length) return '';
-  return `<div class="demo-teaser"><div class="demo-teaser-cap">${BUILD.demo ? 'Floor 3 and the Big Bosses wait in the full game, with dice like these:' : 'Two more floors wait in the full game, with dice like these:'}</div>
+  const buy = (BUILD.demo && playLinkOn()) ? `<a class="demo-buy-btn" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="teleLog('store_link',{to:'play',from:'demoEnd'})">Get the full game on Google Play</a>` : ''; // Dec 10: the demo's way to buy
+  if(!dice.length) return buy ? `<div class="demo-teaser">${buy}</div>` : '';
+  return `<div class="demo-teaser">${buy}<div class="demo-teaser-cap">${BUILD.demo ? 'Floor 3 and the Big Bosses wait in the full game, with dice like these:' : 'Two more floors wait in the full game, with dice like these:'}</div>
     <div class="demo-teaser-row">${dice.map((d,i)=>`<div class="demo-teaser-die" title="${d.name}: ${d.faces.map(f=>LABEL[f.type]+(f.value!=null&&f.type!=='blank'?' '+f.value:'')).join(', ')}"><div class="demo-teaser-top"><img class="demo-teaser-art tier-${GILDED.includes(d)?'gilded':'magic'}" src="${LOOT_ART[d.name]}" alt="${d.name}"><div class="demo-teaser-faces">${d.faces.map(f=>`<span class="demo-face${f.type==='blank'?' blank':''}">${f.type==='blank'?'':iconSpan(f.type, f.value)}</span>`).join('')}</div></div><span class="demo-teaser-name tier-${GILDED.includes(d)?'gilded':'magic'}">${d.name}</span></div>`).join('')}</div></div>`;
 }
 // Defeat scene (Nov 15, Jeremy): the room the hero fell in, drawn by the fight's own renderEncounterCard, without bars,

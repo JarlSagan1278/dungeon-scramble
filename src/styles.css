@@ -1911,6 +1911,9 @@ body:has(.modal-overlay) .settings-btn-floating{ visibility:hidden; }
 @media (prefers-reduced-motion: reduce){ .guide-ring{ animation:none; } }
 /* Demo end teaser (Oct 22): three loot dice from the deeper floors under the run card */
 .demo-teaser{ margin-top:4px; text-align:center; }
+.demo-buy-btn{ display:inline-block; margin:2px auto 8px; padding:9px 16px; font-family:'Metamorphous',serif; font-size:15px; color:#2b1a08; text-decoration:none;
+  background:linear-gradient(#ffd76a,#e0a92e); border:2px solid var(--line); border-radius:12px; box-shadow:inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 0 rgba(0,0,0,.18); filter:drop-shadow(0 4px 0 var(--line)); } /* Dec 10: the demo's buy link, a gold toy button */
+.demo-buy-btn:active{ transform:translateY(2px); filter:drop-shadow(0 2px 0 var(--line)); }
 .demo-teaser-cap{ font-size:13px; color:var(--parchment-dim); margin-bottom:3px; }
 .demo-teaser-row{ display:flex; justify-content:center; gap:8px; }
 .demo-teaser-die{ display:flex; flex-direction:column; align-items:center; gap:3px; }

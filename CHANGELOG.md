@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.205 (Dec 10, 2026)
+- Free demo: once the game is out on Google Play, the end of the demo offers "Get the full game on Google Play" (off until launch day).
+- Phone app: the play data counts how often the unlock screen is shown, next to purchases.
+
 ## 1.42.204 (Dec 9, 2026)
 - Phone app: Settings > Full Dungeon shows whether this phone has the full game and whether Google Play offers it, with Unlock, Restore purchase and Check store again (test the purchase without finishing Floor 1).
 
