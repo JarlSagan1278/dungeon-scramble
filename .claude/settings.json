@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__Buffer__get_account",
+      "mcp__Buffer__list_channels",
+      "mcp__Buffer__get_channel",
+      "mcp__Buffer__list_posts",
+      "mcp__Buffer__get_post",
+      "mcp__Buffer__create_post",
+      "mcp__Buffer__edit_post",
+      "mcp__Buffer__upload_asset",
+      "mcp__Buffer__list_assets",
+      "mcp__Buffer__get_aggregated_post_metrics",
+      "mcp__Buffer__list_idea_groups",
+      "mcp__Buffer__list_ideas",
+      "mcp__Buffer__create_idea",
+      "mcp__Buffer__list_tags",
+      "mcp__Buffer__get_tag",
+      "mcp__Buffer__create_tag",
+      "mcp__Buffer__update_tag",
+      "mcp__Buffer__list_post_templates",
+      "mcp__Buffer__get_post_template",
+      "mcp__Buffer__create_post_template",
+      "mcp__Buffer__update_post_template"
+    ]
+  }
+}
