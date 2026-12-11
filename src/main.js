@@ -156,6 +156,7 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
   const IAP = cap.registerPlugin ? cap.registerPlugin('NativePurchases') : (cap.Plugins && cap.Plugins.NativePurchases);
   if(!IAP || !IAP.purchaseProduct) return;
   const PID = 'full_game', TYPE = 'inapp';
+  const IOS = cap.getPlatform && cap.getPlatform()==='ios';
   const state = t=> String(t && t.purchaseState != null ? t.purchaseState : '1'); // Android: 1 purchased, 2 pending, 0 unknown
   const mine = t=> t && t.productIdentifier===PID;
   const settle = list=>{ let owned = false, pending = false;
@@ -168,7 +169,9 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
   const DS = {
     price: null, pending: false,
     buy: async ()=>{ try{ const t = await IAP.purchaseProduct({productIdentifier:PID, productType:TYPE}); return settle([t]); }catch(e){ DS.pending = false; return false; } },
-    restore: async ()=>{ try{ if(IAP.restorePurchases) await IAP.restorePurchases().catch(()=>{}); const r = await IAP.getPurchases({productType:TYPE}); return settle(r && r.purchases); }catch(e){ return false; } },
+    // Dec 11: on iPhone restorePurchases asks for the Apple Account password, so only the Restore button calls it there;
+    // the quiet launch check reads the purchases StoreKit already has (getPurchases), which never prompts.
+    restore: async (asked)=>{ try{ if(IAP.restorePurchases && (asked || !IOS)) await IAP.restorePurchases().catch(()=>{}); const r = await IAP.getPurchases({productType:TYPE}); return settle(r && r.purchases); }catch(e){ return false; } },
   };
   // Dec 9: what Google answered is kept in window.DSStoreInfo (Settings > Full Dungeon shows it), and DSStoreCheck() asks
   // again without a restart (a new product can take hours to reach phones).
@@ -177,7 +180,7 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
     window.DSStoreInfo = { state: p ? 'found' : 'missing', count: list.length, at: Date.now() };
     if(p){ DS.price = p.priceString || null; window.DSStore = DS; if(typeof S!=='undefined' && S && S.screen==='unlock') render(); } return !!p; })
     .catch(e=>{ window.DSStoreInfo = { state:'error', err: String((e && (e.message || e.code)) || e).slice(0, 160), at: Date.now() }; return false; });
-  window.DSStoreRestore = ()=> DS.restore();
+  window.DSStoreRestore = ()=> DS.restore(true);
   window.DSStoreCheck = ()=> check().then(ok=> ok || (window.DSStore === DS));
   // Dec 10: Google sometimes answers "Product not found" right after launch; ask again a few times before the player gets to the unlock.
   let tries = 0; const retry = ()=> check().then(ok=>{ if(!ok && window.DSStore !== DS && ++tries < 4) setTimeout(retry, [5000, 20000, 60000][tries-1]); });

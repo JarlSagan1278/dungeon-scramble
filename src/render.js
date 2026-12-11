@@ -989,7 +989,7 @@ function chestTrimHTML(){
   const age = performance.now() - chestLockFxAt;
   const open = age < 900;
   let ready = false;
-  try{ if(S.path && S.path.length && !S.transitioning){ ready = pcfTierFor(computePathEffects(S.path).totalDamage) >= 2; } }catch(e){}
+  try{ if(S.path && S.path.length && !S.transitioning){ ready = pcfTierFor(computePathEffects(previewPathIdx()).totalDamage) >= 2; } }catch(e){}
   const st = open ? ` style="animation-delay:-${Math.round(age)}ms"` : '';
   // The shackle needs its own delay too, so it is set on the wrapper via a CSS variable
   return `<div class="chest-lock ${open?'unlock':''} ${ready?'ready':''}" style="--lk-delay:-${open?Math.round(age):0}ms">` + CHEST_TRIM_STATIC.lock + '</div>';
@@ -1881,7 +1881,7 @@ function renderEncounterCard(e, mode){
   // player can see the projected outcome before tapping Go.
   let dmgPreviewLeftPct = 0, dmgPreviewWidthPct = 0, killHint = null;
   if(e.maxHealth && S.path && S.path.length && S.encounter===e && !S.transitioning){
-    const pathPreview = computePathEffects(S.path);
+    const pathPreview = computePathEffects(previewPathIdx());
     const effDmg = Math.max(0, pathPreview.totalDamage - (e.curShield||0));
     const dmgAmt = Math.min(effDmg, curHealthClamped);
     dmgPreviewWidthPct = dmgAmt/e.maxHealth*100;
@@ -2092,7 +2092,7 @@ function rollPathCounter(){
 
 function pathCounterHTML(){
   if(!S.path.length){ resetPathCounterFx(); return ''; }
-  const preview = computePathEffects(S.path);
+  const preview = computePathEffects(previewPathIdx());
   const val = preview.totalDamage;
   const tier = pcfTierFor(val);
   const fromVal = pcfLastVal;
@@ -2126,8 +2126,8 @@ function pathCounterHTML(){
       if(live) extras.push(`<span class="pcf-rule good">Bounty &times;2</span>`); }
     if(st && st.rule==='mirror' && preview.totalDamage>=2) extras.push(`<span class="pcf-rule bad">Echo +${Math.min(INVERSE_ECHO_CAP, Math.floor(preview.totalDamage/2))} next turn</span>`);
     if(st && st.rule==='zerosum' && preview.blockGain>0) extras.push(`<span class="pcf-rule bad">Heals it +${Math.round(preview.blockGain*2)}</span>`);
-    if(st && st.rule==='pythag'){ let d = 0; try{ d = computePathSteps(S.path).filter(x=>x.foeDiag).length; }catch(err){} if(d) extras.push(`<span class="pcf-rule good">Diagonal &times;1.5</span>`); }
-    if(st && st.rule==='asymptote'){ let c = false; try{ c = computePathSteps(S.path).some(x=>x.foeCapped); }catch(err){} if(c) extras.push(`<span class="pcf-rule bad">Capped at ${ASYMPTOTE_CAP}</span>`); } }
+    if(st && st.rule==='pythag'){ let d = 0; try{ d = computePathSteps(previewPathIdx()).filter(x=>x.foeDiag).length; }catch(err){} if(d) extras.push(`<span class="pcf-rule good">Diagonal &times;1.5</span>`); }
+    if(st && st.rule==='asymptote'){ let c = false; try{ c = computePathSteps(previewPathIdx()).some(x=>x.foeCapped); }catch(err){} if(c) extras.push(`<span class="pcf-rule bad">Capped at ${ASYMPTOTE_CAP}</span>`); } }
   if(!val && extras.length) return `<div class="path-counter-float pcf-nodmg"><span class="pcf-extra">${extras.join(' ')}</span></div>`;
   return `<div class="path-counter-float ${big?'pcf-big':''} ${tier>=2?'pcf-t'+tier:''}">
       <span class="pcf-main"><span class="pcf-num" data-from="${fromVal}" data-to="${val}" style="font-size:${size}px;">${val%1?val.toFixed(1):val}</span><span class="pcf-lbl">damage</span></span>
@@ -2867,7 +2867,7 @@ function refreshPathBits(){
   if(go){ const canExtend = anyMoveAvailable(), disabled = S.path.length===0 && canExtend;
     go.classList.toggle('disabled', disabled); go.classList.toggle('go-idle', disabled && !S.transitioning && !S.needRoll); go.classList.toggle('pulse', !disabled && !canExtend); }
   const lock = document.querySelector('.chest-lock');
-  if(lock){ let ready = false; try{ if(S.path.length) ready = pcfTierFor(computePathEffects(S.path).totalDamage) >= 2; }catch(e){} lock.classList.toggle('ready', ready); }
+  if(lock){ let ready = false; try{ if(S.path.length) ready = pcfTierFor(computePathEffects(previewPathIdx()).totalDamage) >= 2; }catch(e){} lock.classList.toggle('ready', ready); }
   // enemy health bar (damage preview + Lethal/Overkill hint): rebuilt from the card markup, only that node swapped
   const old = document.querySelector('#enc-panel .fo-enemy .fo-hpwrap');
   if(old){ const t = document.createElement('div'); t.innerHTML = renderEncounterCard(S.encounter,'faceoff');
@@ -6159,7 +6159,7 @@ function lockQuestSign(){
 function questSignHTML(e){
   if(!e || !e.quests || !e.quests.length) return '';
   let ctx = null;
-  if(S.path && S.path.length && !S.transitioning){ try{ ctx = questCtxFromEffects(computePathEffects(S.path)); }catch(err){ ctx = null; } }
+  if(S.path && S.path.length && !S.transitioning){ try{ ctx = questCtxFromEffects(computePathEffects(previewPathIdx())); }catch(err){ ctx = null; } }
   const oneTurn = e.quests.some(q=>!QUEST_ALL_FIGHT.test(parseQuestSpec(q).cond));
   let anyLive = false;
   const rows = e.quests.map((q,i)=>{
@@ -7975,7 +7975,7 @@ function tipTargets(){
   } else if(!TIPS_SEEN.has('longpath') && S.path.length>=4 && document.querySelector('.tray-float-wrap .path-counter-float')){
     return {k:'longpath', el:'.tray-float-wrap .path-counter-float', arg:null};
   } else if(!TIPS_SEEN.has('overkill') && !(typeof depthRank==='function' && depthRank('slim'))){
-    try{ const pv=computePathEffects(S.path); const d=Math.max(0,pv.totalDamage-(e.curShield||0)), hp=e.curHealth, thr=(typeof hasRelic==='function' && hasRelic('hungry_blade'))?5:9;
+    try{ const pv=computePathEffects(previewPathIdx()); const d=Math.max(0,pv.totalDamage-(e.curShield||0)), hp=e.curHealth, thr=(typeof hasRelic==='function' && hasRelic('hungry_blade'))?5:9;
       if(hp>0 && d>=hp && d<=hp+thr){ const more=Math.floor(hp+thr)+1-d; if(more<=6) return {k:'overkill', el:'#enc-panel .fo-enemy .fo-hpwrap', arg:more}; } }catch(err){}
   }
   return null;

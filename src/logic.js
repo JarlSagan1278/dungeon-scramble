@@ -1626,7 +1626,7 @@ const STORE = {
     if(this.native()) return Promise.resolve(window.DSStore.buy()).catch(()=>false);
     if(this.hasBilling()) return Promise.resolve(window.DSStoreCheck()).catch(()=>false).then(found=>{ if(found && this.native()) return Promise.resolve(window.DSStore.buy()).catch(()=>false); this.offline = true; return false; });
     return new Promise(r=>setTimeout(()=>r(true), 400)); },
-  restore(){ const f = this.native() ? window.DSStore.restore : (typeof window!=='undefined' && window.DSStoreRestore); return f ? Promise.resolve(f()).catch(()=>false) : Promise.resolve(false); },
+  restore(){ const f = this.native() ? ()=> window.DSStore.restore(true) : (typeof window!=='undefined' && window.DSStoreRestore); // Restore button: the player asked (Dec 11: iPhone may ask for the password) return f ? Promise.resolve(f()).catch(()=>false) : Promise.resolve(false); },
 };
 // After a purchase on the Floor 1 unlock screen the same run carries on into Floor 2.
 function continueAfterUnlock(){ if(!S || S.screen!=='unlock') return; S.screen='game'; advanceRoute(); }
@@ -2022,6 +2022,13 @@ function petFace(idx, f){ if(f && f.value && f.type!=='boost' && petNear(idx)) r
 function fetchUsable(i, path, out){ const c = S.tray[i]; return !path.includes(i) && !out.includes(i) && !c.minion && !c.spent && pathFaceForIdx(i).type!=='blank'; }
 function fetchHasNext(i, path, out){ const {r,c} = trayRC(i); return [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([a,b])=>inBounds(a,b)).map(([a,b])=>trayIdx(a,b))
   .some(j=> j!==i && fetchUsable(j, path, out.concat(i)) && pathFaceForIdx(j).type!=='boost'); }
+// Dec 11 (test_counter: the Ranger's counter showed 0 on turns that then dealt 6): Fetch's dice follow from the path
+// alone, so every preview (counter, health-bar slice, lethal tip, quest counts) reads the path with them added.
+function previewPathIdx(){
+  const p = (S && S.path) || [];
+  if(!p.length || !S.klass || !(S.klass.pet || S.fetchArmed)) return p;
+  try{ return p.concat(petFetchSteps(p)); }catch(err){ return p; }
+}
 function petFetchSteps(path){
   if(!path.length || S.petIdx==null) return [];
   const score = i=>{ const f = pathFaceForIdx(i); return ({hit:3, combo:4, dot:2, heal:2, block:2, leech:2, hot:1, boost:3, freeze:2, nullify:1})[f.type]*(f.value||1) || 0.5; };
@@ -2973,7 +2980,7 @@ function playerLethalRisk(){
   const e = S && S.encounter;
   if(!e || e.type==='Shrine' || !(e.curHealth>0) || S.screen!=='game') return null;
   let block = S.playerBlock||0, dot = S.playerDOT||0, hot = S.playerHOT||0, frozen = !!S.freezeNext, ef = null;
-  if(S.path && S.path.length){ try{ ef = computePathEffects(S.path); }catch(err){ ef = null; } }
+  if(S.path && S.path.length){ try{ ef = computePathEffects(previewPathIdx()); }catch(err){ ef = null; } }
   if(ef){
     if(ef.totalDamage >= e.curHealth + (e.curShield||0)) return null; // this path kills it first
     block += ef.blockGain||0; dot += ef.selfDot||0; hot += ef.hotToPlayer||0;
