@@ -94,7 +94,7 @@ Target about 50 Play sales (~$200 after Google's 15%). Update from Play Console 
 | r/DestroyMyGame | Dec 9 (clip_turns video) | | removed by the mods |
 | r/IndieDev | Dec 11 (dev story: foes show their next move; clip_turns video) | | |
 | Discord | planned Nov 11, again Dec 10: not posted | | |
-| TikTok + Instagram Reels + YouTube Shorts (Buffer) | Dec 14, 16, 18 at 5:30 PM PT (howto, calledit, overkill; docs/release/social/week1.md) | | numbers from Buffer each week |
+| TikTok + Instagram Reels + YouTube Shorts (Buffer) | Dec 12, 13, 14 at 5:30 PM PT (howto, calledit, overkill; docs/release/social/week1.md) | | numbers from Buffer each week |
 | Newgrounds | planned Nov 8 | | upload the demo zip; check rules on demos and AI art |
 | r/playtesters | planned Nov 10 | | |
 | r/indiegames | Nov 2 (video, no link) | | almost no clicks |
