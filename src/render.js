@@ -2772,7 +2772,7 @@ const ABILITY_COACH = {
   alchemist:'Once every turn, tap <b>Skill</b>, then any die in your dashed zone (the center 2x2) to turn it into a D.O.T. (2). <b>Blanks too!</b> Every D.O.T. face you play is 1 stronger, so poison early: it ticks every turn.',
   engineer:'Once every turn, tap <b>Skill</b>, then <b>any</b> die to copy its face, then a die in your dashed zone (the left column) to print it there. A printed die keeps that face for the <b>whole fight</b>, so build up your column turn by turn.',
   trickster:'Once every turn, tap <b>Skill</b>, then a die in your dashed zone (the four corners), then any other die: they swap places. Pull a strong die into reach of your path, or move a Blank out of the way.',
-  ranger:'Meet <b>Pointer</b>! Your dog lands on a die each turn, and the four dice beside it get <b>+1</b>. Tap <b>Skill</b> for <b>Fetch!</b>: after your path, Pointer adds the die it sits on and one <b>+1</b> die beside it (heading toward the end of your path). End your path on a Boost to multiply them.',
+  ranger:'Meet <b>Pointer</b>! Your dog lands on a die each turn, and the four dice beside it get <b>+1</b>. Every turn Pointer plays <b>Fetch!</b>: after your path, Pointer adds the die it sits on and one <b>+1</b> die beside it (heading toward the end of your path). End your path on a Boost to multiply them.',
   knuckleduster:'Always on: <b>Flurry</b>. Your last damaging die deals <b>+1 for every plain Attack or Maneuver die</b> in your path past the first two (the beads on the counter keep score). Loot dice don\'t count. And <b>Dedication</b>: at camp you can Rest <b>and</b> Train.',
   armsmaster:'Once every turn, tap <b>Skill</b>, then any die in your dashed zone (the right column) to turn it into a Hit (2). <b>Blanks too!</b> A blank in your zone is a free Hit 2 waiting. Use it every turn: it is free damage.',
   guard:'Once every turn, tap <b>Skill</b>, then any die in your dashed zone (the 2x2 square, middle right) to turn it into a Block (1). <b>Blanks too!</b> A blank in your zone becomes a Block. Use it every turn: Block stops damage before it lands.',
@@ -2975,7 +2975,7 @@ function pokeAnim(el, kind){
 // Short (under ~0.7 s), a few small particles and a quiet sound; nothing during turn playback or under a pop-up; Reduced
 // motion keeps only the sound. Never on dice, buttons or anything that changes the game.
 // Visible Fetch (Dec 6, Jeremy): at Go, Pointer runs from its die to each die it brings, leaving a dashed trail, under a
-// "Fetch!" tag; with nothing to bring, a "Nothing to fetch" tag and a head shake. Drawn on <body> in screen px, never takes taps.
+// "Fetch!" tag (Dec 11: Fetch is automatic, so it only shows when Pointer brings something). Drawn on <body> in screen px, never takes taps.
 function fetchShow(steps){
   try{
     const tray = document.getElementById('tray'); if(!tray || !S || S.petIdx==null) return;

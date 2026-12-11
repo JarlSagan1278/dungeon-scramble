@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.207';
+const GAME_VERSION = '1.42.208';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -365,8 +365,8 @@ const CLASSES = [
     zone:(r,c)=> c===0, skill:'print'},
   {id:'trickster', name:'Trickster', color:'#3d7fd0', ability:'Once per turn, Sleight of Hand: tap a die in your zone (the four corners), then any other die: they trade places.',
     zone:(r,c)=> (r===0||r===3) && (c===0||c===3), skill:'sleight'},
-  {id:'ranger', name:'Ranger', color:'#6f8f2f', ability:'Your dog Pointer lands on a die: the four beside it get +1. Once per turn, Fetch!: after your path, Pointer adds its own die and one beside it, heading your way.',
-    zone:(r,c)=> false, pet:true, skill:'fetch'},
+  {id:'ranger', name:'Ranger', color:'#6f8f2f', ability:'Your dog Pointer lands on a die: the four beside it get +1. Every turn, Fetch!: after your path, Pointer adds its own die and one beside it, heading your way.',
+    zone:(r,c)=> false, pet:true}, // Dec 11 (Jeremy): Fetch happens by itself every turn, no Skill tap
   // Dec 7 (Jeremy; tester's Monk idea, renamed Knuckleduster): no zone and no Skill. Flurry rewards plain dice, Dedication
   // frees Training from the campfire. Study (1.42.191): 87% regular bot, 65% Depth 7 bot, inside the other classes' range.
   {id:'knuckleduster', name:'Knuckleduster', color:'#5b7a99', ability:'Flurry: your last hit deals +1 per plain Attack or Maneuver die in your path past the first two. Dedication: Training doesn\'t use the campfire.',
