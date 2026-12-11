@@ -91,7 +91,9 @@ Target about 50 Play sales (~$200 after Google's 15%). Update from Play Console 
 | r/playmygame | Oct 27, 8:00 (promo + cover gallery); Nov 4 redo (clip_turn video, demo 1.42.53 uploaded to itch first) | | |
 | itch forum (Release Announcements) | Oct 28 (tag: Browser) | | |
 | r/RoguelikeDev Sharing Saturday | Oct 31 (comment: doors, intent notes, lid stickers, perf; 16:9 still of the 26-damage path, GIFs were rejected) | | |
-| Discord | planned Nov 11 | | |
+| r/DestroyMyGame | Dec 9 (clip_turns video) | | removed by the mods |
+| r/IndieDev | Dec 11 (dev story: foes show their next move; clip_turns video) | | |
+| Discord | planned Nov 11, again Dec 10: not posted | | |
 | Newgrounds | planned Nov 8 | | upload the demo zip; check rules on demos and AI art |
 | r/playtesters | planned Nov 10 | | |
 | r/indiegames | Nov 2 (video, no link) | | almost no clicks |
