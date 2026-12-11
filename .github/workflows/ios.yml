@@ -42,6 +42,9 @@ jobs:
           mkdir -p ios-screens
           xcrun simctl launch "$DEV" com.dungeonscramble.game
           for s in 6 15 30; do sleep $s; xcrun simctl io "$DEV" screenshot "ios-screens/after_$s.png"; done
+          # a small copy of the last screenshot in the log (sessions that can't download artifacts read it from here)
+          sips -Z 420 -s format jpeg -s formatOptions 60 ios-screens/after_30.png --out "$RUNNER_TEMP/small.jpg" >/dev/null
+          echo "SHOT_B64_BEGIN"; base64 -i "$RUNNER_TEMP/small.jpg" | tr -d '\n'; echo; echo "SHOT_B64_END"
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "App"' --style compact | grep -iE "error|exception|capacitor" | tail -40 || true
       - uses: actions/upload-artifact@v4
         with: { name: ios-screens, path: ios-screens, retention-days: 30 }
