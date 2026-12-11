@@ -1,5 +1,7 @@
 # Social week 1: Dec 14-18, 2026 (TikTok, Instagram Reels, YouTube Shorts via Buffer)
 
+**Scheduled Dec 11 in Buffer (9 posts, all status scheduled, 5:30 PM PT).** TikTok posts are marked "Your brand" (isBrandOrganic: TikTok's label for promoting your own product). YouTube: Shorts, Gaming, not made for kids. YouTube text carries the itch link (links work there); TikTok/Instagram say "link in bio".
+
 Clips: the Dec 2 vertical clips (docs/release/posts/) with the game's own fight music added
 (`node tools/media/social_music.js SECONDS out.wav`, then ffmpeg with loudnorm I=-14). Each already has an on-screen
 hook and an end card, so it works muted too. Posted 5:30 PM Pacific (after school/work).
