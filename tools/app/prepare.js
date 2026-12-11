@@ -24,4 +24,11 @@ if (fs.existsSync(gradle)) {
   g = g.replace(/versionCode \d+/, `versionCode ${a * 1000000 + b * 1000 + c}`).replace(/versionName "[^"]*"/, `versionName "${ver}"`);
   fs.writeFileSync(gradle, g);
 }
+// Dec 11: the iPhone project takes the same version (CFBundleShortVersionString = 1.42.80, build number = 1042080).
+const pbx = path.join(ROOT, 'app/ios/App/App.xcodeproj/project.pbxproj');
+if (fs.existsSync(pbx)) {
+  let x = fs.readFileSync(pbx, 'utf8');
+  x = x.replace(/MARKETING_VERSION = [^;]*;/g, `MARKETING_VERSION = ${ver};`).replace(/CURRENT_PROJECT_VERSION = [^;]*;/g, `CURRENT_PROJECT_VERSION = ${a * 1000000 + b * 1000 + c};`);
+  fs.writeFileSync(pbx, x);
+}
 console.log('app/www ready:', fs.readdirSync(OUT).length, 'entries; version', ver);

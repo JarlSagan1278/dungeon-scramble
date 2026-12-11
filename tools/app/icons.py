@@ -22,4 +22,16 @@ for p in glob.glob(f'{RES}/drawable*/splash.png'):
     sp = Image.new('RGB', (w, h), (26, 17, 11)); s = round(min(w, h) * 0.32)
     ic = src.resize((s, s), Image.LANCZOS); m = Image.new('L', (s, s), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, s - 1, s - 1], radius=round(s * .18), fill=255)
     sp.paste(ic, ((w - s) // 2, (h - s) // 2), m); sp.save(p)
+# iPhone (Dec 11): one 1024 icon, full-bleed and opaque (iOS rounds the corners itself), from the maskable icon; splash
+# images are the dark background with the icon in the middle (the launch screen scales them to fill).
+IOS = 'app/ios/App/App/Assets.xcassets'
+if os.path.isdir(IOS):
+    full = Image.open(SRC.replace('icon-512.png', 'icon-maskable-512.png')).convert('RGBA') if os.path.exists(SRC.replace('icon-512.png', 'icon-maskable-512.png')) else src
+    bg = Image.new('RGBA', (1024, 1024), (43, 29, 20, 255)); bg.alpha_composite(full.resize((1024, 1024), Image.LANCZOS))
+    bg.convert('RGB').save(f'{IOS}/AppIcon.appiconset/AppIcon-512@2x.png')
+    for p in glob.glob(f'{IOS}/Splash.imageset/*.png'):
+        w, h = Image.open(p).size
+        sp = Image.new('RGB', (w, h), (26, 17, 11)); s = round(min(w, h) * 0.22)
+        ic = src.resize((s, s), Image.LANCZOS); m = Image.new('L', (s, s), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, s - 1, s - 1], radius=round(s * .18), fill=255)
+        sp.paste(ic, ((w - s) // 2, (h - s) // 2), m); sp.save(p)
 print('icons and splash screens written')

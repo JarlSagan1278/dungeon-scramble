@@ -1608,6 +1608,11 @@ function maybeAskRating(why){
   setTimeout(()=>{ try{ Promise.resolve(window.DSReview()).catch(()=>{}); }catch(e){} }, 1500);
   return true;
 }
+// Dec 11: the iPhone app (same BUILD.app web files) names Apple's store instead of Google's in the unlock messages.
+function storeIsApple(){ try{ return !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform()==='ios'); }catch(e){ return false; } }
+function storeName(){ return storeIsApple() ? 'the App Store' : 'Google Play'; }
+function storeOwner(){ return storeIsApple() ? 'Apple' : 'Google'; }
+function storeAccount(){ return storeIsApple() ? 'Apple Account' : 'Google account'; }
 const STORE = {
   native(){ return typeof window!=='undefined' && !!window.DSStore; },
   // Dec 10: inside the real phone app (Google Play billing present: DSStoreCheck) there is never a free unlock. If Google

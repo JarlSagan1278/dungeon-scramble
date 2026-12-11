@@ -59,6 +59,18 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
       r.free = /free test/i.test(document.querySelector('.unlock-panel').textContent); return r; });
     await np.close();
     ok(!nf.unlocked && nf.checks >= 1 && /answering/.test(nf.msg) && !nf.free, `phone app with no product found never unlocks for free (${JSON.stringify(nf)})`);
+    // Dec 11: the iPhone app (same web files) names Apple's store, never Google's
+    const ip = await browser.newPage({ viewport: { width: 395, height: 769 } }); ip.on('pageerror', e => errors.push(e.message));
+    await ip.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {}
+      window.Capacitor = { getPlatform: () => 'ios', isNativePlatform: () => false };
+      window.DSStoreCheck = () => Promise.resolve(false); window.DSStoreInfo = { state: 'error', err: 'Product not found' }; });
+    await ip.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await ip.waitForTimeout(500);
+    const io = await ip.evaluate(async () => {
+      openSettingsModal(); document.getElementById('settings-unlock-btn').click(); await new Promise(res => setTimeout(res, 400));
+      document.getElementById('up-buy').click(); await new Promise(res => setTimeout(res, 900));
+      return { msg: (document.getElementById('up-msg') || {}).textContent, panel: document.querySelector('.unlock-panel').textContent }; });
+    await ip.close();
+    ok(/App Store/.test(io.msg) && !/Google/.test(io.msg + io.panel), `iPhone app names the App Store, not Google (${io.msg})`);
     // Dec 10: Google's rating sheet is asked once per moment (first camp after a Floor 2+ boss, first victory), only in the phone app
     const rp = await browser.newPage(); rp.on('pageerror', e => errors.push(e.message));
     await rp.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} window.__asks = 0; window.DSReview = () => { window.__asks++; return Promise.resolve(); }; });

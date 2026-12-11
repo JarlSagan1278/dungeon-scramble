@@ -7401,12 +7401,12 @@ function openUnlockPanel(){
     const busy = on=> b.querySelectorAll('button').forEach(x=>x.disabled = on);
     const redraw = t=>{ b.innerHTML = body(); wire(); if(t) msg(t); };
     const buy = b.querySelector('#up-buy');
-    if(buy) buy.onclick = ()=>{ const test = STORE.freeTest(); busy(true); msg('Opening Google Play...');
+    if(buy) buy.onclick = ()=>{ const test = STORE.freeTest(); busy(true); msg('Opening '+storeName()+'...');
       STORE.buy().then(ok=>{ if(ok){ grantFullGame(test ? 'test' : 'purchase'); redraw(test ? 'Unlocked (free test unlock).' : ''); }
-        else { redraw(STORE.offline ? 'Google Play isn\'t answering right now. Check your connection and try again in a minute.' : window.DSStore && window.DSStore.pending ? 'Your payment is pending; the full dungeon unlocks when Google confirms it.' : 'The purchase did not go through. Nothing was charged.'); } }); };
+        else { redraw(STORE.offline ? storeName().replace(/^the /,'The ')+' isn\'t answering right now. Check your connection and try again in a minute.' : window.DSStore && window.DSStore.pending ? 'Your payment is pending; the full dungeon unlocks when '+storeOwner()+' confirms it.' : 'The purchase did not go through. Nothing was charged.'); } }); };
     const rs = b.querySelector('#up-restore');
     if(rs) rs.onclick = ()=>{ busy(true); msg('Checking for an earlier purchase...');
-      STORE.restore().then(ok=>{ if(ok){ grantFullGame('restore'); redraw('Purchase restored.'); } else { busy(false); msg(STORE.native() || STORE.hasBilling() ? 'No earlier purchase was found on this Google account.' : 'No store to restore from here.'); } }); };
+      STORE.restore().then(ok=>{ if(ok){ grantFullGame('restore'); redraw('Purchase restored.'); } else { busy(false); msg(STORE.native() || STORE.hasBilling() ? 'No earlier purchase was found on this '+storeAccount()+'.' : 'No store to restore from here.'); } }); };
   };
   wire();
 }
@@ -7424,7 +7424,7 @@ function renderUnlock(){
   const msg = t=>{ const m = document.getElementById('unlock-msg'); if(m) m.textContent = t; };
   const busy = on=>document.querySelectorAll('.unlock-actions button').forEach(b=>b.disabled = on);
   document.getElementById('unlock-buy-btn').onclick = ()=>{ busy(true); msg('Opening the store...');
-    STORE.buy().then(ok=>{ if(ok){ grantFullGame(test ? 'test' : 'purchase'); S._unlockFx = false; continueAfterUnlock(); render(); } else { busy(false); msg(STORE.offline ? 'Google Play isn\'t answering right now. Check your connection and try again in a minute.' : window.DSStore && window.DSStore.pending ? 'Your payment is pending. The full dungeon unlocks as soon as Google confirms it (or tap Restore purchase later).' : 'The purchase did not go through. Nothing was charged.'); } }); };
+    STORE.buy().then(ok=>{ if(ok){ grantFullGame(test ? 'test' : 'purchase'); S._unlockFx = false; continueAfterUnlock(); render(); } else { busy(false); msg(STORE.offline ? storeName().replace(/^the /,'The ')+' isn\'t answering right now. Check your connection and try again in a minute.' : window.DSStore && window.DSStore.pending ? 'Your payment is pending. The full dungeon unlocks as soon as '+storeOwner()+' confirms it (or tap Restore purchase later).' : 'The purchase did not go through. Nothing was charged.'); } }); };
   document.getElementById('unlock-restore-btn').onclick = ()=>{ busy(true); msg('Checking for an earlier purchase...');
     STORE.restore().then(ok=>{ if(ok){ grantFullGame('restore'); S._unlockFx = false; continueAfterUnlock(); render(); } else { busy(false); msg(test ? 'Test build: there is no store to restore from yet.' : 'No earlier purchase was found on this account.'); } }); };
   document.getElementById('unlock-later-btn').onclick = ()=>{ S._unlockFx = false; S.screen = 'demoEnd'; render(); };

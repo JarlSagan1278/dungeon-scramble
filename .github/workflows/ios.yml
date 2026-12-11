@@ -1,0 +1,49 @@
+# Builds the iPhone app on GitHub's Mac servers (Dec 11), before there is an Apple developer account: no signing.
+# It builds for the iPhone simulator, starts it there, and saves screenshots, so we know the app compiles and runs.
+# Artifacts: "dungeon-scramble-ios-sim" (App.app for the Xcode simulator) and "ios-screens" (PNG screenshots).
+# Once the Apple account exists: add the signing secrets and an archive + TestFlight upload step (docs/release/ios.md).
+name: iPhone app
+on:
+  workflow_dispatch:
+  push:
+    branches: ['main', 'claude/**']
+    paths: ['app/ios/**', 'app/package.json', 'tools/app/**', '.github/workflows/ios.yml']
+concurrency: { group: ios-app-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  sim:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: "Build the game (app flavour: Floor 1 free, unlock for the rest)"
+        run: node build.js --app
+      - name: Copy it into the app
+        run: node tools/app/prepare.js
+      - name: Install Capacitor and sync
+        working-directory: app
+        run: npm ci && npx cap sync ios
+      - name: Build for the iPhone simulator
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          ls "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/"
+      - name: Run it in the simulator and take screenshots
+        run: |
+          APP="$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/App.app"
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; ids=[x['udid'] for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')]; print(ids[-1])")
+          xcrun simctl boot "$DEV" && xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" "$APP"
+          mkdir -p ios-screens
+          xcrun simctl launch "$DEV" com.dungeonscramble.game
+          for s in 6 15 30; do sleep $s; xcrun simctl io "$DEV" screenshot "ios-screens/after_$s.png"; done
+          xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "App"' --style compact | grep -iE "error|exception|capacitor" | tail -40 || true
+      - uses: actions/upload-artifact@v4
+        with: { name: ios-screens, path: ios-screens, retention-days: 30 }
+      - name: Zip the simulator app
+        run: cd "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" && zip -qr "$GITHUB_WORKSPACE/App-sim.zip" App.app
+      - uses: actions/upload-artifact@v4
+        with: { name: dungeon-scramble-ios-sim, path: App-sim.zip, retention-days: 30 }
