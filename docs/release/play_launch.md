@@ -31,6 +31,43 @@ Play data (players who share): `unlock_offer` = the $4.99 screen shown, `unlock`
 > Our dice game is out on Google Play! https://play.google.com/store/apps/details?id=com.dungeonscramble.game
 > Floor 1 is free; the full dungeon is $4.99 once, no ads. If you play it, a quick review would help us a lot. Every sale goes toward putting it on Steam and iPhone next.
 
+## Social on launch day (Claude, Dec 11)
+- **Buffer drafts are ready:** "Out now on Google Play" clip (docs/release/media/post_launch.mp4, 11.6 s, game music)
+  on TikTok, Instagram (Reel) and YouTube (Short, with the Play link). They sit in Buffer's Drafts; on launch day Claude
+  sends them (or Jeremy taps Share now in Buffer). Drafts don't count toward the 10-post queue.
+- **Bios (Jeremy pastes):** TikTok "Dice-path roguelike from our own board game 🎲 Out now on Google Play ↓";
+  Instagram: same as now with "Out now on Google Play ↓" at the end; both links to the Play page. YouTube: add the Play
+  link first in the description and the Links row (keep the itch demo second).
+
+## Creator and press emails (launch day or the day after)
+Send from dungeonscramblegame@gmail.com. Attach post_launch.mp4 or a press-kit link (dungeonscramble.com/press).
+
+### Mobile list channels (Stark, Tutu tech; see creators.md "For the Google Play launch")
+**Subject:** Dungeon Scramble: a dice roguelike, new on Google Play
+> Hi [name], I enjoyed "[their mobile roguelike list]", especially [game/moment]. My wife and I just released
+> Dungeon Scramble on Android: a dice roguelike that started as our board game. Each turn you roll 16 dice into a 4x4
+> tray and draw one path; each die you step on hits, blocks or heals, in order, and monsters always show their next move.
+> Floor 1 is free, the full dungeon is one $4.99 purchase, no ads, plays offline:
+> https://play.google.com/store/apps/details?id=com.dungeonscramble.game
+> If you'd like the full game for a future list, reply and I'll send a code. Short clip attached. Thanks! — Jeremy
+
+### Creators already contacted (round 1 and 2 in creators.md; only those who replied or played the demo)
+**Subject:** Dungeon Scramble is out on Android
+> Hi [name], thanks again for [playing the demo / your reply] last month. The full game is now out on Google Play
+> (three floors, 10 classes, the Big Bosses, a Daily Dungeon): https://play.google.com/store/apps/details?id=com.dungeonscramble.game
+> Happy to send a code if you want to play the full thing on your phone; the browser demo stays free on itch. — Jeremy
+
+### Press (mobile game sites: Pocket Gamer, TouchArcade, Droid Gamers; one note each, no follow-up)
+**Subject:** New Android release: Dungeon Scramble, a dice roguelike made from a board game
+> Hi, Dungeon Scramble is out today on Google Play. It's a turn-based dice roguelike that my wife Katlynn and I first
+> designed as a tabletop game: each turn you roll 16 dice into a 4x4 tray and draw a single path through them, and every
+> die you step on hits, blocks, heals or maneuvers, in order. Monsters show their next move, so each roll is a small puzzle.
+> Floor 1 is free; one $4.99 purchase unlocks the full dungeon (3 floors, 10 classes, 56 loot dice, 27 relics, a Daily
+> Dungeon). No ads, no account, offline. Press kit with screenshots, trailer and facts: https://dungeonscramble.com/press
+> Store: https://play.google.com/store/apps/details?id=com.dungeonscramble.game
+> Happy to provide promo codes. Thanks for reading! — Jeremy Friedman, Dungeon Scramble
+Promo codes: Play Console > Monetize with Play > Promo codes (in-app product `full_game`; up to 500 a quarter).
+
 ## Launch week (one a day; answer comments the same day)
 | Day | Where | What |
 |---|---|---|

@@ -1,0 +1,26 @@
+# Social week 2: Dec 16-20, 2026 (every other day; NOT scheduled yet, waiting on Jeremy's OK)
+
+Same setup as week1.md: 5:30 PM PT, TikTok "Your brand", YouTube Short / Gaming / not for kids, YouTube text carries
+the itch link, TikTok/Instagram say "link in bio". Clips in docs/release/media (git-ignored; remake with
+`node tools/media/clips.js <name>` from a scratch folder on the release build, then `frames_mk.py`, then
+social_music.js + the loudnorm mux in week1.md). Buffer's 10-post queue: schedule these once Saturday's three posts
+have gone out. If Google approves the launch during the week, the launch drafts go first and these say "Out now on
+Google Play" instead of the demo line.
+
+## 4 · Wed Dec 16 · Pointer fetches by himself (post_pointer.mp4, 12 s)
+Title (YouTube): My dog plays the dice for me 🐕🎲
+Caption: Meet Pointer, the Ranger's pet. Draw one path and every die beside him gets +1, every turn, on his own. Good boy. Free demo: link in bio
+Tags: #roguelike #indiegame #dicegame #gamedev #indiedev #dog
+
+## 5 · Fri Dec 18 · Find the best path (post_puzzle.mp4, 17 s)
+Title (YouTube): Can you find the kill? 🧩 (3... 2... 1...)
+Caption: 16 dice, one path, a Beaker Breaker with 18 health. Pause and find it before the countdown ends. Comment your path! Free demo: link in bio
+Tags: #puzzle #roguelike #dicegame #indiegame #brainteaser #indiedev
+(The comment ask is the point: puzzle clips get replies. Jeremy answers with "Nice!" or the hint "Boosts double the next Hit".)
+
+## 6 · Sun Dec 20 · Back Pocket save (post_pocket.mp4, 10 s)
+Title (YouTube): Saved by a spare die at 0 HP 😮‍💨
+Caption: Every die you skip goes into your Back Pocket. Drop to 0 health and one of them rolls in and saves you, once. Free demo: link in bio
+Tags: #roguelike #indiegame #dicegame #roguelite #gamedev #indiedev
+
+Next up (week 3): read Buffer's numbers for week 1 on Tue Dec 15 and lean on whichever clip type did best.

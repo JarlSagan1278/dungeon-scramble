@@ -28,7 +28,14 @@ const CLIPS = {
   pointer: { origin: 'Dwarf', klass: 'Ranger', floorIdx: 0, hook: 'Meet Pointer: the dice beside him get +1',
     pre: () => { S.petIdx = 5; },
     plan: [[1, 'hit', 1], [2, 'hit', 1], [6, 'hit', 1], [10, 'boost', null], [9, 'hit', 1], [8, 'combo', 1], [13, 'hit', 1], [12, 'hit', 1]],
-    path: [1, 2, 6, 10, 9], skillFirst: true, exactKill: true, endText: 'Draw one path.<br>Every step counts.' },
+    path: [1, 2, 6, 10, 9], exactKill: true, endText: 'Draw one path.<br>Pointer fetches the rest.' }, // Dec 11: Fetch is automatic now (no Skill tap)
+  // Dec 11 (social week 2): a pause-and-guess puzzle (the answer plays after a 3-2-1), and the launch clip
+  puzzle: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Can you find the kill?',
+    plan: [[12, 'hit', 2], [8, 'boost', null], [9, 'hit', 2], [5, 'boost', null], [6, 'hit', 2], [2, 'hit', 1]], path: [12, 8, 9, 5, 6, 2],
+    puzzle: ['Pause and find the path 👀', '3', '2', '1'], exactKill: true, endText: 'Every turn is<br>a little puzzle.' },
+  launch: { origin: 'Pixie', klass: 'Arcanist', floorIdx: 1, hook: 'Our dice roguelike is out on Android!',
+    plan: [[12, 'hit', 2], [13, 'boost', null], [14, 'hit', 2], [15, 'boost', null], [11, 'hit', 2], [7, 'combo', 2]], path: [12, 13, 14, 15, 11, 7], hp: 8,
+    endText: 'Out now on<br>Google Play', endSub: 'Dungeon Scramble · Floor 1 free' },
   calledit: { origin: 'Gnome', klass: 'Guard', floorIdx: 0, boss: true, hook: 'The boss warns you a turn early',
     plan: [[12, 'hit', 2], [13, 'hit', 2], [14, 'freeze', null], [15, 'block', 2]], path: [12, 13, 14, 15], waitFor: 'stamp', endText: 'Read the next move.<br>Answer it.' },
   overkill: { origin: 'Pixie', klass: 'Arcanist', floorIdx: 1, hook: 'Chain your Boosts...',
@@ -84,10 +91,11 @@ const CLIPS = {
       const lid = await p.locator('#chest-lid').boundingBox();
       if (lid) { const x = lid.x + lid.width / 2, y = lid.y + lid.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let k = 1; k <= 6; k++) { await p.mouse.move(x + k * 3, y - k * 22); await L.sleep(12); } await p.mouse.up(); }
       mark('roll'); await L.sleep(1100); await cap('');
+      if (C.puzzle) { await cap(C.puzzle[0]); mark('puzzle'); await L.sleep(2600); for (const n of C.puzzle.slice(1)) { await cap(n); await L.sleep(700); } await cap(''); }
       if (C.skillFirst) { await p.click('#ability-btn', { force: true }).catch(() => {}); mark('skill'); await L.sleep(700); }
       for (const i of C.path) { await L.tapDie(p, i); await L.sleep(520); }
       mark('path drawn');
-      if (C.exactKill) await p.evaluate(() => { const full = S.fetchArmed ? S.path.concat(petFetchSteps(S.path)) : S.path; const d = computePathEffects(full).totalDamage; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; render(); });
+      if (C.exactKill) await p.evaluate(() => { const full = (S.fetchArmed || (S.klass && S.klass.pet)) ? S.path.concat(petFetchSteps(S.path)) : S.path; const d = computePathEffects(full).totalDamage; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; render(); });
       await L.sleep(700); await p.click('#resolve-btn', { force: true }); mark('go');
       const t1 = Date.now(); let hit = null;
       while (Date.now() - t1 < 12000) {
@@ -100,7 +108,7 @@ const CLIPS = {
       mark(hit || 'timeout');
       if (C.waitFor === 'loot') { await L.sleep(1400); if (await p.locator('.loot-chest-btn').count()) { await p.click('.loot-chest-btn', { force: true }); mark('chest opened'); } await L.sleep(2400); }
       else await L.sleep(C.waitFor ? 1800 : 1100);
-      await p.evaluate(h => window.__end(`<b>${h}</b><span>Dungeon Scramble · free demo on itch.io</span>`), C.endText); mark('end card'); await L.sleep(2200);
+      await p.evaluate(h => window.__end(`<b>${h[0]}</b><span>${h[1]}</span>`), [C.endText, C.endSub || 'Dungeon Scramble · free demo on itch.io']); mark('end card'); await L.sleep(2200);
     }
     await cdp.send('Page.stopScreencast'); fs.writeFileSync(`${DIR}/times.json`, JSON.stringify(frames)); fs.writeFileSync(`${DIR}/events.json`, JSON.stringify(ev));
     console.log(name, 'frames', frames.length, 'seconds', (frames[frames.length - 1] - frames[0]).toFixed(1), JSON.stringify(ev));
