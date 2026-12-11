@@ -1,4 +1,4 @@
-# Social week 2: Dec 16-20, 2026 (every other day; NOT scheduled yet, waiting on Jeremy's OK)
+# Social week 2: Dec 16-20, 2026 (every other day; Jeremy OK'd Dec 11: schedule once Saturday's posts are out)
 
 Same setup as week1.md: 5:30 PM PT, TikTok "Your brand", YouTube Short / Gaming / not for kids, YouTube text carries
 the itch link, TikTok/Instagram say "link in bio". Clips in docs/release/media (git-ignored; remake with
@@ -6,6 +6,10 @@ the itch link, TikTok/Instagram say "link in bio". Clips in docs/release/media (
 social_music.js + the loudnorm mux in week1.md). Buffer's 10-post queue: schedule these once Saturday's three posts
 have gone out. If Google approves the launch during the week, the launch drafts go first and these say "Out now on
 Google Play" instead of the demo line.
+
+Buffer assets (uploaded Dec 11): pointer 6b1c825445878bb4dc0be917, puzzle 6b1c8255a1b967204a03cf59,
+pocket 6b1c8260302024a0917bac0a. Launch drafts: asset 6b1c30e71e623e6e5af17247, posts 6b1c3104493a6639d486e480 (TikTok),
+6b1c31068f298016c652a00f (Instagram), 6b1c31072db604a508919d39 (YouTube).
 
 ## 4 · Wed Dec 16 · Pointer fetches by himself (post_pointer.mp4, 12 s)
 Title (YouTube): My dog plays the dice for me 🐕🎲
