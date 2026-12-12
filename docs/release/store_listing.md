@@ -105,3 +105,8 @@ Made by `node tools/media/shots.js all && node tools/media/play.js` (release bui
 - **Phone screenshots, 1080x1920 (9:16):** `play_1_path.png` (Draw one path), `play_2_boss.png` (Read the boss's next move), `play_3_shrine.png` (Shrines, relics and loot), `play_4_victory.png` (Conquer three floors). Play needs 2-8; it rejects images whose long side is more than twice the short side, so the 1290x2796 App Store shots (`appstore_*`) can't be used on Play.
 - **Feature graphic, 1024x500:** `play_feature_1024x500.png` (cover art with its logo on the right, "Draw one path. Every step counts." on the left).
 - **App icon, 512x512:** `app/www/icon-512.png` (made by `tools/app/icons.py`).
+
+## Age rating (IARC), Dec 12, 2026
+Rated through Google Play's questionnaire on Dec 12. **IARC Global Rating ID: 63e00b69-1cd3-8a8a-86f0-3fd8aa897dc5**
+(product title "Dungeon Scramble: Dice Crawler"). Other IARC storefronts (e.g. Microsoft Store, Nintendo eShop) accept this ID
+instead of a new questionnaire. Steam and Apple don't use IARC; they have their own forms.
