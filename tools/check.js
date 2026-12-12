@@ -62,7 +62,7 @@ const QUICK = new Set(['sim', 'pathrender', 'trayfast', 'playback', 'ui', 'scram
   // Dec 12: first make sure each built game loads at all. A script error once made every check wait forever on a page
   // that never started; now it fails here in a few seconds, naming the error.
   {
-    const fs = require('fs'); const builds = ['dist/dungeon_scramble.html', 'dist/app/dungeon_scramble.html', 'dist/demo/dungeon_scramble.html'];
+    const fs = require('fs'); const builds = ['dist/dungeon_scramble.html', 'dist/app/dungeon_scramble.html', 'dist/demo/dungeon_scramble_demo.html'];
     let broken = 0;
     for (const b of builds) {
       const f = path.join(ROOT, b); if (!fs.existsSync(f)) continue;

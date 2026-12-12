@@ -1,7 +1,7 @@
 # Builds the iPhone app on GitHub's Mac servers (Dec 11), before there is an Apple developer account: no signing.
 # It builds for the iPhone simulator, starts it there, and saves screenshots, so we know the app compiles and runs.
 # Artifacts: "dungeon-scramble-ios-sim" (App.app for the Xcode simulator) and "ios-screens" (PNG screenshots).
-# Dec 11: run 2 found an Apple Account sign-in prompt at launch (restore at startup); fixed in main.js.
+# Dec 11: run 2 found an Apple Account sign-in prompt at launch (restore at startup); fixed in main.js (checked in run 4).
 # Once the Apple account exists: add the signing secrets and an archive + TestFlight upload step (docs/release/ios.md).
 name: iPhone app
 on:
