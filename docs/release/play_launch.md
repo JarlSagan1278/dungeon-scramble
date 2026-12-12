@@ -12,7 +12,8 @@ Play data (players who share): `unlock_offer` = the $4.99 screen shown, `unlock`
 ## Before launch (Jeremy)
 - Play Console: check the account is in the **15% service fee** tier (it is opt-in; look under the developer account's
   settings for "15% service fee" / account group). Worth up to $0.75 a sale.
-- Test purchase on the phone (Settings > Full Dungeon) once 1.42.204 reaches the closed test.
+- Test purchase on the phone (Settings > Full Dungeon) once 1.42.204 reaches the closed test. **Done Dec 12: works.**
+- **Dec 12: Google granted production access.**
 
 ## Launch day, in this order
 1. **Play Console:** Production > Create release > Add from library (the closed-test bundle) > release notes from
