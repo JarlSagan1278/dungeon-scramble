@@ -9,3 +9,5 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
   monsters are dwarven and gnomish); halflings and pixies are playable but belong to the next place. First expansion: a tower
   going up, in a swampland: halflings (creepy hillbilly swamp) and pixies higher up; goblins and trees release with it as new
   peoples, hinting at the place after that.
+- **Dec 12, 2026 (Jeremy): one world, one Guild.** The dungeon, the tower and later places are all in the same world, and
+  one Guild of Adventurers serves every place.
