@@ -1,0 +1,686 @@
+[
+ {
+  "dmg": 16,
+  "second": 14,
+  "paths": 8732,
+  "path": [
+   0,
+   4,
+   5,
+   2,
+   3
+  ],
+  "plan": [
+   [
+    0,
+    "hit",
+    2
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "combo",
+    2
+   ],
+   [
+    3,
+    "combo",
+    2
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "dodge",
+    null
+   ],
+   [
+    6,
+    "pivot",
+    null
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "blank",
+    null
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "dodge",
+    null
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "dodge",
+    null
+   ],
+   [
+    13,
+    "block",
+    2
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "leap",
+    null
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Humor-inverter",
+   "Attack Die II",
+   "Attack Die II",
+   "Grappling Set",
+   "Maneuver Die II",
+   "Dwarven Doohickie",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Winged Boots"
+  ]
+ },
+ {
+  "dmg": 23,
+  "second": 22,
+  "paths": 5346,
+  "path": [
+   3,
+   2,
+   1,
+   0,
+   4,
+   8
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    2
+   ],
+   [
+    1,
+    "hot",
+    2
+   ],
+   [
+    2,
+    "hit",
+    1
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "block",
+    2
+   ],
+   [
+    6,
+    "block",
+    2
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "combo",
+    2
+   ],
+   [
+    9,
+    "dodge",
+    null
+   ],
+   [
+    10,
+    "dodge",
+    null
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "block",
+    2
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "dodge",
+    null
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Humor-inverter",
+   "Attack Die II",
+   "Attack Die II",
+   "Grappling Set",
+   "Maneuver Die II",
+   "Dwarven Doohickie",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Winged Boots"
+  ]
+ },
+ {
+  "dmg": 14,
+  "second": 13,
+  "paths": 9452,
+  "path": [
+   14,
+   10,
+   8,
+   4,
+   6,
+   2,
+   1
+  ],
+  "plan": [
+   [
+    0,
+    "blank",
+    null
+   ],
+   [
+    1,
+    "combo",
+    1
+   ],
+   [
+    2,
+    "combo",
+    2
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "leap",
+    null
+   ],
+   [
+    5,
+    "block",
+    2
+   ],
+   [
+    6,
+    "boost",
+    2
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "hit",
+    2
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "leap",
+    null
+   ],
+   [
+    11,
+    "leap",
+    null
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "leap",
+    null
+   ],
+   [
+    14,
+    "hit",
+    1
+   ],
+   [
+    15,
+    "nullify",
+    null
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Hidden Estoc",
+   "Attack Die II",
+   "Attack Die II",
+   "Grappling Set",
+   "Maneuver Die II",
+   "Dwarven Doohickie",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Lance",
+   "Maneuver Die II",
+   "Winged Boots",
+   "Attack Die II",
+   "Winged Boots"
+  ]
+ },
+ {
+  "dmg": 23,
+  "second": 22,
+  "paths": 45957,
+  "path": [
+   1,
+   2,
+   6,
+   11,
+   10,
+   14,
+   13,
+   12
+  ],
+  "plan": [
+   [
+    0,
+    "nullify",
+    null
+   ],
+   [
+    1,
+    "combo",
+    1
+   ],
+   [
+    2,
+    "combo",
+    2
+   ],
+   [
+    3,
+    "nullify",
+    null
+   ],
+   [
+    4,
+    "leap",
+    null
+   ],
+   [
+    5,
+    "heal",
+    2
+   ],
+   [
+    6,
+    "pivot",
+    null
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "block",
+    1
+   ],
+   [
+    9,
+    "dot",
+    1
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "combo",
+    1
+   ],
+   [
+    12,
+    "combo",
+    1
+   ],
+   [
+    13,
+    "combo",
+    2
+   ],
+   [
+    14,
+    "hit",
+    1
+   ],
+   [
+    15,
+    "freeze",
+    null
+   ]
+  ],
+  "dice": [
+   "Drill Shield",
+   "Buckler",
+   "Claymore",
+   "Buckler",
+   "Grappling Set",
+   "Triage Turret",
+   "Dwarven Doohickie",
+   "Maneuver Die II",
+   "Crossbow",
+   "Sporific Staff",
+   "Charge-Atlatl",
+   "Buckler",
+   "Genetic Drifter",
+   "Poison Sword",
+   "Attack Die II",
+   "Drafter's Draught"
+  ]
+ },
+ {
+  "dmg": 14,
+  "second": 12,
+  "paths": 17445,
+  "path": [
+   15,
+   14,
+   13,
+   8,
+   4,
+   6,
+   2,
+   3
+  ],
+  "plan": [
+   [
+    0,
+    "blank",
+    null
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "leap",
+    null
+   ],
+   [
+    5,
+    "pivot",
+    null
+   ],
+   [
+    6,
+    "block",
+    2
+   ],
+   [
+    7,
+    "dodge",
+    null
+   ],
+   [
+    8,
+    "hit",
+    2
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "block",
+    2
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "leap",
+    null
+   ],
+   [
+    13,
+    "dodge",
+    null
+   ],
+   [
+    14,
+    "combo",
+    2
+   ],
+   [
+    15,
+    "boost",
+    2
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Humor-inverter",
+   "Attack Die II",
+   "Attack Die II",
+   "Grappling Set",
+   "Maneuver Die II",
+   "Dwarven Doohickie",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Winged Boots"
+  ]
+ },
+ {
+  "dmg": 10,
+  "second": 9,
+  "paths": 70821,
+  "path": [
+   8,
+   9,
+   14,
+   10,
+   11,
+   7,
+   2,
+   3
+  ],
+  "plan": [
+   [
+    0,
+    "pivot",
+    null
+   ],
+   [
+    1,
+    "block",
+    1
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "combo",
+    1
+   ],
+   [
+    4,
+    "dodge",
+    null
+   ],
+   [
+    5,
+    "dot",
+    2
+   ],
+   [
+    6,
+    "block",
+    2
+   ],
+   [
+    7,
+    "pivot",
+    null
+   ],
+   [
+    8,
+    "hit",
+    1
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "block",
+    2
+   ],
+   [
+    11,
+    "combo",
+    1
+   ],
+   [
+    12,
+    "leech",
+    1
+   ],
+   [
+    13,
+    "dot",
+    2
+   ],
+   [
+    14,
+    "hit",
+    2
+   ],
+   [
+    15,
+    "block",
+    1
+   ]
+  ],
+  "dice": [
+   "Winged Boots",
+   "Buckler",
+   "Claymore",
+   "Buckler",
+   "Grappling Set",
+   "Triage Turret",
+   "Dwarven Doohickie",
+   "Maneuver Die II",
+   "Cool Whip",
+   "Sporific Staff",
+   "Maneuver Die II",
+   "Buckler",
+   "Genetic Drifter",
+   "Poison Sword",
+   "Attack Die II",
+   "Buckler"
+  ]
+ }
+]

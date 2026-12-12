@@ -20,7 +20,7 @@ const CSS = `
 // plant faces: [[trayIdx, type, value|null], ...]; returns nothing
 const PLANT = (plan) => {
   const all = [...BASIC_DICE, ...ALLOY, ...GILDED, ...MAGIC, ...ORIGINS.flatMap(o => o.dice || [])].filter(d => d && d.faces);
-  plan.forEach(([i, type, v]) => { const d = all.find(d => d.faces.some(f => f.type === type && (v == null || f.value === v)));
+  plan.forEach(([i, type, v, name]) => { const d = (name && all.find(d => d.name === name && d.faces.some(f => f.type === type && (v == null || f.value === v)))) || all.find(d => d.faces.some(f => f.type === type && (v == null || f.value === v)));
     if (!d) throw new Error('no die with ' + type + ' ' + v); const c = S.tray[i]; c.die = d; c.faceIdx = d.faces.findIndex(f => f.type === type && (v == null || f.value === v)); c.blank = false; c.minion = false; c.spent = false; });
   S.tray.forEach((c, i) => { if (!plan.some(x => x[0] === i) && (c.minion || currentFace(c).type === 'blank')) { c.minion = false; c.die = BASIC_DICE[0]; c.faceIdx = 0; c.blank = false; } });
 };
@@ -45,6 +45,11 @@ const CLIPS = {
     plan: [[12, 'hit', 1]], path: [12], hp: 30, waitFor: 'saved', endText: 'Spare dice in your<br>Back Pocket save you once.' },
   daily: { daily: true, hook: 'A new dungeon every day', endText: 'Same dungeon for everyone.<br>One try a day.' },
 };
+// Puzzle Friday (Dec 12): tools/media/puzzle_find.js writes docs/release/social/puzzles.json; each becomes puzzle1, puzzle2, ...
+try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/release/social/puzzles.json'), 'utf8')).forEach((z, k) => {
+  CLIPS['puzzle' + (k + 1)] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Can you find the kill?',
+    plan: z.plan.map(([i, t, v]) => [i, t, v, z.dice && z.dice[i]]), path: z.path, puzzle: ['Pause and find the path 👀', '3', '2', '1'],
+    exactKill: true, endText: 'Every turn is<br>a little puzzle.', endSub: `${z.dmg} damage, ${z.path.length} dice · free demo on itch.io` }; }); } catch (e) {}
 (async () => {
   const b = await L.chromium.launch();
   for (const [name, C] of Object.entries(CLIPS)) {
@@ -65,8 +70,10 @@ const CLIPS = {
       if (C.boss) await p.evaluate(() => { const c = FLOORS[0].bosses.find(x => x.name === 'Rogue Golemancer') || FLOORS[0].bosses[0]; const o = window.drawRoomCard; window.drawRoomCard = () => c; S.encounter = drawEncounter('boss'); window.drawRoomCard = o;
         const e = S.encounter; for (let k = 0; k < 8 && !((enemyNextTurnPreview(e) || {}).special || {}).windup; k++) e.specialIdx = (e.specialIdx || 0) + 1; render(); });
       for (let k = 0; k < 3; k++) { if (await p.locator('#room-callout').count()) { await p.click('#room-callout', { force: true }); await L.sleep(1500); } }
-      await p.evaluate(({ plan, pre, hp, plantSrc }) => { scrambleTray(true); if (pre) (new Function(pre))(); (new Function('plan', plantSrc))(plan); if (hp) { S.encounter.maxHealth = Math.max(S.encounter.maxHealth, hp); S.encounter.curHealth = hp; } S.needRoll = true; render(); },
-        { plan: C.plan, pre: C.pre ? '(' + C.pre + ')()' : '', hp: C.hp || 0, plantSrc: '(' + PLANT + ')(plan)' }).catch(async e => { throw e; });
+      await p.evaluate(({ plan, pre, hp, plantSrc, puzzlePath }) => { scrambleTray(true); if (pre) (new Function(pre))(); (new Function('plan', plantSrc))(plan); if (hp) { S.encounter.maxHealth = Math.max(S.encounter.maxHealth, hp); S.encounter.curHealth = hp; }
+        if (puzzlePath) { S.classAbilityUsed = true; S.path = puzzlePath.slice(); const d = computePathEffects(S.path).totalDamage; S.path = []; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; } // Dec 12: the foe shows the answer's health during the pause
+        S.needRoll = true; render(); },
+        { plan: C.plan, pre: C.pre ? '(' + C.pre + ')()' : '', hp: C.hp || 0, plantSrc: '(' + PLANT + ')(plan)', puzzlePath: C.puzzle ? C.path : null }).catch(async e => { throw e; });
     } else {
       await p.evaluate(() => { preGameScreen = 'title'; S = null; render(); });
     }
