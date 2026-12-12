@@ -47,3 +47,9 @@ Art sources, licensing, repaint batches and imports; the names sheet workflow an
 - **Paper grain stays, and goes on the cover too (Jeremy, Oct 28, 1.41.98):** after seeing light and no-grain versions of the in-game art he kept today's medium grain ("I like the grain effect") and picked option C for the cover: the same medium paper on the scene and characters layers, logo left clean so it reads on small thumbnails. `tools/art/cover.py` builds the cover (COVER_ART, also the desktop backdrop) and the itch 630x500 thumbnail from art/cover/; `make_icon.py` applies the same paper to the app icon (after upscaling, so the grain stays fine). Replaces "No paper texture on the cover" (Oct 24).
 - **Skin tones removed (Jeremy, Oct 31, 1.42.16):** "Undo the random color skin on character creation": portraits are always shown as drawn; the runtime skin tint (Oct 26) and SKIN_TINT_SKIP are gone.
 - **Nov 1, 2026:** Hataxe uses Jeremy's axe-in-a-miner's-helmet drawing (Drive "Untitled 29"), replacing the plain hatchet.
+
+## Dec 12, 2026
+- Spelling fixes (Jeremy): Filement Bunny -> Filament Bunny, Anti-Euclidian Space -> Anti-Euclidean Space (art files renamed; old
+  saves are translated on load by NAME_FIXES in logic.js). Grosteque Grafter stays as is on purpose ("sounds like gross tech").
+- Store and press numbers aligned with the game: 56 loot dice, 27 relics, 10 classes (6 to unlock), 37 achievements. "37 monsters"
+  is right: 36 in the Bestiary plus the secret Additive Inverse.

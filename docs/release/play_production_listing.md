@@ -28,8 +28,8 @@ Maneuver faces like Leap, Sidestep and Pivot bend the rules of the path. Boost d
 WHAT'S INSIDE
 - 4 origins and 10 classes: 4 to start and 6 to unlock, including a Ranger with Pointer, a gray schnauzer who gives +1 to the dice around him. Each class has its own zone of the tray and a once-per-turn skill.
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
-- 50+ six-sided loot dice to find, equip and unlock as starting boons
-- 20+ relics and 32 shrines
+- 56 six-sided loot dice to find, equip and unlock as starting boons
+- 27 relics and 32 shrines
 - Camps where you choose to rest or train your dice
 - The Daily Dungeon: the same dungeon for everyone each day, one scored try, a result to share
 - Guild Rank: every run earns renown toward a permanent rank, with a starting gift at each step

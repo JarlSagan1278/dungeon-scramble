@@ -67,7 +67,7 @@ const playPath = async (p, maxLen, wait)=>{ const r = await L.findPath(p, maxLen
   const b = await L.chromium.launch();
   await scene(b, '1_title', null, async p=>{ await SL(2600); });
   await scene(b, '2_turn', fightSetup(0, 'Grafted Grifter', null, 10), async p=>{ await flick(p); await playPath(p, 6, 3600); });
-  await scene(b, '3_rule', fightSetup(2, 'Anti-Euclidian Space', null, 30), async p=>{ await flick(p); await playPath(p, 6, 3400); });
+  await scene(b, '3_rule', fightSetup(2, 'Anti-Euclidean Space', null, 30), async p=>{ await flick(p); await playPath(p, 6, 3400); });
   await scene(b, '4_boss', fightSetup(1, 'boss', null, 24), async p=>{ await flick(p); await playPath(p, 6, 4200); });
   await scene(b, '5_loot', async p=>{ await fightSetup(0, 'Feral Pet Rock')(p); await p.evaluate(()=>{ S.needRoll=false; render(); S.encounter.curHealth=0; onEncounterDefeated(); }); }, async p=>{
     await SL(1200); await p.evaluate(()=>{ const c=document.querySelector('.loot-chest-btn'); if(c) c.click(); }); await SL(2200);

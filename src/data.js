@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.209';
+const GAME_VERSION = '1.42.210';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -449,7 +449,7 @@ const MAGIC = lootSet([
 function enc(name,type,health,extra){ return Object.assign({name,type,health,maxHealth:health,dmg:0,minion:0,shield:0,heal:0,dot:0,hot:0,quests:[],flavor:''}, extra); }
 
 const FLOOR1_ENEMIES = [
-  enc('Filement Bunny','Enemy',7,{dmg:2,flavor:'"Cute, until it gunks up your gears and gnaws off your toes!"'}),
+  enc('Filament Bunny','Enemy',7,{dmg:2,flavor:'"Cute, until it gunks up your gears and gnaws off your toes!"'}),
   enc('Wooden Golem','Enemy',10,{dmg:3,quests:['5 damage: 3 maneuvers','3 damage: route square root'],flavor:'Shoddy construction is evident from the visible weak points.'}),
   enc('Feral Pet Rock','Enemy',12,{dmg:2,flavor:'Somedwarf took this companion for granite…'}),
   enc('Unbound Automa','Enemy',15,{dmg:3,quests:['5 damage: 3 maneuvers','5 damage: route straightedge'],flavor:'This replaced the Automaton, mostly to remove the weight.'}),
@@ -566,7 +566,7 @@ const FLOOR3_ENEMIES = [
   enc('Toadtaur Warrior','Enemy',30,{dmg:7,quests:['8 damage: 3 maneuvers','10 damage: route pivot point'],flavor:'"Definitely a \'can we\' vs. a \'should we\' decision, looking back."'}),
 ];
 const FLOOR3_TRAPS = [
-  enc('Anti-Euclidian Space','Trap',40,{dmg:9,rule:'pythag',shield:2,quests:['10 damage: any 10 actions','15 damage: any 12 actions','20 damage: any 15 actions'],flavor:'Where forbidden postulates are illogically deduced from perfidious axioms.'}),
+  enc('Anti-Euclidean Space','Trap',40,{dmg:9,rule:'pythag',shield:2,quests:['10 damage: any 10 actions','15 damage: any 12 actions','20 damage: any 15 actions'],flavor:'Where forbidden postulates are illogically deduced from perfidious axioms.'}),
   enc('Ergot Eruption','Trap',40,{dmg:7,hot:3,quests:['15 damage: 4 maneuvers','20 damage: 3 pivot','3 hot: 15+ damage'],flavor:'"Fortune favors the mold" — Plinthi the Eldar before death.'}),
   enc('Self-Replicating Forge','Trap',40,{dmg:5,minion:4,quests:['15 damage: 4 maneuvers','20 damage: 3 boosts','1 freeze: 15+ damage'],flavor:'Hydra-aulic systems rebuild themselves stronger when damaged.'}),
   enc('Bio-Mutant Escape','Trap',40,{dmg:5,minion:4,quests:['15 damage: 2 nullify','20 damage: 4 support actions','20 damage: survive 4'],flavor:'No weapon known to gnome can stop 30-50 feral mutants.'}),
@@ -612,7 +612,7 @@ const FLOORS = [
 // (2026-10-11 study, docs/STUDY_FINDINGS.md).
 const ENCOUNTER_TIER = {
   // Floor 1
-  'Filement Bunny':'easy','Wooden Golem':'easy','Beaker Breakers':'easy','United Separatists':'easy',
+  'Filament Bunny':'easy','Wooden Golem':'easy','Beaker Breakers':'easy','United Separatists':'easy',
   'Rigged Sporks':'easy','Unauthorized Transfusion':'easy',
   'Untamed Unicrows':'standard','Prickly Porcupanther':'deadly',
   'Feral Pet Rock':'standard','Viscous Orb':'standard','Grafted Grifter':'standard','Transposer Lair':'standard',
@@ -626,7 +626,7 @@ const ENCOUNTER_TIER = {
   // Floor 3
   'Morel Dilemma':'easy','Gnomeowners Association':'easy','Gestalt Network':'easy',"Oilephant's Foot":'easy',
   'Chimeric Sludge':'standard','Ergot Eruption':'standard','Profane Geometry':'standard','Extractnid Matriarch':'standard',
-  'Anti-Euclidian Space':'elite','Bio-Mutant Escape':'elite','Gnome Chomper':'elite','The Punished':'elite','Sacred(?) Geometry':'elite',
+  'Anti-Euclidean Space':'elite','Bio-Mutant Escape':'elite','Gnome Chomper':'elite','The Punished':'elite','Sacred(?) Geometry':'elite',
   'Self-Replicating Forge':'deadly','Eelagator Escapee':'deadly','Toadtaur Warrior':'elite',
 };
 function encounterTier(e){ return (e && ENCOUNTER_TIER[e.name]) || 'standard'; }
@@ -766,7 +766,7 @@ const ENCOUNTER_SIZE = {
   'Ecclectrical Outlet':1.3,
   'Department Spore':1.05,
   'Alchemists Stone':0.85,
-  'Viscous Orb':0.55,'Filement Bunny':0.65,'Feral Pet Rock':0.6,'Beaker Breakers':0.6,'Leper Colonizers':0.95,
+  'Viscous Orb':0.55,'Filament Bunny':0.65,'Feral Pet Rock':0.6,'Beaker Breakers':0.6,'Leper Colonizers':0.95,
   'Wooden Golem':1.1,'Amanitabomination':1.3,
   'Transposer Lair':1.15,'Rigged Sporks':0.75,'Leper Con-Trap':1.05,
   'Rogue Golemancer':1.6,'Heating Elemental':1.2,'Grosteque Grafter':1.45,
@@ -784,6 +784,6 @@ const ENCOUNTER_SIZE = {
 };
 // Oct 15 (Jeremy, Monster Footing page): how far each monster sits lower (+) or higher (-) in the face-off, in % of its
 // picture's height, so it scales with the screen. Set by dragging each one on the page; missing = 0.
-const ENCOUNTER_DROP = {"Thom's Guide":-21.4,"Surgery Community Theatre":-16.0,"Ruinous Rune Room":-2.5,"Madpie Nest":11.4,"Loot-Diagonalizer":-3.6,"Healthy Hearth":-5.5,"Goldman's Rube Machine":3.8,"Ferrous Maiden":-17.3,"Faustian Spreadsheet":4.4,"Cryotherapist":4.2,"Charged Fae-Lines":20.6,"Blood-Drive Treats":4.0,"Ark of the Flood":-1.5,"Untamed Unicrows":-16.8,"Scrying Spheroid":-28.5,"Sacred Bellows":-2.4,"Rabbid Rabbats":-10.9,"Prickly Porcupanther":2.0,"Heron's Fountain":4.4,"Half-Full Fountain":4.4,"Half-Empty Fountain":4.4,"Extruzeon, Co-consul of Waste":3.2,"Expediting Spores":0.0,"Enchanted Anvil":0.0,"Ecclectrical Outlet":-0.1,"Department Spore":-5.1,"Alchemists Stone":-15.7,"Gnomeowners Association":4.7,"Grosteque Grafter":3.1,"Amanitabomination":-5.3,"Beaker Breakers":1.0,"Bellicose Biomancer":8.3,"Ceramic Golem":2.1,"Chimeric Sludge":5.5,"Transposer Kitty":-2.9,"Eelagator Escapee":5.5,"Extractnid Matriarch":-7.8,"Feral Pet Rock":6.4,"Filement Bunny":-1.7,"Fungal Flayer":3.9,"Gestalt Network":4.2,"Gnome Chomper":15.3,"Grafted Grifter":-3.3,"Half-life Host":3.6,"Leper Colonizers":1.9,"Lichen-Thrope":-3.4,"Morel Dilemma":1.6,"Myceleus, Co-consul of Rot":2.4,"Profane Geometry":3.9,"Rogue Golemancer":10.8,"Roudy Rinotter":5.2,"Sacred(?) Geometry":-5.3,"The Necrorancher":6.2,"The Punished":-12.4,"The Warcart":-10.4,"Toadtaur Warrior":2.6,"Toadtaur Wizard, Assistant to the Co-consul":7.8,"United Separatists":-2.0,"Whence Wolf":8.1,"Wooden Golem":4.9,"Adhesive Pest Traps":30.5,"Bio-Mutant Escape":8.4,"Ditched Heist":6.3,"Ergot Eruption":9.8,"Leper Con-Trap":22.1,"The Strike/Break-er":3.0,"Transposer Lair":44.9,"Unauthorized Transfusion":-1.2,"Unventilated Workshop":-9.9};
+const ENCOUNTER_DROP = {"Thom's Guide":-21.4,"Surgery Community Theatre":-16.0,"Ruinous Rune Room":-2.5,"Madpie Nest":11.4,"Loot-Diagonalizer":-3.6,"Healthy Hearth":-5.5,"Goldman's Rube Machine":3.8,"Ferrous Maiden":-17.3,"Faustian Spreadsheet":4.4,"Cryotherapist":4.2,"Charged Fae-Lines":20.6,"Blood-Drive Treats":4.0,"Ark of the Flood":-1.5,"Untamed Unicrows":-16.8,"Scrying Spheroid":-28.5,"Sacred Bellows":-2.4,"Rabbid Rabbats":-10.9,"Prickly Porcupanther":2.0,"Heron's Fountain":4.4,"Half-Full Fountain":4.4,"Half-Empty Fountain":4.4,"Extruzeon, Co-consul of Waste":3.2,"Expediting Spores":0.0,"Enchanted Anvil":0.0,"Ecclectrical Outlet":-0.1,"Department Spore":-5.1,"Alchemists Stone":-15.7,"Gnomeowners Association":4.7,"Grosteque Grafter":3.1,"Amanitabomination":-5.3,"Beaker Breakers":1.0,"Bellicose Biomancer":8.3,"Ceramic Golem":2.1,"Chimeric Sludge":5.5,"Transposer Kitty":-2.9,"Eelagator Escapee":5.5,"Extractnid Matriarch":-7.8,"Feral Pet Rock":6.4,"Filament Bunny":-1.7,"Fungal Flayer":3.9,"Gestalt Network":4.2,"Gnome Chomper":15.3,"Grafted Grifter":-3.3,"Half-life Host":3.6,"Leper Colonizers":1.9,"Lichen-Thrope":-3.4,"Morel Dilemma":1.6,"Myceleus, Co-consul of Rot":2.4,"Profane Geometry":3.9,"Rogue Golemancer":10.8,"Roudy Rinotter":5.2,"Sacred(?) Geometry":-5.3,"The Necrorancher":6.2,"The Punished":-12.4,"The Warcart":-10.4,"Toadtaur Warrior":2.6,"Toadtaur Wizard, Assistant to the Co-consul":7.8,"United Separatists":-2.0,"Whence Wolf":8.1,"Wooden Golem":4.9,"Adhesive Pest Traps":30.5,"Bio-Mutant Escape":8.4,"Ditched Heist":6.3,"Ergot Eruption":9.8,"Leper Con-Trap":22.1,"The Strike/Break-er":3.0,"Transposer Lair":44.9,"Unauthorized Transfusion":-1.2,"Unventilated Workshop":-9.9};
 function encounterDrop(e){ return (e && ENCOUNTER_DROP[e.name]) || 0; }
 function encounterSize(e){ if(!e) return 1; const v = ENCOUNTER_SIZE[e.name]; return v || (/Boss/.test(e.type) ? 1.35 : 1); }

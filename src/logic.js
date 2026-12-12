@@ -499,8 +499,11 @@ function summarizePlayData(runs){
 const RUN_HISTORY_KEY = 'dungeonScrambleRunHistory_v1';
 const MAX_RUN_HISTORY = 20;
 
+// Spelling fixes (Dec 12, Jeremy): saved progress (Bestiary, history, heroes, a run in progress) still has the old names.
+const NAME_FIXES = [['Filement Bunny','Filament Bunny'], ['Anti-Euclidian Space','Anti-Euclidean Space']];
+function fixOldNames(raw){ if(typeof raw!=='string') return raw; for(const [a,b] of NAME_FIXES) if(raw.indexOf(a)>=0) raw = raw.split(a).join(b); return raw; }
 function getRunHistory(){
-  try{ return JSON.parse(localStorage.getItem(RUN_HISTORY_KEY)) || []; }
+  try{ return JSON.parse(fixOldNames(localStorage.getItem(RUN_HISTORY_KEY))) || []; }
   catch(e){ return []; }
 }
 
@@ -537,7 +540,7 @@ function recordRunHistory(outcome){
 // keeps what its victory picture needs -- the portrait (which look of which origin, or a small uploaded picture), the
 // class, the loot dice it ended with (gear and trophies), its relics -- so the gallery can redraw that scene.
 const HEROES_KEY = 'dungeonScrambleHeroes_v1', MAX_HEROES = 60;
-function getHeroes(){ try{ const v = JSON.parse(localStorage.getItem(HEROES_KEY) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+function getHeroes(){ try{ const v = JSON.parse(fixOldNames(localStorage.getItem(HEROES_KEY)) || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
 function recordHero(){
   try{
     const p = S.portrait || {}, por = (p.origin && p.idx!=null) ? { origin:p.origin, idx:p.idx } : (p.img && !p.placeholder && String(p.img).length < 160000 ? { img:p.img } : null);
@@ -571,7 +574,7 @@ function loadMeta(){
   try{
     const raw = localStorage.getItem(META_KEY);
     if(!raw) return { lifetime: {...DEFAULT_LIFETIME}, achievements: {}, favoriteBoons: [], relicsFound: [] };
-    const parsed = JSON.parse(raw) || {};
+    const parsed = JSON.parse(fixOldNames(raw)) || {};
     return {
       lifetime: {...DEFAULT_LIFETIME, ...(parsed.lifetime||{})},
       achievements: parsed.achievements || {},
@@ -992,7 +995,7 @@ function peekSave(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return null;
-    const data = JSON.parse(raw);
+    const data = JSON.parse(fixOldNames(raw));
     const origin = ORIGINS.find(o=>o.id===data.originId);
     const klass = CLASSES.find(c=>c.id===data.classId);
     if(!origin || !klass) return null;
@@ -1008,7 +1011,7 @@ function loadGame(){
   try{
     const raw = localStorage.getItem(SAVE_KEY);
     if(!raw) return false;
-    const data0 = migrateSave(JSON.parse(raw));
+    const data0 = migrateSave(JSON.parse(fixOldNames(raw)));
     // RUN fields only: older saves also carried screen state (animation clocks, playback flags) that must not come back
     const data = {}; for(const k of Object.keys(data0)) if(RUN_FIELD_SET.has(k) || k==='classId' || k==='originId' || k==='saveVersion') data[k] = data0[k];
     data.klass = CLASSES.find(c=>c.id===data.classId);
@@ -1406,8 +1409,8 @@ function drawEncounter(kind){
   if(kind==='boss'){
     e = clone(pickUnused(S.floorIdx===2 ? BIG_BOSSES : floor.bosses));
   } else {
-    // Guided first fight: the very first room of a device's first run is always the gentle Filement Bunny.
-    const guideFoe = (S.guide && S.guide.stage==='pending' && S.floorIdx===0) ? FLOOR1_ENEMIES.find(x=>x.name==='Filement Bunny') : null;
+    // Guided first fight: the very first room of a device's first run is always the gentle Filament Bunny.
+    const guideFoe = (S.guide && S.guide.stage==='pending' && S.floorIdx===0) ? FLOOR1_ENEMIES.find(x=>x.name==='Filament Bunny') : null;
     const forkCard = (!guideFoe && S.forkPick) ? findRoomCard(S.forkPick.name) : null;
     e = clone(guideFoe || forkCard || drawRoomCard(floor));
     if(S.inverseFloor===S.floorIdx && !S.inverseMet && !guideFoe && e.type==='Enemy'){ e = makeInverseEncounter(); S.inverseMet = true; } // Nov 25 Easter egg
@@ -1774,7 +1777,7 @@ function anyMoveAvailable(){
 }
 
 // ---- Guided first fight (Oct 22, release prep, checklist #23) ----
-// A device's first run: the first room is the Filement Bunny and its first tray has a ready-made path in the middle
+// A device's first run: the first room is the Filament Bunny and its first tray has a ready-made path in the middle
 // row (Hit, Hit, Combo). Stage 't1' walks the player through tapping it and pressing Go; 't2' points at the enemy's
 // next-turn chips and lets them finish the fight freely; the guide ends when the room ends or on Skip.
 const GUIDE_DONE_KEY = 'dungeonScrambleGuideDone_v1';

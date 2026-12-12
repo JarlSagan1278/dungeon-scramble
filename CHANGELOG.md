@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.210 (Dec 12, 2026)
+- Spelling: Filament Bunny (was Filement) and Anti-Euclidean Space (was Euclidian). Saved Bestiary entries, run history and runs in progress keep working under the new names.
+
 ## 1.42.209 (Dec 12, 2026)
 - Codex > Bestiary has a "Have a code?" button. The right code adds a secret page.
 - Ranger: the path counter now includes the damage from Pointer's Fetch.

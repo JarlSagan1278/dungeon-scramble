@@ -21,7 +21,7 @@ This writes one `.png` (or `.jpeg` for the cover art) per embedded image
 into `output_dir` (defaults to `tools/art/export/`), named like:
 
 - `DWARF_PORTRAITS__0.png` ... `__11.png` (and the same for GNOME/HALFLING/PIXIE)
-- `MONSTER_ART__Filement_Bunny.png`, `MONSTER_ART__Flaming_Sconce.png`, ...
+- `MONSTER_ART__Filament_Bunny.png`, `MONSTER_ART__Flaming_Sconce.png`, ...
 - `LOOT_ART__Greathammer.png`, `LOOT_ART__Healing_Draught.png`, ...
 - `GNOME_SILHOUETTE__value.png`, `CAT_SILHOUETTE__value.png`
 - `COVER_ART__value.jpeg`
@@ -59,7 +59,7 @@ files that actually changed. Everything else is left untouched. It
 prints exactly what it updated, e.g.:
 
 ```
-updated MONSTER_ART[Filement Bunny]  <-  MONSTER_ART__Filement_Bunny.png  (15219 -> 15460 bytes)
+updated MONSTER_ART[Filament Bunny]  <-  MONSTER_ART__Filament_Bunny.png  (15219 -> 15460 bytes)
 1 image(s) updated, 178 unchanged, 0 file(s) from manifest not found in folder.
 Now run: node build.js && node tools/check.js quick
 ```

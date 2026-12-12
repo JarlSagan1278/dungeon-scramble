@@ -12,7 +12,7 @@ async function run(browser, pocket) {
   const r = await page.evaluate((pocket) => {
     META.lifetime.victories = 3; META.coachSeen = { armsmaster: 1, guard: 1, dungeoneer: 1, arcanist: 1 };
     newGame('dwarf', 'guard'); S.guide = null;
-    for (let g = 0; g < 10 && !(S.screen === 'game' && S.encounter && S.encounter.name === 'Filement Bunny'); g++) { if (S.screen === 'camp') campLeave(); S.forkPick = { name: 'Filement Bunny' }; S.forkChoice = null; advanceRoute(); }
+    for (let g = 0; g < 10 && !(S.screen === 'game' && S.encounter && S.encounter.name === 'Filament Bunny'); g++) { if (S.screen === 'camp') campLeave(); S.forkPick = { name: 'Filament Bunny' }; S.forkChoice = null; advanceRoute(); }
     S.transitioning = false; S.newRoomFx = false; S.needRoll = false; render();
     const e = S.encounter; grantRelic('spite_thorns');
     const hit = { type: 'hit', value: 1 };

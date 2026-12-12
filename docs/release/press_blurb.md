@@ -4,7 +4,7 @@ Drafted Oct 21, 2026 (build 1.41.76). Facts about the game come from `src/data.j
 
 ## Pitch (one paragraph)
 
-Dungeon Scramble is a turn-based roguelike. Roll sixteen dice into a 4x4 tray, then trace a single path through them: each die you step on takes effect in order, from Hit and Block to Combo, Boost and Freeze. Monsters always show their next move, so you can plan around it. Maneuver faces like Leap, Sidestep and Pivot bend the rules of the path. Chain them in the right order and a modest roll becomes a monster-flattening turn. Block the big hit, freeze the wind-up, or burst it down before it lands. Pick from four origins and four classes, collect 50+ 6-sided loot dice and 20+ powerful relics, and descend through three dungeon floors to the Big Bosses.
+Dungeon Scramble is a turn-based roguelike. Roll sixteen dice into a 4x4 tray, then trace a single path through them: each die you step on takes effect in order, from Hit and Block to Combo, Boost and Freeze. Monsters always show their next move, so you can plan around it. Maneuver faces like Leap, Sidestep and Pivot bend the rules of the path. Chain them in the right order and a modest roll becomes a monster-flattening turn. Block the big hit, freeze the wind-up, or burst it down before it lands. Pick from four origins and four classes, collect 56 six-sided loot dice and 27 relics, and descend through three dungeon floors to the Big Bosses.
 
 ## Short version (3 sentences)
 
@@ -22,7 +22,7 @@ Dungeon Scramble is a roguelike dungeon crawler where you roll a 4x4 tray of dic
 | Release window | 2027 (internal target: around September; release gates decide the date) |
 | Price model | Free to download, Floor 1 free. One-time "Full Dungeon" unlock, planned $5.99 on phones (Steam price to be announced). No ads, no subscriptions, no account. |
 | Players | Single player (co-op is being explored, not promised) |
-| Content (build 1.42.170) | 4 origins, 9 classes (5 to unlock), 36 achievements, 3 dungeon floors, 37 monsters, 12 traps, 9 bosses (including 3 Big Bosses), 32 shrines, 50+ loot dice, 20+ relics, 10 stackable depth modifiers |
+| Content (build 1.42.170) | 4 origins, 10 classes (6 to unlock), 37 achievements, 3 dungeon floors, 37 monsters, 12 traps, 9 bosses (including 3 Big Bosses), 32 shrines, 56 loot dice, 27 relics, 10 stackable depth modifiers |
 | Languages | English |
 | Pre-launch | App Store pre-order and Google Play pre-registration (planned) |
 | Website / press kit | https://dungeonscramble.com (press kit: https://dungeonscramble.com/press) |

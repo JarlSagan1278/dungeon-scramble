@@ -32,13 +32,13 @@ follow rules of their own: one is immune to a different face type every turn, on
 pays a bounty for its Wanted poster, and three more wait deeper down.
 
 WHAT'S INSIDE
-- 4 origins (Dwarf, Gnome, Halfling, Pixie) and 9 classes: 4 to start and 5 to unlock, among them a Ranger with Pointer, a gray schnauzer who boosts the dice around him. Each class has its own zone of the tray and its own skill
+- 4 origins (Dwarf, Gnome, Halfling, Pixie) and 10 classes: 4 to start and 6 to unlock, among them a Ranger with Pointer, a gray schnauzer who boosts the dice around him. Each class has its own zone of the tray and its own skill
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses
-- 50+ loot dice to find, wear and unlock as starting boons, and 20+ relics
+- 56 loot dice to find, wear and unlock as starting boons, and 27 relics
 - 32 shrines, camps where you rest or train your dice, and forks where you pick your door
 - A Daily Dungeon: the same dungeon for everyone each day, one scored try, and a result to share
 - Guild Ranks: every run earns renown toward 12 ranks, each with a gift for future runs
-- 36 achievements, from first blood to bronze, silver and gold milestones (and a secret or two)
+- 37 achievements, from first blood to bronze, silver and gold milestones (and a secret or two)
 - Depth: 10 difficulty rules you stack yourself, for players who want the dungeon to bite back
 
 MADE FOR YOUR DESK AND YOUR COUCH

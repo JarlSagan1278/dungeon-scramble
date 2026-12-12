@@ -49,12 +49,12 @@ WHAT'S INSIDE
 - 4 origins (Dwarf, Gnome, Halfling, Pixie) and 9 classes: 4 to start and 5 to unlock, among them a Ranger with Pointer, a gray schnauzer who boosts the dice around him. Each class has its own zone of the tray and a once-per-turn skill
 - 36 achievements, with bronze, silver and gold milestones
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
-- 50+ 6-sided loot dice to find, equip and unlock as starting boons
-- 20+ powerful relics and 32 shrines to discover
+- 56 six-sided loot dice to find, equip and unlock as starting boons
+- 27 relics and 32 shrines to discover
 - Camps where you choose to rest or train your dice
 - Depth: 10 stackable difficulty modifiers, with class badges and dice finishes to earn
 
-Expect monsters like the Anti-Euclidian Space, the Gnomeowners Association and Extruzeon, Co-consul of Waste.
+Expect monsters like the Anti-Euclidean Space, the Gnomeowners Association and Extruzeon, Co-consul of Waste.
 
 FAIR PRICE, NO ADS
 Floor 1 is free to play, start to finish. One purchase unlocks the Full Dungeon for good. No ads, no energy timers, no account. Your progress stays on your device, and the game plays offline.

@@ -1869,7 +1869,7 @@ const ENCOUNTER_NO_FLIP = new Set(['Grafted Grifter','Whence Wolf','Roudy Rinott
 // reward badges. Monsters always stand in front of the paper, so the paper moves instead (measured at 395x769).
 // Nov 8: re-swept with the taller route-goal signs (screenshot each reward badge with and without the monster)
 const QUEST_PAPER_NUDGE = {'The Strike/Break-er':[-36,-14],'Self-Replicating Forge':[-25,-18],'Bio-Mutant Escape':[-31,-17],'Extractnid Matriarch':[-23,-6],
-  'Anti-Euclidian Space':[-22,-12],'Extruzeon, Co-consul of Waste':[-12,-6],'Myceleus, Co-consul of Rot':[-10,-4],'Ergot Eruption':[-7,0],
+  'Anti-Euclidean Space':[-22,-12],'Extruzeon, Co-consul of Waste':[-12,-6],'Myceleus, Co-consul of Rot':[-10,-4],'Ergot Eruption':[-7,0],
   'Unventilated Workshop':[-6,0],'Leper Con-Trap':[-5,0],'Ditched Heist':[-5,0],'Grafted Grifter':[-15,-14],'The Warcart':[-9,0],'Roudy Rinotter':[-15,0]};
 function questPaperStyle(e){ const n = QUEST_PAPER_NUDGE[e && e.name]; return n ? ` style="--qdx:${n[0]}px;--qdy:${n[1]}px"` : ''; }
 let foPlayer = null; // the hero's half of the face-off band, set each renderGame()
@@ -4229,7 +4229,7 @@ function screenShake(intensity){
 const UIFX = {ticks:[], quests:[], flareAt:-1e9, vsAt:-1e9};
 function fxTick(side,type,amt){ if(amt>0) UIFX.ticks.push({side,type,amt,t:performance.now()}); }
 // Nov 8 (playtest: "never sure whether Fumble or Acid Potion was on me or on the enemy"): when a D.O.T. lands, a label
-// floats up over whoever got it, in that side's color (yours blue, the monster's red): "D.O.T. 2 → Filement Bunny" or
+// floats up over whoever got it, in that side's color (yours blue, the monster's red): "D.O.T. 2 → Filament Bunny" or
 // "D.O.T. 1 → You". Lives on <body>, so redraws don't cut it short; several in a row stack upward.
 function dotLandFx(side, amt){
   try{
