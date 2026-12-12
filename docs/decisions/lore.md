@@ -49,3 +49,11 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
     and woken by the Deep Kaiju.
   - Plinthi the Eldar, Carol, Spanneroth, Thom and Goldman are open for new lore.
   - Dec 12, 2026 (Jeremy): the dwarves' building material is **plastone** (not plasteel).
+- **Dec 12, 2026 (Jeremy): the dwarven rebels, Co-consuls, classes, Pointer.**
+  - Extruzeon is the dwarven Co-consul, Myceleus the gnomish one. The Ceramic Golem was Extruzeon's sommelier; the dwarf
+    steeping inside it was its old trainer/keeper.
+  - The dwarven rebels are the old dwarven aristocracy, weakened by the economic boom that came with expansion; anti-union,
+    they want to return to a company-township society paid in scrip.
+  - Classes are just roles. Pointer is the adventurer's good doggo.
+  - Each halfling's Hot-Pot ingredient is different; working out what it is is part of the journey. The pixies' tentacle
+    monsters' names cannot be spoken in the common tongue.
