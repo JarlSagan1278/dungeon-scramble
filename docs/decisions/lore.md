@@ -39,3 +39,12 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
     once-domesticated kitties; spiders, slimes and other monster types were already there; the forbidden geometries and
     other abstract concepts came up from deep in the earth, from an earlier time.
   - Gnomes live in the swamp, halflings in the countryside; the tower expansion is in halfling country.
+- **Dec 12, 2026 (Jeremy): leaders and loose ends.**
+  - The Co-consuls lead the separatist coalition. The Toadtaur Wizard's "Assistant to the Co-consul" is self-proclaimed;
+    it is the one Toadtaur that can wield the wild magicks, so it leads a band of Toadtaur warriors who gaze in awe.
+  - The rebel gnomes are largely scorned academics who want to overthrow the old Peer Review (a new Chempire).
+  - Extruzeon replaced most of his body with plasteel extrusion components and ascended to the title; "And to
+    think...I hesitated" (a Hellraiser II reference) means he hesitated to do it and is glad he did.
+  - The Extractnid Matriarch is from a bygone era when the planet was mostly covered in glass; left in the earth for eons
+    and woken by the Deep Kaiju.
+  - Plinthi the Eldar, Carol, Spanneroth, Thom and Goldman are open for new lore.
