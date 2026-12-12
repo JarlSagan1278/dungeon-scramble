@@ -46,4 +46,20 @@ const home = `<!doctype html>\n${head.replace(/^<!doctype html>\s*/i, '')}<body>
 </div></body></html>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), home);
-console.log(`Built ${OUT}: index.html, privacy/, press/ (${n} media files)`);
+// Dec 12 (social bios): dungeonscramble.com/tiktok, /ig and /yt jump straight to the game (one tap from a bio, not two).
+// Each sends its full address as the referrer, so itch's referrer list shows which platform a visit came from. Once
+// PLAY_LIVE is on, Android phones go to Google Play and everything else to the free browser demo.
+const ITCH = 'https://dungeonscramble.itch.io/dungeon-scramble';
+const SHORT = ['tiktok', 'ig', 'yt'];
+for (const k of SHORT) {
+  fs.mkdirSync(path.join(OUT, k), { recursive: true });
+  const pick = PLAY_LIVE ? `/Android/i.test(navigator.userAgent) ? ${JSON.stringify(PLAY_URL)} : ${JSON.stringify(ITCH)}` : JSON.stringify(ITCH);
+  fs.writeFileSync(path.join(OUT, k, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="unsafe-url"><meta name="robots" content="noindex">
+<title>Dungeon Scramble</title><noscript><meta http-equiv="refresh" content="0; url=${ITCH}"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a110b;color:#f3e3c3;font:18px Georgia,serif}a{color:#ffd166}</style>
+</head><body><p>Opening Dungeon Scramble... <a id="go" href="${ITCH}">tap here</a> if nothing happens.</p>
+<script>var u=${pick};document.getElementById('go').href=u;location.replace(u);</script></body></html>
+`);
+}
+console.log(`Built ${OUT}: index.html, privacy/, press/ (${n} media files), short links /${SHORT.join(' /')}`);
