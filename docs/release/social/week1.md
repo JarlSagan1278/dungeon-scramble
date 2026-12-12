@@ -7,6 +7,10 @@ Clips: the Dec 2 vertical clips (docs/release/posts/) with the game's own fight 
 hook and an end card, so it works muted too. Posted 5:30 PM Pacific (after school/work).
 Free plan: 10 queued posts at a time; 3 clips x 3 channels = 9.
 
+## 0 · Fri Dec 11, 4:27 PM PT · Vertical trailer, posted right away (Jeremy: so TikTok and Instagram aren't empty)
+TikTok + Instagram Reel, docs/release/site_media/trailer_vertical.mp4 (38 s). YouTube already has the trailer and its Short (Nov 25).
+Caption: Dungeon Scramble: roll 16 dice, draw one path, and every die you step on hits, blocks or heals. Monsters always show their next move. My wife and I made it from our own board game 🎲 Free demo: link in bio
+
 ## 1 · Sat Dec 12 · How a turn works (howto.mp4, 18 s)
 Title (YouTube): Roll 16 dice. Draw ONE path. 🎲
 Caption: Every turn you roll 16 dice and draw one path through them. Each die you step on hits, blocks or heals, in order. We made it from the board game my wife and I designed 🎲 Free demo: link in bio
