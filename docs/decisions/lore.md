@@ -57,3 +57,12 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
   - Classes are just roles. Pointer is the adventurer's good doggo.
   - Each halfling's Hot-Pot ingredient is different; working out what it is is part of the journey. The pixies' tentacle
     monsters' names cannot be spoken in the common tongue.
+
+## Dec 12, 2026: the ARG (Jeremy)
+- Each Scroll Dispenser word unscrambles to what that scroll does (AWSP = SWAP, GIB = BIG, CRELA = CLEAR, ...).
+  They stay as they are and are not part of the ARG cipher.
+- Social ARG approved: hidden frames in the clips (one fragment per clip), a hidden in-world page on dungeonscramble.com,
+  and a reward of a Codex page about the Deep Kaiju.
+- The story it tells: the Deep Kaiju's emergence and disappearance. One fragment is a recruiting flier from the
+  separatists, aimed at dissidents.
+- Plan and drafts: docs/release/social/arg.md (drafts are not canon until Jeremy approves the wording).

@@ -1,0 +1,41 @@
+# The Deep Kaiju ARG (plan, Dec 12, 2026)
+
+Approved by Jeremy Dec 12: hidden frames in the clips, a hidden page on dungeonscramble.com, reward = a Codex page
+about the Deep Kaiju. Story: the Kaiju's emergence and disappearance, plus a separatist recruiting flier.
+Everything below marked DRAFT is wording for Jeremy to approve; nothing is canon until he does.
+
+## How it works
+- From week 3, each clip hides one document for ~8 frames (about a third of a second), late in the clip so the
+  cover and the hook stay clean. Pausing shows it; nothing in the caption points to it at first.
+- Each document has one word marked (stamped, circled or underlined). Six documents give a six-word phrase.
+- Week 4's caption drops the first hint ("Did anyone pause at 0:09?"). The pinned comment is where finds collect.
+- The phrase, typed as a dungeonscramble.com address (e.g. dungeonscramble.com/<phrase-with-dashes>), opens the hidden
+  archive page: all six documents in full, plus one more that is only there, and an in-game code.
+- The code goes into the game (new: Settings > Enter a code) and unlocks the Codex page "The Deep Kaiju".
+  The code check ships in a normal release before the hunt ends; the page text stays hidden until unlocked.
+
+## The six documents (DRAFT)
+1. **Survey sheet, Lower Workings** (dwarven mining office). Depth readings in a column, each deeper and warmer than the
+   last; the final line is marked "STOP DIGGING" in a different hand. Marked word: from Jeremy.
+2. **Foreman's log, last page.** Short entries about the shaft getting warm and the rock "humming", ending mid-line.
+3. **Guild field notice.** Survivors report creatures rising with each rock layer: crystals, slimes, spiders, things
+   with too many angles. Do not enter below Floor 1.
+4. **Separatist recruiting flier.** "Scorned by the Peer Review? Squeezed by the Union? The deep keeps no one's rules.
+   Join the Co-consuls." Signed by Extruzeon and Myceleus; the company-scrip and Peer Review grudges in the small print.
+5. **Peer Review memo, CLASSIFIED.** The gnomes measured the creature as it left. Where it went and why: Jeremy's call.
+6. **Guild proclamation draft** with the perks for anyone who helps reclaim the dungeon, dated just after the Kaiju left.
+- Archive-only extra: one more page hinting at what comes next (Jeremy's choice; the pixies' unnamed horror would also
+  tease the tower).
+
+## Open questions for Jeremy
+- Why did the Kaiju leave, and where did it go? (Back down, somewhere else on the continent, asleep, or unknown even to
+  the gnomes?)
+- The six-word phrase.
+- What the Codex page says (I can draft it from the answers).
+- Start date: week 3 (from Dec 22) is the earliest.
+
+## Build list (once the drafts are approved)
+- Document art: drawn in the game's style as HTML pages and photographed (tools/media), then inserted into the clips by
+  frames_mk.py at a set time.
+- Hidden page: tools/site.js, a page that is not linked anywhere (and not in the sitemap).
+- In-game: a code box in Settings plus the Codex page; covered by a check.js test.
