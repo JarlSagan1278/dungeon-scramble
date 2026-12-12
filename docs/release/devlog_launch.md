@@ -9,7 +9,7 @@ type: **Release**). Attach `docs/release/media/clip_launch.gif` (the "Out now" c
 Dungeon Scramble is out on Android!
 https://play.google.com/store/apps/details?id=com.dungeonscramble.game
 
-My wife Katlynn and I designed Dungeon Scramble as a board game at our kitchen table. Today the whole thing is in the Play Store.
+My wife Katlynn and I designed Dungeon Scramble as a board game at our dining room table. Today the whole thing is in the Play Store.
 
 Each turn, sixteen dice land in a 4x4 tray and you draw one path through them. Each die you step on hits, blocks or heals, in order. Monsters always show their next move, so every roll is a small puzzle: finish the fight now, or block the big hit?
 
