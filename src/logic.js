@@ -1626,7 +1626,7 @@ const STORE = {
     if(this.native()) return Promise.resolve(window.DSStore.buy()).catch(()=>false);
     if(this.hasBilling()) return Promise.resolve(window.DSStoreCheck()).catch(()=>false).then(found=>{ if(found && this.native()) return Promise.resolve(window.DSStore.buy()).catch(()=>false); this.offline = true; return false; });
     return new Promise(r=>setTimeout(()=>r(true), 400)); },
-  restore(){ const f = this.native() ? ()=> window.DSStore.restore(true) : (typeof window!=='undefined' && window.DSStoreRestore); // Restore button: the player asked (Dec 11: iPhone may ask for the password) return f ? Promise.resolve(f()).catch(()=>false) : Promise.resolve(false); },
+  restore(){ const f = this.native() ? ()=> window.DSStore.restore(true) : (typeof window!=='undefined' && window.DSStoreRestore); return f ? Promise.resolve(f()).catch(()=>false) : Promise.resolve(false); }, /* Restore button: the player asked (Dec 11: iPhone may ask for the password) */
 };
 // After a purchase on the Floor 1 unlock screen the same run carries on into Floor 2.
 function continueAfterUnlock(){ if(!S || S.screen!=='unlock') return; S.screen='game'; advanceRoute(); }
