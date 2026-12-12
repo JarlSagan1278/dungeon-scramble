@@ -27,3 +27,15 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
     by unknowable tentacle monsters, a threat whenever pixies use portal magic. They don't sleep or eat; they consume
     essence from discarded magic items. Each enclave's portal sits in a hidden insectoid nest in a dark place and works
     like a phylactery. Nobody else knows; the tentacle horror is a possible final boss of the tower.
+- **Dec 12, 2026 (Jeremy): the Chempire, the calamity and where monsters come from.**
+  - The Gnomish Chempire is gnomish society as a whole, headed by the Peer Review (top scholars and statecrafters). Three
+    tenets: Grow new life, Create new life, Modify existing life. Gnomes create creatures, graft parts onto themselves and
+    grow monstrous plants; the portmanteau creatures are gnomish abominations.
+  - Toadtaurs: toad + gnome, centaur-like. Their makers were rejected by the gnomish academic council; the Chempire's
+    convention disbarred them. The Toadtaur Wizard leads a band of feral Toadtaurs scouring the dungeon.
+  - The mine's calamity was a Deep Kaiju that rose from the planet's core, bringing menaces from each rock layer. It left
+    the dungeon, for unknown reasons, shortly before the Guild's proclamation.
+  - Monster origins: the rebels = every gnome and dwarf foe plus constructs (golems), abominations, vehicles and
+    once-domesticated kitties; spiders, slimes and other monster types were already there; the forbidden geometries and
+    other abstract concepts came up from deep in the earth, from an earlier time.
+  - Gnomes live in the swamp, halflings in the countryside; the tower expansion is in halfling country.
