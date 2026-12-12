@@ -27,7 +27,18 @@ Everything below marked DRAFT is wording for Jeremy to approve; nothing is canon
 - Archive-only extra: one more page hinting at what comes next (Jeremy's choice; the pixies' unnamed horror would also
   tease the tower).
 
-## Open questions for Jeremy
+## Answered Dec 12
+- Where the Kaiju went: not even the gnomes know (memo 5 records that it left and that they could not follow it).
+- Start: week 3 at the earliest, but only once the accounts have some followers; nothing gets built before then.
+
+## Phrase drafts (Jeremy picks one)
+- WHAT LEFT US LEFT A REMAINDER (math pun; "remainder" = the monsters it left behind)
+- AND NOBODY SAW WHERE IT WENT
+- THE GROUND BELOW IS STILL LISTENING
+- THE DEEP REMEMBERS WHAT WE DUG
+- IT WENT WHERE NO MAP GOES
+
+## Open questions for Jeremy (older)
 - Why did the Kaiju leave, and where did it go? (Back down, somewhere else on the continent, asleep, or unknown even to
   the gnomes?)
 - The six-word phrase.
