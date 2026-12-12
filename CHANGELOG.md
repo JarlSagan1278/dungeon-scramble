@@ -4,6 +4,7 @@
 - Codex > Bestiary has a "Have a code?" button. The right code adds a secret page.
 - Ranger: the path counter now includes the damage from Pointer's Fetch.
 - iPhone app: App Store wording, and no Apple sign-in prompt at launch.
+- Relics: the keychain now runs behind the chest's padlock instead of across it.
 
 ## 1.42.208 (Dec 11, 2026)
 - Ranger: Fetch! now happens by itself every turn; no Skill tap needed (the Ranger has no Skill button).

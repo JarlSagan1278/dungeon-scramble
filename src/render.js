@@ -5458,7 +5458,7 @@ function relicKeysSync(){
   document.body.classList.toggle('relic-keys', !!want);
   if(!want){ if(RK.el){ RK.el.remove(); RK.el = null; RK.ids = ''; cancelAnimationFrame(RK.raf); RK.raf = 0; } return; }
   const ids = S.relics.join(',');
-  if(!RK.el){ RK.el = el('<div class="rk-layer" aria-label="Relics"><svg class="rk-chain"><path class="rk-c0"/><path class="rk-c1"/><path class="rk-c0 rk-gold"/><path class="rk-c1 rk-gold"/></svg></div>'); document.body.appendChild(RK.el); RK.ids = ''; }
+  if(!RK.el){ RK.el = el('<div class="rk-layer" aria-label="Relics"><svg class="rk-chain"><defs><mask id="rk-mask" maskUnits="userSpaceOnUse"><rect class="rk-m-all" fill="#fff"/><rect class="rk-m-lock" fill="#000"/></mask></defs><g mask="url(#rk-mask)"><path class="rk-c0"/><path class="rk-c1"/><path class="rk-c0 rk-gold"/><path class="rk-c1 rk-gold"/></g></svg></div>'); document.body.appendChild(RK.el); RK.ids = ''; }
   if(RK.ids !== ids){
     const old = new Map(RK.charms.map(c=>[c.id, c]));
     RK.el.querySelectorAll('.rk-charm').forEach(n=>n.remove());
@@ -5505,6 +5505,9 @@ function relicKeysFrame(t){
   const svg = RK.el.querySelector('svg'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight);
   RK.el.querySelectorAll('.rk-c0').forEach(n=>n.setAttribute('d', P0)); RK.el.querySelectorAll('.rk-c1').forEach(n=>n.setAttribute('d', P1));
   RK.el.style.setProperty('--rk-z', z);
+  // Dec 12 (Jeremy): the chain runs behind the padlock: the lock's body is cut out of it
+  { const a = svg.querySelector('.rk-m-all'), m = svg.querySelector('.rk-m-lock'); a.setAttribute('width', innerWidth); a.setAttribute('height', innerHeight);
+    m.setAttribute('x', Lr.left + Lr.width*0.08); m.setAttribute('y', Lr.top + Lr.height*0.12); m.setAttribute('width', Lr.width*0.84); m.setAttribute('height', Lr.height*0.86); m.setAttribute('rx', 6*z); }
   // charms: spread over both swags (left one gets the extra), skipping the padlock
   const n = RK.charms.length, nl = Math.ceil(n/2), nr = n - nl, reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
   const at = (k, cnt, a, b)=>{ const u = (k+1)/(cnt+1); return { x: a + (b-a)*u, y: qy(a,b,u) }; };
