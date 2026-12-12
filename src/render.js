@@ -5660,7 +5660,34 @@ function bestiaryHTML(){
     const list = all.map((x,i)=>({x,i})).filter(o=>o.x.floor===fl).sort((a,b)=>(/Boss/.test(a.x.e.type)-/Boss/.test(b.x.e.type)) || ((TIER_ORDER[encounterTier(a.x.e)]||0)-(TIER_ORDER[encounterTier(b.x.e)]||0)));
     return codexSectionHTML(`Floor ${fl}`, list.map(o=>card(o.x, o.i)));
   }).join('');
-  return `<p class="hint">${metN}/${all.length} met &middot; tap one to read its page</p>${sections}`;
+  return `<p class="hint">${metN}/${all.length} met &middot; tap one to read its page</p>${sections}${secretBestiaryHTML()}<button type="button" class="cx-code-btn" id="cx-code-btn">Have a code?</button>`;
+}
+// The Deep Kaiju (Dec 12, the ARG in docs/release/social/arg.md): a Bestiary page that only exists once its code is
+// entered (Codex > Bestiary > Have a code?). Text: canon from docs/decisions/lore.md only.
+const KAIJU_PIC = `<svg class="cx-kaiju-pic" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="29" fill="#2b1d12"/><path d="M5 34h9l4-9 5 20 5-30 5 34 5-24 4 13 4-6h13" fill="none" stroke="#e9b44c" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+function secretBestiaryHTML(){
+  if(!hasSecret('kaiju')) return '';
+  CODEX_PAGES.kaiju = codexPageHTML('Bestiary', `<div class="cx-big cx-kaiju-big">${KAIJU_PIC}</div><div class="cx-pname">The Deep Kaiju</div>
+    <div><span class="cx-tag t-boss">Calamity &middot; whereabouts unknown</span></div>
+    <p class="cx-flav">The old mine was dug too deep, and too greedily. From the planet's core something rose, and the menaces of every rock layer it passed came up with it: the spiders and slimes that always lived down there, crystal horrors from an age of glass, and the forbidden geometries of an earlier time.</p>
+    <p class="cx-flav">Shortly before the Guild's proclamation, it left. Nobody saw where it went. Not even the gnomes know.</p>
+    <p class="cx-flav"><b>The ground below is still listening.</b></p>`);
+  return codexSectionHTML('From the Deep', [codexCardHTML({page:'kaiju', pic:KAIJU_PIC, name:'The Deep Kaiju', tag:'Calamity', tagCls:'t-boss'})]);
+}
+function openSecretCodeModal(after){
+  const o = openInfoModal('Enter a Code', `<div class="code-panel"><p class="hint">Found a code? Type it here.</p>
+    <input type="text" id="code-input" maxlength="32" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code">
+    <div class="small-btn-row" style="justify-content:center;"><button class="primary" id="code-go">Enter</button></div>
+    <p class="hint" id="code-msg" style="min-height:1.2em;" aria-live="polite"></p></div>`);
+  const b = o.querySelector('#info-modal-body'), inp = b.querySelector('#code-input'), msg = b.querySelector('#code-msg');
+  const go = ()=>{ const r = redeemSecret(inp.value);
+    if(!r){ msg.textContent = 'Nothing happens. The ground stays quiet.'; playTone('uiTick'); return; }
+    msg.textContent = r.fresh ? 'The ground rumbles... A new page is in the Bestiary.' : 'You already know this one.';
+    if(r.fresh){ vibrate([40,60,120]); playTone('bossPhase'); }
+    setTimeout(()=>{ closeModal(o); if(after) after(); }, r.fresh ? 1400 : 900); };
+  b.querySelector('#code-go').onclick = go;
+  inp.onkeydown = ev=>{ ev.stopPropagation(); if(ev.key==='Enter') go(); };
+  setTimeout(()=>{ try{ inp.focus(); }catch(e){} }, 60);
 }
 function openCodexModal(tab){
   tab = tab || 'bestiary';
@@ -5689,6 +5716,7 @@ function openCodexModal(tab){
     listScroll = body.scrollTop; body.innerHTML = html; body.scrollTop = 0; mountCodexCubes(body); };
   body.onclick = ev=>{
     const c = ev.target.closest('.cx-card[data-page]'); if(c){ openPage(c); return; }
+    if(ev.target.closest('#cx-code-btn')){ openSecretCodeModal(()=>{ show('bestiary'); const k = body.querySelector('.cx-card[data-page="kaiju"]'); if(k) openPage(k); }); return; }
     if(ev.target.closest('.cx-back')){ const y = listScroll; show(cur); body.scrollTop = y; }
   };
   body.onkeydown = ev=>{ const c = ev.target.closest && ev.target.closest('.cx-card[data-page]'); if(c && (ev.key==='Enter' || ev.key===' ')){ ev.preventDefault(); openPage(c); } };

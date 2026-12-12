@@ -578,6 +578,7 @@ function loadMeta(){
       favoriteBoons: Array.isArray(parsed.favoriteBoons) ? parsed.favoriteBoons : [],
       relicsFound: Array.isArray(parsed.relicsFound) ? parsed.relicsFound : [],
       bestiary: (parsed.bestiary && typeof parsed.bestiary==='object') ? parsed.bestiary : {},
+      secrets: (parsed.secrets && typeof parsed.secrets==='object') ? parsed.secrets : {}, // Dec 12: codes from the ARG (codexSecret)
       classRuns: (parsed.classRuns && typeof parsed.classRuns==='object') ? parsed.classRuns : {},
       coachSeen: (parsed.coachSeen && typeof parsed.coachSeen==='object') ? parsed.coachSeen : {},
       renown: Math.max(0, +parsed.renown||0),
@@ -590,6 +591,12 @@ function loadMeta(){
   } catch(e){ return { lifetime: {...DEFAULT_LIFETIME}, achievements: {}, favoriteBoons: [], relicsFound: [] }; }
 }
 let META = loadMeta();
+// Secret codes (Dec 12, the Deep Kaiju ARG, docs/release/social/arg.md): only a hash is in the game, so reading the
+// script doesn't give the code away. Normalised: letters and digits only, upper case.
+const SECRET_CODES = { 2039252997: 'kaiju' };
+function secretHash(t){ let h = 2166136261; for(const c of String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'')){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; }
+function redeemSecret(t){ const id = SECRET_CODES[secretHash(t)]; if(!id) return null; if(!META.secrets) META.secrets = {}; const fresh = !META.secrets[id]; META.secrets[id] = META.secrets[id] || Date.now(); saveMeta(); try{ teleLog('secret', {id, fresh}); }catch(e){} return {id, fresh}; }
+function hasSecret(id){ return !!(META.secrets && META.secrets[id]); }
 function saveMeta(){
   try{ localStorage.setItem(META_KEY, JSON.stringify(META)); } catch(e){ /* best-effort, same as prefs/history */ }
 }

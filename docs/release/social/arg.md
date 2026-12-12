@@ -27,6 +27,14 @@ Everything below marked DRAFT is wording for Jeremy to approve; nothing is canon
 - Archive-only extra: one more page hinting at what comes next (Jeremy's choice; the pixies' unnamed horror would also
   tease the tower).
 
+## Built (1.42.209, Dec 12)
+- Codex > Bestiary ends with a "Have a code?" button (kept out of Settings so the Settings card doesn't grow on
+  Jeremy's phone). The code **AFTERSHOCK** (any case, spaces ignored; draft, Jeremy can change it) adds a "From the Deep"
+  section with The Deep Kaiju page (seismograph picture, canon-only text, ends "The ground below is still listening.").
+- Only a hash of the code is in the game (SECRET_CODES, logic.js; secretHash). Kept in META.secrets; play data logs
+  `secret`. To change the code: node -e with secretHash from logic.js, replace the number.
+- Still to build when the hunt starts: the six documents, the hidden site page, the clip inserts.
+
 ## Answered Dec 12
 - Where the Kaiju went: not even the gnomes know (memo 5 records that it left and that they could not follow it).
 - Start: week 3 at the earliest, but only once the accounts have some followers; nothing gets built before then.
