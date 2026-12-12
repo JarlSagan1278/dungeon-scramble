@@ -189,4 +189,17 @@ Upload clip_turns.mp4 (or 2_boss_next_move.png).
 
 ## Sat Dec 12 · Sharing Saturday #2; week 2 numbers
 Sharing Saturday: what changed this week (Claude writes it that morning from the changelog). Attach path_16x9.jpg.
+
+**Posted text (Dec 12, from the Dec 6-11 changelog):**
+> **Dungeon Scramble** (dice-path roguelike, browser/Android) · https://dungeonscramble.itch.io/dungeon-scramble
+>
+> Each turn you roll 16 dice into a 4x4 tray and draw one path through them; each die you step on hits, blocks, heals or moves you, in order. This week was mostly about closing loops that made fights drag or lie:
+>
+> - **Thaw.** Freeze skips the foe's next turn, and a lucky tray could chain it forever. Now a frozen foe thaws for one turn and can't be frozen again; your Freeze dice turn icy blue so you can see it coming. That ended chains in about 7% of fights.
+> - **Loop census.** I ran the bot through thousands of fights looking for ones that never end. Worst case: a foe's Heal-over-Time kept stacking and healed from 37 back to 97. Foe H.O.T. now caps at 3x one cast.
+> - **The counter tells the truth.** A new automated check plays random games with every class and relic and compares the damage counter shown before you commit with what the path actually does. It found the Ranger's dog fetching extra dice *after* you commit, so the counter under-reported most turns. Fixed (and Fetch is now automatic).
+> - **Knuckleduster,** a new class from a tester's Monk idea: no zone, no skill, but each plain die past the second adds +1 to your last hit.
+>
+> Android release is in Google's review. Free demo (Floors 1-2) on itch.
+
 Then the two-week numbers: which places brought itch views and plays; keep those for a weekly rhythm and drop the rest.
