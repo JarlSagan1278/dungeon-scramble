@@ -59,6 +59,23 @@ const QUICK = new Set(['sim', 'pathrender', 'trayfast', 'playback', 'ui', 'scram
   const realExit = process.exit; process.exit = () => {};
   process.on('unhandledRejection', e => console.log('CRASH ' + String(e && e.message || e).split('\n')[0]));
 
+  // Dec 12: first make sure each built game loads at all. A script error once made every check wait forever on a page
+  // that never started; now it fails here in a few seconds, naming the error.
+  {
+    const fs = require('fs'); const builds = ['dist/dungeon_scramble.html', 'dist/app/dungeon_scramble.html', 'dist/demo/dungeon_scramble.html'];
+    let broken = 0;
+    for (const b of builds) {
+      const f = path.join(ROOT, b); if (!fs.existsSync(f)) continue;
+      const ctx = await real.newContext(); const page = await ctx.newPage(); const errs = [];
+      page.on('pageerror', e => errs.push(e.message));
+      try { await page.goto('file://' + f, { timeout: 30000 }); await page.waitForFunction(() => typeof S !== 'undefined' && typeof GAME_VERSION !== 'undefined', null, { timeout: 15000 }); }
+      catch (e) { errs.push('the game never started (' + String(e.message).split('\n')[0] + ')'); }
+      await ctx.close();
+      if (errs.length) { broken++; console.log(`FAIL  load        ${b}: ${errs.slice(0, 3).join(' | ')}`); }
+    }
+    if (broken) { console.log('\nThe game does not load; no other checks were run.'); await real.close(); realExit(1); return; }
+    console.log('ok    load        every built game starts');
+  }
   const results = []; const t0 = Date.now();
   for (const [key, file] of which) {
     const lines = []; const log = console.log;
