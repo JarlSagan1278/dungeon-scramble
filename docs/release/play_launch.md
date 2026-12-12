@@ -101,3 +101,6 @@ Promo codes: Play Console > Monetize with Play > Promo codes (in-app product `fu
 - **Bring Steam forward:** the $100 comes back after $1,000 of Steam sales, and a PC demo already exists (`--steam --demo`).
 - **Look at the funnel in the play data:** unlock screens shown vs purchases (is it the price?) against demo players
   tapping the Play button (is it traffic?).
+
+## Dec 12: live on Google Play
+Approved and live (the "(beta)" label only shows on tester accounts). 1.42.211 turned on PLAY_LIVE (demo end screen, website, press kit). Launch posts went out the same evening via Buffer: TikTok https://tiktok.com/@dungeonscramble/video/7718570094095289614, Instagram https://www.instagram.com/reel/Dg3h-CjR3fw/, YouTube Short. The week 2 captions now say "Out now on Google Play" (YouTube: Play link first, itch demo second). Bios: Play link first everywhere.
