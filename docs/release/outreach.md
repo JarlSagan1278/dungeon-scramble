@@ -90,9 +90,9 @@ Target about 50 Play sales (~$200 after Google's 15%). Update from Play Console 
 | r/roguelites | Dec 1 (text post, posts_dec.md) | | |
 | r/playmygame | Oct 27, 8:00 (promo + cover gallery); Nov 4 redo (clip_turn video, demo 1.42.53 uploaded to itch first) | | |
 | itch forum (Release Announcements) | Oct 28 (tag: Browser) | | |
-| r/RoguelikeDev Sharing Saturday | Oct 31 (comment: doors, intent notes, lid stickers, perf; 16:9 still of the 26-damage path, GIFs were rejected); Dec 12 (Thaw, loop census, counter check, Knuckleduster; path_16x9.jpg) | | |
+| r/RoguelikeDev Sharing Saturday | Oct 31 (comment: doors, intent notes, lid stickers, perf; 16:9 still of the 26-damage path, GIFs were rejected); Dec 12 (Thaw, loop census, counter check, Knuckleduster; path_16x9.jpg) | | Dec 12 comment: 57 views, 3 upvotes, 1 reply after ~11 h (geckosan, a dev: "I enjoy shaking my phone to open the chest") |
 | r/DestroyMyGame | Dec 9 (clip_turns video) | | removed by the mods |
-| r/IndieDev | Dec 11 (dev story: foes show their next move; clip_turns video) | | |
+| r/IndieDev | Dec 11 (dev story: foes show their next move; clip_turns video) | | Dec 12: 2 comments with real design talk (SilverWaqfGame asked about hidden info, answered; Queasy-Neck-5814 on hidden-intent design, 2 upvotes, not answered yet) |
 | Discord | planned Nov 11, again Dec 10: not posted | | |
 | TikTok + Instagram Reels + YouTube Shorts (Buffer) | Dec 12, 13, 14 at 5:30 PM PT (howto, calledit, overkill; docs/release/social/week1.md) | | numbers from Buffer each week |
 | Newgrounds | planned Nov 8 | | upload the demo zip; check rules on demos and AI art |
@@ -101,6 +101,9 @@ Target about 50 Play sales (~$200 after Google's 15%). Update from Play Console 
 | Indie Games Plus (press email) | Oct 31 (pitch to editors@indiegamesplus.com, clip_turn from 1.42.36 attached); Dec 3 one follow-up (howto.gif + path shot) | | no reply yet |
 | YouTube Shorts | Nov 25 (trailer Short https://youtube.com/shorts/nnYn4LTtMsg); Dec 6 (clip_turns, "Roll 16 dice, draw one path", https://youtube.com/shorts/lNe5S-_doZ4) | | No TikTok account yet (Dec 6), YouTube only |
 | itch devlog | Oct 27 ("Floor 1 is free to play"); Oct 28 ("Faster start: three taps to your first die"); Oct 31 ("Doors, dice and a lot of polish", 4 screenshots: door, monster note, How to Play, lid sticker); Nov 9 ("The free demo now includes Floor 2", Update, Floor 2 screenshot; text in devlog_2026-11-09.md); Nov 29 ("Five classes to unlock, a dog named Pointer, and a PC layout", Update, 2 shots + small GIF; start of the Nov 29 - Dec 12 plan, posts_dec.md) | | Oct 28: demo 1.41.94 uploaded (quick start: first run opens on the guided fight); Oct 29: demo 1.42.2 uploaded (new font, toy buttons, grain cover, screen passes); Oct 30: demo 1.42.9 zip made (playtest fixes, tutorial Hit vs Combo and dice colours, no early shrine); Oct 31: demo 1.42.35 zip made (character pass: doors, action notes, settings, How to Play pictures, stickers, speed), then 1.42.36 (Rest subtitle), uploaded to itch Oct 31 |
+
+### itch numbers, Dec 12 (30-day chart, no axis values on the phone)
+Nothing from Nov 13 to 28 (a few views, two plays). From Nov 29 (devlog + posting plan) a clear jump: every day has views and plays, with peaks on Nov 30 and Dec 3 (the two highest days for both), smaller ones Dec 5 and Dec 7, a dip Dec 8-9, then rising again Dec 10-12. Plays follow views closely. Exact counts still to read from the desktop dashboard.
 
 ### itch numbers, Oct 29 (last 30 days, from the dashboard)
 45 views, 16 browser plays (36% of views), 1 rating, 1 collection, 0 comments; 891 impressions in 7 days, 1.01% click-through. Best day so far is Oct 29 (r/WebGames day): about 11 views and 6 plays. Referrers: Reddit about 11 visits in total (reddit.com 7, r/WebGames, old/out.reddit, the Reddit app), itch browse and tag pages about 13, dungeonscramble.com 3. Play-data sheet: still no runs from anyone but the two testers (runs only arrive when a run ends and the player says yes).
