@@ -11,6 +11,10 @@ Buffer assets (uploaded Dec 11): pointer 6b1c825445878bb4dc0be917, puzzle 6b1c9b
 pocket 6b1c8260302024a0917bac0a. Launch drafts: asset 6b1c30e71e623e6e5af17247, posts 6b1c3104493a6639d486e480 (TikTok),
 6b1c31068f298016c652a00f (Instagram), 6b1c31072db604a508919d39 (YouTube).
 
+Scheduled in Buffer Dec 12 (morning; the 10-post limit is per channel, so it all fit): Dec 16 at 12:00 PM PT (timing test vs the usual 5:30 PM, Jeremy Dec 12), Dec 18 and 20 at 5:30 PM PT. Covers via thumbnailOffset: pointer 6 s, puzzle 1.5 s (tray before the answer), pocket 5 s.
+Post ids: Dec 16 TikTok 6b1d8670466ad54a07808fb7, IG 6b1d8676e4127730e174ea92, YT 6b1d867ef30f22d706dccee2; Dec 18 TikTok 6b1d867f6424bceeb22d81ea, IG 6b1d8681669944ad5fe91eec, YT 6b1d8685669944ad5fe91f18; Dec 20 TikTok 6b1d8687669944ad5fe91f1b, IG 6b1d8689bc9ba00e327c65b6, YT 6b1d868ce4127730e174f0ce.
+Dec 12: the first TikTok (Dec 11 howto, video 7718207536800795918) posted without error but doesn't show on the profile yet; most likely TikTok's review of a new account.
+
 ## 4 · Wed Dec 16 · Pointer fetches by himself (post_pointer.mp4, 12 s)
 Title (YouTube): My dog plays the dice for me 🐕🎲
 Caption: Meet Pointer, the Ranger's pet. Draw one path and every die beside him gets +1, every turn, on his own. Good boy. Free demo: link in bio
