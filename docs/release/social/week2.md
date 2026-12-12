@@ -7,7 +7,7 @@ social_music.js + the loudnorm mux in week1.md). Buffer's 10-post queue: schedul
 have gone out. If Google approves the launch during the week, the launch drafts go first and these say "Out now on
 Google Play" instead of the demo line.
 
-Buffer assets (uploaded Dec 11): pointer 6b1c825445878bb4dc0be917, puzzle 6b1c99b79cca016117122a91 (re-recorded Dec 12: the foe now shows the answer's health during the pause; old 6b1c8255a1b967204a03cf59 is unused),
+Buffer assets (uploaded Dec 11): pointer 6b1c825445878bb4dc0be917, puzzle 6b1c9b430ecf221fa30429a3 (post_puzzle1.mp4, Dec 12: the hand-made puzzle was dropped, see below; old assets 6b1c8255a1b967204a03cf59 and 6b1c99b79cca016117122a91 are unused),
 pocket 6b1c8260302024a0917bac0a. Launch drafts: asset 6b1c30e71e623e6e5af17247, posts 6b1c3104493a6639d486e480 (TikTok),
 6b1c31068f298016c652a00f (Instagram), 6b1c31072db604a508919d39 (YouTube).
 
@@ -16,11 +16,12 @@ Title (YouTube): My dog plays the dice for me 🐕🎲
 Caption: Meet Pointer, the Ranger's pet. Draw one path and every die beside him gets +1, every turn, on his own. Good boy. Free demo: link in bio
 Tags: #roguelike #indiegame #dicegame #gamedev #indiedev #dog
 
-## 5 · Fri Dec 18 · Find the best path (post_puzzle.mp4, 17 s)
+## 5 · Fri Dec 18 · Find the kill (post_puzzle1.mp4, 16 s)
 Title (YouTube): Can you find the kill? 🧩 (3... 2... 1...)
-Caption: 16 dice, one path, Beaker Breakers with 11 health, and you have to hit exactly 11. Pause and find it before the countdown ends. Comment your path! Free demo: link in bio
+Caption: 16 dice, one path, Beaker Breakers with 16 health. Only one path deals 16. Pause and find it before the countdown ends. Comment your path! Free demo: link in bio
 Tags: #puzzle #roguelike #dicegame #indiegame #brainteaser #indiedev
 (The comment ask is the point: puzzle clips get replies. Jeremy answers with "Nice!" or the hint "Boosts double the next Hit".)
+(Dec 12: the original hand-made puzzle, post_puzzle.mp4, was checked with every legal path: 85 different ways to deal exactly 11 and the best path deals 19, so it was replaced by the finder's puzzle1, which has one answer.)
 
 ## 6 · Sun Dec 20 · Back Pocket save (post_pocket.mp4, 10 s)
 Title (YouTube): Saved by a spare die at 0 HP 😮‍💨
@@ -29,7 +30,7 @@ Tags: #roguelike #indiegame #dicegame #roguelite #gamedev #indiedev
 
 Next up (week 3): read Buffer's numbers for week 1 on Tue Dec 15 and lean on whichever clip type did best.
 
-## Puzzle Friday (from Dec 25)
+## Puzzle Friday (from Dec 18)
 
 One "Can you find the kill?" clip every Friday, same caption pattern (foe, its health, "Comment your path!").
 Trays come from `tools/media/puzzle_find.js` (only one best path, 5-8 dice) into puzzles.json; clips are
@@ -39,6 +40,8 @@ health in the pause and end on "Exact!".
 
 | Week | Clip | Foe, health | Answer |
 | --- | --- | --- | --- |
-| Fri Dec 25 | post_puzzle1.mp4 | Beaker Breakers, 16 | 5 dice |
-| Fri Jan 1 | post_puzzle2.mp4 | United Separatists, 23 | 6 dice |
-| later | puzzles 3-6 in puzzles.json | to record | 7-8 dice (harder) |
+| Fri Dec 18 | post_puzzle1.mp4 | Beaker Breakers, 16 | 5 dice |
+| Fri Dec 25 | post_puzzle2.mp4 | United Separatists, 23 | 6 dice |
+| Fri Jan 1 on | puzzles 3-6 in puzzles.json | to record | 7-8 dice (harder) |
+
+Only use finder trays: a hand-made tray (the old `puzzle` clip) had 85 answers.
