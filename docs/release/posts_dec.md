@@ -190,16 +190,21 @@ Upload clip_turns.mp4 (or 2_boss_next_move.png).
 ## Sat Dec 12 · Sharing Saturday #2; week 2 numbers
 Sharing Saturday: what changed this week (Claude writes it that morning from the changelog). Attach path_16x9.jpg.
 
-**Posted text (Dec 12, from the Dec 6-11 changelog):**
-> **Dungeon Scramble** (dice-path roguelike, browser/Android) · https://dungeonscramble.itch.io/dungeon-scramble
+**Posted text (Dec 12; Jeremy asked for a plainer, feature-first version):**
+> **Dungeon Scramble** - https://dungeonscramble.itch.io/dungeon-scramble
 >
-> Each turn you roll 16 dice into a 4x4 tray and draw one path through them; each die you step on hits, blocks, heals or moves you, in order. This week was mostly about closing loops that made fights drag or lie:
+> Dice roguelike my wife and I made from our board game. You roll 16 dice into a 4x4 grid and draw one path through them, and each die you step on hits, blocks, heals or moves you.
 >
-> - **Thaw.** Freeze skips the foe's next turn, and a lucky tray could chain it forever. Now a frozen foe thaws for one turn and can't be frozen again; your Freeze dice turn icy blue so you can see it coming. That ended chains in about 7% of fights.
-> - **Loop census.** I ran the bot through thousands of fights looking for ones that never end. Worst case: a foe's Heal-over-Time kept stacking and healed from 37 back to 97. Foe H.O.T. now caps at 3x one cast.
-> - **The counter tells the truth.** A new automated check plays random games with every class and relic and compares the damage counter shown before you commit with what the path actually does. It found the Ranger's dog fetching extra dice *after* you commit, so the counter under-reported most turns. Fixed (and Fetch is now automatic).
-> - **Knuckleduster,** a new class from a tester's Monk idea: no zone, no skill, but each plain die past the second adds +1 to your last hit.
+> New this week:
 >
-> Android release is in Google's review. Free demo (Floors 1-2) on itch.
+> New class, the Knuckleduster. A tester asked for a monk, so: no special zone and no skill button, but every plain die in your path past the second adds +1 to your last hit. Long paths of boring dice suddenly matter. It also trains at camp without giving up the rest.
+>
+> The Ranger's dog Pointer now fetches on his own every turn. After your path he grabs his die and one next to it and adds them to the end. You can pet him at the campfire, which does nothing except make him wag faster.
+>
+> Freeze got a counter. A frozen enemy thaws for its next turn and can't be frozen again right away, and your Freeze dice turn icy blue so you know they're dead that turn. Before this you could sometimes lock a boss down for the whole fight.
+>
+> Smaller stuff: healing enemies have a cap now (one fight let an enemy heal back to full over and over), the title shows your win streak instead of your win/loss record, and the end screen has a proper Menu button.
+>
+> Android version is waiting on Google's review. Floors 1-2 are free in the browser.
 
 Then the two-week numbers: which places brought itch views and plays; keep those for a weekly rhythm and drop the rest.
