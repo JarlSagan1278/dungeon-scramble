@@ -18,7 +18,7 @@ Tags: #roguelike #indiegame #dicegame #gamedev #indiedev #dog
 
 ## 5 · Fri Dec 18 · Find the kill (post_puzzle1.mp4, 16 s)
 Title (YouTube): Can you find the kill? 🧩 (3... 2... 1...)
-Caption: 16 dice, one path, Beaker Breakers with 16 health. Only one path deals 16. Pause and find it before the countdown ends. Comment your path! Free demo: link in bio
+Caption: 16 dice, one path, Beaker Breakers with 16 health, and one way to deal exactly 16. Pause and find it before the countdown ends. Comment your path! Free demo: link in bio
 Tags: #puzzle #roguelike #dicegame #indiegame #brainteaser #indiedev
 (The comment ask is the point: puzzle clips get replies. Jeremy answers with "Nice!" or the hint "Boosts double the next Hit".)
 (Dec 12: the original hand-made puzzle, post_puzzle.mp4, was checked with every legal path: 85 different ways to deal exactly 11 and the best path deals 19, so it was replaced by the finder's puzzle1, which has one answer.)
