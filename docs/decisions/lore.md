@@ -11,3 +11,19 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
   peoples, hinting at the place after that.
 - **Dec 12, 2026 (Jeremy): one world, one Guild.** The dungeon, the tower and later places are all in the same world, and
   one Guild of Adventurers serves every place.
+- **Dec 12, 2026 (Jeremy): the world and the dungeon's story** (full text in the lore bible).
+  - No names yet for the world, the dungeon or the tower. The Guild of Adventurers runs out of a large metropolis; no single
+    base town. One continent: dwarven mountain strongholds bisect it, linked by well-kept trade tunnels, built into the
+    rock with a special plasteel; gnomes grow mushroom buildings and engineer plants in a primordial swamp; halflings live
+    in a remote, fertile, pastoral countryside; pixies live in small scattered enclaves.
+  - The dungeon was a thriving mine that dug too deep (and too greedily), suffered a calamity and stood empty; some old
+    denizens remain. A joint coalition of gnomish and dwarven separatists has made it their base.
+  - Why Adventurers go down: the separatists threaten the civilized peoples' order, and the Dwarven and Gnomish alliance
+    has proclaimed Guild perks for every adventurer who helps reclaim the dungeon; each origin also has smaller goals.
+  - Halflings: every halfling's coming-of-age mission gathers a unique ingredient for the Eternal Hot-Pot, kept going for
+    generations; they claim it lengthens their lives (unproven; gnome lifespans are shortened by the risks of being the
+    best scientists, which skews the numbers).
+  - Pixies: secretly invaders/refugees from another dimension who fled a broken planet; their previous invasion was overrun
+    by unknowable tentacle monsters, a threat whenever pixies use portal magic. They don't sleep or eat; they consume
+    essence from discarded magic items. Each enclave's portal sits in a hidden insectoid nest in a dark place and works
+    like a phylactery. Nobody else knows; the tentacle horror is a possible final boss of the tower.
