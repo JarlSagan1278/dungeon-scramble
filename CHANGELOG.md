@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.211 (Dec 12, 2026)
+- Dungeon Scramble is out on Google Play! The free demo's end screen offers "Get the full game on Google Play", and the website and press kit link to the store.
+
 ## 1.42.210 (Dec 12, 2026)
 - Spelling: Filament Bunny (was Filement) and Anti-Euclidean Space (was Euclidian). Saved Bestiary entries, run history and runs in progress keep working under the new names.
 
