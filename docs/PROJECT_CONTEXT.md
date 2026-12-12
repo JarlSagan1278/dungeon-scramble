@@ -31,6 +31,7 @@ update the file afterwards.
 | [`decisions/depth_and_balance.md`](decisions/depth_and_balance.md) | The depth system and its modifiers, dice finishes, and the balance philosophy behind tuning. |
 | [`decisions/relics_and_shrines.md`](decisions/relics_and_shrines.md) | Relic tiers, gating, gem look and names; the shrine overhaul, shrine value rule and shrine flow. |
 | [`decisions/look_and_feel.md`](decisions/look_and_feel.md) | Visual direction, textures, layout rules, monster footing, onboarding (splash, guided fight, quick start, tips), the chest lid, performance and accessibility. |
+| [`decisions/lore.md`](decisions/lore.md) | World, peoples, places and the cycle of dungeons (lore bible link). |
 | [`decisions/art_and_names.md`](decisions/art_and_names.md) | Art sources, licensing, repaint batches and imports; the names sheet workflow and naming themes. |
 | [`decisions/audio.md`](decisions/audio.md) | Music direction and pieces, tempos, sound effects. |
 | [`decisions/release_and_players.md`](decisions/release_and_players.md) | Distribution, hosting, play data, privacy, release plan, monetization, store, itch.io, Android, marketing and playtests. |
