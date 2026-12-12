@@ -68,3 +68,4 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
 - Plan and drafts: docs/release/social/arg.md (drafts are not canon until Jeremy approves the wording).
 - (Dec 12, later) Where the Kaiju went: not even the gnomes know. The ARG starts in week 3 at the earliest, but the
   build waits until the accounts have some followers (Jeremy: "we want at least some followers before putting in the work").
+- (Dec 12) ARG phrase: THE GROUND BELOW IS STILL LISTENING (hints the Kaiju could come back).

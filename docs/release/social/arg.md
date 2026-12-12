@@ -31,7 +31,9 @@ Everything below marked DRAFT is wording for Jeremy to approve; nothing is canon
 - Where the Kaiju went: not even the gnomes know (memo 5 records that it left and that they could not follow it).
 - Start: week 3 at the earliest, but only once the accounts have some followers; nothing gets built before then.
 
-## Phrase drafts (Jeremy picks one)
+## Phrase: THE GROUND BELOW IS STILL LISTENING (Jeremy, Dec 12)
+
+## Phrase drafts (Jeremy picked the third)
 - WHAT LEFT US LEFT A REMAINDER (math pun; "remainder" = the monsters it left behind)
 - AND NOBODY SAW WHERE IT WENT
 - THE GROUND BELOW IS STILL LISTENING
