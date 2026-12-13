@@ -139,3 +139,4 @@ Totals: 58 views, 22 plays (38%). Referrers (30 days): reddit.com 13, dungeonscr
 Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against about 1 view a day and almost no plays in the three weeks before. Every day of the plan stayed above 12 views, so it was not one post's spike. Referrers (last 30 days): Reddit about 59 visits (reddit.com 44, r/WebGames 13 across its links, old.reddit 2), dungeonscramble.com 3, itch.io 3, the itch forum thread 2. Per-post Reddit numbers not given yet.
 
 - Dec 13, 2026: trailer re-rendered (the Nov 25 cut's damage counter read negative thousands for a few seconds) and uploaded as https://youtu.be/jHe-jtdhSwo; Play listing video, site and press kit point to it. Play listing and itch trailer field updated; old video JPX5PqwpdOg set to Private (Dec 13).
+- Dec 13, 2026: vertical trailer re-rendered too (same negative-damage counter bug); press kit copy replaced.
