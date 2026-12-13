@@ -100,3 +100,5 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Dec 11, 2026 (Jeremy):** the dice-letter logo (LOGO_IMG) isn't used anywhere else; social art uses the cover's own cream title lettering for consistency (youtube_banner.png).
 
 - **Dec 12:** Launched on Google Play (full release, no staged rollout on a first release). Social bios and captions lead with the Play page; the itch demo stays as the second link. Launch devlog to go on itch.
+
+- **Dec 13, 2026:** Steam waits until the Google Play version has earned enough to pay the $100 Steam app fee (Jeremy). Steam prep (page, capsules, builds, achievements) stays ready in docs/release/steam_launch.md.
