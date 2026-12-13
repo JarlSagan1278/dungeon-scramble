@@ -22,6 +22,6 @@ const SET={ fight:FIGHT+`const h=[...Array(16).keys()].filter(i=>canSelect(i)); 
  for(const [w,h] of sizes) for(const k of want){ const p=await b.newPage({viewport:{width:w,height:h}}); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.addInitScript(()=>{try{localStorage.setItem('dungeonScrambleTutorialSeen_v1','1'); localStorage.setItem('dungeonScramblePC','1');}catch(e){}});
   await p.goto('file:///home/user/dungeon-scramble/dist/dungeon_scramble.html'); await p.waitForTimeout(500);
-  await p.evaluate(SET[k]); await p.waitForTimeout(k==="stamp"?450:1300); await p.screenshot({path:`${SP}/pc_${k}_${w}.png`});
+  await p.evaluate(SET[k]); await p.waitForTimeout(k==="stamp"?450:1300); await p.evaluate(()=>document.querySelectorAll("#floor-card").forEach(n=>n.remove())); /* Dec 13: the floor sign lives 1.7 s, longer than the wait */ await p.screenshot({path:`${SP}/pc_${k}_${w}.png`});
   console.log(k,w,'pc:',await p.evaluate(()=>document.body.classList.contains('pc')),'scroll',await p.evaluate(()=>document.documentElement.scrollHeight+'/'+innerHeight+' '+document.documentElement.scrollWidth+'/'+innerWidth),'errors',errs.length,errs[0]||''); await p.close(); }
  await b.close(); })();

@@ -1,8 +1,9 @@
 # Dungeon Scramble: Steam store page draft
 
-Drafted Nov 25, 2026 from build 1.42.164, recounted for 1.42.170 (counts read from the built game: 37 enemies, 12 traps, 9 bosses, 32 shrines,
-56 loot dice (20 Alloy, 20 Gilded, 16 Magic), 27 relics, 10 Depth modifiers, 12 Guild Ranks, 6 foe rules (+1 secret), 9 classes (5 to unlock), 36 achievements), 27 relics, 10 Depth modifiers, 12 Guild Ranks, 3 foe rules). Recount before
-Recount before submitting if content changes. Steam pages are edited in Steamworks > Store Page Admin once the $100 app fee is paid.
+Drafted Nov 25, 2026 from build 1.42.164; recounted Dec 13 on 1.42.211 from the built game: 37 enemies, 12 traps, 9 bosses
+(6 floor bosses + 3 Big Bosses), 32 shrines, 56 loot dice (20 Alloy, 20 Gilded, 16 Magic), 27 relics, 10 Depth modifiers,
+12 Guild Ranks, 6 foe rules (+1 secret), 10 classes (4 to start, 6 to unlock), 4 origins, 37 achievements (36 on Steam: the store app's purchase medal is left out). Recount before
+submitting if content changes. Steam pages are edited in Steamworks > Store Page Admin once the $100 app fee is paid.
 Wording follows the Play listing (store_listing.md) and the press kit. No other games' names anywhere (Steam rejects them in
 tags and they read badly in descriptions).
 
@@ -38,7 +39,7 @@ WHAT'S INSIDE
 - 32 shrines, camps where you rest or train your dice, and forks where you pick your door
 - A Daily Dungeon: the same dungeon for everyone each day, one scored try, and a result to share
 - Guild Ranks: every run earns renown toward 12 ranks, each with a gift for future runs
-- 37 achievements, from first blood to bronze, silver and gold milestones (and a secret or two)
+- 36 achievements, from first blood to bronze, silver and gold milestones (and a secret or two)
 - Depth: 10 difficulty rules you stack yourself, for players who want the dungeon to bite back
 
 MADE FOR YOUR DESK AND YOUR COUCH
@@ -52,7 +53,7 @@ them about maths.
 ## Features for the "Single-player / Steam features" checklist
 - Single-player
 - Full controller support (once a native Steam Input check is done on the Deck: see Steam Deck below; until then "Partial controller support")
-- Steam Achievements (only after steamworks.js is wired: not yet)
+- Steam Achievements: yes. Wired since Nov 25 (steam/main.js + steamworks.js; each unlock is sent as its id in upper case). Needs the app ID and the 36 achievements entered in Steamworks (names, descriptions and icons in steam_achievements.md).
 - Steam Cloud (only after Auto-Cloud is set up for the save folder: not yet)
 - Family Sharing: yes
 
@@ -94,7 +95,9 @@ the developer; more of them are being redrawn from scratch over time. No AI gene
 about the hand-retouching is the best mitigation. Redrawing the remaining AI-assisted art shrinks the disclosure.)
 
 ## Price
-Planned $7.99 on Steam (release plan, Oct 21: $5.99 phones / $7.99 Steam). Steam suggests regional prices from the USD price.
+Planned $7.99 on Steam (release plan, Oct 21: $5.99 phones / $7.99 Steam). Google Play launched Dec 12 at $4.99 (Floor 1 free,
+one unlock); Steam is the full game up front with a separate free demo (Floors 1-2). Jeremy to confirm $7.99 vs matching
+$4.99-$5.99 before the page goes live. Steam suggests regional prices from the USD price.
 
 ## Images (made by tools/media/steam_capsules.js, docs/release/media/steam/)
 Header capsule 920x430, small 462x174, main 1232x706, vertical 748x896, library capsule 600x900, library header 920x430,
