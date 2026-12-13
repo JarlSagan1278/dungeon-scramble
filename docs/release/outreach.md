@@ -147,3 +147,4 @@ Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against ab
 - Dec 13, 2026 (afternoon): Jeremy: no new visits or plays yet on the day after launch (Play Console store stats lag 1-2 days). Shared run records: none since Dec 12, 7 AM PT.
 - Dec 13, 2026: email to the Google Play testers group: thanks, plus how to leave the test and rate the public listing (testers can't post public reviews while enrolled).
 - Dec 13, 2026: r/IndieDev launch post: 3 friendly comments so far (congrats, "pretty chill mobile game", likes the aesthetic); Jeremy replying.
+- Dec 13, 2026: r/IndieDev: 3 more comments (try-before-you-buy idea; the first-minute quits; Grangerer's dice-swap confusion, logged as TODO 0c). Jeremy replying.
