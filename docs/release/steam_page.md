@@ -77,7 +77,7 @@ English (interface, full audio not applicable: there is no voice acting; tick "I
 | Graphics | Any GPU with WebGL 2 / hardware acceleration | Same |
 | Storage | 400 MB available space | Same |
 
-The app folder is about 280 MB (Electron + the game). [CHECK the Windows folder size from the first Steam build workflow run.]
+The app folder is about 280 MB (Electron + the game). Dec 13 build runs: Windows 162 MB and Linux 128 MB zipped (demo 161 / 127 MB); 400 MB of storage leaves room.
 
 ## Content survey (Steamworks > Content Survey)
 - Violence: "Some Violence or Gore": cartoon fantasy combat only, no blood or gore (same answers as the Play and App Store
