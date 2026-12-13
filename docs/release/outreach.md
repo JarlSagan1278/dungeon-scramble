@@ -143,3 +143,4 @@ Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against ab
 - Dec 13, 2026: launch devlog posted on itch; itch description updated to the Google Play wording; asking friends and family for first Play ratings.
 - Dec 13, 2026: Nov 29 - Dec 12 daily posting plan ended; the "Daily demo post" morning prompt was deleted. Result: itch went from ~1 view/day (Nov 13-28) to 110 views and 69 plays in Nov 30 - Dec 5 (63% played), mostly from Reddit link posts.
 - Dec 13, 2026: r/AndroidGaming launch post submitted (vertical trailer); held for mod review.
+- Dec 13, 2026: r/IndieDev launch post ("We started with a board game at our dining room table...", landscape trailer) and the "it's out" reply under the Dec 12 r/roguelikedev Sharing Saturday comment posted.
