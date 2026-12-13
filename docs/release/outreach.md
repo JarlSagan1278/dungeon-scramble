@@ -141,3 +141,4 @@ Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against ab
 - Dec 13, 2026: trailer re-rendered (the Nov 25 cut's damage counter read negative thousands for a few seconds) and uploaded as https://youtu.be/jHe-jtdhSwo; Play listing video, site and press kit point to it. Play listing and itch trailer field updated; old video JPX5PqwpdOg set to Private (Dec 13).
 - Dec 13, 2026: vertical trailer re-rendered too (same negative-damage counter bug); press kit copy replaced.
 - Dec 13, 2026: launch devlog posted on itch; itch description updated to the Google Play wording; asking friends and family for first Play ratings.
+- Dec 13, 2026: Nov 29 - Dec 12 daily posting plan ended; the "Daily demo post" morning prompt was deleted. Result: itch went from ~1 view/day (Nov 13-28) to 110 views and 69 plays in Nov 30 - Dec 5 (63% played), mostly from Reddit link posts.
