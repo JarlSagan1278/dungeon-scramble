@@ -60,6 +60,48 @@ board-game origin (the refreshed rulebook PDF can go along if they ask how it pl
 [Tutu tech](https://www.youtube.com/@tututech) (75.7K, "32 Extremely Addictive Mobile Roguelikes", 1 month ago). Pitch
 them once the game is on the Play Store, since their lists only include store games.
 
+## Round 3: Google Play launch (Dec 13, 2026)
+
+What changed since rounds 1-2 (no replies, one paid-only offer): the game is in a store, and each creator gets a **Play
+promo code for the full game** (25 codes made Dec 13, active from 10 PM that night; Jeremy keeps the list of who got
+which code). Subscriber counts read Dec 13. Mobile list channels only include store games, which is why they come first.
+
+**A. Mobile list channels (they make "best new mobile games / mobile roguelikes" lists)**
+
+| # | Channel | Subs | Why them | Hook |
+|---|---|---|---|---|
+| 1 | [Stark](https://www.youtube.com/@Stark11q) | 4.32K | "25 Best Extremely Addictive Roguelikes on the Play Store (offline)" | ask to be considered for the next list; we're offline and no ads |
+| 2 | [Tutu tech](https://www.youtube.com/@tututech) | 76.1K | "32 Extremely Addictive Mobile Roguelikes" | same; offline, one-time unlock |
+| 3 | [Joker's Den](https://www.youtube.com/@JokersDen) | 28K | "10 NEW Mobile Games of December 2026" | we launched Dec 12, in time for their next monthly list |
+| 4 | [Mobile Game Scout](https://www.youtube.com/@mobilegamescout) | 152 | "Top 14 Best New Mobile Games of December 2026": tiny, most likely to say yes | same |
+| 5 | [JINBOX](https://www.youtube.com/@JINBOXX) | 5.68K | "20 Best New Roguelike & Idle RPG Games for Android/iOS 2026" | a roguelike with no idle, no gacha |
+| 6 | [Deckbuilders Daily](https://www.youtube.com/@deckbuildersdaily) | 553 | "15 Best Roguelike Deckbuilders on Mobile in 2026" (emailed Nov 6 about the demo, no reply) | now on Play; one note only |
+| 7 | [Android Tools](https://www.youtube.com/@ATYT) | 492K | "10 NEW Mobile Games You Need to Play This December" | long shot, one note |
+
+**B. Dice roguelike players (they play one game per video)**
+
+| # | Channel | Subs | Why them | Hook |
+|---|---|---|---|---|
+| 8 | [TurnerVision](https://www.youtube.com/@Turner.Vision) | 1.13K | "Heroll: A Mobile Game That DOESN'T Suck": a mobile dice roguelike review | ours is premium-style: no ads, no energy, one unlock |
+| 9 | [sl1ppey](https://www.youtube.com/@sl1ppey) | 47.9K | "Slice & Dice: The Greatest Dice Roguelike of All Time" | same model as Slice & Dice (free start, one unlock), phone-first |
+| 10 | [Zueljin Plays](https://www.youtube.com/@zueljinplays) | 17.7K | "This Dice Roguelike Is TOO DANG GOOD... I'm Hooked!" | |
+| 11 | [BaraForge](https://www.youtube.com/@BaraForge) | 3.98K | "This Indie Dice Game Is a Hidden Gem - DAICE" | small, hidden-gem angle |
+| 12 | [Incompetent Gamers](https://www.youtube.com/@IncompetentGamers18) | 168 | "Dice A Million Review" | tiny, likely yes |
+
+**C. Round 1-2 channels worth one "it's out on Play" note** (Slice & Dice players, where Play matters): PunNoFun, Voyix,
+PepperHead. Long shots below can now be pitched with the Play page.
+
+**Round 3 note** (personalize the first line; attach the vertical trailer or link the trailer):
+*Hi [name], I enjoyed [video], especially [moment]. My wife and I made Dungeon Scramble, a dice roguelike that started
+as our board game: roll 16 dice into a 4x4 tray, draw one path, and each die you step on hits, blocks or heals, in order;
+monsters show their next move, so every turn is a little puzzle. It just came out on Google Play (no ads, no energy,
+works offline; Floor 1 free, one purchase for the rest). Here's a code for the full game: [CODE] (Play Store > profile >
+Payments & subscriptions > Redeem code). Trailer: https://youtu.be/jHe-jtdhSwo . Press kit: https://dungeonscramble.com/press .
+No obligation; if it's not your thing, no reply needed. Happy to send extra codes for a giveaway. Thanks! — Jeremy*
+
+Order: send A1-A6 and B8-B12 first (11 codes), keep the rest for replies, giveaways and the long shots. One follow-up
+after 7 days at most.
+
 ## Long shots (big channels that play dice roguelikes all the time)
 One short note each, no follow-up: [Retromation](https://www.youtube.com/@Retromation) (291K; "Balatro but This One is
 Yahtzee | Diecast", 1 day ago), [Olexa](https://www.youtube.com/@OlexaYT) (297K; "I Cannot Stop Playing Dice
