@@ -42,11 +42,16 @@ Trays come from `tools/media/puzzle_find.js` (only one best path, 5-8 dice) into
 and social_music.js + loudnorm I=-14 (post_puzzleN.mp4). Checked by eye Dec 12: puzzle1 and puzzle2 show the right
 health in the pause and end on "Exact!".
 
-| Week | Clip | Foe, health | Answer |
-| --- | --- | --- | --- |
-| Fri Dec 18 | post_puzzle1.mp4 | Beaker Breakers, 16 | 5 dice |
-| Fri Dec 25 | post_puzzle2.mp4 | United Separatists, 23 | 6 dice |
-| Fri Jan 1 on | puzzles 3-6 in puzzles.json | to record | 7-8 dice (harder) |
+| Week | Clip | Foe, health | Answer | Buffer (TikTok / Instagram / YouTube) |
+| --- | --- | --- | --- | --- |
+| Fri Dec 18 | post_puzzle1.mp4 (asset 6b1df51d936793d3fd29c2ce) | United Separatists, 16 | 5 dice (next best 14) | 6b1d867f6424bceeb22d81ea / 6b1d8681669944ad5fe91eec / 6b1d8685669944ad5fe91f18 |
+| Fri Dec 25 | post_puzzle2.mp4 (asset 6b1df51d199b1d116ca17069) | Beaker Breakers, 23 | 6 dice (next best 22) | 6b1df54557640054284ccd11 / 6b1df54d2efac0defcec80c8 / 6b1df54e2efac0defcec8241 |
+| Fri Jan 1 | post_puzzle3.mp4 (asset 6b1df51d75ca88f1d01c1616) | Wooden Golem, 14 | 7 dice (next best 13) | 6b1df5502efac0defcec8252 / 6b1df55174fb13340925729d / 6b1df553cc218f1d97793659 |
+| Fri Jan 8 | post_puzzle4.mp4 (made, not scheduled) | Beaker Breakers, 23 | 8 dice (next best 22) | |
+| Fri Jan 15 | post_puzzle5.mp4 (made, not scheduled) | Wooden Golem, 14 | 8 dice (next best 12) | |
+| Fri Jan 22 | post_puzzle6.mp4 (made, not scheduled) | Wooden Golem, 10 | 8 dice (next best 9) | |
+
+Dec 13: all six re-checked on 1.42.211 (one answer each) and re-recorded with the end card "N damage, N dice · out now on Google Play" (was "free demo on itch.io"). The foe is drawn at random each recording, so captions must name the foe in the new clip (puzzle1 is now United Separatists, puzzle2 Beaker Breakers). Puzzles 4-6 wait for room in Buffer's 10-post queue.
 
 Only use finder trays: a hand-made tray (the old `puzzle` clip) had 85 answers.
 

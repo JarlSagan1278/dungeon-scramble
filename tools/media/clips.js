@@ -49,7 +49,7 @@ const CLIPS = {
 try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/release/social/puzzles.json'), 'utf8')).forEach((z, k) => {
   CLIPS['puzzle' + (k + 1)] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Can you find the kill?',
     plan: z.plan.map(([i, t, v]) => [i, t, v, z.dice && z.dice[i]]), path: z.path, puzzle: ['Pause and find the path 👀', '3', '2', '1'],
-    exactKill: true, endText: 'Every turn is<br>a little puzzle.', endSub: `${z.dmg} damage, ${z.path.length} dice · free demo on itch.io` }; }); } catch (e) {}
+    exactKill: true, endText: 'Every turn is<br>a little puzzle.', endSub: `${z.dmg} damage, ${z.path.length} dice · out now on Google Play` }; }); } catch (e) {}
 (async () => {
   const b = await L.chromium.launch();
   for (const [name, C] of Object.entries(CLIPS)) {
