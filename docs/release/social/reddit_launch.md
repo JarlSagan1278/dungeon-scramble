@@ -36,7 +36,7 @@ Video post with the landscape or vertical trailer.
 
 **Body:**
 
-> My wife Kat and I designed Dungeon Scramble as a tabletop game: roll a tray of dice, draw one path through them, and every die on the path fires. I'm a teacher, not a professional dev, and turning it into a phone game took us months of evenings.
+> My wife Kat and I designed Dungeon Scramble as a tabletop game: roll a tray of dice, draw one path through them, and every die on the path fires. This week the phone version went live.
 >
 > A few things we learned getting it out the door:
 >
@@ -47,8 +47,6 @@ Video post with the landscape or vertical trailer.
 > It's on Google Play now (Floor 1 free, one $4.99 unlock, no ads): https://play.google.com/store/apps/details?id=com.dungeonscramble.game
 >
 > Thanks to everyone here who commented on our earlier posts. It helped more than you'd think.
-
-Check before posting: the "teacher" and "months of evenings" lines are yours to confirm or cut.
 
 ---
 
