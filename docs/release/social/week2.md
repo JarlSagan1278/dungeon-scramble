@@ -49,3 +49,6 @@ health in the pause and end on "Exact!".
 | Fri Jan 1 on | puzzles 3-6 in puzzles.json | to record | 7-8 dice (harder) |
 
 Only use finder trays: a hand-made tray (the old `puzzle` clip) had 85 answers.
+
+## Week 3 (scheduled Dec 13)
+- Mon Dec 22, 5:30 PM PT: vertical trailer (re-rendered Dec 13, Buffer asset 6b1de76aac2f055e929b46bb, cover at 14.25 s = the 36-damage counter). TikTok 6b1de77b4e5641fbcc90da85, Instagram 6b1de77c74fb133409219b81, YouTube Short 6b1de77e74fb133409219bec ("Dungeon Scramble – Trailer 🎲"). Once it's up, set the old Short nnYn4LTtMsg to Private.
