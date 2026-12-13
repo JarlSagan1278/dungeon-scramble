@@ -90,7 +90,7 @@ Target about 50 Play sales (~$200 after Google's 15%). Update from Play Console 
 | r/roguelites | Dec 1 (text post, posts_dec.md) | | |
 | r/playmygame | Oct 27, 8:00 (promo + cover gallery); Nov 4 redo (clip_turn video, demo 1.42.53 uploaded to itch first) | | |
 | itch forum (Release Announcements) | Oct 28 (tag: Browser) | | |
-| r/RoguelikeDev Sharing Saturday | Oct 31 (comment: doors, intent notes, lid stickers, perf; 16:9 still of the 26-damage path, GIFs were rejected); Dec 12 (Thaw, loop census, counter check, Knuckleduster; path_16x9.jpg) | | Dec 12 comment: 57 views, 3 upvotes, 1 reply after ~11 h (geckosan, a dev: "I enjoy shaking my phone to open the chest") |
+| r/RoguelikeDev Sharing Saturday | Oct 31 (comment: doors, intent notes, lid stickers, perf; 16:9 still of the 26-damage path, GIFs were rejected); Dec 12 (Thaw, loop census, counter check, Knuckleduster; path_16x9.jpg) | | Dec 12 comment: 57 views, 3 upvotes, 1 reply after ~11 h (geckosan, a dev: "I enjoy shaking my phone to open the chest"). Effect (Dec 13 read): itch +18 views Dec 10-13; 2 new strangers cleared the demo on their first run on Dec 12 (US morning), no referrer data to tie them to the comment |
 | r/DestroyMyGame | Dec 9 (clip_turns video) | | removed by the mods |
 | r/IndieDev | Dec 11 (dev story: foes show their next move; clip_turns video) | | Dec 12: 2 comments with real design talk (SilverWaqfGame asked about hidden info, answered; Queasy-Neck-5814 on hidden-intent design, 2 upvotes, not answered yet) |
 | Discord | planned Nov 11, again Dec 10: not posted | | |
