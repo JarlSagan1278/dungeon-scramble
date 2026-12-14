@@ -104,3 +104,4 @@ Promo codes: Play Console > Monetize with Play > Promo codes (in-app product `fu
 
 ## Dec 12: live on Google Play
 Approved and live (the "(beta)" label only shows on tester accounts). 1.42.211 turned on PLAY_LIVE (demo end screen, website, press kit). Launch posts went out the same evening via Buffer: TikTok https://tiktok.com/@dungeonscramble/video/7718570094095289614, Instagram https://www.instagram.com/reel/Dg3h-CjR3fw/, YouTube Short. The week 2 captions now say "Out now on Google Play" (YouTube: Play link first, itch demo second). Bios: Play link first everywhere.
+- **Dec 14, 2026: first real sale.** Dylan bought the full game on Google Play (a real purchase, not a test or promo code); Play Console then asked Jeremy to set up tax info for payouts. 1.42.212 (flicker fix, doors wait for a tap) is the first update uploaded straight to production.
