@@ -5875,15 +5875,24 @@ function dieWorth(d){
   return d.faces.reduce((a,f)=>{ const w = DIE_FACE_WORTH[f.type]; if(f.type==='boost') return a + Math.max(0,(f.value||2)-1)*1.7;
     if(f.type==='freeze'||f.type==='nullify'||f.type==='swap'||f.type==='reroll') return a + w; return a + (w!=null?w:0.3)*(f.value||1); }, 0) / (d.faces.length||1);
 }
+// Dec 14 (Reddit feedback: "at no point did I know how many dice I have, or what exchanging a 5-side Maneuver die for a
+// 3-side heal die does"): the swap sheet says the Tray holds 16 dice and shows each die's blank faces (a blank does
+// nothing and ends a path), with the change when a die is picked.
+function swapBlanksHTML(die, vs){
+  const n = die.faces.filter(f=>f.type==='blank').length;
+  const d = vs ? n - vs.faces.filter(f=>f.type==='blank').length : 0;
+  const delta = d>0 ? ` <i class="sb-worse">(+${d})</i>` : d<0 ? ` <i class="sb-better">(${d})</i>` : '';
+  return `<span class="swap-blanks" title="Blank faces do nothing, and a blank ends your path">${n} blank${delta}</span>`;
+}
 function renderSwapModal(){
   const incoming = S.pendingLootDie;
   const overlay = el(`<div class="modal-overlay modal-bottom"><div class="modal">
       <h2>Equip ${incoming.name}</h2>
       <div class="swap-compare" id="swap-compare">
-        <div class="swap-compare-row swap-compare-in"><div class="swap-compare-label"><span>New</span> <b>${incoming.name}</b></div>${diceFacesRowHTML(incoming)}</div>
+        <div class="swap-compare-row swap-compare-in"><div class="swap-compare-label"><span>New</span> <b>${incoming.name}</b>${swapBlanksHTML(incoming)}</div>${diceFacesRowHTML(incoming)}</div>
         <div class="swap-compare-row swap-compare-out" id="swap-compare-out"><div class="swap-compare-label"><span>Out</span> <b class="swap-out-hint">pick a die in your tray</b>${infoDot('Tap the die you want to replace. It goes to your Back Pocket. Or keep the new die in your Back Pocket and leave your Tray as it is.')}</div><div class="faces-tiles swap-out-slots" aria-hidden="true"><div class="mini-face mf-slot"></div><div class="mini-face mf-slot"></div><div class="mini-face mf-slot"></div><div class="mini-face mf-slot"></div><div class="mini-face mf-slot"></div><div class="mini-face mf-slot"></div></div></div>
       </div>
-      <div class="swap-tray-head">Your Tray</div>
+      <div class="swap-tray-head">Your Tray <span class="swap-tray-count">16 dice</span></div>
       <div class="swap-list swap-tray" id="swap-list"></div>
       <div class="small-btn-row" style="justify-content:center;"><button class="pocket-btn" id="swap-pocket" title="Keep the new die in your Back Pocket; your Tray stays as it is">Keep in Pocket</button><button class="primary swap-suggest-mode" id="swap-go">Suggest</button></div>
     </div></div>`);
@@ -5914,8 +5923,8 @@ function renderSwapModal(){
       chosen = g;
       list.querySelectorAll('.swap-item').forEach(n=>n.classList.remove('selected'));
       item.classList.add('selected');
-      overlay.querySelector('#swap-compare-out').innerHTML = `<div class="swap-compare-label"><span>Replacing</span> <b>${die.name}</b></div>${diceFacesRowHTML(die)}`;
-      overlay.querySelector('.swap-compare-in').innerHTML = `<div class="swap-compare-label"><span>New</span> <b>${incoming.name}</b></div>${diceFacesRowHTML(incoming, die)}`;
+      overlay.querySelector('#swap-compare-out').innerHTML = `<div class="swap-compare-label"><span>Replacing</span> <b>${die.name}</b>${swapBlanksHTML(die)}</div>${diceFacesRowHTML(die)}`;
+      overlay.querySelector('.swap-compare-in').innerHTML = `<div class="swap-compare-label"><span>New</span> <b>${incoming.name}</b>${swapBlanksHTML(incoming, die)}</div>${diceFacesRowHTML(incoming, die)}`;
       goBtn.textContent = 'Replace'; goBtn.classList.remove('swap-suggest-mode');
     };
     list.appendChild(item);
@@ -5947,7 +5956,7 @@ function showLootSwapTip(overlay){
   const head = overlay.querySelector('.swap-modal'); if(!head) return;
   markTipSeen('lootswap');
   const b = document.createElement('div'); b.id='loot-tip'; b.className='guide-bubble tip-bubble loot-tip';
-  b.innerHTML = `<div class="guide-text"><b>New die!</b> Your Tray always holds 16 dice, so this one <b>replaces</b> one of them. Tap the die to swap out, then <b>Replace</b>. The old die goes to your <b>Back Pocket</b>, which can save you once from 0 Health.</div><span class="guide-skip">Got it</span>`;
+  b.innerHTML = `<div class="guide-text"><b>New die!</b> Your Tray always holds 16 dice, so this one <b>replaces</b> one of them. Tap the die to swap out, then <b>Replace</b>. The old die goes to your <b>Back Pocket</b>, which can save you once from 0 Health. Every die has 6 faces; a <b>blank</b> does nothing and ends your path.</div><span class="guide-skip">Got it</span>`;
   document.body.appendChild(b);
   const place = ()=>{ const r = head.getBoundingClientRect(), bw = Math.min(330, innerWidth-24);
     b.style.width = bw+'px'; b.style.left = Math.round((innerWidth-bw)/2)+'px'; b.style.top = Math.max(8, Math.round(r.top - b.offsetHeight - 14))+'px'; };

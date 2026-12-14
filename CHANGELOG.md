@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.213 (Dec 14, 2026)
+- Equipping a loot die: the sheet says your Tray holds 16 dice and shows each die's blank faces, with the change when you pick one to replace (for example "3 blank (+2)"). The first-swap tip adds that a blank does nothing and ends your path. From a player who wasn't sure what a swap did.
+
 ## 1.42.212 (Dec 14, 2026)
 - Smoother on older phones: a fight no longer redraws the whole screen at every step (about 4 full redraws a turn before, none now), and the stone arch, vines and room light stay put instead of being painted again. Two players reported flicker on Android.
 - Room doors wait for your tap again ("tap to enter"), instead of opening by themselves.

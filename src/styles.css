@@ -2823,6 +2823,11 @@ body:has(.loot-overlay) #enc-panel :is(.fo-name, .fo-hpwrap, .fo-turnlabel, .fo-
 #swap-go.swap-suggest-mode{ background:#4f6aa6 !important; color:#fff3dc !important; }
 /* 1A: Equip shows your tray as a 4x4 grid; the picked die lifts and tilts; the OUT row is one quiet well until then. */
 .swap-tray-head{ font-family:var(--font-display); color:var(--gold); font-size:16px; margin:8px 0 4px; text-align:left; }
+.swap-tray-count{ font-family:var(--font-ui); font-size:12px; color:var(--parchment-dim); margin-left:6px; }
+.swap-blanks{ margin-left:auto; text-transform:none; letter-spacing:0; font-size:11px; color:var(--parchment-dim); white-space:nowrap; }
+.swap-blanks i{ font-style:normal; font-weight:bold; }
+.swap-blanks .sb-worse{ color:#ff8a7a; }
+.swap-blanks .sb-better{ color:#8fe08a; }
 .swap-modal .swap-list.swap-tray{ display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px !important; padding:8px !important; margin:0 0 8px !important; max-height:none !important; overflow:visible !important; background:#6b4220; border:3px solid var(--line); border-radius:12px; box-shadow:0 4px 0 var(--line); }
 .swap-modal .swap-tray .swap-item{ width:auto !important; padding:0 !important; aspect-ratio:1; transition:transform .12s cubic-bezier(.3,1.6,.5,1); }
 .swap-modal .swap-tray .swap-item-label{ display:none; }
