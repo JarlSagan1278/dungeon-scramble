@@ -102,3 +102,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Dec 12:** Launched on Google Play (full release, no staged rollout on a first release). Social bios and captions lead with the Play page; the itch demo stays as the second link. Launch devlog to go on itch.
 
 - **Dec 13, 2026:** Steam waits until the Google Play version has earned enough to pay the $100 Steam app fee (Jeremy). Steam prep (page, capsules, builds, achievements) stays ready in docs/release/steam_launch.md.
+- **Dec 14, 2026:** Google Play uploads go straight to the production track (weekly Friday run and hand runs), so updates need no Play Console clicks; type "alpha" in a hand run for the closed test (Jeremy). First production upload: the flicker fix.
