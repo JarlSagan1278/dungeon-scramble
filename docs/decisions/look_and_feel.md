@@ -185,3 +185,4 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 - The relic keychain runs behind the padlock, not in front of it (Jeremy).
 
 - **Dec 13, 2026:** Swap screen clarity (after Reddit feedback): show "16 dice", each die's blank count before and after the swap, and a one-time tip on the first swap (old die goes to the Back Pocket; a blank ends a path). Approved for the next update (Jeremy).
+- **Dec 14, 2026:** Room doors wait for a tap again (the sign says "tap to enter"); the Nov 25 auto-open is gone (Jeremy, after Grangerer's "please let me actually tap that door").

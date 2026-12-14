@@ -3619,9 +3619,10 @@ function showRoomCallout(fx, onDismiss){
   };
   node.addEventListener('click', dismiss);
   scrim.addEventListener('click', dismiss);
-  // Nov 25 (Jeremy, feel audit: ~25 extra taps a run): the door opens on its own after a beat; a tap opens it sooner.
-  // Off for webdriver (tests click it) unless localStorage dungeonScrambleDoorTest is set.
-  let auto = true; try{ if(navigator.webdriver && !localStorage.getItem('dungeonScrambleDoorTest')) auto = false; }catch(e){}
+  // Nov 25 (Jeremy, feel audit: ~25 extra taps a run) the door opened on its own after a beat. Dec 14 (Jeremy, after a
+  // player asked "please let me actually tap that door"): it waits for the tap its sign asks for again. Only the UI fuzzer
+  // (webdriver + localStorage dungeonScrambleDoorTest) still has it open by itself.
+  let auto = false; try{ if(navigator.webdriver && localStorage.getItem('dungeonScrambleDoorTest')) auto = true; }catch(e){}
   if(auto){ const ms = (fx.boss ? 1900 : seamless ? 700 : 1200) + (runStart ? (PREFS.reducedMotion ? 1100 : 1700) : 0); // the stair card first
     setTimeout(()=>{ if(node.isConnected && !node.classList.contains('dismissing') && scrim.isConnected) dismiss(); }, ms); }
 }

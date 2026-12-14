@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.212 (Dec 14, 2026)
+- Smoother on older phones: a fight no longer redraws the whole screen at every step (about 4 full redraws a turn before, none now), and the stone arch, vines and room light stay put instead of being painted again. Two players reported flicker on Android.
+- Room doors wait for your tap again ("tap to enter"), instead of opening by themselves.
+- Google Play updates now go straight to the public release.
+
 ## 1.42.211 (Dec 12, 2026)
 - Dungeon Scramble is out on Google Play! The free demo's end screen offers "Get the full game on Google Play", and the website and press kit link to the store.
 

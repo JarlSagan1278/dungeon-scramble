@@ -1,2 +1,3 @@
 - Smoother on older phones: fights no longer redraw the whole screen at every step, which made the screen flicker on some Android phones.
+- Room doors wait for your tap again.
 Thanks for playing! Questions or ideas: contact@dungeonscramble.com
