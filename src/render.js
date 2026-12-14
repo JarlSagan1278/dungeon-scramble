@@ -137,7 +137,7 @@ function updateLowHealthVignette(){
 let trailLastPath = [];
 function clearPathTrail(){
   const svg = document.getElementById('path-trail-svg');
-  if(svg) svg.innerHTML = '';
+  if(svg) svg.remove(); // Dec 14: removed, not emptied (a redraw in place keeps its panel; a full redraw never had it)
   trailLastPath = [];
 }
 function pathTrailCenterOf(trayEl, idx){
@@ -810,16 +810,25 @@ function decorateArch(){
       decorateArch._c = { key, img, vimg };
     }
     card.querySelectorAll('.fo-frame').forEach(n=>{ if(n!==decorateArch._c.img && n!==decorateArch._c.vimg) n.remove(); }); // after measuring (Nov 4)
-    card.appendChild(decorateArch._c.img);
-    // the vines layer goes first in the card, so the quest paper and the monster (same layer, later) paint over it
-    if(decorateArch._c.vimg) card.insertBefore(decorateArch._c.vimg, card.firstChild);
+    // Dec 14 (flicker on Android): the arch is a big drawn image; moving it out and back in on every redraw made older
+    // phones paint it again each time. Left where it is when it already is in place (in-place redraws keep the card).
+    if(card.lastElementChild !== decorateArch._c.img) card.appendChild(decorateArch._c.img);
+    // the vines layer goes first in the card (after the room tint), so the quest paper and the monster (same layer, later) paint over it
+    if(decorateArch._c.vimg && decorateArch._c.vimg.parentNode !== card) card.insertBefore(decorateArch._c.vimg, card.firstChild);
+    else if(!decorateArch._c.vimg) card.querySelectorAll('.fo-vines').forEach(n=>n.remove());
     // Oct 29 (Jeremy picked D1): the room's color and light change with depth -- warm torchlight on Floor 1, cool and damp
     // on Floor 2, deep violet with darker edges on Floor 3. Under everything else in the card, so figures and text are untouched.
-    card.querySelectorAll('.room-tint').forEach(n=>n.remove());
     const T = ROOM_TINTS[lvl];
-    if(T) card.insertAdjacentHTML('afterbegin', `<div class="room-tint" style="background:${T[0]};mix-blend-mode:multiply"></div><div class="room-tint" style="background:radial-gradient(ellipse at 50% 45%, transparent 45%, ${T[1]} 100%)"></div>`);
-    // Nov 24: Depth closes in on the room: a crimson vignette that grows with the Depth you see (none at Depth 0)
-    { const dd = Math.min(1, depthLabel(currentDepth())/12); if(dd>0) card.insertAdjacentHTML('afterbegin', `<div class="room-tint room-depth" style="--dd:${dd.toFixed(2)}"></div>`); }
+    { // Dec 14: rebuilt only when the floor or Depth changed (in-place redraws keep the card; re-adding them repainted the room)
+      // Nov 24: Depth closes in on the room: a crimson vignette that grows with the Depth you see (none at Depth 0)
+      const dd = Math.min(1, depthLabel(currentDepth())/12);
+      const html = (dd>0 ? `<div class="room-tint room-depth" style="--dd:${dd.toFixed(2)}"></div>` : '') + (T ? `<div class="room-tint" style="background:${T[0]};mix-blend-mode:multiply"></div><div class="room-tint" style="background:radial-gradient(ellipse at 50% 45%, transparent 45%, ${T[1]} 100%)"></div>` : '');
+      if(card.dataset.tints !== html || (html && !(card.firstElementChild && card.firstElementChild.classList.contains('room-tint')))){
+        card.querySelectorAll(':scope > .room-tint').forEach(n=>n.remove());
+        if(html) card.insertAdjacentHTML('afterbegin', html);
+        card.dataset.tints = html;
+      }
+    }
     try{ document.body.classList.toggle('is-resolving', !!S.transitioning); }catch(e){}
     syncIdleBreath(); syncMascotHop(); rollHpNumbers();
     // Headroom above the monster (offset sizes again), so big monsters grow upward only until the arch would hide them.
@@ -2247,12 +2256,12 @@ function renderGame(){
         <div class="enc-card-col">
           <div class="tray-float-wrap">
             <div class="tray-head"><div class="path-strip" id="path-strip"></div></div>
-            <div class="tray-wrap tray-wrap-full ${S.justScrambled && !cubeRollOn()?'tray-shake':''}">
+            <div class="tray-wrap tray-wrap-full">
               <div class="tray ${S.newRoomFx?'tray-room-in':''} ${abilityArmed?'ability-armed':''} ${S.trayAct?'trayact-armed':''}" id="tray" style="--class-color:${S.klass.color||'#ffffff'}; --gd:-${Math.round(performance.now()%4600)}ms"></div>
-              ${S.needRoll ? chestLidHTML() : ''}
-              ${chestTrimHTML()}
+              <!--z8-->${S.needRoll ? chestLidHTML() : ''}<!--/z8-->
+              <!--z6-->${chestTrimHTML()}<!--/z6-->
             </div>
-            ${S.transitioning ? `<button class="skip-turn-btn" id="skip-transition-btn">Skip</button>` : pathCounterHTML()}
+            <!--z7-->${S.transitioning ? `<button class="skip-turn-btn" id="skip-transition-btn">Skip</button>` : pathCounterHTML()}<!--/z7-->
           </div>
         </div>
         <!--z5--><div class="util-rail">
@@ -2268,6 +2277,7 @@ function renderGame(){
   `;
   const fastDOM = patchGameDOM(html);
   if(!fastDOM) app.innerHTML = html;
+  { const tw = app.querySelector('.tray-wrap'); if(tw){ tw.classList.remove('tray-shake'); if(S.justScrambled && !cubeRollOn()){ void tw.offsetWidth; tw.classList.add('tray-shake'); } } }
   { // during a fast playback redraw only the dice whose markup changed are swapped (bindTrayDice skips bound ones)
     const tray = document.getElementById('tray'), dice = S.tray.map((c,i)=>renderDie(c,i)), keys = dice.map(zoneNorm), prev = renderGame._dice;
     if(fastDOM && prev && prev.length===keys.length && tray.children.length===keys.length){
@@ -2382,31 +2392,56 @@ function renderGame(){
 // sign and the button rail; the tray is always redrawn). Everything outside those regions must match the last
 // redraw exactly, or it falls back to the full redraw. Animation phase offsets (negative delays from the clock)
 // are ignored when comparing. check.js: playback (same screen as the full redraw after every step).
-const GAME_ZONES = ['.route-float', '#enc-panel .fo-quests-float', '#enc-panel .fo-player', '#enc-panel .fo-vs', '#enc-panel .fo-enemy', '.util-rail'];
+const GAME_ZONES = ['.route-float', '#enc-panel .fo-quests-float', '#enc-panel .fo-player', '#enc-panel .fo-vs', '#enc-panel .fo-enemy', '.util-rail',
+  '.tray-wrap > .chest-lock', '.tray-float-wrap > .path-counter-float, .tray-float-wrap > .skip-turn-btn', '.tray-wrap > #chest-lid'];
+// Dec 14 (flicker reports from two players on Android phones: "it feels like it is redrawing the whole scene each time"): a
+// turn used to rebuild the whole screen ~4 times (the first playback step, the chest lock, the end of the turn and the
+// scramble), recreating every picture. Zones 6-8 (the chest lock, the counter/Skip slot, the chest lid) may come and go,
+// so each has a place to go back into; and the in-place path now serves every redraw of the same fight, not only playback.
+// A zone that is empty in the markup has no element, but its markers (<!--zN--><!--/zN-->, kept in the page by
+// innerHTML) say where it goes: an element that appears is put just before its closing marker.
+const ZONE_OPTIONAL = { 7:1, 8:1 };
+function zoneEndMarker(app, k){ const w = document.createTreeWalker(app, NodeFilter.SHOW_COMMENT); let n; while((n = w.nextNode())) if(n.nodeValue === '/z'+k) return n; return null; }
 // The regions are marked in the markup itself (<!--zN-->...<!--/zN-->, N = index in GAME_ZONES), so a playback redraw
 // compares plain strings and parses only the regions that changed -- never the whole screen.
 const ZONE_RE = /<!--z(\d)-->([\s\S]*?)<!--\/z\1-->/g;
 const zoneNorm = s=>s.replace(/:\s?-[\d.]+ms/g, ':-0ms'); // negative delays are clock-based animation phases (no leading [\w]+: it crawled over image data)
+// the opening tag's class list of the first element matching `re` in the markup (the tray and its wrap sit outside the
+// zones, and taps update their classes without a redraw; if the live ones differ, the full redraw puts them right)
+const openTagClass = (html, re)=>{ const m = html.match(re); return m ? m[1].trim().split(/\s+/).filter(Boolean).sort().join(' ') : null; };
+const liveClass = el=> el ? [...el.classList].sort().join(' ') : null;
 function patchGameDOM(html){
   const app = document.getElementById('app');
-  if(!S.transitioning || S.newRoomFx || (typeof window!=='undefined' && window.DS_NO_FASTPLAY) || !app){ renderGame._snap = null; return false; }
+  if(S.newRoomFx || (typeof window!=='undefined' && window.DS_NO_FASTPLAY) || !app){ renderGame._snap = null; return false; }
   const strs = GAME_ZONES.map(()=>null), raw = GAME_ZONES.map(()=>null);
   let dup = false;
   const skel = zoneNorm(html.replace(ZONE_RE, (m, k, inner)=>{ if(strs[k]!=null) dup = true; raw[k] = inner; strs[k] = zoneNorm(inner); return '§'+k; }));
   const prev = renderGame._snap;
-  renderGame._snap = dup ? null : {skel, strs};
+  renderGame._snap = dup ? null : {skel, strs, trans: !!S.transitioning};
   if(dup || !prev || prev.skel!==skel || !document.querySelector('#enc-panel .fo-arch')) return false;
+  // taps between redraws (path taps, Swap/Reroll, the Skill) change the tray's classes, the counter, Go, the chest lock and
+  // the foe's bar without a redraw: outside playback every zone is brought in line with the markup, and the tray's own
+  // classes must already match
+  const all = !S.transitioning || !prev.trans; // the first playback step follows taps too
+  if(all){
+    const tw = app.querySelector('.tray-wrap'), tr = document.getElementById('tray');
+    if(liveClass(tr) !== openTagClass(html, /<div class="(tray [^"]*)" id="tray"/)) return false;
+    if(tw && (liveClass(tw)||'').replace(/\s*tray-shake/,'') !== openTagClass(html, /<div class="(tray-wrap [^"]*)">/)) return false;
+  }
   const live = GAME_ZONES.map(sel=>{ const l = app.querySelectorAll(sel); return l.length===1 ? l[0] : (l.length ? false : null); });
   const want = strs.map(z=> !!(z && z.trim()));
-  if(!live.every((n,k)=> n!==false && !!n===want[k])) return false;
+  const ends = GAME_ZONES.map((_,k)=> ZONE_OPTIONAL[k] && !live[k] && want[k] ? zoneEndMarker(app, k) : null);
+  if(!live.every((n,k)=> n!==false && (n || !want[k] || ends[k]))) return false; // a missing zone needs its marker
   strs.forEach((z,k)=>{
-    if(!want[k]) return;
+    const changed = all || z!==prev.strs[k];
+    if(!want[k]){ if(live[k] && changed) live[k].remove(); return; }
+    if(!live[k]){ const t = document.createElement('template'); t.innerHTML = raw[k]; ends[k].parentNode.insertBefore(t.content, ends[k]); return; }
     // Nov 12 (one redraw path): a changed region is updated in place (morphElement) instead of swapped whole, so the
     // parts of it that didn't change keep their element and running CSS animations
-    if(z!==prev.strs[k]) morphElement(live[k], raw[k]);
+    if(changed) morphElement(live[k], raw[k]);
     // either way, drop script-driven animations a full redraw would have dropped with the old element
     // (e.g. the monster's wind-up pose, which holds its last frame); CSS animations carry on
-    const node = z!==prev.strs[k] ? app.querySelector(GAME_ZONES[k]) : live[k];
+    const node = changed ? app.querySelector(GAME_ZONES[k]) : live[k];
     try{ if(node) node.getAnimations({subtree:true}).forEach(a=>{ if(!(typeof CSSAnimation!=='undefined' && a instanceof CSSAnimation) && !(typeof CSSTransition!=='undefined' && a instanceof CSSTransition)) a.cancel(); }); }catch(err){}
   });
   // what script added outside the regions, which a full redraw would have rebuilt away: the hit shake on the card
@@ -2862,7 +2897,7 @@ function renderPathOnly(){
 // What a path change redraws besides the dice and coins: counter, Go, chest lock, enemy hp-bar preview, lethal tag.
 function refreshPathBits(){
   const wrap = document.querySelector('.tray-float-wrap');
-  if(wrap){ wrap.querySelectorAll('.path-counter-float').forEach(n=>n.remove()); wrap.insertAdjacentHTML('beforeend', pathCounterHTML()); }
+  if(wrap){ wrap.querySelectorAll('.path-counter-float').forEach(n=>n.remove()); const end = zoneEndMarker(wrap, 7), t = document.createElement('template'); t.innerHTML = pathCounterHTML(); wrap.insertBefore(t.content, end && end.parentNode===wrap ? end : null); } // inside its zone's markers (Dec 14)
   const go = document.getElementById('resolve-btn');
   if(go){ const canExtend = anyMoveAvailable(), disabled = S.path.length===0 && canExtend;
     go.classList.toggle('disabled', disabled); go.classList.toggle('go-idle', disabled && !S.transitioning && !S.needRoll); go.classList.toggle('pulse', !disabled && !canExtend); }
@@ -7772,7 +7807,7 @@ function askMotionPermission(){ // iPhone asks once, from a tap; Android and des
   try{ if(typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function') DeviceMotionEvent.requestPermission().catch(()=>{}); }catch(e){}
 }
 function bindScrambleFlick(el){
-  if(!el) return;
+  if(!el || el._flickBound) return; el._flickBound = true; // Dec 14: the lid may now be kept between redraws (in-place redraw)
   let on = false, sx = 0, sy = 0, pts = [], lastTap = 0;
   const wrap = ()=> document.querySelector('.tray-wrap');
   const pull = (dx, dy)=>{ const w = wrap(); if(!w) return; const k = v=> Math.max(-18, Math.min(18, v*0.25)); w.style.setProperty('--fx', k(dx)+'px'); w.style.setProperty('--fy', k(dy)+'px'); };

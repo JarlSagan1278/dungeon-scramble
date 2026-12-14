@@ -1,5 +1,5 @@
 // Checks the turn-playback fast path (patchGameDOM, Nov 4): the same seeded turns are played twice, once with the
-// fast path off (every step a full redraw) and once on; after every redraw during playback the whole screen must match.
+// fast path off (every step a full redraw) and once on; after every redraw (playback and the redraws between turns) the whole screen must match.
 // usage: node tools/tests/test_playback.js   (prints ok/FAIL lines)
 const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
@@ -18,7 +18,7 @@ async function play(browser, fast, seed, combo) {
     let s = seed; Math.random = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
     const norm = h => h.replace(/-?\d+(\.\d+)?ms/g, 'ms').replace(/class="([^"]*)"/g, (m, c) => 'class="' + c.trim().split(/\s+/).sort().join(' ') + '"').replace(/\s+/g, ' ');
     const snaps = []; let inTurn = false;
-    const R = window.render; window.render = function () { R.apply(this, arguments); if (inTurn) snaps.push(norm(document.getElementById('app').innerHTML)); };
+    const R = window.render; window.render = function () { R.apply(this, arguments); snaps.push(norm(document.getElementById('app').innerHTML)); }; // Dec 14: every redraw (the in-place path now serves all fight redraws, not only playback)
     META.lifetime.victories = 3; META.coachSeen = { armsmaster: 1, guard: 1, dungeoneer: 1, arcanist: 1 };
     newGame(combo[0], combo[1]); S.guide = null;
     if (combo[2]) { if (combo[2] === 'boss2') S.floorIdx = 1; S.routeStep = S.route.lastIndexOf('boss') - 1; advanceRoute(); }
@@ -31,6 +31,7 @@ async function play(browser, fast, seed, combo) {
       S.needRoll = false; clearPathAll(); render();
       for (let k = 0; k < 5; k++) { const l = [...Array(16).keys()].filter(i => canSelect(i) && !S.path.includes(i) && !trayActFaceAt(i)); if (l.length) toggleSelect(l[0]); }
       if (!S.path.length) break;
+      render(); // Dec 14: an ordinary redraw after in-place path taps (the counter, Go, the lock and the foe's bar changed without one)
       inTurn = true; document.getElementById('resolve-btn').click(); try { skipTransition(); } catch (e) {} inTurn = false; turns++;
     }
     return { snaps, turns, fastCount: renderGame._fast || 0, boss: combo[2] && S.encounter ? S.encounter.name : null };
