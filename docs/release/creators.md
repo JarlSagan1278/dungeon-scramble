@@ -70,8 +70,8 @@ which code). Subscriber counts read Dec 13. Mobile list channels only include st
 
 | # | Channel | Subs | Why them | Hook |
 |---|---|---|---|---|
-| 1 | [Stark](https://www.youtube.com/@Stark11q) | 4.32K | "25 Best Extremely Addictive Roguelikes on the Play Store (offline)" | ask to be considered for the next list; we're offline and no ads |
-| 2 | [Tutu tech](https://www.youtube.com/@tututech) | 76.1K | "32 Extremely Addictive Mobile Roguelikes" | same; offline, one-time unlock |
+| 1 | [Stark](https://www.youtube.com/@Stark11q) (Brazil) | 4.32K | "25 Best Extremely Addictive Roguelikes on the Play Store (offline)" | ask to be considered for the next list; we're offline and no ads |
+| 2 | [Tutu tech](https://www.youtube.com/@tututech) (Brazil, Portuguese and English titles) | 76.1K | "32 Extremely Addictive Mobile Roguelikes" | same; offline, one-time unlock |
 | 3 | [Joker's Den](https://www.youtube.com/@JokersDen) | 28K | "10 NEW Mobile Games of December 2026" | we launched Dec 12, in time for their next monthly list |
 | 4 | [Mobile Game Scout](https://www.youtube.com/@mobilegamescout) | 152 | "Top 14 Best New Mobile Games of December 2026": tiny, most likely to say yes | same |
 | 5 | [JINBOX](https://www.youtube.com/@JINBOXX) | 5.68K | "20 Best New Roguelike & Idle RPG Games for Android/iOS 2026" | a roguelike with no idle, no gacha |
@@ -172,6 +172,8 @@ still go to the public demo link. Rebuild only when a creator needs a fix.
 | Adin Walls | Nov 16 (round 2, clip_crescendo.mp4) | | |
 | 2 Headed Hero | Nov 16 (round 2, clip_crescendo.mp4) | | |
 | I Dream of Indie Games | Nov 16 (round 2, clip_crescendo.mp4) | Nov 16: organic spots full; offered paid integrations/shorts (rates sent) | no (paid only) |
+| Tutu tech | Dec 15 (round 3, promo code 4) | | |
+| Stark | not sent: no email or links on the channel | | |
 
 ## Inbound pitches
 | Date | From | What | Answer |
