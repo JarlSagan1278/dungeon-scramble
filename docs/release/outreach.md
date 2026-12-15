@@ -151,3 +151,4 @@ Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against ab
 - Dec 13, 2026: 25 Google Play promo codes made for `full_game` (codes kept privately by Jeremy, never in the repo); the promotion starts 10 PM Dec 13. Plan: 1 test code on a non-developer Google account, 1 for Grangerer (Reddit feedback on dice swapping), a few for Reddit feedback-givers, the rest for creators and a giveaway. A test redeem before the start date failed with "That code didn't work" (expected).
 - Dec 13, 2026: first promo code redeemed (Kat's phone): Google accepted it and the game unlocked on its own at launch ("You have the full dungeon" on the menu). Codes also given to Kat and Nick (Jeremy's private list).
 - Dec 13, 2026: Grangerer (r/IndieDev feedback) DM'd a full-game code.
+- Dec 15, 2026: Instagram at 18 followers (Jeremy; was 'a couple' on Dec 14).
