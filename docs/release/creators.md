@@ -180,6 +180,7 @@ still go to the public demo link. Rebuild only when a creator needs a fix.
 | TurnerVision | not sent: no email on the channel | | |
 | sl1ppey | Dec 15 (round 3, promo code 7) | | |
 | Zueljin Plays | Dec 15 (round 3, promo code 8) | | |
+| BaraForge | Dec 15 (round 3, promo code 9) | | |
 | Stark | not sent: no email or links on the channel | | |
 
 ## Inbound pitches
