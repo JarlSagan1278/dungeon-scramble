@@ -749,3 +749,5 @@ ask at the end of fight 2 instead (a win, a natural pause), and compare how many
 where the first copy lands. Everything after the first minute looks healthy for a small sample.
 
 **Dec 15 morning read.** 4 run records since Dec 14 afternoon, all likely family/testers: p-w6370fam34ib (411x822, Play app, runs 32-34; probably Nick on a new install after his code: depth 20 Field Medic win, depth 1 Dwarf Dungeoneer win, Gnome Arcanist in progress) and p-a704dhp41m1u (360x722, Play app 1.42.206, run 13; probably Kat). Nick's Dec 15 run is on 1.42.212, so Google approved the production update. itch: 247 views (241 on Dec 13). No new strangers.
+
+**New installs coloured (Dec 15, Jeremy).** Play-app reinstalls after the launch got new IDs; added to the sheet's colour rules and legend: Kat p-a704dhp41m1u (360x722, run # continues from 13, yellow), Nick p-w6370fam34ib (411x822, run # continues from 29, green), Dylan p-5oohyc1v41s7 (360x699, same phone size as p-ymq0, runs 1-2 on Dec 14, orange). p-6d4es4517xk3 (394x759, demo runs Dec 13-14, then wins) stays uncoloured: not anyone we know. My morning note calling p-a704 "probably Kat" and p-w637 "probably Nick" stands.
