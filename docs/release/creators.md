@@ -134,6 +134,8 @@ No obligation; if it's not your thing, no reply needed. Happy to send extra code
 - **B12 Incompetent Gamers** — Subject: A small indie dice roguelike for review
   > Hi, your Dice A Million review is how I found you, and I like that you review small indies like Junkster and Beastro; ours is a phone game for now (Steam later), in case you cover mobile. My wife and I made Dungeon Scramble, a dice roguelike that started as our board game: roll 16 dice into a 4x4 tray, draw one path, and each die you step on hits, blocks or heals, in order; monsters show their next move, so every turn is a little puzzle. It just came out on Google Play (no ads, no energy, works offline; Floor 1 free, one purchase for the rest). Here's a code for the full game: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). Trailer: https://youtu.be/jHe-jtdhSwo . Press kit: https://dungeonscramble.com/press . No obligation; if it's not your thing, no reply needed. Happy to send extra codes for a giveaway. Thanks! — Jeremy
 
+Dec 15 result: 6 sent (Tutu tech, Joker's Den, Deckbuilders Daily, sl1ppey, Zueljin Plays, BaraForge; codes 4-9), 5 had no email (Stark, Mobile Game Scout, JINBOX, TurnerVision, Incompetent Gamers). Codes 10-24 unused. One follow-up Dec 22 at most.
+
 Order: send A1-A6 and B8-B12 first (11 codes), keep the rest for replies, giveaways and the long shots. One follow-up
 after 7 days at most.
 
@@ -181,6 +183,7 @@ still go to the public demo link. Rebuild only when a creator needs a fix.
 | sl1ppey | Dec 15 (round 3, promo code 7) | | |
 | Zueljin Plays | Dec 15 (round 3, promo code 8) | | |
 | BaraForge | Dec 15 (round 3, promo code 9) | | |
+| Incompetent Gamers | not sent: no email on the channel | | |
 | Stark | not sent: no email or links on the channel | | |
 
 ## Inbound pitches
