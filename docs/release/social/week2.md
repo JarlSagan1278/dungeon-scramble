@@ -68,3 +68,6 @@ Only use finder trays: a hand-made tray (the old `puzzle` clip) had 85 answers.
 | 37 s trailer | Dec 11 | 97 / 18 / - | IG avg watch 6.5 s (longest) |
 | Old Short nnYn4LTtMsg (Nov 25) | - | - / - / 417 | still the top YouTube video |
 Average watch is about 2 s on 12-18 s clips everywhere: people swipe in the first seconds. Lean on: the payoff in the first frame (big number, foe's move cancelled), and the "outsmart the foe" angle that won this week. All scheduled captions already say "Out now on Google Play" (checked Dec 15).
+
+## Payoff-first recuts (Dec 15)
+Week 1 showed ~2 s average watch, so the Dec 16 Pointer and Dec 20 Back Pocket clips were re-recorded on 1.42.213 (end card now "out now on Google Play"; clips.js default endSub changed from the itch demo) and given a 1.4-1.6 s cold open of their payoff before the hook: Pointer opens on the -4/-5 Fetch hits and the "Exact!" stamp (raw 7.2-8.8 s), Pocket on the hit and the "Saved!" box (raw 4.85-6.25 s). Built with ffmpeg trim+concat from frames_mk output, music from social_music.js, loudnorm I=-14. Files: docs/release/media/post_pointer_v2.mp4 (13.8 s, Buffer asset 6b21790fe1035de58aa57fe6, cover 1.2 s) and post_pocket_v2.mp4 (11.2 s, asset 6b2179101d2fece1d7c998be, cover 1.0 s); swapped into all six scheduled posts. Compare their watch time with week 1.

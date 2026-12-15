@@ -115,7 +115,7 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       mark(hit || 'timeout');
       if (C.waitFor === 'loot') { await L.sleep(1400); if (await p.locator('.loot-chest-btn').count()) { await p.click('.loot-chest-btn', { force: true }); mark('chest opened'); } await L.sleep(2400); }
       else await L.sleep(C.waitFor ? 1800 : 1100);
-      await p.evaluate(h => window.__end(`<b>${h[0]}</b><span>${h[1]}</span>`), [C.endText, C.endSub || 'Dungeon Scramble · free demo on itch.io']); mark('end card'); await L.sleep(2200);
+      await p.evaluate(h => window.__end(`<b>${h[0]}</b><span>${h[1]}</span>`), [C.endText, C.endSub || 'Dungeon Scramble · out now on Google Play']); mark('end card'); await L.sleep(2200);
     }
     await cdp.send('Page.stopScreencast'); fs.writeFileSync(`${DIR}/times.json`, JSON.stringify(frames)); fs.writeFileSync(`${DIR}/events.json`, JSON.stringify(ev));
     console.log(name, 'frames', frames.length, 'seconds', (frames[frames.length - 1] - frames[0]).toFixed(1), JSON.stringify(ev));
