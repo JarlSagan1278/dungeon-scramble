@@ -12,3 +12,8 @@ Suggestions given: open on the payoff (the whole board game spread out, Step 8) 
 in-game (chest lid -> lid flick, sticker die -> in-game die, monster card -> its Codex page); on-screen captions;
 20-40 s parts or one 60-90 s video reused as parts; end on "Out now on Google Play, Floor 1 free, link in bio";
 fix "Dungeon Scamble" and "proto-type" typos; post from the game's TikTok or tag it; slot into Buffer between clips.
+
+Ad 3 (pun version, drafted Dec 15 at Jeremy's ask; all names are real in-game names): dwarf with the N-th Dimensional
+Printer, Klein Bottle, Mandated Lunch Break; gnome with the Sporific Staff and Genetic Drifter; halfling in
+Aloo'Minium Armor; pixie with the Dodecahedron of Future Pasts; foes: Gnomeowners Association, Whence Wolf,
+Morel Dilemma, Sacred(?) Geometry.
