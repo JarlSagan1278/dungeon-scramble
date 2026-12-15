@@ -178,6 +178,7 @@ still go to the public demo link. Rebuild only when a creator needs a fix.
 | JINBOX | not sent: no email on the channel | | |
 | Deckbuilders Daily | Dec 15 (round 3, reply in the Nov thread, promo code 6) | | |
 | TurnerVision | not sent: no email on the channel | | |
+| sl1ppey | Dec 15 (round 3, promo code 7) | | |
 | Stark | not sent: no email or links on the channel | | |
 
 ## Inbound pitches
