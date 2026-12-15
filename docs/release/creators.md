@@ -175,6 +175,7 @@ still go to the public demo link. Rebuild only when a creator needs a fix.
 | Tutu tech | Dec 15 (round 3, promo code 4) | | |
 | Joker's Den | Dec 15 (round 3, promo code 5) | | |
 | Mobile Game Scout | not sent: no email on the channel | | |
+| JINBOX | not sent: no email on the channel | | |
 | Stark | not sent: no email or links on the channel | | |
 
 ## Inbound pitches
