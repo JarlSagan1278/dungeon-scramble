@@ -747,3 +747,5 @@ said yes are here; their first copy is sent the moment they say yes, so nothing 
 **Read:** the funnel's one clear leak is the first minute, and the only visible marker is our own question. Cheapest test:
 ask at the end of fight 2 instead (a win, a natural pause), and compare how many itch plays per day send a record and
 where the first copy lands. Everything after the first minute looks healthy for a small sample.
+
+**Dec 15 morning read.** 4 run records since Dec 14 afternoon, all likely family/testers: p-w6370fam34ib (411x822, Play app, runs 32-34; probably Nick on a new install after his code: depth 20 Field Medic win, depth 1 Dwarf Dungeoneer win, Gnome Arcanist in progress) and p-a704dhp41m1u (360x722, Play app 1.42.206, run 13; probably Kat). Nick's Dec 15 run is on 1.42.212, so Google approved the production update. itch: 247 views (241 on Dec 13). No new strangers.
