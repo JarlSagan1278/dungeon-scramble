@@ -174,6 +174,7 @@ still go to the public demo link. Rebuild only when a creator needs a fix.
 | I Dream of Indie Games | Nov 16 (round 2, clip_crescendo.mp4) | Nov 16: organic spots full; offered paid integrations/shorts (rates sent) | no (paid only) |
 | Tutu tech | Dec 15 (round 3, promo code 4) | | |
 | Joker's Den | Dec 15 (round 3, promo code 5) | | |
+| Mobile Game Scout | not sent: no email on the channel | | |
 | Stark | not sent: no email or links on the channel | | |
 
 ## Inbound pitches
