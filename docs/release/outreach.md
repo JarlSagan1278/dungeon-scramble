@@ -152,3 +152,13 @@ Nov 30 - Dec 5: 110 views and 69 browser plays (63% of views played), against ab
 - Dec 13, 2026: first promo code redeemed (Kat's phone): Google accepted it and the game unlocked on its own at launch ("You have the full dungeon" on the menu). Codes also given to Kat and Nick (Jeremy's private list).
 - Dec 13, 2026: Grangerer (r/IndieDev feedback) DM'd a full-game code.
 - Dec 15, 2026: Instagram at 18 followers (Jeremy; was 'a couple' on Dec 14).
+
+## "I'll feature your game" posts on Reddit (Dec 16)
+Jeremy: worth answering when they come up (no creator emails answered yet). Answer in the thread, not by DM; send links, not files; never pay.
+Quick check before replying: the post or profile names a real channel with recent uploads. Skip it if the poster asks for payment, a review fee, or "promotion packages".
+Reply to paste:
+> Thanks for doing this! Dungeon Scramble is a dice roguelike that started as a board game my wife and I made: roll 16 dice into a 4x4 tray, draw one path, and every die you step on hits, blocks or heals, in order. It just launched on Google Play.
+> Trailer: https://youtu.be/jHe-jtdhSwo
+> Press kit (more footage and screenshots): https://dungeonscramble.com/press
+
+Log: Dec 16, r/gameDevMarketing, u/Ok_Independent_758 ("ImagoPlay"), replied in thread.
