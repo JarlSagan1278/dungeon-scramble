@@ -71,3 +71,25 @@ Average watch is about 2 s on 12-18 s clips everywhere: people swipe in the firs
 
 ## Payoff-first recuts (Dec 15)
 Week 1 showed ~2 s average watch, so the Dec 16 Pointer and Dec 20 Back Pocket clips were re-recorded on 1.42.213 (end card now "out now on Google Play"; clips.js default endSub changed from the itch demo) and given a 1.4-1.6 s cold open of their payoff before the hook: Pointer opens on the -4/-5 Fetch hits and the "Exact!" stamp (raw 7.2-8.8 s), Pocket on the hit and the "Saved!" box (raw 4.85-6.25 s). Built with ffmpeg trim+concat from frames_mk output, music from social_music.js, loudnorm I=-14. Files: docs/release/media/post_pointer_v2.mp4 (13.8 s, Buffer asset 6b21790fe1035de58aa57fe6, cover 1.2 s) and post_pocket_v2.mp4 (11.2 s, asset 6b2179101d2fece1d7c998be, cover 1.0 s); swapped into all six scheduled posts. Compare their watch time with week 1.
+
+## Dec 16 read: likes vs followers (Buffer metrics, refreshed Dec 15-16)
+
+Jeremy noticed new Instagram followers but no likes. Per-post numbers for the five clips posted Dec 12-15:
+
+| Clip | TikTok views / likes / avg s | Instagram views / likes / avg s | YouTube views / likes |
+|---|---|---|---|
+| Board-game story (37 s) | 97 / 1 / 2.2 | 18 / 0 / **6.5** (1 comment) | (not posted) |
+| Launch | 101 / 1 / 1.8 | 44 / 0 / 1.9 | 119 / 0 |
+| How to play | 120 / 1 / **3.1** | 43 / 0 / 2.7 | 123 / 0 |
+| Called it | 109 / 2 / 2.2 | **125** / 0 / 2.1 | 94 / 3 (1 comment) |
+| Boost | 74 / 0 / 1.7 | 22 / 0 / 1.5 | 80 / 0 |
+| **Total** | 501 / 5 (1.0%) | 252 / 0 (230 unique reach) | 416 / 3 (+ old Short nnYn4: 417 / 3) |
+
+Read:
+- The views are real strangers: Instagram reached 230 unique accounts with fewer than 20 followers, so almost all of it came from the Reels feed. Bots that follow don't watch.
+- The followers with no likes are most likely follow-for-follow or "promotion" accounts. Don't follow back or pay; ignore. Treat the follower count as soft.
+- Likes are low everywhere (TikTok 1%, YouTube 0.7%, Instagram 0%; small accounts usually see 2-5%), and average watch is ~2 s. People swipe before the game makes sense. The problem is the first two seconds, not bots.
+- Two hints: the board-game story clip held Instagram viewers 6.5 s (3x the rest) and got the only Instagram comment, so the "we made this from our board game" angle holds people. Kat's making-of videos fit that. On TikTok, How to play held best (3.1 s).
+- YouTube Shorts gives the most views per post and most of the likes; the "Called it" Short had a like rate of 4%.
+
+Next to measure: the payoff-first recuts (Pointer Dec 16, Back Pocket Dec 20). Success = average watch over 3 s and a like rate over 1%. Buffer can't show follower lists; check new followers' profiles by hand if curious.
