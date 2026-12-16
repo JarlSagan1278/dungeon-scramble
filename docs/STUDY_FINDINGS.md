@@ -751,3 +751,35 @@ where the first copy lands. Everything after the first minute looks healthy for 
 **Dec 15 morning read.** 4 run records since Dec 14 afternoon, all likely family/testers: p-w6370fam34ib (411x822, Play app, runs 32-34; probably Nick on a new install after his code: depth 20 Field Medic win, depth 1 Dwarf Dungeoneer win, Gnome Arcanist in progress) and p-a704dhp41m1u (360x722, Play app 1.42.206, run 13; probably Kat). Nick's Dec 15 run is on 1.42.212, so Google approved the production update. itch: 247 views (241 on Dec 13). No new strangers.
 
 **New installs coloured (Dec 15, Jeremy).** Play-app reinstalls after the launch got new IDs; added to the sheet's colour rules and legend: Kat p-a704dhp41m1u (360x722, run # continues from 13, yellow), Nick p-w6370fam34ib (411x822, run # continues from 29, green), Dylan p-5oohyc1v41s7 (360x699, same phone size as p-ymq0, runs 1-2 on Dec 14, orange). p-6d4es4517xk3 (394x759): 7 runs that hit the Floor 1 paywall ("demo") Dec 13-14, then full-run wins from 3:21 AM Dec 14 on; Jeremy: probably Grangerer (promo code DM'd Dec 13, codes live from 10 PM; matches his "Floor 1 is too short" and full-run feedback). Coloured teal, legend X1, marked est. My morning note calling p-a704 "probably Kat" and p-w637 "probably Nick" stands.
+
+## Boost chains: multiply vs add vs cap x10 (Dec 16, 2026, build 1.42.213)
+
+Why: Grangerer (Arcanist) hit 900 and 1440 damage with 4-5 dice (Boost 9 x Boost 5 x Boost 4 into a Combo), then 10 the next turn, and called it spiky. Boost multiplies Boost (`boostMult *= val` in computePathEffects / computePathSteps). Tested three rules: **mul** (current: x9, x5, x4 = x180), **add** (chained Boosts add: x18), **cap** (multiply, total capped at x10). 8,640 bot runs: study_maneuver.js, 4 core classes x 4 origins x 60 runs per cell, profiles r0 (regular-player bot), x0 (expert, depth 0), x7 (expert, internal depth 7). The rule was patched in with `patchJs` on a snapshot build.
+
+| rule | profile | win % | one-turn kills F1/F2/F3 | boss one-turn | turn damage p50/p90/p99/max | turns with 3+ Boosts chained |
+|---|---|---|---|---|---|---|
+| mul | regular | 75 | 21/2/2 % | 0.2% | 12/29/62/1,093 | 0.5% |
+| add | regular | 75 | 21/2/1 % | 0.2% | 12/28/52/195 | 0.4% |
+| cap | regular | 75 | 21/2/2 % | 0.3% | 12/29/53/172 | 0.3% |
+| mul | expert d0 | 98 | 35/8/12 % | 2.1% | 16/43/147/14,407 | 1.7% |
+| add | expert d0 | 97 | 38/6/9 % | 0.5% | 17/41/80/207 | 1.6% |
+| cap | expert d0 | 98 | 37/7/8 % | 0.7% | 17/42/83/238 | 0.7% |
+| mul | expert d7 | 67 | 28/4/9 % | 1.5% | 15/39/119/43,207 | 1.4% |
+| add | expert d7 | 63 | 27/2/4 % | 0.3% | 15/37/71/223 | 0.9% |
+| cap | expert d7 | 65 | 29/3/4 % | 0.3% | 16/38/78/229 | 0.5% |
+
+Arcanist alone (Boost +1): the same shape, stronger tail. Expert d0: boss one-turn 3.6% (mul) vs 0.6-0.8%; Floor 3 one-turn kills 19% vs 9-12%; top 1% of turns 218 vs 88-90. Expert d7 win 62% mul vs 60% add/cap.
+
+Read:
+- **Win rates barely move** (0-4 points, within noise for regular play). Damage taken per fight is the same. Multiplying chains is not what wins runs.
+- **What multiply buys is the tail:** about 1 turn in 70 (expert) or 1 in 300 (regular) does 100+ damage, and bosses die in one turn 3-7x as often (still only 1.5-3.6% of boss fights). The maxima (14k, 43k) are silly numbers, not a balance problem: the fight ends either way.
+- Regular players rarely chain 3 Boosts (0.5% of turns), so Grangerer's 1,440 is a rare jackpot that a skilled Arcanist can aim for, as he did.
+- Balance philosophy (Oct 13) accepts over-strong player combos, so nothing here needs fixing on balance grounds. It is a feel call: keep the jackpot (multiply), or tame the tail while keeping two-Boost chains as they are (**cap x10** changes the common case least: x2 x3 = x6 either way; only 3+ chains and big Boost faces are capped). Add is the bigger change (x2 x3 = x5).
+- Jeremy's call (TODO 0f point 2). Recommendation: keep multiply, or cap x10 if the 5-digit numbers bother him.
+
+## Bug hunts after the flicker fix (Dec 16, 2026, build 1.42.213)
+
+Since 1.42.212 every redraw of a fight updates the screen in place (no full rebuild), so three hunts:
+- **Long fights don't grow.** One 150-turn fight with real drawing: DOM nodes and event listeners stay in a band (about 960-1,550 nodes, 134-228 listeners), the heap creeps ~6 KB a turn (the run's own history). Four whole runs back to back: heap ~12 MB after each, no climb.
+- **Monster art on room entry is not slow any more.** Web build over http (as the app loads it), CPU slowed 6x: the monster's picture finishes loading behind the closed door (~0.25-0.55 s after it is inserted) and is on screen ~0.1 s after the door tap; main-thread busy time after a tap is ~0.5-0.7 s in total. Grangerer's "up to 5 seconds for an enemy to load in" fits the old ~33 pictures re-inserted per redraw that 1.42.212 removed; no preloading needed. Ask him to confirm.
+- **In-place vs full rebuild under random play** (new `tools/tests/test_fuzzredraw.js`, check.js `fuzzredraw`): the same seeded runs played twice (every redraw a full rebuild / in place) with random path taps, undo, Go, class Skills, Swap/Reroll faces, every token, random relics and low HP. 16 seeds x 260 actions, all 8 classes: 198 fights, ~9,800 screens, 0 mismatches. Three differences turned out to be by design and are skipped by the test: the killed foe's fall (`enc-death`) stays on while the loot chest and equip window draw over the same fight (the foe stays down; a full rebuild stood it up again; the loot/equip buttons are outside that column and stay tappable); ground shadows and the room floor are measured from live layout (they follow the idle sway, 0.4-3.4 px either way, the same before the fix); the newest path-trail segment can be mid draw-in.

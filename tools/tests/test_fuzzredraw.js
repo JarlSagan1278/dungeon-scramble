@@ -2,10 +2,13 @@
 // the same seeded run is played twice with the same random actions (path taps, undo, Go, class Skills, Swap / Reroll
 // faces, every token, random relics, low HP so Back Pocket saves and deaths happen), once with every redraw a full
 // rebuild (DS_NO_FASTPLAY) and once in place. After every redraw and every action the whole screen must match.
-// usage: node tools/tests/test_fuzzredraw.js [seeds=8] [actions=220]   (prints ok/FAIL lines)
+// usage: node tools/tests/test_fuzzredraw.js [seeds=4] [actions=150]   (prints ok/FAIL lines; Dec 16: 16 x 260 clean on 1.42.213)
+// debugging a mismatch: FROM=n (first seed index), TAGS=a,b (list screens a..b), DUMP=i (both screens to tools/tests/screens/_out/fuzz_*.html),
+// ANIMS=1 (each tag lists the foe picture's running animations and box)
 const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
-const SEEDS = +(process.argv[2] || 8), ACTIONS = +(process.argv[3] || 220);
+const num = (v, d) => (v && /^\d+$/.test(v)) ? +v : d; // check.js passes its own arguments ('quick')
+const SEEDS = num(process.argv[2], 4), ACTIONS = num(process.argv[3], 150); // check.js: 4 x 150 (~2 min); a deep hunt: 16 260
 const COMBOS = [['dwarf','armsmaster'], ['gnome','guard'], ['pixie','arcanist'], ['halfling','dungeoneer'], ['halfling','ranger'], ['dwarf','medic'], ['gnome','engineer'], ['pixie','alchemist']];
 async function play(browser, fast, seed, combo) {
   const page = await browser.newPage({ viewport: { width: 395, height: 769 } });
@@ -100,7 +103,7 @@ async function play(browser, fast, seed, combo) {
       first += '\n    first outside diff:\n    full …' + x.slice(Math.max(0, j - 200), j + 250) + '…\n    fast …' + y.slice(Math.max(0, j - 200), j + 250) + '…'; }
     if (outside.length) first += '\n    outside loot/equip: ' + outside.length + ', first ' + outside.slice(0, 3).join(' ; ');
     if (process.env.TAGS) { const [a0, a1] = process.env.TAGS.split(',').map(Number); for (let i = a0; i <= a1 && i < B.snaps.length; i++) console.log('  ', i, A.snaps[i] === B.snaps[i] ? 'same' : 'DIFF', B.snaps[i].split('|')[0]); }
-    if (process.env.DUMP) { const i = +process.env.DUMP; require('fs').writeFileSync('/tmp/claude-0/s/064629981187/scratchpad/hunt/full.html', A.snaps[i].replace(/></g, '>\n<')); require('fs').writeFileSync('/tmp/claude-0/s/064629981187/scratchpad/hunt/fast.html', B.snaps[i].replace(/></g, '>\n<')); console.log('   log', B.log.slice(0, 40).join(' ')); }
+    if (process.env.DUMP) { require('fs').mkdirSync(path.resolve(__dirname, 'screens/_out'), { recursive: true }); const i = +process.env.DUMP; require('fs').writeFileSync(path.resolve(__dirname, 'screens/_out/fuzz_full.html'), A.snaps[i].replace(/></g, '>\n<')); require('fs').writeFileSync(path.resolve(__dirname, 'screens/_out/fuzz_fast.html'), B.snaps[i].replace(/></g, '>\n<')); console.log('   log', B.log.slice(0, 40).join(' ')); }
     const throws = [...A.log, ...B.log].filter(l => l.startsWith('THROW'));
     const ok = !diffs && !A.errors.length && !B.errors.length && !throws.length && A.log.join() === B.log.join();
     if (!ok) bad++;
