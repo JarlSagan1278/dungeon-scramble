@@ -174,3 +174,5 @@ r/IndieGaming (video post; landscape trailer or clip_turns.mp4; reply to every c
   First comment: > My wife and I designed this as a board game at our dining room table and spent the last few months turning it into a phone game. Each turn you roll 16 dice into a 4x4 tray and trace one path: every die you step on hits, blocks or heals, in order, and monsters always show their next move. Floor 1 is free, one $4.99 purchase for the rest, no ads, plays offline: https://play.google.com/store/apps/details?id=com.dungeonscramble.game . Happy to answer anything about turning a tabletop game into a digital one.
 r/AndroidGaming modmail (post held since Dec 13):
   > Hi mods, my post "[Dev] Dungeon Scramble ..." from Dec 13 has been waiting for review. If it breaks a rule, could you tell me which one so I can fix it? Thanks!
+- Dec 16, 2026: **first Play review: Dylan, 5 stars.**
+- Dec 16, 2026: r/AndroidGaming: posting needs karma earned in that sub first (the Dec 13 post won't go through). Plan: Jeremy comments helpfully in its recommendation threads for a week or two (real answers about games he plays, no links to ours), then posts the [Dev] draft above.
