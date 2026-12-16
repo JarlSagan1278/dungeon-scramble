@@ -176,3 +176,4 @@ r/AndroidGaming modmail (post held since Dec 13):
   > Hi mods, my post "[Dev] Dungeon Scramble ..." from Dec 13 has been waiting for review. If it breaks a rule, could you tell me which one so I can fix it? Thanks!
 - Dec 16, 2026: **first Play review: Dylan, 5 stars.**
 - Dec 16, 2026: r/AndroidGaming: posting needs karma earned in that sub first (the Dec 13 post won't go through). Plan: Jeremy comments helpfully in its recommendation threads for a week or two (real answers about games he plays, no links to ours), then posts the [Dev] draft above.
+- Dec 16, 2026: r/IndieGaming video post (landscape trailer, Dec 13 cut) + first comment with the Play link. Check comments/votes Dec 17.
