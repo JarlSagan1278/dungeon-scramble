@@ -162,3 +162,15 @@ Reply to paste:
 > Press kit (more footage and screenshots): https://dungeonscramble.com/press
 
 Log: Dec 16, r/gameDevMarketing, u/Ok_Independent_758 ("ImagoPlay"), replied in thread.
+
+## Dec 16: review nudges + r/IndieGaming (drafts)
+Reviews: one-to-one messages beat another group email (the testers group was asked Dec 13). Play's rules: ask for an honest rating, never reward one; Jeremy and Kat don't rate their own game.
+- To a player who has played (Nick, Dylan, Grangerer):
+  > Hey! Quick favor if you have a minute: could you leave an honest rating on the Play page? Even one sentence helps a lot right now, because a new game with no ratings barely shows up in the store. https://play.google.com/store/apps/details?id=com.dungeonscramble.game (If you're still in the tester program, leave it first: the same page, "Leave the testing program", then the review box appears.) Thanks for playing!
+- To friends and family who installed but may not have played much:
+  > If you've had a chance to try Dungeon Scramble, an honest rating on the Play page would really help us get seen: https://play.google.com/store/apps/details?id=com.dungeonscramble.game . Floor 1 is free if you haven't played yet. Thank you!
+r/IndieGaming (video post; landscape trailer or clip_turns.mp4; reply to every comment the same day):
+  Title: Our board game is now a dice roguelike on Android: roll 16 dice, draw one path
+  First comment: > My wife and I designed this as a board game at our dining room table and spent the last few months turning it into a phone game. Each turn you roll 16 dice into a 4x4 tray and trace one path: every die you step on hits, blocks or heals, in order, and monsters always show their next move. Floor 1 is free, one $4.99 purchase for the rest, no ads, plays offline: https://play.google.com/store/apps/details?id=com.dungeonscramble.game . Happy to answer anything about turning a tabletop game into a digital one.
+r/AndroidGaming modmail (post held since Dec 13):
+  > Hi mods, my post "[Dev] Dungeon Scramble ..." from Dec 13 has been waiting for review. If it breaks a rule, could you tell me which one so I can fix it? Thanks!
