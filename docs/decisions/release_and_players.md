@@ -103,3 +103,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 
 - **Dec 13, 2026:** Steam waits until the Google Play version has earned enough to pay the $100 Steam app fee (Jeremy). Steam prep (page, capsules, builds, achievements) stays ready in docs/release/steam_launch.md.
 - **Dec 14, 2026:** Google Play uploads go straight to the production track (weekly Friday run and hand runs), so updates need no Play Console clicks; type "alpha" in a hand run for the closed test (Jeremy). First production upload: the flicker fix.
+- **Dec 16, 2026:** No change yet to the free part of the Play app (Floor 1) or the $4.99 price: wait for more data points before deciding (Jeremy; Grangerer said Floor 1 is too short a look and the price feels high, and Jeremy wonders whether $5 is too much). Revisit with Play Console installs, Floor 1 paywall hits and purchases.
