@@ -43,6 +43,21 @@ const CLIPS = {
   pocket: { origin: 'Halfling', klass: 'Guard', floorIdx: 0, hook: '1 health left. The foe swings...',
     pre: () => { S.health = 1; S.maxHealth = 20; S.backPocket = [clone(basic('attack', 1)), clone(ALLOY[0]), clone(basic('maneuver', 1))]; },
     plan: [[12, 'hit', 1]], path: [12], hp: 30, waitFor: 'saved', endText: 'Spare dice in your<br>Back Pocket save you once.' },
+  // Lessons (Dec 17, Jeremy: the Pointer clip was hard to follow, teach the basics too): one idea each, a caption on the
+  // step it explains (caps: {pathStep: text}), rollCap after the roll, preGo before Go, afterCap once the turn is over.
+  lesson1: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'How to play, in 10 seconds',
+    plan: [[12, 'hit', 2], [13, 'hit', 2], [9, 'hit', 1], [10, 'hit', 2], [6, 'hit', 2]], path: [12, 13, 9, 10, 6],
+    rollCap: 'Each turn, roll 16 dice', caps: { 0: 'Draw ONE path through them', 1: 'Step up, down, left or right', 3: 'Every die you step on hits' },
+    preGo: 'The damage adds up. Go!', exactKill: true, endText: 'Draw one path.<br>Every step counts.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
+  lesson2: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Lesson 2: Boost dice',
+    plan: [[12, 'hit', 2], [13, 'boost', null], [14, 'boost', null], [15, 'hit', 3]], path: [12, 13, 14, 15],
+    caps: { 0: 'A Hit 2 deals 2', 1: 'Boost doubles the next die', 2: 'Boost a Boost? Now x4', 3: 'Hit 3 x 4 = 12!' },
+    preGo: '2 + 12 = 14. Go!', exactKill: true, endText: 'Line up your Boosts.<br>Watch it multiply.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
+  lesson3: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Lesson 3: every foe shows its next move',
+    pre: () => { const e = S.encounter; e.dmg = 4; e.turnsActed = 0; S.health = 20; S.maxHealth = 20; S.playerBlock = 0; },
+    plan: [[12, 'hit', 2], [13, 'hit', 2], [14, 'block', 2], [15, 'block', 2]], path: [12, 13, 14, 15], hp: 30,
+    rollCap: 'This foe will hit you for 4', caps: { 2: 'Block soaks its hit', 3: '4 Block for a hit of 4' }, preGo: 'Go!',
+    waitFor: 'nextturn', afterCap: 'Not a scratch!', endText: 'Read the next move.<br>Answer it.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
   daily: { daily: true, hook: 'A new dungeon every day', endText: 'Same dungeon for everyone.<br>One try a day.' },
 };
 // Puzzle Friday (Dec 12): tools/media/puzzle_find.js writes docs/release/social/puzzles.json; each becomes puzzle1, puzzle2, ...
@@ -98,23 +113,27 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       const lid = await p.locator('#chest-lid').boundingBox();
       if (lid) { const x = lid.x + lid.width / 2, y = lid.y + lid.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let k = 1; k <= 6; k++) { await p.mouse.move(x + k * 3, y - k * 22); await L.sleep(12); } await p.mouse.up(); }
       mark('roll'); await L.sleep(1100); await cap('');
+      if (C.rollCap) { await cap(C.rollCap); mark('rollCap'); await L.sleep(1700); }
       if (C.puzzle) { await cap(C.puzzle[0]); mark('puzzle'); await L.sleep(2600); for (const n of C.puzzle.slice(1)) { await cap(n); await L.sleep(700); } await cap(''); }
       if (C.skillFirst) { await p.click('#ability-btn', { force: true }).catch(() => {}); mark('skill'); await L.sleep(700); }
-      for (const i of C.path) { await L.tapDie(p, i); await L.sleep(520); }
+      for (const [k, i] of C.path.entries()) { if (C.caps && C.caps[k]) { await cap(C.caps[k]); mark('cap' + k); await L.sleep(900); } await L.tapDie(p, i); await L.sleep(C.caps ? 750 : 520); }
       mark('path drawn');
       if (C.exactKill) await p.evaluate(() => { const full = (S.fetchArmed || (S.klass && S.klass.pet)) ? S.path.concat(petFetchSteps(S.path)) : S.path; const d = computePathEffects(full).totalDamage; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; render(); });
+      if (C.preGo) { await cap(C.preGo); await L.sleep(1400); await cap(''); }
       await L.sleep(700); await p.click('#resolve-btn', { force: true }); mark('go');
       const t1 = Date.now(); let hit = null;
       while (Date.now() - t1 < 12000) {
         hit = await p.evaluate((w) => { if (w === 'stamp' && document.querySelector('.clever-seal')) return 'stamp';
           if (w === 'saved' && document.querySelector('.ps-title')) return 'saved';
+          if (w === 'nextturn' && S.needRoll && !S.transitioning) return 'nextturn';
           if (w === 'loot' && (S.lootChoice || document.querySelector('.loot-overlay'))) return 'loot';
           if (!w && S.encounter && S.encounter.curHealth <= 0) return 'down'; return null; }, C.waitFor || null);
         if (hit) break; await L.sleep(60);
       }
       mark(hit || 'timeout');
       if (C.waitFor === 'loot') { await L.sleep(1400); if (await p.locator('.loot-chest-btn').count()) { await p.click('.loot-chest-btn', { force: true }); mark('chest opened'); } await L.sleep(2400); }
-      else await L.sleep(C.waitFor ? 1800 : 1100);
+      else await L.sleep(C.afterCap ? 200 : C.waitFor ? 1800 : 1100);
+      if (C.afterCap) { await cap(C.afterCap); mark('afterCap'); await L.sleep(2200); }
       await p.evaluate(h => window.__end(`<b>${h[0]}</b><span>${h[1]}</span>`), [C.endText, C.endSub || 'Dungeon Scramble · out now on Google Play']); mark('end card'); await L.sleep(2200);
     }
     await cdp.send('Page.stopScreencast'); fs.writeFileSync(`${DIR}/times.json`, JSON.stringify(frames)); fs.writeFileSync(`${DIR}/events.json`, JSON.stringify(ev));

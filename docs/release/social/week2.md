@@ -93,3 +93,11 @@ Read:
 - YouTube Shorts gives the most views per post and most of the likes; the "Called it" Short had a like rate of 4%.
 
 Next to measure: the payoff-first recuts (Pointer Dec 16, Back Pocket Dec 20). Success = average watch over 3 s and a like rate over 1%. Buffer can't show follower lists; check new followers' profiles by hand if curious.
+
+## Lessons series (Dec 17)
+Jeremy (Dec 16): the Pointer clip was hard to follow; make clips that teach the basics, and post faster than one a week.
+Made with `node tools/media/clips.js lesson1,lesson2,lesson3` (captions on the step they explain), scheduled 5:30 PM PT on all three channels:
+- Wed Dec 17: Lesson 1, how to play in 10 seconds (one path, orthogonal steps, every die hits).
+- Fri Dec 19: Lesson 2, Boost dice (Boost a Boost = x4, Hit 3 lands for 12).
+- Sun Dec 21: Lesson 3, the foe's next move (4 Block for a hit of 4, "Perfect Block!").
+With the puzzle (Thu 18), Back Pocket (Sat 20) and the board-game story (Mon 22), something posts every day Dec 17-22. Next lessons: Minions, Swap/Reroll, Camp (Rest or Train).
