@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "mcp__Buffer"
+      "mcp__Buffer",
+      "mcp__Buffer__*",
+      "Bash(curl -s --fail-with-body -X PUT --data-binary @* \"https://uploads.buffer.com/*)"
     ]
   }
 }
