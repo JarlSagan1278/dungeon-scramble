@@ -100,4 +100,7 @@ Made with `node tools/media/clips.js lesson1,lesson2,lesson3` (captions on the s
 - Wed Dec 17: Lesson 1, how to play in 10 seconds (one path, orthogonal steps, every die hits).
 - Fri Dec 19: Lesson 2, Boost dice (Boost a Boost = x4, Hit 3 lands for 12).
 - Sun Dec 21: Lesson 3, the foe's next move (4 Block for a hit of 4, "Perfect Block!").
-With the puzzle (Thu 18), Back Pocket (Sat 20) and the board-game story (Mon 22), something posts every day Dec 17-22. Next lessons: Minions, Swap/Reroll, Camp (Rest or Train).
+With the puzzle (Thu 18), Back Pocket (Sat 20) and the board-game story (Mon 22), something posts every day Dec 17-22.
+- Tue Dec 23: Lesson 4, Minions (cover dice, block the path, each damage clears one).
+- Fri Dec 26: Lesson 5, Swap dice (trade a Boost into the path, 10 damage).
+- Mon Dec 28: Lesson 6, Camp (Rest or Train; 3 Attack I fuse into Attack II). Not scheduled yet: Buffer's free plan holds 10 scheduled posts per channel; a reminder (Dec 17 6 PM PT) schedules it once Lesson 1 posts. Asset 6b23375d00f2e336a615138d.

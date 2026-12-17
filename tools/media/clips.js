@@ -22,7 +22,7 @@ const PLANT = (plan) => {
   const all = [...BASIC_DICE, ...ALLOY, ...GILDED, ...MAGIC, ...ORIGINS.flatMap(o => o.dice || [])].filter(d => d && d.faces);
   plan.forEach(([i, type, v, name]) => { const d = (name && all.find(d => d.name === name && d.faces.some(f => f.type === type && (v == null || f.value === v)))) || all.find(d => d.faces.some(f => f.type === type && (v == null || f.value === v)));
     if (!d) throw new Error('no die with ' + type + ' ' + v); const c = S.tray[i]; c.die = d; c.faceIdx = d.faces.findIndex(f => f.type === type && (v == null || f.value === v)); c.blank = false; c.minion = false; c.spent = false; });
-  S.tray.forEach((c, i) => { if (!plan.some(x => x[0] === i) && (c.minion || currentFace(c).type === 'blank')) { c.minion = false; c.die = BASIC_DICE[0]; c.faceIdx = 0; c.blank = false; } });
+  S.tray.forEach((c, i) => { if (!plan.some(x => x[0] === i) && !c.coveredDie && (c.minion || currentFace(c).type === 'blank')) { c.minion = false; c.die = BASIC_DICE[0]; c.faceIdx = 0; c.blank = false; } });
 };
 const CLIPS = {
   pointer: { origin: 'Dwarf', klass: 'Ranger', floorIdx: 0, hook: 'Meet Pointer: the dice beside him get +1',
@@ -58,6 +58,19 @@ const CLIPS = {
     plan: [[12, 'hit', 2], [13, 'hit', 2], [14, 'block', 2], [15, 'block', 2]], path: [12, 13, 14, 15], hp: 30,
     rollCap: 'This foe will hit you for 4', caps: { 2: 'Block soaks its hit', 3: '4 Block for a hit of 4' }, preGo: 'Go!',
     waitFor: 'nextturn', afterCap: 'Not a scratch!', endText: 'Read the next move.<br>Answer it.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
+  // Dec 17: lessons 4-6 (Jeremy: "make the minions, swap and camp lessons too")
+  lesson4: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Lesson 4: Minions',
+    pre: () => { [4, 5, 6, 7].forEach(i => { const c = S.tray[i]; c.coveredDie = c.die; c.minion = true; }); },
+    plan: [[12, 'hit', 2], [13, 'hit', 2], [14, 'hit', 2], [15, 'hit', 2]], path: [12, 13, 14, 15], hp: 30, keepMinions: true,
+    rollCap: 'Minions cover your dice', caps: { 0: 'You can’t step on them...' , 2: '...but every damage you deal' },
+    preGo: 'clears one Minion. Go!', waitFor: 'cleared', afterCap: 'All 4 Minions cleared!', endText: 'Hit hard.<br>Clear the Minions.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
+  lesson5: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Lesson 5: Swap dice',
+    plan: [[12, 'hit', 2], [13, 'swap', null], [14, 'hit', 3], [15, 'hit', 2], [0, 'boost', null]], path: [12, 13, 14, 15],
+    rollCap: 'That Boost is out of reach...', acts: [[13, 'Tap a Swap die...'], [0, '...then any die. They trade places!']],
+    caps: { 1: 'Now Boost doubles the Hit 3' }, preGo: '2 + 6 + 2 = 10. Go!', exactKill: true,
+    endText: 'Bad roll?<br>Swap it.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
+  lesson6: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, camp: true, hook: 'Lesson 6: the Camp',
+    endText: 'Rest or Train.<br>Your call.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
   daily: { daily: true, hook: 'A new dungeon every day', endText: 'Same dungeon for everyone.<br>One try a day.' },
 };
 // Puzzle Friday (Dec 12): tools/media/puzzle_find.js writes docs/release/social/puzzles.json; each becomes puzzle1, puzzle2, ...
@@ -85,7 +98,9 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       if (C.boss) await p.evaluate(() => { const c = FLOORS[0].bosses.find(x => x.name === 'Rogue Golemancer') || FLOORS[0].bosses[0]; const o = window.drawRoomCard; window.drawRoomCard = () => c; S.encounter = drawEncounter('boss'); window.drawRoomCard = o;
         const e = S.encounter; for (let k = 0; k < 8 && !((enemyNextTurnPreview(e) || {}).special || {}).windup; k++) e.specialIdx = (e.specialIdx || 0) + 1; render(); });
       for (let k = 0; k < 3; k++) { if (await p.locator('#room-callout').count()) { await p.click('#room-callout', { force: true }); await L.sleep(1500); } }
-      await p.evaluate(({ plan, pre, hp, plantSrc, puzzlePath }) => { scrambleTray(true); if (pre) (new Function(pre))(); (new Function('plan', plantSrc))(plan); if (hp) { S.encounter.maxHealth = Math.max(S.encounter.maxHealth, hp); S.encounter.curHealth = hp; }
+      if (C.camp) await p.evaluate(() => { S.screen = 'camp'; S.encounter = null; S.campUpgrades = { attack: false, maneuver: false }; S.campFireOut = false; S.campChoice = null; S.campRested = false;
+        S.health = 11; S.maxHealth = 20; const h1 = () => clone(basic('attack', 1)); S.backPocket = [h1(), h1(), h1(), clone(basic('maneuver', 1))]; render(); });
+      else await p.evaluate(({ plan, pre, hp, plantSrc, puzzlePath }) => { scrambleTray(true); S.tray.forEach(c => { c.minion = false; c.coveredDie = null; }); (new Function('plan', plantSrc))(plan); if (pre) (new Function(pre))(); if (hp) { S.encounter.maxHealth = Math.max(S.encounter.maxHealth, hp); S.encounter.curHealth = hp; }
         if (puzzlePath) { S.classAbilityUsed = true; S.path = puzzlePath.slice(); const d = computePathEffects(S.path).totalDamage; S.path = []; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; } // Dec 12: the foe shows the answer's health during the pause
         S.needRoll = true; render(); },
         { plan: C.plan, pre: C.pre ? '(' + C.pre + ')()' : '', hp: C.hp || 0, plantSrc: '(' + PLANT + ')(plan)', puzzlePath: C.puzzle ? C.path : null }).catch(async e => { throw e; });
@@ -103,7 +118,17 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
     await L.sleep(300); const T0 = Date.now() / 1000; const mark = t => ev.push([t, +(Date.now() / 1000 - T0).toFixed(2)]);
     const cap = t => p.evaluate(t => window.__cap(t), t);
     await cap(C.hook); mark('hook'); await L.sleep(1100);
-    if (C.daily) {
+    if (C.camp) {
+      const clk = async (sel, w) => { await p.click(sel, { force: true }); await L.sleep(w); };
+      await cap('Each Camp: Rest OR Train'); mark('choice'); await L.sleep(2000);
+      await cap('Rest heals you'); await L.sleep(1500);
+      await cap('Train combines 3 dice into 1'); mark('train'); await L.sleep(1300);
+      await clk('#train-btn', 900); await clk('#cf-confirm-go', 1400);
+      await cap('3 Attack I dice...'); await L.sleep(1100);
+      await clk('#upgrade-attack-1', 600); await cap('...fuse into one Attack II!'); mark('fuse'); await L.sleep(2600);
+      await cap('It goes straight into your dice'); await L.sleep(1800);
+      await p.evaluate(h => window.__end(`<b>${h[0]}</b><span>${h[1]}</span>`), [C.endText, C.endSub]); mark('end card'); await L.sleep(2200);
+    } else if (C.daily) {
       await cap(''); await p.click('#title-daily-btn', { force: true }); mark('daily tapped'); await L.sleep(2000);
       for (let k = 0; k < 3; k++) { const btn = p.locator('.guild-note button, .modal-overlay button').filter({ hasText: /Enter|Start|Go|Yes|Set out|Begin/i }).first(); if (await btn.count()) { await btn.click({ force: true }); await L.sleep(1500); } }
       mark('camp'); await L.sleep(2200);
@@ -115,6 +140,7 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       mark('roll'); await L.sleep(1100); await cap('');
       if (C.rollCap) { await cap(C.rollCap); mark('rollCap'); await L.sleep(1700); }
       if (C.puzzle) { await cap(C.puzzle[0]); mark('puzzle'); await L.sleep(2600); for (const n of C.puzzle.slice(1)) { await cap(n); await L.sleep(700); } await cap(''); }
+      for (const [i, t] of (C.acts || [])) { await cap(t); mark('act' + i); await L.sleep(900); await L.tapDie(p, i); await L.sleep(1100); }
       if (C.skillFirst) { await p.click('#ability-btn', { force: true }).catch(() => {}); mark('skill'); await L.sleep(700); }
       for (const [k, i] of C.path.entries()) { if (C.caps && C.caps[k]) { await cap(C.caps[k]); mark('cap' + k); await L.sleep(900); } await L.tapDie(p, i); await L.sleep(C.caps ? 750 : 520); }
       mark('path drawn');
@@ -125,6 +151,7 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       while (Date.now() - t1 < 12000) {
         hit = await p.evaluate((w) => { if (w === 'stamp' && document.querySelector('.clever-seal')) return 'stamp';
           if (w === 'saved' && document.querySelector('.ps-title')) return 'saved';
+          if (w === 'cleared' && !S.tray.some(c => c.minion)) return 'cleared';
           if (w === 'nextturn' && S.needRoll && !S.transitioning) return 'nextturn';
           if (w === 'loot' && (S.lootChoice || document.querySelector('.loot-overlay'))) return 'loot';
           if (!w && S.encounter && S.encounter.curHealth <= 0) return 'down'; return null; }, C.waitFor || null);
