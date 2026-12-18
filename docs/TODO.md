@@ -7,6 +7,10 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
 `STUDY_FINDINGS.md`. Release checklist (40 items): Checklist tab of https://claude.ai/artifact/ExGeVZnx3Xe1RZnYnHmxLH
 
 ## Now: first players
+0. **Grangerer's feedback (Dec 18, docs/playtests/2026-12-18_grangerer.md).** Done in 1.42.215: flicker hunt, quest wording,
+   minor relic buffs, boss loot one tier up, loot favours least-seen dice. Waiting on Jeremy: the Boost rule (study round 2 in
+   STUDY_FINDINGS), boosted heals, Maneuvers passing a Boost, late-floor Depth scaling, and which boss rule-breakers to build
+   (ideas listed in the Dec 18 chat: one rule per boss, telegraphed on the face-off like Odd Permutation).
 0. **Reddit (Dec 1): "a bit laggy on mobile" on itch.** Jeremy asked which device and when; follow up once they answer. (Short screens: fixed in 1.42.181.)
 0b. **Make the dice read as real cubes (Jeremy, Dec 4):** "increase the salience of the dice themselves... show an isometric
    view of a die to hammer home that they are actually cubes." Places a true 3D cube (CSS 3D, six real faces) could show:

@@ -1897,7 +1897,7 @@ function renderEncounterCard(e, mode){
     dmgPreviewLeftPct = hpPct - dmgPreviewWidthPct;
     // Anticipation tied to real numbers: how this path stacks up against a
     // kill and against the Overkill line (10 past dead, 6 with Bloodthirst).
-    const thr = (typeof hasRelic==='function' && hasRelic('hungry_blade')) ? 5 : 9;
+    const thr = (typeof hasRelic==='function' && hasRelic('hungry_blade')) ? 4 : 9;
     const d = effDmg;
     const hp = e.curHealth;
     if(d > hp + thr)      killHint = {state:'overkill', text:'OVERKILL!'};
@@ -6176,9 +6176,45 @@ function syncCampHeal(){
 // Quest paper wording (Oct 17 audit, approved by Jeremy): counts of dice in one path ("3 Maneuvers", "2 Heal dice"),
 // thresholds noun-first ("Damage 10+", "Path 6+", "Block 5+", "Blanks 10+"), rounds as the tray badge shows them ("Reach Round 5").
 // Long-press text for a quest row: route goals show their name and rule (Nov 8); others keep the data string.
+// Dec 18 (Grangerer read "H.O.T. = D.O.T. -> 10" as "reach 10 H.O.T.", above the H.O.T. cap of 6): the Geometry mirrors
+// add up over the whole fight, so their row counts what has been copied so far ("Your H.O.T. 4/10 -> D.O.T.").
+function geometryMirrorInfo(q){
+  const {rewardText, cond} = parseQuestSpec(q);
+  const kind = /adventurer h\.?o\.?t\.? = d\.?o\.?t/.test(cond) ? 'hot' : /encounter d\.?o\.?t\.? = h\.?o\.?t/.test(cond) ? 'dot' : null;
+  if(!kind) return null;
+  const capM = (rewardText||'').match(/(\d+)/), cap = capM ? +capM[1] : 0;
+  const e = S && S.encounter, i = e && e.quests ? e.quests.indexOf(q) : -1;
+  const used = i>=0 && e.questMirror ? (e.questMirror[i]||0) : 0;
+  const desc = kind==='hot' ? `Mirror: every H.O.T. you gain also lands as that much D.O.T. on it, ${cap} in all. It adds up over the whole fight.`
+    : `Mirror: every D.O.T. it takes also gives you that much H.O.T., ${cap} in all. It adds up over the whole fight.`;
+  return {kind, cap, used, desc};
+}
 function questTitle(q){
   const {rewardText, cond} = parseQuestSpec(q); const m = cond.match(/^route (.+)$/); const g = m && ROUTE_GOALS[m[1].trim()];
+  const gm = geometryMirrorInfo(q); if(gm) return gm.desc.replace(/"/g,'&quot;');
   return (g ? `${g.name}: ${g.desc} Reward: ${rewardText}.` : q).replace(/"/g,'&quot;');
+}
+// Dec 18 (Jeremy: some quests, like "Path 1-3", are hard to understand): the poster spells every quest out in a sentence.
+function questLongText(cond){
+  const c = cond.toLowerCase().trim(); let m; const pl = (n, one, many)=> n==='1' ? one : many;
+  if(/^route /.test(c)) return null; // route goals have their own note
+  if((m=c.match(/(\d+)\s*maneuvers?/))) return `Play ${m[1]} or more Maneuver ${pl(m[1],'die','dice')} (Sidestep, Leap, Pivot) in one path.`;
+  if((m=c.match(/any (\d+) or fewer actions/))) return `Play a short path: ${m[1]} dice or fewer (at least 1).`;
+  if((m=c.match(/any (\d+) actions/))) return `Make one path of ${m[1]} or more dice (any faces count).`;
+  if((m=c.match(/(\d+)\s*support actions/))) return `Play ${m[1]} or more Support dice (Heal, Block, H.O.T., Boost, Nullify...) in one path.`;
+  if((m=c.match(/accumulate (\d+) block/))) return `Have ${m[1]} or more Block at once. Block left over from earlier turns this fight counts.`;
+  if((m=c.match(/survive (?:to )?turn (\d+)/))) return `Still be standing at the start of Round ${m[1]} of this fight.`;
+  if((m=c.match(/survive (\d+)/))) return `Still be standing at the start of Round ${parseInt(m[1])+1} of this fight.`;
+  if((m=c.match(/gain (\d+)\s*hot\b/))) return `Gain ${m[1]} or more H.O.T. in one path.`;
+  if((m=c.match(/deal (\d+)\s*dot\b/))) return `Put ${m[1]} or more D.O.T. on it in one path.`;
+  if((m=c.match(/(?:deal )?(\d+)\+?\s*damage/))) return `Deal ${m[1]} or more damage to it in one turn.`;
+  if(/h\.?o\.?t\.? = d\.?o\.?t|d\.?o\.?t\.? = h\.?o\.?t/.test(c)) return null; // the Geometry mirrors have their own note
+  if((m=c.match(/(\d+)\s*blanks?/))) return `End your turn with ${m[1]} or more blank dice in the tray, not counting the dice in your path.`;
+  if((m=c.match(/(\d+)\s*heals?\b/))) return `Play ${m[1]} or more Heal ${pl(m[1],'die','dice')} in one path.`;
+  if((m=c.match(/(\d+)\s*block\b/))) return `Play ${m[1]} or more Block ${pl(m[1],'die','dice')} in one path.`;
+  if((m=c.match(/(\d+)\s*(dodge|leap|pivot|boost|combo)s?\b/))) { const w = m[2]==='dodge' ? 'Sidestep' : m[2].charAt(0).toUpperCase()+m[2].slice(1); return `Play ${m[1]} or more ${w} ${pl(m[1],'die','dice')} in one path.`; }
+  if((m=c.match(/(\d+)\s*nullify/))) return `Play ${m[1]} or more Nullify ${pl(m[1],'die','dice')} in one path.`;
+  return null;
 }
 function questCondShort(cond){
   const c = cond.toLowerCase().trim(); let m;
@@ -6186,22 +6222,22 @@ function questCondShort(cond){
   const cap = t=> t.charAt(0).toUpperCase()+t.slice(1);
   const pl = (n, one, many)=> n==='1' ? one : many;
   if((m=c.match(/(\d+)\s*maneuvers?(?: in a single (?:turn|round))?/))) return `${m[1]} ${pl(m[1],'Maneuver','Maneuvers')}`;
-  if((m=c.match(/any (\d+) or fewer actions/))) return `Path 1-${m[1]}`;
-  if((m=c.match(/any (\d+) actions/))) return `Path ${m[1]}+`;
-  if((m=c.match(/(\d+)\s*support actions/))) return `${m[1]} Support`;
-  if((m=c.match(/accumulate (\d+) block/))) return `Block ${m[1]}+`;
+  if((m=c.match(/any (\d+) or fewer actions/))) return `${m[1]} dice or fewer`;
+  if((m=c.match(/any (\d+) actions/))) return `${m[1]}+ dice in path`;
+  if((m=c.match(/(\d+)\s*support actions/))) return `${m[1]} Support dice`;
+  if((m=c.match(/accumulate (\d+) block/))) return `Hold ${m[1]}+ Block`;
   if((m=c.match(/survive (?:to )?turn (\d+)/))) return `Reach Round ${m[1]}`;
   if((m=c.match(/survive (\d+)/))) return `Reach Round ${parseInt(m[1])+1}`;
   if((m=c.match(/gain (\d+)\s*hot\b/))) return `Gain ${m[1]}+ H.O.T.`;
   if((m=c.match(/deal (\d+)\s*dot\b/))) return `Deal ${m[1]}+ D.O.T.`;
-  if((m=c.match(/(?:deal )?(\d+)\+?\s*damage/))) return `Damage ${m[1]}+`;
+  if((m=c.match(/(?:deal )?(\d+)\+?\s*damage/))) return `Deal ${m[1]}+ damage`;
   if(/adventurer h\.?o\.?t\.? = d\.?o\.?t/.test(c)) return 'Your H.O.T.';
   if(/encounter d\.?o\.?t\.? = h\.?o\.?t/.test(c)) return 'Its D.O.T.';
-  if((m=c.match(/(\d+)\s*blanks?/))) return `Blanks ${m[1]}+`;
+  if((m=c.match(/(\d+)\s*blanks?/))) return `Leave ${m[1]}+ blanks`;
   if((m=c.match(/(\d+)\s*heals?\b/))) return `${m[1]} Heal ${pl(m[1],'die','dice')}`;
   if((m=c.match(/(\d+)\s*block\b/))) return `${m[1]} Block ${pl(m[1],'die','dice')}`;
   if((m=c.match(/(\d+)\s*(dodge|leap|pivot|boost|combo)s?\b/))) return `${m[1]} ${m[2]==='dodge'?'Sidestep':cap(m[2])}${m[1]==='1'?'':'s'}`; // Dodge was renamed Sidestep (Nov 8)
-  if((m=c.match(/(\d+)\s*nullify/))) return `${m[1]} Nullify`;
+  if((m=c.match(/(\d+)\s*nullify/))) return `${m[1]} Nullify dice`;
   return cap(c);
 }
 const QUEST_ALL_FIGHT = /survive|accumulate|h\.?o\.?t\.? = d\.?o\.?t|d\.?o\.?t\.? = h\.?o\.?t/; // not checked within one turn
@@ -6221,7 +6257,7 @@ const QSIGN_H = new WeakMap();
 function lockQuestSign(){
   try{
     const e = S.encounter, el = document.querySelector('#enc-panel .fo-quests-float:not(.shrine-boon-float)');
-    if(!e || !el || QSIGN_H.has(e) || el.classList.contains('q-glow') || el.querySelector('.q-count')) return;
+    if(!e || !el || QSIGN_H.has(e) || el.classList.contains('q-glow') || el.querySelector('.q-count:not(.q-tally)')) return;
     const h = el.offsetHeight; if(!h) return;
     // Nov 7 (Jeremy): the paper must not hang past the line where the wall meets the floor. If it would, it is scaled
     // down (from its top) just enough to clear it; measured once per fight with the size lock, so it never changes mid-fight.
@@ -6259,8 +6295,9 @@ function openQuestPoster(){
   try{ playTone('uiTick'); }catch(err){}
   // Nov 25 (Jeremy: make it look like the paper poster itself): the real sign, enlarged -- the same notch-less paper,
   // nails, red Wanted stamp and reward chips -- with each route goal's explanation written on the paper below its rows.
-  const notes = e.quests.map(q=>{ const {cond} = parseQuestSpec(q), m = cond.match(/^route (.+)$/), g = m && ROUTE_GOALS[m[1].trim()];
-    return g ? `<div class="qp-note"><b>${g.name}:</b> ${g.desc}</div>` : ''; }).join('');
+  const notes = e.quests.map(q=>{ const {cond} = parseQuestSpec(q), m = cond.match(/^route (.+)$/), g = m && ROUTE_GOALS[m[1].trim()], gm = geometryMirrorInfo(q);
+    if(g) return `<div class="qp-note"><b>${g.name}:</b> ${g.desc}</div>`; if(gm) return `<div class="qp-note"><b>Mirror:</b> ${gm.desc.replace(/^Mirror: /,'')}</div>`;
+    const lt = questLongText(cond); return lt ? `<div class="qp-note"><b>${questCondShort(cond)}:</b> ${lt}</div>` : ''; }).join('');
   const raw = questSignHTML(e).replace(' onclick="openQuestPoster()"', '').replace(/ q-locked/, '').replace(/--qh:[^;"]*;?/, '').replace(/--qfit:[^;"]*;?/, '');
   const end = raw.lastIndexOf('</div>'); // the sign's own closing tag: notes and the hint go inside the paper
   const sign = raw.slice(0, end) + `${notes ? `<div class="qp-notes">${notes}</div>` : ''}<div class="qp-hint">Optional. Tap to close.</div>` + raw.slice(end);
@@ -6272,6 +6309,8 @@ function questRowHTML(q, done, live){
   // Geometry mirrors pay D.O.T. on it (Profane) or H.O.T. for you (Sacred), not damage (Oct 17 audit).
   const rt = /adventurer h\.?o\.?t\.? = d\.?o\.?t/.test(cond) ? (rewardText||'').replace(/damage/i,'dot') : /encounter d\.?o\.?t\.? = h\.?o\.?t/.test(cond) ? (rewardText||'').replace(/damage/i,'hot') : rewardText;
   let short = questCondShort(cond);
+  const gm = geometryMirrorInfo(q);
+  if(gm) return `<span class="q-cond">${short} <b class="q-count q-tally${gm.used>=gm.cap?' q-full':''}">${Math.min(gm.used,gm.cap)}/${gm.cap}</b></span><span class="q-arrow">→</span><span class="q-reward q-reward-${gm.kind==='hot'?'dot':'hot'}" title="${gm.desc}">${iconSpan(gm.kind==='hot'?'dot':'hot')}</span>`;
   // live count while building a path: the target number becomes "have/need" (only the first number, e.g. "2/3 Maneuvers")
   if(live && live.have!=null && live.need!=null){ const h = Math.min(live.have, live.need); short = short.replace(String(live.need), `<b class="q-count${live.done?' q-full':''}">${h}/${live.need}</b>`).replace(/(\/\d+<\/b>)\+/, '$1'); }
   // Nov 15 (Jeremy): the round shows nowhere else now, so a round quest still open says which round it is
@@ -8051,7 +8090,7 @@ function tipTargets(){
   } else if(!TIPS_SEEN.has('longpath') && S.path.length>=4 && document.querySelector('.tray-float-wrap .path-counter-float')){
     return {k:'longpath', el:'.tray-float-wrap .path-counter-float', arg:null};
   } else if(!TIPS_SEEN.has('overkill') && !(typeof depthRank==='function' && depthRank('slim'))){
-    try{ const pv=computePathEffects(previewPathIdx()); const d=Math.max(0,pv.totalDamage-(e.curShield||0)), hp=e.curHealth, thr=(typeof hasRelic==='function' && hasRelic('hungry_blade'))?5:9;
+    try{ const pv=computePathEffects(previewPathIdx()); const d=Math.max(0,pv.totalDamage-(e.curShield||0)), hp=e.curHealth, thr=(typeof hasRelic==='function' && hasRelic('hungry_blade'))?4:9;
       if(hp>0 && d>=hp && d<=hp+thr){ const more=Math.floor(hp+thr)+1-d; if(more<=6) return {k:'overkill', el:'#enc-panel .fo-enemy .fo-hpwrap', arg:more}; } }catch(err){}
   }
   return null;

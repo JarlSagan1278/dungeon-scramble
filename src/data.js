@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.214';
+const GAME_VERSION = '1.42.215';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -265,22 +265,22 @@ function basic(cat, level){ return BASIC_DICE.find(d=>d.cat===cat && d.level===l
 const RELICS = [
   // General pool (Relic Shrine offers)
   {id:'whetstone',  name:'Prime Edge',          mono:'PE', desc:'Your first Hit each turn deals +2 damage.', tags:['offense']},
-  {id:'iron_rations',name:'Mandated Lunch Break',      mono:'LB', desc:'Heal 2 after every victory.', tags:['loot','defense']},
+  {id:'iron_rations',name:'Mandated Lunch Break',      mono:'LB', desc:'Heal 3 after every victory.', tags:['loot','defense']},
   {id:'gambeson',   name:'Minus-One Mantra',    mono:'MM', desc:'Every enemy attack deals 1 less damage.', tags:['defense']},
   {id:'lucky_coin', name:'Need Before Greed',         mono:'NG', desc:'Loot rewards offer +1 die to choose from.', tags:['loot']},
-  {id:'kettle',     name:'Percolation Theory',    mono:'PT', desc:'Resting at Camp heals 3 extra.', tags:['loot','defense']},
+  {id:'kettle',     name:'Percolation Theory',    mono:'PT', desc:'Resting at Camp heals 4 extra.', tags:['loot','defense']},
   {id:'banner',     name:'Hard Hat Act',    mono:'HH', desc:'Start every fight with 3 Block.', tags:['defense']},
-  {id:'flask',      name:'Klein Bottle',   mono:'KB', desc:'+8 maximum health, right now.', tags:['defense']},
+  {id:'flask',      name:'Klein Bottle',   mono:'KB', desc:'+10 maximum health, right now.', tags:['defense']},
   {id:'echo_chime', name:'Perfect Fifth',         mono:'PF', desc:'A Path of 5 or more dice deals +3 damage.', tags:['path','offense']},
-  {id:'venom_vial', name:'Exponential Decay',         mono:'ED', desc:'Every D.O.T. face you play adds +1 D.O.T.', tags:['offense']},
-  {id:'hungry_blade',name:'Bloodthirst',      mono:'BT', desc:'Overkill triggers at 6 extra damage instead of 10.', tags:['offense','loot']},
-  {id:'tincture',   name:'Union Health Plan',       mono:'UH', desc:'Every Heal face you play heals +1.', tags:['defense']},
+  {id:'venom_vial', name:'Exponential Decay',         mono:'ED', desc:'Every D.O.T. face you play adds +2 D.O.T.', tags:['offense']},
+  {id:'hungry_blade',name:'Bloodthirst',      mono:'BT', desc:'Overkill triggers at 5 extra damage instead of 10.', tags:['offense','loot']},
+  {id:'tincture',   name:'Union Health Plan',       mono:'UH', desc:'Every Heal face you play heals +2.', tags:['defense']},
   // v1.36.0 additions. Conversion family:
   {id:'barbed_buckler', name:"Nature's Thorns",  mono:'NT', desc:'Each Block you gain from your path also deals 1 damage.', tags:['offense','defense']},
   {id:'overflow_chalice',name:'Power Word: Safe',mono:'PW', desc:'Healing past your maximum health becomes Block.', tags:['defense']},
   {id:'bloodletter',  name:"Scavenger's Acumen",mono:'SA', desc:'Every 6 damage you deal in one turn heals 1.', tags:['offense','defense']},
   {id:'spite_thorns', name:'Equal and Opposite',      mono:'EO', reflect:'blocked', desc:'Whenever your Block absorbs an enemy hit, the enemy takes that much damage.', tags:['offense','defense']},
-  {id:'grave_tally',  name:'Strength in Mooks',       mono:'SM', desc:'Each Minion you clear gives 1 Block.', tags:['defense']},
+  {id:'grave_tally',  name:'Strength in Mooks',       mono:'SM', desc:'Each Minion you clear gives 2 Block.', tags:['defense']},
   // Movement family (lets players try Maneuver payoffs without changing the base dice):
   {id:'dodger_cloak', name:'Evasion Tank',    mono:'ET', desc:'Each Sidestep in your path gives 1 Block.', tags:['path','defense']},
   {id:'leaper_spurs', name:'Terminal Velocity',    mono:'TV', desc:'Each Leap adds +1 damage to the next damaging die in your path.', tags:['path','offense']},

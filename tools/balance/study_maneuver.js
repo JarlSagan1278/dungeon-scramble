@@ -247,7 +247,7 @@ let res = await page.evaluate((cfg)=>{
       const inc = Math.max(0, enemyNextTurnPreview(e).dmg - (S.playerBlock||0));
       blockV = Math.min(ef.blockGain||0, inc)*1.0 + Math.max(0,(ef.blockGain||0)-inc)*0.1;
     }
-    const okAt = hasRelic('hungry_blade') ? 6 : 10;
+    const okAt = hasRelic('hungry_blade') ? 5 : 10;
     const okBonus = (cfg.playerLike && overshoot >= okAt) ? 4 : 0; // Overkill = one more loot choice
     let v = dmg - (cfg.playerLike ? 0.3 : 0.6)*overshoot + okBonus + (ef.dotToEncounter||0)*1.2 + Math.min(ef.healGain||0, missing)*0.9*(missing>3?1:0.5) + blockV + (ef.hotToPlayer||0)*0.8;
     // killing is worth a lot (ends the enemy's counterattack)

@@ -242,7 +242,7 @@ C+=ch(12,'Quick Reference',`
 <div class="qr">
 <div><b>Start</b>20 Health · 16 dice · empty Pocket</div>
 <div><b>Floor</b>Camp · 3 rooms · Camp · 2 rooms · Boss · two doors at each Elite room</div>
-<div><b>Loot</b>2 dice (3 for Bosses) · +1 Overkill · +1 Need Before Greed · Replace or Keep in Pocket</div>
+<div><b>Loot</b>2 dice (3 for Bosses, from the next floor's tier) · +1 Overkill · +1 Need Before Greed · Replace or Keep in Pocket</div>
 <div><b>Overkill</b>10+ past lethal (6 with Bloodthirst)</div>
 <div><b>Campfire</b>Rest (heal ½ of non-blank faces) OR Train (combine dice) · Base Camp: combine free</div>
 <div><b>Train</b>3 matching Basics → 1 a level higher</div>

@@ -186,3 +186,5 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 
 - **Dec 13, 2026:** Swap screen clarity (after Reddit feedback): show "16 dice", each die's blank count before and after the swap, and a one-time tip on the first swap (old die goes to the Back Pocket; a blank ends a path). Approved for the next update (Jeremy).
 - **Dec 14, 2026:** Room doors wait for a tap again (the sign says "tap to enter"); the Nov 25 auto-open is gone (Jeremy, after Grangerer's "please let me actually tap that door").
+
+- **Dec 18, 2026 (flicker hunt after Kat's and Grangerer's reports):** no looping animation may animate a property that repaints (box-shadow, filter, outline/border colour, background); glows are a fixed shadow on a layer whose opacity pulses, rings use transform + opacity. Fixed: setup Start button (240 repaints in 2 s -> 0), camp upgrade button, camp organize targets, boss phase-2 glow (now a red halo behind the boss), loot chest ring, tutorial die outline (now still), PC cursor ring.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.42.215 (Dec 18, 2026)
+- Less flicker: seven more looping glows repainted the screen every frame (setup Start button, camp upgrade button, camp organize targets, the boss's rage glow, the loot chest ring, the tutorial die outline, the PC cursor ring). Each now pulses a layer's opacity instead (setup screen: 240 repaints in 2 seconds before, 0 now). The boss's rage glow is a red halo behind it.
+- Quests are easier to read (Jeremy): "Path 1-3" now reads "3 dice or fewer", and "8+ dice in path", "Hold 10+ Block", "Deal 20+ damage", "Leave 8+ blanks", "2 Support dice". Tapping the sign opens the poster, which explains each quest in a full sentence.
+- Profane and Sacred(?) Geometry: their mirror quests show the running total ("Your H.O.T. 4/10"). They always added up over the fight; the sign made it look like you needed 10 H.O.T. at once, above the H.O.T. limit of 6 (Grangerer).
+- Floor bosses drop the next floor's loot (Floor 1 boss: Gilded, Floor 2 boss: Magic) (Grangerer).
+- Loot offers lean toward dice you have seen least across your runs, so runs feel less alike (Grangerer). The Daily Dungeon is unchanged.
+- Small relic buffs: Mandated Lunch Break heals 3 (was 2), Percolation Theory +4 at Rest (was 3), Klein Bottle +10 max health (was 8), Exponential Decay +2 D.O.T. (was 1), Union Health Plan +2 heal (was 1), Strength in Mooks 2 Block per Minion (was 1), Bloodthirst Overkill at 5 extra damage (was 6).
+
 ## 1.42.214 (Dec 18, 2026)
 - Fixed flashing on some phones when a long path turns the damage counter orange or red: the counter's glow used to repaint the screen every frame, which made the path, the counter and the relic chain flicker. It now pulses without repainting (453 repaints in 3 seconds before, 6 now). Found by Kat.
 

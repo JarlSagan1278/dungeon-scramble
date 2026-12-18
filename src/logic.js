@@ -144,7 +144,7 @@ function grantRelic(id, opts){
   if(!r || hasRelic(id)) return false;
   if(!S.relics) S.relics = [];
   S.relics.push(id);
-  if(id==='flask'){ S.maxHealth += 8; S.health = cap(S.health+8, S.maxHealth); }
+  if(id==='flask'){ S.maxHealth += 10; S.health = cap(S.health+10, S.maxHealth); } // Dec 18: was 8 (minor relic buffs)
   markRelicFound(id);
   teleLog('relic_gain', {relic:id, via:(opts&&opts.via)||'shrine'});
   if(!(opts&&opts.silent)) logMsg('sys', `Relic gained: ${r.name} — ${r.desc}`, 'good');
@@ -198,8 +198,8 @@ function applyRelicsToSteps(steps, path){
     if(first){ first.dmg += 2; tag(first,'whetstone','+2'); }
   }
   steps.forEach(s=>{
-    if(hasRelic('venom_vial') && s.dotToEncounter>0){ s.dotToEncounter += 1; tag(s,'venom_vial','+1 DOT'); }
-    if(hasRelic('tincture') && s.type==='heal'){ s.healGain += 1; tag(s,'tincture','+1'); }
+    if(hasRelic('venom_vial') && s.dotToEncounter>0){ s.dotToEncounter += 2; tag(s,'venom_vial','+2 DOT'); } // Dec 18: was +1
+    if(hasRelic('tincture') && s.type==='heal'){ s.healGain += 2; tag(s,'tincture','+2'); } // Dec 18: was +1
     if(hasRelic('picnic_basket')){
       const cb = relicById('picnic_basket');
       if(s.type==='heal' && cb.heal){ s.healGain += cb.heal; tag(s,'picnic_basket','+'+cb.heal); }
@@ -590,6 +590,7 @@ function loadMeta(){
       relicHintSeen: +parsed.relicHintSeen || 0,
       lootHelpShown: +parsed.lootHelpShown || 0,
       floorNotes: Array.isArray(parsed.floorNotes) ? parsed.floorNotes : [],
+      lootOffers: (parsed.lootOffers && typeof parsed.lootOffers==='object') ? parsed.lootOffers : {}, // Dec 18: times each loot die was offered, all runs
     };
   } catch(e){ return { lifetime: {...DEFAULT_LIFETIME}, achievements: {}, favoriteBoons: [], relicsFound: [] }; }
 }
@@ -1326,13 +1327,42 @@ function pickUnused(pool){
    this run -- see newGame()/swapInLootDie()) instead of S.usedCards, so a
    run never hands the player a second copy of a Loot die it already gave
    them, until every design in that tier has been seen at least once. ---- */
+// Dec 18 (Jeremy, from Grangerer: "I see every die every run"): offers lean toward dice this player has seen least,
+// across runs. Never-discovered dice weigh 4, dice offered no more than the least-offered die in the pool weigh 2,
+// the rest 1. The Daily keeps plain picks so everyone gets the same offers.
+function lootWeight(d, minOff){
+  if(S && S.daily) return 1;
+  if(typeof DISCOVERED_DICE!=='undefined' && !DISCOVERED_DICE.has(d.name)) return 4;
+  const o = (META.lootOffers && META.lootOffers[d.name]) || 0;
+  return o <= minOff ? 2 : 1;
+}
+function pickLootWeighted(pool, n){
+  const offs = META.lootOffers || {}, minOff = pool.length ? Math.min(...pool.map(d=>offs[d.name]||0)) : 0;
+  const left = pool.slice(), out = [];
+  while(out.length<n && left.length){
+    const w = left.map(d=>lootWeight(d, minOff)), tot = w.reduce((a,b)=>a+b,0);
+    let r = RNG()*tot, i = 0; while(i<left.length-1 && (r -= w[i]) >= 0) i++;
+    out.push(left.splice(i,1)[0]);
+  }
+  return out;
+}
+function noteLootOffered(dice){
+  if(S && S.daily) return;
+  if(!META.lootOffers) META.lootOffers = {};
+  (dice||[]).forEach(d=>{ if(d && d.name) META.lootOffers[d.name] = (META.lootOffers[d.name]||0) + 1; });
+  saveMeta();
+}
 function pickLootUnused(pool){
   const avail = pool.filter(d=>!S.usedLootNames.has(d.name));
-  return avail.length ? pick(avail) : pick(pool); // fall back to a repeat only if the whole tier is exhausted
+  const d = pickLootWeighted(avail.length ? avail : pool, 1)[0]; // fall back to a repeat only if the whole tier is exhausted
+  noteLootOffered([d]); return d;
 }
 function pickLootNUnused(pool, n){
+  const out = pickLootNUnusedRaw(pool, n); noteLootOffered(out); return out;
+}
+function pickLootNUnusedRaw(pool, n){
   const avail = pool.filter(d=>!S.usedLootNames.has(d.name));
-  if(avail.length>=n) return pickN(avail, n);
+  if(avail.length>=n) return pickLootWeighted(avail, n);
   // Not enough never-seen designs left to fill the request -- offer all of
   // them, then pad the rest with repeats (never a repeat OF each other
   // within this same draw, since that padding is itself drawn without
@@ -2218,8 +2248,8 @@ function healPlayer(n){
   if(over>0 && hasRelic('overflow_chalice')){ S.playerBlock += over; fireRelic('overflow_chalice','+'+over+' Block'); }
   if(over>1 && S.klass && S.klass.overhealBlock){ const b = Math.floor(over/2); S.playerBlock += b; logMsg('sys', `Field Medic: ${b} Block from extra healing.`); } // Nov 25: half the extra healing (all of it made the Medic win 95% for experts)
 }
-// Strength in Mooks (grave_tally, v1.36.0): each Minion the player clears gives 1 Block.
-function graveTally(n){ if(n>0 && hasRelic('grave_tally')){ S.playerBlock += n; fireRelic('grave_tally','+'+n+' Block'); } }
+// Strength in Mooks (grave_tally, v1.36.0): each Minion the player clears gives 2 Block (1 until Dec 18).
+function graveTally(n){ if(n>0 && hasRelic('grave_tally')){ S.playerBlock += 2*n; fireRelic('grave_tally','+'+(2*n)+' Block'); } } // Dec 18: 2 Block per Minion (was 1)
 function clearOneMinion(){
   const cell = S.tray.find(c=>c.minion);
   if(cell){ graveTally(1); cell.minion=false; cell.die=cell.coveredDie||cell.die; cell.coveredDie=null; cell.blank=true; if(S.encounter && S.encounter.minionsSpawned>0) S.encounter.minionsSpawned--; }
@@ -3241,12 +3271,12 @@ function onEncounterDefeated(){
   // what was needed) adds one extra option to choose from, per the manual's
   // "+1 to the Encounter Loot Reward value."
   const floor = FLOORS[S.floorIdx];
-  const overkill = e.curHealth < (hasRelic('hungry_blade') ? -5 : -9);
+  const overkill = e.curHealth < (hasRelic('hungry_blade') ? -4 : -9);
   if(overkill && hasRelic('hungry_blade') && e.curHealth >= -9) fireRelic('hungry_blade','Overkill!'); // curHealth is allowed to go negative (see capUpper) so this is measurable
   if(overkill) S.stats.overkills++;
   // Overkill near-miss: a kill that fell 1-3 short of the Overkill line gets
   // told exactly how close it was, on the loot screen.
-  const okThr = hasRelic('hungry_blade') ? 5 : 9;
+  const okThr = hasRelic('hungry_blade') ? 4 : 9;
   const overBy = Math.max(0, -e.curHealth);
   if(overBy > (S.stats.bestOverBy||0)){ S.stats.bestOverBy = Math.round(overBy); S.stats.bestOverFoe = e.name; }
   const okMiss = (!overkill && e.curHealth <= 0) ? Math.floor(okThr - overBy) + 1 : 0;
@@ -3258,15 +3288,18 @@ function onEncounterDefeated(){
   if(overkill && !depthRank('slim')) drawCount += 1;
   if(depthRank('slim')) drawCount = Math.max(1, drawCount - depthRank('slim')); // Burden of Choice
   if(hasRelic('lucky_coin')){ drawCount += 1; fireRelic('lucky_coin','+1 option'); }
-  if(hasRelic('iron_rations')){ S.health = cap(S.health+2, S.maxHealth); logMsg('heal', relicById('iron_rations').name+': healed 2.', 'good'); fireRelic('iron_rations','+2 HP'); }
+  if(hasRelic('iron_rations')){ S.health = cap(S.health+3, S.maxHealth); logMsg('heal', relicById('iron_rations').name+': healed 3.', 'good'); fireRelic('iron_rations','+3 HP'); } // Dec 18: was 2
   // Oct 31 (Jeremy): the final boss needs no loot -- its chest opens straight onto the victory screen (openFinalChest)
   const isFinal = e.type==='Big Boss' && S.floorIdx===FLOORS.length-1;
-  let options = isFinal ? [] : pickLootNUnused(floor.lootPool, Math.min(drawCount, floor.lootPool.length));
+  // Dec 18 (Jeremy, from Grangerer: a boss dropped base-tier loot right after an elite dropped deeper): a floor boss drops
+  // the next floor's loot tier.
+  const lootFloor = (isBoss && !isFinal && FLOORS[S.floorIdx+1] && FLOORS[S.floorIdx+1].lootPool.length) ? FLOORS[S.floorIdx+1] : floor;
+  let options = isFinal ? [] : pickLootNUnused(lootFloor.lootPool, Math.min(drawCount, lootFloor.lootPool.length));
   if(e.inverse && !isFinal) options = [clone(INVERSE_DIE)].concat(options.slice(0, 1)); // Nov 25 Easter egg: its own die (plus one ordinary choice)
   // Nov 4 (Jeremy): the Elite door's extra choice comes from the next floor's better loot (on the last floor it stays Magic).
   const deeper = !isFinal && e.forkBonus && FLOORS[S.floorIdx+1] && FLOORS[S.floorIdx+1].lootPool.length;
   if(deeper){ const d = pickLootNUnused(FLOORS[S.floorIdx+1].lootPool, 1)[0]; if(d){ options = options.slice(0, Math.max(1, options.length-1)).concat([d]); } }
-  S.lootChoice = { options, lootName: floor.lootName, overkill, nearMiss, final: isFinal };
+  S.lootChoice = { options, lootName: lootFloor.lootName, overkill, nearMiss, final: isFinal };
   teleLog('room_win', {name:e.name, type:e.type, turns:S.turnNumber+1, ms:(S._roomStartedAt!=null)?Math.max(0,teleActiveMs()-S._roomStartedAt):null, overkill, overBy:Math.max(0,Math.round(-e.curHealth)), nearMiss, offered:options.length, hp:S.health});
   if(isBoss && !isFinal && S.floorIdx >= 1) RATE_PENDING = 'floorBoss';
   if(!isFinal) teleLog('loot_offer', {tier:(options[0]&&options[0].cat)||null, overkill, offered:options.map(o=>o.name)});
@@ -3573,7 +3606,7 @@ function campFireUsedBy(kind){ // marks the fire used; returns false if the othe
 // Expected Rest heal (shown on the Rest button so the choice is informed): half the non-blank faces, on average.
 function restHealEstimate(){
   let nb = 0; S.tray.forEach(c=>{ const f = c.die.faces; nb += f.filter(x=>x.type!=='blank').length / f.length; });
-  let heal = Math.ceil(nb/2) + (hasRelic('kettle') ? 3 : 0);
+  let heal = Math.ceil(nb/2) + (hasRelic('kettle') ? 4 : 0);
   if(depthRank('rest')) heal = depthRank('rest')>=2 ? 0 : Math.round(heal/2);
   return Math.min(heal, S.maxHealth - S.health);
 }
@@ -3583,9 +3616,9 @@ function campRest(){
   scrambleTray();
   let count=0;
   S.tray.forEach(c=>{ if(currentFace(c).type!=='blank') count++; });
-  let heal = Math.ceil(count/2) + (hasRelic('kettle') ? 3 : 0);
+  let heal = Math.ceil(count/2) + (hasRelic('kettle') ? 4 : 0);
   if(depthRank('rest')) heal = depthRank('rest')>=2 ? 0 : Math.round(heal/2); // Rationing Rations: half, then nothing
-  if(hasRelic('kettle')) fireRelic('kettle','+3 HP');
+  if(hasRelic('kettle')) fireRelic('kettle','+4 HP');
   const hpFrom = S.health;
   S.health = cap(S.health+heal, S.maxHealth);
   if(typeof UIFX!=='undefined' && S.health>hpFrom) UIFX.campHeal = {from:hpFrom, to:S.health, at:performance.now(), dur:900+Math.min(heal,10)*120};
