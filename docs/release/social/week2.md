@@ -104,3 +104,4 @@ With the puzzle (Thu 18), Back Pocket (Sat 20) and the board-game story (Mon 22)
 - Tue Dec 23: Lesson 4, Minions (cover dice, block the path, each damage clears one).
 - Fri Dec 26: Lesson 5, Swap dice (trade a Boost into the path, 10 damage).
 - Mon Dec 28: Lesson 6, Camp (Rest or Train; 3 Attack I fuse into Attack II). Not scheduled yet: Buffer's free plan holds 10 scheduled posts per channel; a reminder (Dec 17 6 PM PT) schedules it once Lesson 1 posts. Asset 6b23375d00f2e336a615138d.
+- Dec 17 read (Buffer, ~1 day after posting): **Pointer v2 (payoff-first)** TikTok 96 views / 0 likes / 1.9 s avg watch; Instagram 16 views (14 reach) / 0 likes / 2.7 s; YouTube 85 views / 0 likes. Below the 3 s / 1% target, and lower reach than week 1: the payoff-first recut did not fix the hook (Jeremy: hard to tell what's going on). Lesson 6 scheduled Dec 28 once Lesson 1 freed a slot; Lesson 1 posted Dec 17 5:30 PM, numbers tomorrow.
