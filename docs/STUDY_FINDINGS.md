@@ -797,3 +797,18 @@ have no gaps, so no unsent losses are hiding).
 - Newcomers on the demo (Depth 0): 7 clears, 4 losses (36% lost), all 4 to Floor 1-2 bosses or a Floor 2 foe (Necrorancher,
   Bellicose Biomancer, Fungal Flayer, Rogue Golemancer). The early game does bite; it stops biting once a player has learned it.
 - Last regular losses: Nick d7 (Extractnid Matriarch, 1.42.145, Nov 17) and an old tester at d1 (Myceleus, 1.42.188).
+
+**Dec 18: close calls in deep human wins (full run records from Drive, 6 of the 12 wins at Depth 11+).**
+Lowest health in the run (share of max) and where:
+| Run | Low point | Where | Final boss |
+|---|---|---|---|
+| Nick d19 Halfling Field Medic | 4/18 (22%) | Floor 3 final boss | 12 turns, the real fight of the run (89 turns total) |
+| Nick d17 Gnome Alchemist | 8/28 (29%) | Floor 2 Transposer Kitty | 6 turns, never below 31/33 |
+| Nick d15 Dwarf Dungeoneer | 6/18 (33%) | Floor 2 Whence Wolf | 8 turns, down to 8/15 |
+| Nick d12 Dwarf Knuckleduster | 13/43 (30%) | Floor 3 final boss | 7 turns; never below 85% before it |
+| Grangerer d13 Gnome Engineer | 11/28 (39%) | Floor 2 Rogue Technician | killed in 1 turn (1,728 damage on 274 HP) |
+| Grangerer d11 Dwarf Arcanist | 8/18 (44%) | Floor 1 boss | killed in 4 turns (720 in one turn on 264 HP) |
+- Only 1 of 6 is a close win (<=25%). Most lows are 30-45% and come early (Floor 1 boss, Floor 2 elites) before the build
+  comes together; Floor 3 is mostly comfortable, and two final bosses died to one Boost-chain turn (x3-x8 Boosts
+  multiplied). Depth's penalties are flat (more foe HP, less healing, fewer shrines), so they bite early and fade once
+  the build scales. Max health often climbs well past 18 (28, 33, 43-46) through shrines.
