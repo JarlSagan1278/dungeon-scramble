@@ -851,3 +851,21 @@ x180->27), log (full up to x3, then 3*(1+ln(M/3)): x27->9.6, x180->15).
 - Bot quirk: the Leech heal still multiplied in the turn steps (the patch covered only Heal/H.O.T.), so "heal max" in the
   raw tables comes from Leech; a real rule change should decide Leech too.
 - Win rates are higher than round 2 (d7 56% -> 65%): the bosses now drop next-floor loot and the relic buffs landed in 1.42.215.
+
+**Dec 18-19: a relic room per floor, and the "highest Boost only" rule** (tools/balance/bg_relicroom.py + agg_relicroom.py,
+build 1.42.215, plain expert bot, gnome Arcanist/Engineer/Armsmaster/Dungeoneer, 400 runs per row). The relic room
+(pick one of three relics) takes route slot 5 on every floor and counts as that stretch's shrine. Boost rules: today;
+sqrt (no boosted heals, full up to x4 then 2*sqrt); max (no boosted heals, Boosts in a row don't stack, the highest counts).
+| Rule | Room | Win d0 / d7 / d13 | Boss fights lost F1/F2/F3 at d7 | Relics per run (d7) | Loot offers per run (d7) |
+|---|---|---|---|---|---|
+| today | as now | 98% / 70% / 34% | 2/11/3% | 1.6 | 12.9 |
+| today | relic room | 100% / 81% / 38% | 0/8/1% | 3.6 | 12.0 |
+| sqrt | as now | 99% / 68% / 28% | 2/13/3% | 1.6 | 13.0 |
+| sqrt | relic room | 98% / 76% / 34% | 2/12/2% | 3.5 | 11.8 |
+| max | as now | 98% / 68% / 25% | 2/12/5% | 1.5 | 13.1 |
+| max | relic room | 98% / 74% / 32% | 1/11/4% | 3.5 | 11.7 |
+- The relic room makes runs EASIER, not harder: +6 to +11 win points at Depth 7, +4 to +7 at Depth 13. It trades about
+  one loot pick per floor (and one fight, so less damage taken) for about 2 more relics per run; relics outvalue the loot.
+- With the plain bot, sqrt and max cost only 2 points at Depth 7 and 6-9 at Depth 13. Both remove one-turn boss kills
+  (2% -> 0%) and add a turn to the final boss (5 -> 6 at d7, 6 -> 7 at d13). max is the harshest at Depth 13 without the
+  relic room (25%), mostly at the Floor 2 bosses (22% of fights lost vs 13%).

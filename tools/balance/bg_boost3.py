@@ -18,7 +18,8 @@ CHAIN = {'today': None, 'mul': None,
          'cap': 'boostMult = Math.min(10, boostMult*val)',
          'half': 'boostMult = boostMult>1 ? boostMult*(1+(val-1)/2) : val',   # after the first Boost, each adds half its bonus
          'sqrt': 'boostMult = __DR_sqrt(__INV_sqrt(boostMult)*val)',
-         'log': 'boostMult = __DR_log(__INV_log(boostMult)*val)'}
+         'log': 'boostMult = __DR_log(__INV_log(boostMult)*val)',
+         'max': 'boostMult = Math.max(boostMult, val)'}   # Dec 18 (Jeremy): Boosts in a row don't stack, the highest one counts
 NOHEAL = [["healGain += Math.max(1, val - depthRank('round'))*boostMult", "healGain += Math.max(1, val - depthRank('round'))"],
           ["hotToPlayer += val*boostMult; break;", "hotToPlayer += val; break;"],
           ["step.healGain = Math.max(1, val - depthRank('round'))*boostMult", "step.healGain = Math.max(1, val - depthRank('round'))"],
