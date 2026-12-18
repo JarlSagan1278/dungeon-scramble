@@ -812,3 +812,19 @@ Lowest health in the run (share of max) and where:
   comes together; Floor 3 is mostly comfortable, and two final bosses died to one Boost-chain turn (x3-x8 Boosts
   multiplied). Depth's penalties are flat (more foe HP, less healing, fewer shrines), so they bite early and fade once
   the build scales. Max health often climbs well past 18 (28, 33, 43-46) through shrines.
+
+**Dec 18: Boost rule study, round 2** (tools/balance/bg_boost2.py + agg_boost2.py; expert bot that favours Boost loot,
+Arcanist/Engineer/Armsmaster/Dungeoneer, gnome, 400 runs per row; Depth 7 and Depth 13 settings). Rules: mul (today,
+Boosts multiply), add (x2 then x3 = x5), cap (multiply, at most x10), and both without boosted heals/H.O.T. (noheal).
+| Rule | Win d7 / d13 | Boss one-turn kills d7 / d13 | Turn damage p99 / max (d7) | Heal max (d7) | Final boss turns d13 |
+|---|---|---|---|---|---|
+| mul | 56% / 18% | 2.8% / 1.1% | 149 / 2595 | 128 | 5 |
+| add | 52% / 19% | 0.7% / 0.0% | 76 / 199 | 44 | 7 |
+| cap x10 | 50% / 16% | 0.2% / 0.2% | 81 / 196 | 30 | 7 |
+| mul, no boosted heals | 48% / 18% | 3.5% / 0.9% | 150 / 64812 | (other sources) | 6 |
+| cap, no boosted heals | 50% / 15% | 0.1% / 0.5% | 82 / 200 | 21 | 6 |
+- add and cap both remove the one-turn boss kills and the thousands-damage tails for a few points of bot win rate at
+  Depth 7 and nothing measurable at Depth 13. Dropping boosted heals alone does not touch damage tails.
+- The bot is far weaker than skilled humans (they are 12-0 at Depth 7+), so pick by the tails, not by bot win rate.
+- A bot that hunts Boost dice wins less than the plain bot at d13 (18% vs 26%): Boost loot is not a trap for the bot,
+  but the plain-bot build is safer; the human Boost chains come from planning the bot does not do.
