@@ -784,3 +784,16 @@ Since 1.42.212 every redraw of a fight updates the screen in place (no full rebu
 - **Long fights don't grow.** One 150-turn fight with real drawing: DOM nodes and event listeners stay in a band (about 960-1,550 nodes, 134-228 listeners), the heap creeps ~6 KB a turn (the run's own history). Four whole runs back to back: heap ~12 MB after each, no climb.
 - **Monster art on room entry is not slow any more.** Web build over http (as the app loads it), CPU slowed 6x: the monster's picture finishes loading behind the closed door (~0.25-0.55 s after it is inserted) and is on screen ~0.1 s after the door tap; main-thread busy time after a tap is ~0.5-0.7 s in total. Grangerer's "up to 5 seconds for an enemy to load in" fits the old ~33 pictures re-inserted per redraw that 1.42.212 removed; no preloading needed. Ask him to confirm.
 - **In-place vs full rebuild under random play** (new `tools/tests/test_fuzzredraw.js`, check.js `fuzzredraw`): the same seeded runs played twice (every redraw a full rebuild / in place) with random path taps, undo, Go, class Skills, Swap/Reroll faces, every token, random relics and low HP. 16 seeds x 260 actions, all 8 classes: 198 fights, ~9,800 screens, 0 mismatches. Three differences turned out to be by design and are skipped by the test: the killed foe's fall (`enc-death`) stays on while the loot chest and equip window draw over the same fight (the foe stays down; a full rebuild stood it up again; the loot/equip buttons are outside that column and stay tappable); ground shadows and the room floor are measured from live layout (they follow the idle sway, 0.4-3.4 px either way, the same before the fix); the newest path-trail segment can be mid draw-in.
+
+**Dec 18: real-player win rate by Depth, 1.42.195+ (since the last balance change: Maneuver I Pivot, Floors 2-3 +10% HP).**
+From the Play Data sheet's Runs tab (finished runs only; in-progress and Play Floor 1 paywall rows left out; run numbers
+have no gaps, so no unsent losses are hiding).
+- Regulars (Nick on both installs, Grangerer, Dylan, Kat): **33 full runs, 33 wins, 0 losses.** Nick 18-0, Grangerer 9-0,
+  Dylan 4-0, Kat 2-0. By Depth: 0: 15 wins; 1-4: 3; 5-9: 6; 10-14: 6; 15-19: 3 (Nick d15, d17, d19).
+- At Depth 7+ humans are 12-0; the Depth 7 expert bot wins ~71-73%. Skilled humans beat the bot clearly, so bot win rates
+  understate how easy high Depth is for people.
+- Grangerer climbs about 2 Depth per win (0, 1, 3, 5, 7, 9, 11, 13) and has not lost. Nick mixes Depth 0 runs (9 of his 18)
+  with a climb to 19. Highest Depth is 28.
+- Newcomers on the demo (Depth 0): 7 clears, 4 losses (36% lost), all 4 to Floor 1-2 bosses or a Floor 2 foe (Necrorancher,
+  Bellicose Biomancer, Fungal Flayer, Rogue Golemancer). The early game does bite; it stops biting once a player has learned it.
+- Last regular losses: Nick d7 (Extractnid Matriarch, 1.42.145, Nov 17) and an old tester at d1 (Myceleus, 1.42.188).
