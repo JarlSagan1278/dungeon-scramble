@@ -828,3 +828,26 @@ Boosts multiply), add (x2 then x3 = x5), cap (multiply, at most x10), and both w
 - The bot is far weaker than skilled humans (they are 12-0 at Depth 7+), so pick by the tails, not by bot win rate.
 - A bot that hunts Boost dice wins less than the plain bot at d13 (18% vs 26%): Boost loot is not a trap for the bot,
   but the plain-bot build is safer; the human Boost chains come from planning the bot does not do.
+
+**Dec 18: Boost rules round 3, no boosted heals + diminishing returns** (tools/balance/bg_boost3.py + agg_boost3.py, build
+1.42.215, same Boost-hunting expert bot, 400 runs per row). All rules but "today" drop Boost from Heal/H.O.T. Diminishing
+rules: half (after the first Boost each adds half its bonus), sqrt (full up to x4, then 2*sqrt: x9->6, x16->8, x36->12,
+x180->27), log (full up to x3, then 3*(1+ln(M/3)): x27->9.6, x180->15).
+| Rule | Win d7 / d13 | Boss fights lost F1/F2/F3 (d7) | Boss one-turn kills d7 | Final boss turns d7 / d13 | Turn dmg p99 / max (d7) |
+|---|---|---|---|---|---|
+| today | 65% / 32% | 3/15/3% | 3% | 4 / 6 | 208 / 6088 |
+| no boosted heals (mul) | 64% / 28% | 3/16/4% | 3% | 4 / 5 | 209 / 24300 |
+| add | 57% / 19% | 2/17/8% | 0% | 6 / 7 | 81 / 206 |
+| cap x10 | 61% / 18% | 3/18/8% | 1% | 5 / 6 | 93 / 183 |
+| half | 56% / 24% | 5/18/5% | 1% | 5 / 6 | 103 / 3246 |
+| sqrt | 60% / 16% | 2/16/6% | 0% | 5 / 7 | 92 / 308 |
+| log | 54% / 20% | 3/20/10% | 0% | 5 / 7 | 80 / 170 |
+- Dropping boosted heals alone costs ~1-4 win points. Every limit on the chain costs ~4-11 more at Depth 7, mostly at
+  the Floor 2 and Floor 3 bosses; one-turn boss kills fall from 3% to 0-1% and final bosses last 1-2 turns longer.
+- Boss by boss (about 100 fights each, so +-4 points of noise): no boss becomes an outlier under any rule. The Necrorancher
+  (17-21% lost at d7, 35% under log) and Ceramic Golem (15-20%) stay the hardest; Floor 1 bosses stay at 1-7%.
+- sqrt keeps the chain growing (x36 still shows x12) with no wall, kills the thousands-damage turns (max 308) and
+  costs about as much as the cap. half keeps rare jackpots (max 3246). log is the harshest.
+- Bot quirk: the Leech heal still multiplied in the turn steps (the patch covered only Heal/H.O.T.), so "heal max" in the
+  raw tables comes from Leech; a real rule change should decide Leech too.
+- Win rates are higher than round 2 (d7 56% -> 65%): the bosses now drop next-floor loot and the relic buffs landed in 1.42.215.
