@@ -325,10 +325,10 @@
      let the gold path line paint right across the number instead of running
      behind the badge like it's meant to. */
 
-  @keyframes pcf-glow-pulse{
-    0%,100%{ box-shadow:0 3px 8px rgba(0,0,0,0.55), 0 0 0 0 rgba(212,175,82,0.55); }
-    50%{ box-shadow:0 3px 10px rgba(0,0,0,0.6), 0 0 14px 4px rgba(212,175,82,0.65); }
-  }
+  /* Dec 18 (Kat, Android): the glow used to animate box-shadow, a repaint every frame that made the path, the counter
+     and the relic chain flash on some phones. Now the glow is a fixed shadow on ::after and only its opacity pulses
+     (compositor only, no repaint). */
+  @keyframes pcf-glow-pulse{ 0%,100%{ opacity:0; } 50%{ opacity:1; } }
 
   @keyframes pop-in{ from{ transform:scale(0.4); opacity:0;} to{ transform:scale(1); opacity:1;} }
 
@@ -866,10 +866,7 @@
 
 /* ---- Juice pass 1: path badge tiers, impact punch, running tally ---- */
 
-@keyframes pcf-glow-hot{
-  0%,100%{ box-shadow:0 3px 8px rgba(0,0,0,0.55), 0 0 6px 1px rgba(255,140,70,0.55); }
-  50%{ box-shadow:0 3px 10px rgba(0,0,0,0.6), 0 0 20px 7px rgba(255,120,60,0.7); }
-}
+@keyframes pcf-glow-hot{ 0%,100%{ opacity:.3; } 50%{ opacity:1; } }
 
 @keyframes enc-impact-kf{
   0%{ transform:none; filter:drop-shadow(0 3px 0 rgba(0,0,0,.45)); }
@@ -1333,7 +1330,7 @@ body.is-resolving .hall-fx i{ opacity:0; }
    drive most of the paint and compositing during a turn's playback, so they rest while it plays. */
 body.is-resolving .fo-torch, body.is-resolving .hall-fx .hf-glow, body.is-resolving #room-floor .rf-light,
 body.is-resolving .die-sheen::before, body.is-resolving .die-sheen::after, body.is-resolving .minion-eye, body.is-resolving .minion-eye::after,
-body.is-resolving .die.minion, body.is-resolving .chest-lock:not(.unlock), body.is-resolving .path-counter-float, body.is-resolving .util-btn.pulse,
+body.is-resolving .die.minion, body.is-resolving .chest-lock:not(.unlock), body.is-resolving .path-counter-float, body.is-resolving .path-counter-float::after, body.is-resolving .util-btn.pulse,
 body.is-resolving .lethal-tag, body.is-resolving .die .face-val .icon-svg, body.is-resolving .die.trayact-ready .face-val{ animation:none !important; }
 
 /* Quest note: aged parchment (stains + darkened edges), no ruled lines */
@@ -2949,13 +2946,16 @@ body:has(.loot-overlay) #enc-panel :is(.fo-name, .fo-hpwrap, .fo-turnlabel, .fo-
 .tray-float-wrap{ position:relative; }
 .tray{ display:grid; grid-template-columns:repeat(4, minmax(44px,1fr)); gap:3px; perspective:500px; }
 /* A bigger total gets a louder badge, not just a bigger one -- a warm pulsing glow kicks in once a path is actually hitting hard (>=8 total), so the escalation reads as "this one's a big hit" rather than merely a layout side-effect of a larger number. */
-.path-counter-float.pcf-big{ animation:pop-in 0.2s ease-out, pcf-glow-pulse 1.1s ease-in-out infinite 0.2s; }
-.reduced-motion .path-counter-float.pcf-big{ animation:pop-in 0.2s ease-out; }
+.path-counter-float.pcf-big::after, .path-counter-float.pcf-t2::after, .path-counter-float.pcf-t3::after{ content:''; position:absolute; inset:-3px; border-radius:inherit; z-index:-1; pointer-events:none; will-change:opacity; box-shadow:0 0 14px 4px rgba(212,175,82,0.65); animation:pcf-glow-pulse 1.1s ease-in-out infinite 0.2s; }
+.reduced-motion .path-counter-float.pcf-big::after{ animation:none; opacity:0; }
 .pcf-extra{ font-size:10px; font-weight:bold; display:flex; align-items:center; gap:2px; }
 .tray-wrap.tray-shake{ animation:tray-shake 0.6s cubic-bezier(.36,.07,.19,.97); }
-.path-counter-float.pcf-t2{ background:radial-gradient(circle at 32% 28%, #ffdcae, #ff9a3d 60%); animation:pop-in 0.2s ease-out, pcf-glow-hot 0.9s ease-in-out infinite 0.2s; }
-.path-counter-float.pcf-t3{ background:radial-gradient(circle at 32% 28%, #ffc9c2, #ff5a4d 60%); animation:pop-in 0.2s ease-out, pcf-glow-hot 0.65s ease-in-out infinite 0.2s; }
+.path-counter-float.pcf-t2{ background:radial-gradient(circle at 32% 28%, #ffdcae, #ff9a3d 60%); }
+.path-counter-float.pcf-t3{ background:radial-gradient(circle at 32% 28%, #ffc9c2, #ff5a4d 60%); }
+.path-counter-float.pcf-t2::after, .path-counter-float.pcf-t3::after{ box-shadow:0 0 20px 7px rgba(255,120,60,0.7); animation:pcf-glow-hot 0.9s ease-in-out infinite 0.2s; }
+.path-counter-float.pcf-t3::after{ animation-duration:0.65s; }
 .reduced-motion .path-counter-float.pcf-t2, .reduced-motion .path-counter-float.pcf-t3{ animation:none; }
+.reduced-motion .path-counter-float.pcf-t2::after, .reduced-motion .path-counter-float.pcf-t3::after{ animation:none; opacity:0; }
 .path-coin{ position:relative; flex:0 0 30px; width:30px; height:30px; border-radius:50%; background:var(--cream); color:#241c10; border:2px solid var(--line); box-shadow:0 2px 0 var(--line); display:flex; align-items:center; justify-content:center; animation:pop-in .18s var(--ease-pop) both; }
 .path-coin .icon-svg{ width:18px; height:18px; }
 .tray-wrap.tray-wrap-full{ margin:0 auto; max-width:none !important; }

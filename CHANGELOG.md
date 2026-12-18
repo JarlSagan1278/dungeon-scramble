@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.214 (Dec 18, 2026)
+- Fixed flashing on some phones when a long path turns the damage counter orange or red: the counter's glow used to repaint the screen every frame, which made the path, the counter and the relic chain flicker. It now pulses without repainting (453 repaints in 3 seconds before, 6 now). Found by Kat.
+
 ## 1.42.213 (Dec 14, 2026)
 - Equipping a loot die: the sheet says your Tray holds 16 dice and shows each die's blank faces, with the change when you pick one to replace (for example "3 blank (+2)"). The first-swap tip adds that a blank does nothing and ends your path. From a player who wasn't sure what a swap did.
 
