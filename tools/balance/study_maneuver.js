@@ -234,7 +234,7 @@ let res = await page.evaluate((cfg)=>{
   const faceV = f => FLAT[f.type]!=null ? FLAT[f.type] : f.type==='boost' ? Math.max(0,(f.value||2)-1)*1.7 : (FV[f.type]!=null?FV[f.type]:0.3)*(f.value||1);
   const dieScoreV2 = d => d.faces.reduce((a,f)=>a+faceV(f),0)/(d.faces.length||1);
   const dieScore = d => cfg.lootV2 ? dieScoreV2(d) : dieScoreV1(d);
-  const lootScore = o => cfg.lootV2 ? dieScore(o) : dieScore(o) + (o.cat==='attack'?0.2:0);
+  const lootScore = o => (cfg.lootV2 ? dieScore(o) : dieScore(o) + (o.cat==='attack'?0.2:0)) + (cfg.boostBias||0)*((o.faces||[]).filter(f=>f.type==='boost').length); // boostBias (Dec 18): a player who chases Boost dice
   function pathValue(path){
     if((S.fetchArmed || (S.klass && S.klass.pet)) && path.length && typeof petFetchSteps==='function') path = path.concat(petFetchSteps(path)); // Ranger: plan where the path ends for Fetch
     const ef = computePathEffects(path);
@@ -326,7 +326,7 @@ let res = await page.evaluate((cfg)=>{
     if(Math.random() < cfg.tokenRate) useTokens();
     if(Math.random() < cfg.abilityRate) useAbility();
     const p = boostTokenMaybe(bestPath(cfg.skill));
-    (window.__turns=window.__turns||[]).push({f:S.floorIdx+1,len:p.length,dmg:Math.round(computePathEffects(p).totalDamage),boss:(S.encounter.type!=='Enemy'&&S.encounter.type!=='Trap')});
+    { const ef=computePathEffects(p); (window.__turns=window.__turns||[]).push({r:window.__runNo,f:S.floorIdx+1,len:p.length,dmg:Math.round(ef.totalDamage),heal:Math.round((ef.healGain||0)+(ef.hotToPlayer||0)),blk:Math.round(ef.blockGain||0),hp:S.health,mx:S.maxHealth,ehp:Math.round(S.encounter.curHealth),emx:S.encounter.maxHealth,nb:p.filter(i=>{ const f=currentFace(S.tray[i]); return f&&f.type==='boost'; }).length,boss:(S.encounter.type!=='Enemy'&&S.encounter.type!=='Trap'),big:S.encounter.type==='Big Boss'}); }
     S.path = [];
     p.forEach(i=>{ S.path.push(i); });
     endTurnButton();
@@ -439,7 +439,7 @@ let res = await page.evaluate((cfg)=>{
   return {runs, rev:window.__rev, camp:window.__camp, turns:window.__turns, man:Object.assign(window.__man,window.__end), tok:window.__tok||{}};
 }, cfg);
 const turnsData=res.turns, man=res.man, tokUse=res.tok, campLog=res.camp, revLog=res.rev; res=res.runs; if(campLog) console.error('CAMP '+JSON.stringify(campLog)); if(revLog) console.error('REV '+JSON.stringify(revLog));
-require('fs').writeFileSync('' + __dirname + '/out_'+(cfg.label||'x')+'.json', JSON.stringify({cfg,res,tokUse}));
+require('fs').writeFileSync('' + __dirname + '/out_'+(cfg.label||'x')+'.json', JSON.stringify({cfg,res,tokUse,turns:cfg.keepTurns?turnsData:undefined}));
 // summarize
 const n=res.length, wins=res.filter(r=>r.result==='VICTORY').length;
 const byFloor=[1,2,3].map(f=>{const fs=res.flatMap(r=>r.fights).filter(x=>x.floor===f&&x.done);const nt=fs.map(x=>x.turns);return {f, fights:fs.length, avgTurns:(nt.reduce((a,x)=>a+x,0)/Math.max(1,nt.length)).toFixed(2), oneTurn:(nt.filter(x=>x<=1).length/Math.max(1,nt.length)*100).toFixed(0)+'%', taken:(fs.reduce((a,x)=>a+(x.taken||0),0)/Math.max(1,fs.length)).toFixed(1)};});
