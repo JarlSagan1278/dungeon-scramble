@@ -2173,13 +2173,11 @@ function computePathEffects(path){
       case 'leap': leapCount++; maneuverCount++; break;
       case 'pivot': pivotCount++; maneuverCount++; break;
     }
-    // A pending Boost carries only to the very next path action: a Boost right
-    // after it replaces it (Dec 19, Jeremy: no chaining), it is spent by the Attack/Support action it
-    // multiplies, and otherwise dissipates unused (Dodge/Leap/Pivot/Fumble/
-    // Freeze/Nullify don't carry it forward), per the manual's "dissipates
-    // across non-Attack Actions... unless the path continues through another
-    // BOOST" rule.
-    if(f.type!=='boost') boostMult = 1;
+    // A pending Boost carries to the next die it can multiply: a Boost right after it replaces it (Dec 19, Jeremy:
+    // no chaining), a Maneuver (Sidestep/Leap/Pivot) passes it on (Dec 19, Jeremy: softens the Boost change), it is
+    // spent by the Attack/Support action it multiplies, and any other face (Heal, H.O.T., Fumble, Freeze, Nullify,
+    // blank) wastes it.
+    if(f.type!=='boost' && !MANEUVER_TYPES.includes(f.type)) boostMult = 1; // Dec 19 (Jeremy): a Maneuver passes a Boost on
   });
 
   // Relics adjust the per-die steps (see applyRelicsToSteps); take the totals
@@ -2238,7 +2236,7 @@ function computePathSteps(path){
       case 'nullify': step.nullify = true; break;
       case 'freeze': step.freeze = true; break;
     }
-    if(f.type!=='boost') boostMult = 1;
+    if(f.type!=='boost' && !MANEUVER_TYPES.includes(f.type)) boostMult = 1; // Dec 19 (Jeremy): a Maneuver passes a Boost on
     return step;
   });
   const out = applyClassToSteps(applyRelicsToSteps(steps, path));

@@ -158,5 +158,19 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.rules >= 15 && !r.bad.length, 'every foe rule has its rule text and a first-time tip', r));
     await p.close();
   }
+  // 10. Maneuvers pass a Boost on (Dec 19, Jeremy): Boost x2 -> Leap -> Hit 2 deals 4; Boost x2 -> Heal -> Hit 2 deals 2
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      META.lifetime.victories = 3; newGame('dwarf', 'guard'); S.guide = null; S.encounter = drawEncounter('enemy'); S.encounter.rule = null; S.relics = [];
+      const set = (i, f) => { S.tray[i].forcedFace = f; S.tray[i].minion = false; S.tray[i].blank = false; };
+      const dmg = faces => { faces.forEach((f, i) => set(i, f)); return computePathEffects(faces.map((f, i) => i)).totalDamage; };
+      const B = {type:'boost', value:2}, H = {type:'hit', value:2};
+      return { leap: dmg([B, {type:'leap', value:0}, H]), pivot: dmg([B, {type:'pivot', value:0}, {type:'dodge', value:0}, H]),
+        heal: dmg([B, {type:'heal', value:1}, H]), plain: dmg([B, H]) };
+    });
+    out.push(line(r.leap === 4 && r.pivot === 4 && r.plain === 4 && r.heal === 2, 'a Maneuver passes a Boost on; any other face wastes it', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

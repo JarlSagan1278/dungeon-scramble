@@ -127,7 +127,7 @@ const fr=[['hit','Hit N','Deal N damage.'],
 ['combo','Combo N','Deal N × (1 + neighbors) damage. A neighbor is a die directly up, down, left or right of the Combo (in your Path or not) currently showing a Hit, Combo, Block, H.O.T. or D.O.T.'],
 ['dot','D.O.T. N','Add N to the enemy\'s D.O.T.'],['leech','Leech N','Add N to the enemy\'s D.O.T. <i>and</i> N to your own H.O.T.'],
 ['heal','Heal N','Heal N Health right now, up to your maximum.'],['hot','H.O.T. N','Add N to your H.O.T.'],['block','Block N','Add N to your Block.'],
-['boost','Boost ×N','Multiply the next Hit, Combo, D.O.T., Leech damage or Block in your Path by N. Healing is never multiplied. Boosts don\'t stack: a Boost right after a Boost replaces it (×2 then ×3 is ×3). Any other face in between wastes it.'],
+['boost','Boost ×N','Multiply the next Hit, Combo, D.O.T., Leech damage or Block in your Path by N. Healing is never multiplied. Boosts don\'t stack: a Boost right after a Boost replaces it (×2 then ×3 is ×3). A Sidestep, Leap or Pivot in between passes it on; any other face in between wastes it.'],
 ['dodge','Sidestep','Path may continue to a diagonal die. No other effect.'],['leap','Leap','Path may continue exactly two squares away in a straight line. Clears a Minion in the square it jumps over, and may land on one.'],
 ['pivot','Pivot','Path may continue to any of the eight neighbors. No other effect.'],['fumble','Fumble N','Add N to your <i>own</i> D.O.T. (never multiplied by Boost). The Path continues normally.'],
 ['freeze','Freeze','Cancels the enemy\'s next move: a regular enemy skips its whole turn, even a heavy one; a boss still makes its every-turn attack but its special is canceled. It still takes D.O.T. and heals from H.O.T. Not twice in a row: an enemy that was frozen thaws for its next turn, and a Freeze then does nothing.'],['nullify','Nullify','Clears everything it can reach at once: every Minion, your D.O.T. and the enemy\'s H.O.T.'],
@@ -249,7 +249,7 @@ C+=ch(12,'Quick Reference',`
 <div><b>Revive</b>Pocket dice rolled · first Action → 5 Health · the whole Pocket is spent</div>
 <div><b>Statuses</b>All reset when a new room opens</div>
 <div><b>D.O.T. / H.O.T.</b>Trigger at round end, then drop by 1</div>
-<div><b>Boost</b>Multiplies the <i>next</i> value face only</div>
+<div><b>Boost</b>Multiplies the <i>next</i> value face (Maneuvers pass it on)</div>
 <div><b>Minions</b>1 cleared per damage dealt · Leap over or land on clears one · Nullify clears all</div>
 <div><b>Heavy turns</b>Elite every 3rd turn · Deadly every 2nd</div>
 <div><b>Bosses</b>Every-turn attack + a telegraphed special · Phase 2 at half Health</div>

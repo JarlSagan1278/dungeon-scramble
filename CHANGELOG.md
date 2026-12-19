@@ -13,6 +13,8 @@
   - Fix: the first-time tip for a boss rule had no text and threw (tips are off in tests; check.js expect now covers every foe rule).
   - Bot-tested first (STUDY_FINDINGS "Boss rule-breakers"): none raises boss losses by more than chance except Blink (+5 points at Depth 7, fights no longer).
 - Doors no longer say "tap to enter" (they open by themselves; Grangerer).
+- Sidesteps, Leaps and Pivots pass a Boost on to the next die instead of wasting it (Jeremy: softens the Boost change).
+- The swap suggester counts a blank face against a die (a blank can wall off a path), so it suggests Attack Die I out before Maneuver Die I; healing dice count as much as players value them.
 
 ## 1.42.216 (Dec 19, 2026)
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.

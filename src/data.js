@@ -72,7 +72,7 @@ const LABEL = { hit:'Hit', combo:'Combo', boost:'Boost', dot:'D.O.T.', leech:'Le
 const FACE_DESC = {
   hit: 'Deals damage equal to its value.',
   combo: 'Deals damage that grows with each Hit, Combo, Shield, H.O.T. or D.O.T. die next to it on the board.',
-  boost: "Multiplies the very next die in your path: Hit, Combo, D.O.T., Leech damage or Block (not healing). Boosts don't stack: a Boost right after a Boost replaces it.",
+  boost: "Multiplies the next Hit, Combo, D.O.T., Leech damage or Block in your path (not healing). Sidesteps, Leaps and Pivots pass it on; any other face wastes it. Boosts don't stack: a Boost right after a Boost replaces it.",
   dot: "Applies stacking damage-over-time to the enemy.",
   leech: "Damages the enemy and heals you the same amount, over time.",
   fumble: "Backfires: applies damage-over-time to you.",
@@ -130,7 +130,7 @@ const STATUS_DESC = {
   block: "Absorbs the next hit(s) taken before health is lost.",
   shield: "Absorbs the next hit(s) the enemy takes before its health is lost.",
   minions: "Minion dice clog your tray. Each point of damage you deal clears one; a Leap clean over one clears it too.",
-  boost: "Your very next Hit, Combo, D.O.T., Leech or Block die is multiplied (healing is not).",
+  boost: "Your next Hit, Combo, D.O.T., Leech or Block die is multiplied (healing is not). Maneuvers pass it on.",
 };
 
 // Plain-language descriptions for each kind of route-bar node, shown on

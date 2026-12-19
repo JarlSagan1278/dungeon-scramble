@@ -1697,13 +1697,14 @@ function renderRoute(){
 
 // Which path index (if any) a currently-armed free Boost token will land
 // on: it compounds through any leading Boost faces already in the path,
-// then is spent (used or wasted) by the very next non-Boost action --
+// passes through Maneuvers (Dec 19), then is spent (used or wasted) by the next other action --
 // mirrors the boostMult bookkeeping in computePathEffects().
 // Boost reach (Nov 8, Jeremy): while a Boost waits for its next action (the path ends on a Boost face, or an armed
 // Boost token has nothing to land on yet), the dice you can step on next show whether the Boost would multiply them.
 const BOOSTABLE_FACES = new Set(['hit','combo','dot','leech','block']); // same as computePathEffects (Dec 19: heals are never boosted, a Boost replaces a Boost)
 function boostPending(){
-  if(S.path.length) return getFaceForIdx(S.path[S.path.length-1]).type==='boost';
+  // Dec 19: a Boost waits through Maneuvers, so look past any Sidestep/Leap/Pivot at the end of the path
+  for(let k=S.path.length-1; k>=0; k--){ const t = getFaceForIdx(S.path[k]).type; if(t==='boost') return true; if(!MANEUVER_TYPES.includes(t)) return false; }
   return S.pendingFreeBoost>0;
 }
 function boostTargetIdx(){
@@ -1711,6 +1712,7 @@ function boostTargetIdx(){
   for(const idx of S.path){
     const f = getFaceForIdx(idx);
     if(f.type==='boost'){ if(typeof hasRelic==='function' && hasRelic('compound_interest')) continue; return -1; } // Dec 19: a Boost face replaces the token (Compound Interest multiplies them)
+    if(MANEUVER_TYPES.includes(f.type)) continue; // Dec 19: a Maneuver passes the token on
     return idx;
   }
   return -1;
@@ -1807,7 +1809,7 @@ function renderDie(cell, idx){
   const nameTag = isNonStarter ? `<div class="name-tag">${nameTagSVG(cell.die.name, idx)}</div>` : '';
   const forcedCls = cell.forcedFace ? 'forced-face' : '';
   const boostTargetCls = boostTargetIdx()===idx ? 'boost-target' : '';
-  const boostReachCls = (!ta && !inPath && selectable && !cell.minion && boostPending()) ? (BOOSTABLE_FACES.has(f.type) ? 'boost-yes' : 'boost-no') : '';
+  const boostReachCls = (!ta && !inPath && selectable && !cell.minion && boostPending()) ? (BOOSTABLE_FACES.has(f.type) ? 'boost-yes' : MANEUVER_TYPES.includes(f.type) ? '' : 'boost-no') : ''; // a Maneuver carries the Boost on
   // A Combo face's damage scales with however many Hit/Combo/Shield/H.O.T./
   // D.O.T. dice currently sit next to it on the board (attackNeighborsCount
   // -- grid-adjacency, not path-adjacency, so this is true any time, path or
@@ -5878,7 +5880,10 @@ function diceFacesRowHTML(die, other){
 // player hasn't tapped any die after SWAP_SUGGEST_DELAY_MS (Jeremy: show it only to someone who's stuck).
 // Replace still needs a tap, and any other die can be picked.
 const SWAP_SUGGEST_DELAY_MS = 10000; // Oct 16 (Jeremy): was 6 s
-const DIE_FACE_WORTH = {hit:1, combo:1.5, dot:1.25, leech:2.1, heal:1.0, hot:1.1, block:1.0, shield:1.0, dodge:0.5, leap:0.6, pivot:0.6, fumble:-1.2, blank:0, freeze:3.2, nullify:1.6, swap:1.4, reroll:1.4};
+// Dec 19 (Jeremy): a blank can wall off a path (it ends it), so it counts against a die (-1), which is why Attack dice
+// carry more blanks than Maneuver dice; heal values follow what players pick (heal 2, H.O.T. 2.2, Leech 3; were 1 / 1.1 / 2.1).
+// With these the suggester takes out Attack Die I before Maneuver Die I (0.08 vs 0.30; it was 0.58 vs 0.47).
+const DIE_FACE_WORTH = {hit:1, combo:1.5, dot:1.25, leech:3.0, heal:2.0, hot:2.2, block:1.0, shield:1.0, dodge:0.5, leap:0.6, pivot:0.6, fumble:-1.2, blank:-1, freeze:3.2, nullify:1.6, swap:1.4, reroll:1.4};
 function dieWorth(d){
   return d.faces.reduce((a,f)=>{ const w = DIE_FACE_WORTH[f.type]; if(f.type==='boost') return a + Math.max(0,(f.value||2)-1)*1.7;
     if(f.type==='freeze'||f.type==='nullify'||f.type==='swap'||f.type==='reroll') return a + w; return a + (w!=null?w:0.3)*(f.value||1); }, 0) / (d.faces.length||1);
