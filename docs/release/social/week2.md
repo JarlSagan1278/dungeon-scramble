@@ -98,7 +98,7 @@ Next to measure: the payoff-first recuts (Pointer Dec 16, Back Pocket Dec 20). S
 Jeremy (Dec 16): the Pointer clip was hard to follow; make clips that teach the basics, and post faster than one a week.
 Made with `node tools/media/clips.js lesson1,lesson2,lesson3` (captions on the step they explain), scheduled 5:30 PM PT on all three channels:
 - Wed Dec 17: Lesson 1, how to play in 10 seconds (one path, orthogonal steps, every die hits).
-- Fri Dec 19: Lesson 2, Boost dice (Boost a Boost = x4, Hit 3 lands for 12).
+- Fri Dec 19: Lesson 2, Boost dice (Boost a Boost = x4, Hit 3 lands for 12). **Re-cut Dec 18 evening for 1.42.216 (Boosts no longer stack):** Hit 2, Boost, Hit 3, Boost, Hit 2 = 2 + 6 + 4 = 12, end card "One Boost per die. Spread them out." New asset 6b25fb7016adc71f1b29ba87 swapped into all three posts with the new caption.
 - Sun Dec 21: Lesson 3, the foe's next move (4 Block for a hit of 4, "Perfect Block!").
 With the puzzle (Thu 18), Back Pocket (Sat 20) and the board-game story (Mon 22), something posts every day Dec 17-22.
 - Tue Dec 23: Lesson 4, Minions (cover dice, block the path, each damage clears one).
