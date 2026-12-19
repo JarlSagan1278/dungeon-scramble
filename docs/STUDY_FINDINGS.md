@@ -958,3 +958,20 @@ Then `bg_choices.py` (Depth 7, gnome, 1.42.216, 200 runs per class) gave the bot
 - **Calibration:** future studies that want a player-like bot should run with the heal `faceW` above (plus `fork:'smart'`). Old studies with the default weights under-rate players by ~30 points at Depth 7, and over-rate how deadly Floor 2 is.
 - Design read: healing dice are the strongest loot choice by a wide margin, and the bot's weights undervalued them. Not a bug (players found it; sustain is fun), but worth watching if Depth difficulty is tuned from bot numbers.
 - Dec 19: the study bot now values healing loot like players do by default (Depth 7 bot win 42% -> 71%); older bot win rates read ~30 points low.
+
+## Depth growth rerun with the heal-loving bot (Dec 19, 2026)
+Same as "Depth that grows by floor" above (bg_depthgrow.py on 1.42.215 with rules patched in, gnome x4 classes, 400 runs per row), now with the default heal-loving bot; plus the shipped 1.42.216 rules (bg_curve.py, last Boost counts + growth x1/1.75/2.5).
+
+| Rule | Growth | Win d7 / d13 / d19 (old bot) | new bot | Deaths F1/F2/F3 at d7, new bot | Final boss turns d7/d13/d19 |
+|---|---|---|---|---|---|
+| chaining (1.42.215) | flat | 71 / 34 / 21% | **87 / 55 / 26%** | 2/7/4% | 6 / 7 / 7 |
+| highest Boost only | flat | 58 / 24 / 19% | 86 / 48 / 19% | 2/8/3% | 7 / 8 / 8 |
+| highest Boost only | x1 / 1.5 / 2 | 50 / 21 / 12% | 80 / 35 / 18% | 0/9/11% | 9 / 9 / 9 |
+| highest Boost only | x1 / 1.75 / 2.5 | 48 / 16 / 9% | 70 / 34 / 13% | 3/14/12% | 9 / 10 / 10 |
+| **shipped 1.42.216** (last Boost) | x1 / 1.75 / 2.5 | (41% d7 in the curve study) | **70 / 32 / 14%** | 3/14/13% | 9 / 10 / 10 |
+
+- The player-like bot wins 15-30 points more everywhere, most at Depth 7-13. The shipped rules take it from 87% to 70% at Depth 7, 55% to 32% at 13, 26% to 14% at 19.
+- "Last Boost" and "highest Boost" land within 2 points of each other at every Depth.
+- At Depth 7 the Boost rule alone costs almost nothing for this bot (87 -> 86%); the growth does the work (-16). At Depth 13+ both matter.
+- Depth 13+ losses start on Floor 1 (19-33% of runs die there at d13/d19 under every rule): the growth doesn't touch Floor 1, so the jump from d11 to d13 is the base presets. Lowest Health in a run hits 8% (median) at d13+: nearly every win is a close call.
+- Humans were 12-0 at Depth 7+ under the old rules and beat even this bot; 70% at Depth 7 for the bot fits "sometimes lose" for them.
