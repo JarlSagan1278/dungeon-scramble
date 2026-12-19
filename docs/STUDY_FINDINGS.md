@@ -909,3 +909,26 @@ Plain expert bot, gnome, four starting classes, 200 runs per point, the game's o
 | 19 | 21% | 7% | 31/39/10 | 37/48/9 | 6.5 -> 7.5 |
 
 14-26 points off every Depth past 0; Floor 1 deaths unchanged, Floor 2 deaths up about half, Floor 3 doubled at Depths 3-7; steepest step Depth 3 -> 7. Humans were 12-0 at Depth 7+ on the old rules, so watch play data for real losses at Depth 7-11. Chart: https://claude.ai/artifact/NoEeQyg7edLVEXdf6Qftkx
+
+## Turn replay: humans vs the study bot on the same trays (Dec 19, 2026; tools/balance/replay_turns.js)
+29 runs by the three strongest players (Nick on two devices, Grangerer; 1.42.196-212, Depths 0-19, 28 won), 1,402 turns. Each logged turn
+was rebuilt on 1.42.215 (the chaining rules they played): tray faces after Skills/Swaps/Rerolls, foe and its Health, player Health, Block,
+relics held. Every logged path was legal on the rebuilt tray. Not logged, so set to zero: foe Shield/D.O.T./H.O.T., quests already done,
+boss phase, Boost tokens (the foe's own D.O.T. is why next turn's Health drop is 5.6 higher than the path's damage on average).
+
+| Per turn | Human | Bot skill 60 | 200 | 600 | 1500 (study default) |
+|---|---|---|---|---|---|
+| Damage | 30.4 | 21.2 | 29.4 | 30.6 | ~34 |
+| Path length | 10.0 | 10.2 | 10.7 | 11.0 | 11.3 |
+| Maneuvers used | 1.4 | 2.0 | 2.1 | 2.2 | 2.2 |
+| Block | 3.0 | 2.3 | 3.1 | 2.6 | 2.6 |
+| Bot's own score of the path | 36.5 | 31.3 | 38.6 | 45.4 | ~49 |
+- Path for path, humans play like the bot at skill ~150-600, not better: they pick the same path 2-3% of the time and the bot scores
+  its own path higher on 3 turns in 4. Humans walk shorter paths with fewer Maneuvers and take a little more Block (most on Floor 3 and bosses: 4.3 vs 3.4).
+- Missed kills: on 403 turns the tray held a kill with plain damage; humans took it 86% of the time (bot 95%+). The missed kills were long
+  (median 12 dice, 2.4 Maneuvers vs the human path's 1.5), and on those turns humans had taken 7.6 Block instead.
+- Reweighting the bot's score (Block, D.O.T., heal, kill bonus, overkill) barely changes how often the human path wins (22% -> 27% at best),
+  so humans don't value things differently; they just don't search as far, and lean a little defensive.
+- So the humans' much better win rates (12-0 at Depth 7+ on the old rules vs the bot's 65% at Depth 7) do NOT come from paths. They
+  come from the layers this replay keeps fixed: the tray they prepare (Skills, Swaps, Rerolls are already in the logged faces), tokens,
+  loot/relic/camp/fork choices. Next calibration step: copy human run choices (loot picks, camp, forks) into the bot, not its path search.
