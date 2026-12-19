@@ -10,6 +10,7 @@
   - Heating Elemental, **Exothermic**: every D.O.T. and H.O.T. on it ticks twice a turn.
   - Bellicose Biomancer, **Mutation**: one face type deals x1.5 to it, changing every turn (Attack, Combo, D.O.T.); the plaque shows this turn's and the next.
   - Myceleus, **Spore Bloom**: at its turn it heals 1 for each Minion still on your Tray.
+- Doors no longer say "tap to enter" (they open by themselves; Grangerer).
   - Fix: the first-time tip for a boss rule had no text and threw (tips are off in tests; check.js expect now covers every foe rule).
   - Bot-tested first (STUDY_FINDINGS "Boss rule-breakers"): none raises boss losses by more than chance except Blink (+5 points at Depth 7, fights no longer).
 
