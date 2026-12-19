@@ -263,7 +263,7 @@ Comment in today's thread; attach sharing_saturday_dec19.jpg (1.42.216 PC fight:
 **Body (the sub requires a written description):**
 > My wife and I made this from our own board game. Each turn you roll a 4x4 tray of dice and draw one path through it. Every die on the path fires in order: hits, blocks, heals, leaps over a die, Boosts that multiply the next die. Each foe shows its next move before you roll, so every turn is a small puzzle: kill it now, or block just enough.
 >
-> - Free in the browser: Floors 1-2, about 10-15 minutes, no sign-up. Works one-handed on a phone.
+> - Free in the browser: Floors 1-2, no sign-up. Works one-handed on a phone.
 > - New this week: Boosts only affect the next die (a rare relic brings chaining back), and bosses drop next-floor loot.
 >
 > Feedback we'd love: did the first fight make sense without reading anything, and where did you stop?
