@@ -225,3 +225,47 @@ Comment in today's thread; attach sharing_saturday_dec19.jpg (1.42.216 PC fight:
 > **Teaching our balance bot to play like people.** We have a headless bot that plays thousands of runs to check difficulty. I logged every turn of 29 real runs and gave the bot the same dice. Turn by turn, the bot did as well as the players or better. The difference was loot: players took healing dice about twice as often. When the bot valued healing the same way, its win rate at our middle difficulty went from 42% to 71%. So every balance number we'd been tuning with was about 30 points too harsh. Lesson learned: check your bot's choices, not just its moves.
 >
 > Smaller stuff: bosses drop the next floor's loot, loot leans toward dice you've seen least, quest signs say "3 dice or fewer" instead of "Path 1-3", and less flicker on some phones.
+
+## Sat Dec 19 · itch devlog + r/gamedevscreens + r/playmygame (drafts)
+
+### itch devlog (attach sharing_saturday_dec19.jpg; type: Update)
+**Title:** Balance week: Boosts don't chain, Depth grows by floor, and a bot that learned to heal
+
+> Dungeon Scramble is on Google Play now (Floor 1 free, one $4.99 unlock, no ads): https://play.google.com/store/apps/details?id=com.dungeonscramble.game. Floors 1-2 stay free right here in the browser.
+>
+> This week was about balance. Our best testers had stopped losing on the hardest settings, so:
+>
+> **Only the last Boost counts.** A Boost die multiplies the next die in your path. Boosts used to multiply each other, so one lucky tray could deal hundreds of damage. Now a Boost right after a Boost replaces it: put a Hit between them instead. Healing is never boosted.
+>
+> **New relic: Compound Interest.** Want the old way back? This rare relic lets Boosts in a row multiply again (x2 then x3 is x6). Chaining is now a run you find, not the default plan.
+>
+> **Depth grows by floor.** On higher Depths, enemies' extra Health is x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3. The start stays friendly; the end gets tense.
+>
+> **Bosses drop the next floor's loot**, and loot leans toward dice you've seen least, so runs feel less alike.
+>
+> **Clearer quests.** "Path 1-3" now reads "3 dice or fewer", and tapping the quest sign explains every quest in a full sentence.
+>
+> **Less flicker** on some phones: seven glowing buttons and outlines no longer repaint the whole screen.
+>
+> Behind the scenes, I replayed 29 real runs through our balance bot and found it undervalued healing dice. Players took them twice as often, and once the bot did too, it won 71% of runs instead of 42%. All our difficulty numbers are now based on the bot that plays like you.
+>
+> Thanks to Grangerer, Nick and Kat for this week's feedback.
+
+### r/gamedevscreens (image post, sharing_saturday_dec19.jpg)
+**Title:** Only the last Boost counts now: Hit 2, Boost, Hit 3, Boost, Hit 2 = 12
+
+**First comment:**
+> Dice roguelike my wife and I adapted from our board game: roll 16 dice into a 4x4 grid, draw one path, and each die fires in order. Boosts used to multiply each other, which made a lucky tray deal hundreds of damage, so now a Boost only affects the next die and the puzzle is spacing them out. Chaining survives as a rare relic. Free browser demo: https://dungeonscramble.itch.io/dungeon-scramble
+
+### r/playmygame (link post to the itch page, flair [Web]; check the pinned rules on reposting first: posted Oct 27 and Nov 4)
+**Title:** [Web] Dungeon Scramble: draw one path through 16 dice and every die fires. Free dice roguelike demo, plays on phone or PC
+
+**Body (the sub requires a written description):**
+> My wife and I made this from our own board game. Each turn you roll a 4x4 tray of dice and draw one path through it. Every die on the path fires in order: hits, blocks, heals, leaps over a die, Boosts that multiply the next die. Each foe shows its next move before you roll, so every turn is a small puzzle: kill it now, or block just enough.
+>
+> - Free in the browser: Floors 1-2, about 10-15 minutes, no sign-up. Works one-handed on a phone.
+> - New this week: Boosts only affect the next die (a rare relic brings chaining back), and bosses drop next-floor loot.
+>
+> Feedback we'd love: did the first fight make sense without reading anything, and where did you stop?
+>
+> https://dungeonscramble.itch.io/dungeon-scramble
