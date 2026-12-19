@@ -2353,7 +2353,6 @@ button.end-details-btn:hover:not(:disabled){ background:#5a3e28; }
   font:800 13px var(--font-ui); letter-spacing:.12em; text-transform:uppercase; white-space:nowrap; clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%); }
 .k-elite .rc-kind{ --rk:#6a3fb0; } .k-deadly .rc-kind{ --rk:#7a1f14; } .k-trap .rc-kind{ --rk:#4d6b3a; } .k-shrine .rc-kind{ --rk:#2f7a78; } .k-boss .rc-kind{ --rk:#b02a1c; }
 .k-boss .rc-arch{ box-shadow:inset 0 3px 0 rgba(255,255,255,.25), 0 6px 0 var(--line), 0 0 26px rgba(255,90,60,.55); }
-.rc-tap{ margin-top:12px; font:700 12px var(--font-ui); letter-spacing:.1em; text-transform:uppercase; color:#e9d7ae; opacity:.85; }
 /* Nov 4 (Jeremy): cut the door-opening swing after the tap; the door just fades out */
 #room-callout.dismissing{ opacity:0 !important; transition:opacity .12s ease !important; }
 .reduced-motion .rc-door{ animation:none; }
@@ -2364,7 +2363,6 @@ button.end-details-btn:hover:not(:disabled){ background:#5a3e28; }
 .rc-sign{ align-self:start; margin-top:88px; display:flex; flex-direction:column; align-items:center; z-index:2; }
 .rc-sign .rc-plaque{ position:relative; top:auto; left:auto; transform:rotate(-1.5deg); }
 .rc-sign .rc-kind{ position:relative; top:auto; left:auto; transform:none; margin-top:-2px; }
-.rc-door > .rc-tap{ grid-area:2/1; }
 
 /* the Minion count chip shows a tiny minion die (dark, two eyes, like on the tray) instead of "Min" */
 .chip-minion{ display:inline-flex; align-items:center; justify-content:center; gap:3px; width:15px; height:15px; border-radius:4px; background:#2a1d13; border:1.5px solid var(--line); vertical-align:-3px; margin-right:3px; box-sizing:border-box; }
@@ -2540,7 +2538,6 @@ body.is-resolving .die.trayact-nudge, .reduced-motion .die.trayact-nudge{ animat
 .fork-doors{ display:flex; justify-content:center; gap:10px; width:100%; }
 .fork-door{ cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:10px; flex:1 1 0; min-width:0; -webkit-tap-highlight-color:transparent; outline:none; }
 .fork-door .rc-door{ zoom:.64; animation:none; }
-.fork-door .rc-tap{ display:none; }
 
 .fork-door:hover .rc-door, .fork-door:focus-visible .rc-door{ filter:drop-shadow(0 0 10px rgba(255,215,106,.55)); }
 .fork-door.opening .rc-leaf{ transform:rotateY(-82deg); transition:transform .32s ease; }
@@ -2557,14 +2554,13 @@ body.is-resolving .die.trayact-nudge, .reduced-motion .die.trayact-nudge{ animat
 .fork-door:hover .rc-door, .fork-door:focus-visible .rc-door{ filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(255,215,106,.55)); }
 .fork-door.opening, .reduced-motion .fork-door{ animation:none; }
 /* Nov 4 (Jeremy): the fork's doors float over the finished room, behind the room door's own scrim; the chosen one
-   glides to the middle and becomes the room's "tap to enter" door. (Overrides the earlier fork-screen rules above.) */
+   glides to the middle and becomes the room's door. (Overrides the earlier fork-screen rules above.) */
 #fork-scrim{ position:fixed; inset:0; z-index:90; background:rgba(8,5,3,.62); }
 #fork-callout{ position:fixed; left:50%; z-index:97; transform:translate(-50%,-50%); width:min(100vw, 395px); }
 #fork-ghost{ position:fixed; left:50%; z-index:-1; transform:translate(-50%,-50%); visibility:hidden; pointer-events:none; display:flex; justify-content:center; }
 #fork-callout .fork-doors{ display:flex; justify-content:center; gap:14px; align-items:center; width:100%; }
 #fork-callout .fork-door{ cursor:pointer; flex:0 0 auto; width:auto; -webkit-tap-highlight-color:transparent; outline:none; }
 #fork-callout .fork-door .rc-door{ zoom:.7; margin:0; transform:none; animation:none; filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)); }
-#fork-callout .fork-door .rc-tap{ display:none; }
 #fork-callout .fork-door:hover .rc-door, #fork-callout .fork-door:focus-visible .rc-door{ filter:drop-shadow(0 14px 14px rgba(0,0,0,.6)) drop-shadow(0 0 12px rgba(255,215,106,.55)); }
 #fork-callout .fork-door.passed{ opacity:0; transition:opacity .22s ease; }
 .reduced-motion #fork-callout .fork-door{ animation:none; }
@@ -3789,9 +3785,6 @@ svg.chest-art{ overflow:visible; filter:url(#fx-worn); }
 html body #tray > .die.pc-cur, html body .tray-panel .pc-cur{ position:relative; z-index:9 !important; } /* above its neighbors, so they never cover the outline */
 html body .pc-cur, html body #tray > .die.pc-cur{ outline:4px solid var(--gold) !important; outline-offset:4px !important; /* beats the class-zone dice's outline:none !important (Nov 14) */ } /* no animation or shadow of its own: setting either replaced the element's own (a loot card's settle replayed and twitched, Nov 14) */
 @keyframes pc-cur-pulse{ 0%,100%{ outline-color:var(--gold); } 50%{ outline-color:#fff3c4; } }
-/* Nov 14 (Jeremy): "tap to enter" sits on the door's lower panel as a small dark tag, not below the door over the hero */
-.rc-door > .rc-tap{ grid-area:1/1; align-self:end; margin:0 0 22px; z-index:3; padding:2px 9px; border-radius:6px; background:rgba(12,7,5,.72); color:#f3e6cc; opacity:1; font-size:11px; }
-
 /* Chrome before 123 (body.old-text, main.js): no paint-order on page text, so outlined text uses a shadow ring instead of a stroke */
 body.old-text .fo-hpwrap .bar-num, body.old-text .fo-hpwrap .delta-float, body.old-text .turn-total span{ -webkit-text-stroke:0 !important; text-shadow:-1.5px 0px 0 #1b0f06, 1.5px 0px 0 #1b0f06, 0px -1.5px 0 #1b0f06, 0px 1.5px 0 #1b0f06, -1.0499999999999998px -1.0499999999999998px 0 #1b0f06, 1.0499999999999998px -1.0499999999999998px 0 #1b0f06, -1.0499999999999998px 1.0499999999999998px 0 #1b0f06, 1.0499999999999998px 1.0499999999999998px 0 #1b0f06 !important; }
 body.old-text .turn-total b{ -webkit-text-stroke:0 !important; text-shadow:-2.5px 0px 0 #0c0705, 2.5px 0px 0 #0c0705, 0px -2.5px 0 #0c0705, 0px 2.5px 0 #0c0705, -1.75px -1.75px 0 #0c0705, 1.75px -1.75px 0 #0c0705, -1.75px 1.75px 0 #0c0705, 1.75px 1.75px 0 #0c0705, 0 4px 0 #0c0705, 0 0 18px rgba(255,140,40,.55) !important; }

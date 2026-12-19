@@ -1575,7 +1575,7 @@ function forkDoorHTML(d, i){
   </div>`;
 }
 // The fork overlay (Nov 4, Jeremy): two doors float over the finished room behind the same scrim as the room door.
-// Picking one glides it to the middle and grows it into the room's own "tap to enter" door (showRoomCallout), which
+// Picking one glides it to the middle and grows it into the room's own door (showRoomCallout), which
 // then appears in exactly that spot with no entrance animation, so the chosen door simply becomes the room's door.
 const FORK_ZOOM = 0.7;
 function forkMid(){ const a = (pcMode() && document.querySelector('#app > #enc-panel')) || document.getElementById('app'); const r = a ? a.getBoundingClientRect() : {top:0,height:window.innerHeight};
@@ -1610,7 +1610,7 @@ function syncForkCallout(){
   const scrim = el(`<div id="fork-scrim"></div>`);
   const node = el(`<div id="fork-callout"><div class="fork-doors">${fc.doors.map(forkDoorHTML).join('')}</div></div>`);
   // an invisible copy of the room door, placed exactly where showRoomCallout will put it: the glide's target
-  const ghost = el(`<div id="fork-ghost" aria-hidden="true"><div class="rc-door"><div class="rc-arch"><div class="rc-leaf"></div></div><div class="rc-sign"><div class="rc-plaque"><span>?</span></div><div class="rc-kind">Enemy</div></div><div class="rc-tap">tap to enter</div></div></div>`);
+  const ghost = el(`<div id="fork-ghost" aria-hidden="true"><div class="rc-door"><div class="rc-arch"><div class="rc-leaf"></div></div><div class="rc-sign"><div class="rc-plaque"><span>?</span></div><div class="rc-kind">Enemy</div></div></div></div>`);
   document.body.appendChild(scrim); document.body.appendChild(ghost); document.body.appendChild(node);
   node.style.top = mid+'px'; ghost.style.top = mid+'px';
   pcPlaceDoors();
@@ -3599,7 +3599,6 @@ function showRoomCallout(fx, onDismiss){
       <div class="rc-door ${kindCls}">
         <div class="rc-arch"><div class="rc-leaf"><i class="rc-band b1"></i><i class="rc-band b2"></i>${fx.boss?'<i class="rc-plate p1"></i><i class="rc-plate p2"></i>':''}${fx.boss ? '<svg class="rc-ring rc-skull" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 4c-9 0-15 6-15 14 0 5 2 8 5 10v6h20v-6c3-2 5-5 5-10 0-8-6-14-15-14z" fill="#d9cfc0" stroke="#120b07" stroke-width="3"/><circle cx="14" cy="19" r="4" fill="#120b07"/><circle cx="26" cy="19" r="4" fill="#120b07"/><path d="M18 27l2-4 2 4z" fill="#120b07"/><path d="M15 34v-4M20 34v-4M25 34v-4" stroke="#120b07" stroke-width="2"/><path d="M20 36c-8 0-11 5-11 9 0 4 3 6 11 6s11-2 11-6c0-4-3-9-11-9" fill="none" stroke="#120b07" stroke-width="6"/><path d="M20 36c-8 0-11 5-11 9 0 4 3 6 11 6s11-2 11-6c0-4-3-9-11-9" fill="none" stroke="#8d98a2" stroke-width="2.6"/></svg>' : '<svg class="rc-ring" viewBox="0 0 30 46" aria-hidden="true"><rect x="7" y="2" width="16" height="42" rx="5" fill="#5a646d" stroke="#120b07" stroke-width="2.5"/><circle cx="15" cy="7" r="1.4" fill="#120b07"/><circle cx="15" cy="39" r="1.4" fill="#120b07"/><circle cx="15" cy="17" r="8.5" fill="#d6b25a" stroke="#120b07" stroke-width="2.5"/><circle cx="12.5" cy="14.5" r="2.6" fill="#fff1b8"/><path d="M15 26.5a2.6 2.6 0 0 1 1.3 4.9l1 4.6h-4.6l1-4.6a2.6 2.6 0 0 1 1.3-4.9z" fill="#120b07"/></svg>'}</div></div>
         <div class="rc-sign"><div class="rc-plaque"><span>${fx.name}</span></div><div class="rc-kind">${kind}</div></div>
-        <div class="rc-tap">tap to enter</div>
       </div>
     </div>`);
   const scrim = el(`<div id="room-callout-scrim"></div>`);
