@@ -932,3 +932,28 @@ boss phase, Boost tokens (the foe's own D.O.T. is why next turn's Health drop is
 - So the humans' much better win rates (12-0 at Depth 7+ on the old rules vs the bot's 65% at Depth 7) do NOT come from paths. They
   come from the layers this replay keeps fixed: the tray they prepare (Skills, Swaps, Rerolls are already in the logged faces), tokens,
   loot/relic/camp/fork choices. Next calibration step: copy human run choices (loot picks, camp, forks) into the bot, not its path search.
+
+## Run-choice replay: humans vs the study bot's choices (Dec 19, 2026)
+
+`tools/balance/replay_choices.js` read the same 29 human runs (Nick x2, Grangerer; 1.42.196-212) and compared each run choice with the bot's rule.
+
+- **Loot picks** (390 with a real choice): bot agrees 52%. Heal faces are 13% of the faces humans pick, 5% of the bot's. Boost die offered against non-Boost: humans take it 53%, bot 63%.
+- **Which tray die loot replaces** (429): bot agrees 40% (both mostly drop Maneuver I and Attack I; humans drop Attack I and Maneuver II more often).
+- **Relics** (99): bot agrees 39%. Human pick rate when offered: Echo Chime 73%, Combonatorics 72%, Bloodletter 67%, Banner 64%, Flask 64% ... Dodger Cloak 17%. Never picked: Tincture, Spite Thorns, Grave Tally, Leaper Spurs, Kettle.
+- **Camp** (140): Train 76%. Bot rule (rest at <=60% health) agrees 79%.
+- **Forks** (174): harder door 69% (F1 60%, F2 69%, F3 78%); the bot always took the harder door.
+- **Tray use**: Skill on 35% of turns; 5.2 Rerolls and 3.5 Swaps a run.
+
+Then `bg_choices.py` (Depth 7, gnome, 1.42.216, 200 runs per class) gave the bot each human habit (new knobs in study_maneuver.js: `faceW`, `relicPref`):
+
+| Variant | Win | Arcanist | Armsmaster | Dungeoneer | Engineer | Deaths F1/F2/F3 |
+|---|---|---|---|---|---|---|
+| bot as is | 42% | 40 | 36 | 45 | 48 | 3/39/16 |
+| human relic prefs | 40% | 40 | 32 | 38 | 48 | 3/41/17 |
+| values heal loot (heal 2, H.O.T. 2.2, leech 3) | **71%** | 70 | 66 | 70 | 76 | 1/13/15 |
+| smart fork (harder door at >=60% health) | 47% | 50 | 42 | 38 | 59 | 2/28/22 |
+| all three | 72% | 67 | 64 | 74 | 82 | 2/11/16 |
+
+- **The human edge is mostly sustain.** Valuing heal faces in loot takes the bot from 42% to 71% and cuts Floor 2 deaths by two thirds. Relic taste changes nothing measurable; the fork habit is worth ~5 points.
+- **Calibration:** future studies that want a player-like bot should run with the heal `faceW` above (plus `fork:'smart'`). Old studies with the default weights under-rate players by ~30 points at Depth 7, and over-rate how deadly Floor 2 is.
+- Design read: healing dice are the strongest loot choice by a wide margin, and the bot's weights undervalued them. Not a bug (players found it; sustain is fun), but worth watching if Depth difficulty is tuned from bot numbers.
