@@ -10,10 +10,10 @@
   - Heating Elemental, **Exothermic**: every D.O.T. and H.O.T. on it ticks twice a turn.
   - Bellicose Biomancer, **Mutation**: one face type deals x1.5 to it, changing every turn (Attack, Combo, D.O.T.); the plaque shows this turn's and the next.
   - Myceleus, **Spore Bloom**: at its turn it heals 1 for each Minion still on your Tray.
-- Doors no longer say "tap to enter" (they open by themselves; Grangerer).
   - Fix: the first-time tip for a boss rule had no text and threw (tips are off in tests; check.js expect now covers every foe rule).
   - Bot-tested first (STUDY_FINDINGS "Boss rule-breakers"): none raises boss losses by more than chance except Blink (+5 points at Depth 7, fights no longer).
 
+- Doors no longer say "tap to enter" (they open by themselves; Grangerer).
 ## 1.42.216 (Dec 19, 2026)
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.
 - Depth grows by floor (Jeremy): the Tougher Scuffs and Dread Health bonuses are x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3 (the strong-foe cap grows with them). Depth 0 is unchanged.
