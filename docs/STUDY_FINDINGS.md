@@ -975,3 +975,11 @@ Same as "Depth that grows by floor" above (bg_depthgrow.py on 1.42.215 with rule
 - At Depth 7 the Boost rule alone costs almost nothing for this bot (87 -> 86%); the growth does the work (-16). At Depth 13+ both matter.
 - Depth 13+ losses start on Floor 1 (19-33% of runs die there at d13/d19 under every rule): the growth doesn't touch Floor 1, so the jump from d11 to d13 is the base presets. Lowest Health in a run hits 8% (median) at d13+: nearly every win is a close call.
 - Humans were 12-0 at Depth 7+ under the old rules and beat even this bot; 70% at Depth 7 for the bot fits "sometimes lose" for them.
+
+## Difficulty curve with the heal-loving bot (Dec 19, 2026; bg_curve.py, 200 runs per point; d7/d13/d19 from the rerun above, 400)
+| Depth | 0 | 3 | 7 | 11 | 13 | 15 | 19 |
+|---|---|---|---|---|---|---|---|
+| Old rules (1.42.215) | 100% | 95% | 87% | 66% | 55% | 46% | 26% |
+| New rules (1.42.216) | 100% | 92% | 70% | 49% | 32% | 28% | 14% |
+| Deaths F1/F2/F3, new | 0/0/0 | 0/4/4 | 3/14/13 | 13/24/14 | 25/28/15 | 26/36/10 | 32/43/11 |
+Steepest step on the new rules: Depth 11 -> 13. From Depth 11 on a quarter of runs end on Floor 1 under both rule sets (Depth presets, not growth). Chart updated: https://claude.ai/artifact/NoEeQyg7edLVEXdf6Qftkx
