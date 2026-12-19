@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.216 (Dec 19, 2026)
+- Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.
+- Depth grows by floor (Jeremy): the Tougher Scuffs and Dread Health bonuses are x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3 (the strong-foe cap grows with them). Depth 0 is unchanged.
+- New S relic, Compound Interest: Boosts in a row multiply each other again (x2 then x3 is x6), for the rare run built around chaining. Healing is still never boosted.
+
 ## 1.42.215 (Dec 18, 2026)
 - Less flicker: seven more looping glows repainted the screen every frame (setup Start button, camp upgrade button, camp organize targets, the boss's rage glow, the loot chest ring, the tutorial die outline, the PC cursor ring). Each now pulses a layer's opacity instead (setup screen: 240 repaints in 2 seconds before, 0 now). The boss's rage glow is a red halo behind it.
 - Quests are easier to read (Jeremy): "Path 1-3" now reads "3 dice or fewer", and "8+ dice in path", "Hold 10+ Block", "Deal 20+ damage", "Leave 8+ blanks", "2 Support dice". Tapping the sign opens the poster, which explains each quest in a full sentence.

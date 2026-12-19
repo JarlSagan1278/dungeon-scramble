@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.215';
+const GAME_VERSION = '1.42.216';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -72,7 +72,7 @@ const LABEL = { hit:'Hit', combo:'Combo', boost:'Boost', dot:'D.O.T.', leech:'Le
 const FACE_DESC = {
   hit: 'Deals damage equal to its value.',
   combo: 'Deals damage that grows with each Hit, Combo, Shield, H.O.T. or D.O.T. die next to it on the board.',
-  boost: "Multiplies the value of the very next action in your path (even across several Boosts in a row).",
+  boost: "Multiplies the very next die in your path: Hit, Combo, D.O.T., Leech damage or Block (not healing). Boosts don't stack: a Boost right after a Boost replaces it.",
   dot: "Applies stacking damage-over-time to the enemy.",
   leech: "Damages the enemy and heals you the same amount, over time.",
   fumble: "Backfires: applies damage-over-time to you.",
@@ -130,7 +130,7 @@ const STATUS_DESC = {
   block: "Absorbs the next hit(s) taken before health is lost.",
   shield: "Absorbs the next hit(s) the enemy takes before its health is lost.",
   minions: "Minion dice clog your tray. Each point of damage you deal clears one; a Leap clean over one clears it too.",
-  boost: "Your very next played action's value will be multiplied.",
+  boost: "Your very next Hit, Combo, D.O.T., Leech or Block die is multiplied (healing is not).",
 };
 
 // Plain-language descriptions for each kind of route-bar node, shown on
@@ -289,6 +289,7 @@ const RELICS = [
   {id:'frost_charm',  name:'Giant Killer',       mono:'GK', desc:'Start each boss fight with a Freeze token.', tags:['loot','tempo']},
   {id:'warding_bell', name:'Bisection Method',      mono:'BM', desc:'The first heavy turn or boss wind-up each fight deals half damage.', tags:['tempo','defense']},
   {id:'shrine_bell',  name:'Inductive Step',       mono:'IS', desc:'Relic and loot shrines offer one extra choice.', tags:['loot']},
+  {id:'compound_interest',name:'Compound Interest', mono:'CI', desc:'Boosts in a row multiply each other (x2 then x3 is x6). Healing is still never boosted.', tags:['path','offense']}, // Dec 19 (Jeremy): chaining Boosts became a rare relic
   {id:'combo_gauntlet',name:'Combonatorics',   mono:'CO', desc:'Combo dice also count diagonal neighbors.', tags:['path','offense']},
   // Origin signature relics (never offered at shrines)
   {id:'forgeplate', name:'Stronger Infill',         mono:'SI', origin:'dwarf',    amt:1, desc:'Start every fight with 1 Block.'}, // was 5 (Oct 12 relic study: +37; 2 Block +21, 1 Block +9 -- Jeremy picked 1)
@@ -302,7 +303,7 @@ function relicById(id){ return RELICS.find(r=>r.id===id); }
 // as "???" (it is only marked found when offered). Tier A: after the first victory. Tier S: after clearing depth 2 (shown as Depth 1).
 // Everything else (and every origin relic) is available from the first run.
 // Re-tiered Oct 12 from the depth-7 relic study (win-rate gain, player-like bot): S >= +30, A +20..30.
-const RELIC_TIER = { bloodletter:'S', dodger_cloak:'S', gambeson:'S',
+const RELIC_TIER = { bloodletter:'S', dodger_cloak:'S', gambeson:'S', compound_interest:'S', // Dec 19: chaining Boosts is a rare playstyle
   banner:'A', echo_chime:'A', whetstone:'A' };
 function relicUnlocked(r){
   const t = RELIC_TIER[r.id];

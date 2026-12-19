@@ -193,6 +193,7 @@ function applyRelicsToSteps(steps, path){
   const lastDmgStep = ()=>{ for(let i=steps.length-1;i>=0;i--) if(steps[i].dmg>0) return steps[i]; return null; };
   // tag() records which relic changed a step, so playback can pulse that relic's badge.
   const tag = (s,id,text)=>{ (s.relicFx = s.relicFx||[]).push({id,text}); };
+  if(hasRelic('compound_interest')) steps.forEach(s=>{ if(s.ciChain) tag(s,'compound_interest','x'+s.ciChain); }); // Dec 19: Boosts in a row multiply
   if(hasRelic('whetstone')){
     const first = steps.find(s=>s.type==='hit');
     if(first){ first.dmg += 2; tag(first,'whetstone','+2'); }
@@ -2135,11 +2136,11 @@ function computePathEffects(path){
       case 'hit': hitCount++; totalDamage += val*boostMult*foeRuleMul('hit', path.length); break;
       case 'combo': { comboCount++; const nAdj=attackNeighborsCount(idx); totalDamage += val*(1+nAdj)*boostMult*foeRuleMul('combo', path.length); break; }
       case 'dot': dotCount++; dotToEncounter += val*boostMult*foeRuleMul('dot', path.length); break;
-      case 'leech': dotToEncounter += val*boostMult*foeRuleMul('leech', path.length); hotToPlayer += val*boostMult; break;
-      case 'heal': supportCount++; healCount++; healGain += Math.max(1, val - depthRank('round'))*boostMult; break;
-      case 'hot': supportCount++; hotCount++; hotToPlayer += val*boostMult; break;
+      case 'leech': dotToEncounter += val*boostMult*foeRuleMul('leech', path.length); hotToPlayer += val; break; // Dec 19 (Jeremy): Boost never multiplies healing
+      case 'heal': supportCount++; healCount++; healGain += Math.max(1, val - depthRank('round')); break;
+      case 'hot': supportCount++; hotCount++; hotToPlayer += val; break;
       case 'block': supportCount++; blockCount++; blockGain += val*boostMult; break;
-      case 'boost': boostCount++; boostMult *= val; break;
+      case 'boost': boostCount++; boostMult = (boostMult>1 && hasRelic('compound_interest')) ? boostMult*val : val; break; // Dec 19 (Jeremy): Boosts don't chain (the last Boost before a die counts) unless you hold Compound Interest
       case 'fumble': selfDot += val; break;
       case 'nullify': nullifyCount++; break;
       case 'freeze': freeze=true; break;
@@ -2147,8 +2148,8 @@ function computePathEffects(path){
       case 'leap': leapCount++; maneuverCount++; break;
       case 'pivot': pivotCount++; maneuverCount++; break;
     }
-    // A pending Boost carries only to the very next path action: it compounds
-    // through consecutive Boosts, is spent by the Attack/Support action it
+    // A pending Boost carries only to the very next path action: a Boost right
+    // after it replaces it (Dec 19, Jeremy: no chaining), it is spent by the Attack/Support action it
     // multiplies, and otherwise dissipates unused (Dodge/Leap/Pivot/Fumble/
     // Freeze/Nullify don't carry it forward), per the manual's "dissipates
     // across non-Attack Actions... unless the path continues through another
@@ -2203,11 +2204,11 @@ function computePathSteps(path){
       case 'hit': step.dmg = val*boostMult; break;
       case 'combo': step.dmg = val*(1+attackNeighborsCount(idx))*boostMult; break;
       case 'dot': step.dotToEncounter = val*boostMult; break;
-      case 'leech': step.dotToEncounter = val*boostMult; step.hotToPlayer = val*boostMult; break;
-      case 'heal': step.healGain = Math.max(1, val - depthRank('round'))*boostMult; break; // Rounding Error: Heal faces heal 1 less (never below 1)
-      case 'hot': step.hotToPlayer = val*boostMult; break;
+      case 'leech': step.dotToEncounter = val*boostMult; step.hotToPlayer = val; break; // Dec 19: Boost never multiplies healing
+      case 'heal': step.healGain = Math.max(1, val - depthRank('round')); break; // Rounding Error: Heal faces heal 1 less (never below 1)
+      case 'hot': step.hotToPlayer = val; break;
       case 'block': step.blockGain = val*boostMult; break;
-      case 'boost': step.boostMultApplied = val; boostMult *= val; break;
+      case 'boost': step.boostMultApplied = val; if(boostMult>1 && hasRelic('compound_interest')){ boostMult *= val; step.ciChain = boostMult; } else boostMult = val; break; // Dec 19: the last Boost counts (no chaining), unless Compound Interest
       case 'fumble': step.selfDot = val; break;
       case 'nullify': step.nullify = true; break;
       case 'freeze': step.freeze = true; break;

@@ -61,6 +61,10 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     S.boostTokenValue = 4; S.boostTokenCharges = 1; S.pendingFreeBoost = 4; S.path = [i(0, 0), i(0, 1)];
     res.tokenPreview = computePathEffects(S.path).totalDamage;
     res.tokenPlay = T.play();
+    // Compound Interest (Dec 19): the same path chains again (x4 token x x3 Boost x Hit 2 = 24)
+    T.calm(); T.fill(T.F('blank')); T.set(i(0, 0), T.F('boost', 2)); T.set(i(0, 1), T.F('hit', 2));
+    S.boostTokenValue = 4; S.boostTokenCharges = 1; S.pendingFreeBoost = 4; S.relics = ['compound_interest']; S.path = [i(0, 0), i(0, 1)];
+    res.ciPreview = computePathEffects(S.path).totalDamage; res.ciPlay = T.play(); S.relics = [];
     // Token only, Hit 2 (token is not a Boost die: stays x4?)
     T.calm(); T.fill(T.F('blank')); T.set(i(0, 1), T.F('hit', 2)); S.pendingFreeBoost = 4; S.path = [i(0, 1)];
     res.tokenOnly = computePathEffects(S.path).totalDamage; res.tokenOnlyPlay = T.play();
@@ -85,7 +89,8 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
   ok(r.play.dealt === 6 && r.play.resolveTotal === 6, `Arcanist Boost turn actually dealt ${r.play.dealt} (resolveTotal ${r.play.resolveTotal}), expected 6`);
   ok(/x?3/.test(r.label || ''), `Arcanist tray label shows boosted value: "${r.label}"`);
   ok(/3/.test(r.coin || ''), `Arcanist path coin tooltip shows boosted value: "${r.coin}"`);
-  ok(r.tokenPreview === 24 && r.tokenPlay.dealt === 24, `Boost token x4 + Boost(x3) + Hit 2 = 24 (preview ${r.tokenPreview}, dealt ${r.tokenPlay.dealt})`);
+  ok(r.ciPreview === 24 && r.ciPlay.dealt === 24, `Compound Interest: token x4, Boost(x3), Hit 2 chain to 24 (preview ${r.ciPreview}, dealt ${r.ciPlay.dealt})`);
+  ok(r.tokenPreview === 6 && r.tokenPlay.dealt === 6, `Boost token x4 then Boost(x3) then Hit 2 = 6: the last Boost counts, no chaining (Dec 19) (preview ${r.tokenPreview}, dealt ${r.tokenPlay.dealt})`);
   out.push(`info Boost token alone on Arcanist: x4 token + Hit 2 = ${r.tokenOnly} (token not +1)`);
   ok(r.tokenOnlyPlay.dealt === r.tokenOnly, `Boost token x4 + Hit 2: preview ${r.tokenOnly}, actually dealt ${r.tokenOnlyPlay.dealt}`);
   ok(r.canOntoMinion && r.revealSteps[1] === 3, `Covered Boost revealed mid-path counts x3 (canSelect ${r.canOntoMinion}, mult ${r.revealSteps})`);

@@ -30,3 +30,5 @@ The depth system and its modifiers, dice finishes, and the balance philosophy be
 - **Dec 6, 2026:** Setup suggests one depth past the chosen class's best clear (Jeremy: it seemed stuck on the last depth touched), and the suggestion follows the class picked until the player changes the depth by hand. Replaces the Oct 26 rule (next depth after a win, else the depth last played).
 
 - **Dec 7, 2026 (Jeremy):** Maneuver Die I gets Pivot in place of one blank, and Floors 2-3 enemy HP +10% (BASE_HP_MUL 1.9/2.2 -> 2.09/2.42), from study round 3 (STUDY_FINDINGS). Monk loot-to-upgrade not added (a loot die is worth far more than one or two upgrades).
+
+- **Dec 19, 2026 (Jeremy): Depth grows by floor.** Depth's extra foe Health (Tougher Scuffs, and Dread on Elite/Deadly foes, the +80% cap included) counts x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3 (DEPTH_FLOOR_GROWTH, depth.js). He picked the steepest curve tested because skilled humans beat the bot by a wide margin (bot at Depth 7: 71% today, 48% with this and "highest Boost only"). Depth 0 and Floor 1 are unchanged. Considered and dropped: a relic room per floor (made runs easier: +17 win points at Depth 7).

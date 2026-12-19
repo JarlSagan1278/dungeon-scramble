@@ -1701,7 +1701,7 @@ function renderRoute(){
 // mirrors the boostMult bookkeeping in computePathEffects().
 // Boost reach (Nov 8, Jeremy): while a Boost waits for its next action (the path ends on a Boost face, or an armed
 // Boost token has nothing to land on yet), the dice you can step on next show whether the Boost would multiply them.
-const BOOSTABLE_FACES = new Set(['hit','combo','dot','leech','heal','hot','block','boost']); // same as computePathEffects
+const BOOSTABLE_FACES = new Set(['hit','combo','dot','leech','block']); // same as computePathEffects (Dec 19: heals are never boosted, a Boost replaces a Boost)
 function boostPending(){
   if(S.path.length) return getFaceForIdx(S.path[S.path.length-1]).type==='boost';
   return S.pendingFreeBoost>0;
@@ -5355,6 +5355,7 @@ const RELIC_GLYPH = {
   frost_charm:'<path d="M12 3 V21"/><path d="M4.2 7.5 L19.8 16.5"/><path d="M4.2 16.5 L19.8 7.5"/><path d="M9.5 4.5 L12 7 L14.5 4.5"/><path d="M9.5 19.5 L12 17 L14.5 19.5"/>',
   warding_bell:'<circle cx="12" cy="12" r="8.5"/><path d="M5 19 L19 5"/>',
   shrine_bell:'<path d="M3 20 H9 V14 H15 V8 H21"/><path d="M15 4 L19 4 M17 2 V6"/>',
+  compound_interest:'<path d="M3.5 20.5 H20.5"/><path d="M3.5 20.5 V3.5"/><path d="M5 18 C11 17.5 15 13 18.5 4.5"/><path d="M15 5.5 L18.5 4.5 L19.8 8"/>',
   combo_gauntlet:'<circle cx="5" cy="5" r="1.6"/><circle cx="19" cy="5" r="1.6"/><circle cx="12" cy="12" r="2.4"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/><path d="M6.5 6.5 L17.5 17.5 M17.5 6.5 L6.5 17.5"/>',
   forgeplate:'<path d="M12 3 L19 7 V15 L12 19 L5 15 V7 Z"/><path d="M12 3 V19"/><path d="M5 7 L19 15"/><path d="M19 7 L5 15"/>',
   spore_satchel:'<path d="M3.5 12 C3.5 6.5 7.5 3.5 12 3.5 C16.5 3.5 20.5 6.5 20.5 12 Z"/><path d="M10 12 V18 C10 20 14 20 14 18 V12"/><path d="M8 20.5 C6 21 4 20 3 18.5 M16 20.5 C18 21 20 20 21 18.5"/>',

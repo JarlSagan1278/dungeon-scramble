@@ -16,13 +16,13 @@ const BASE_HP_MUL = [1.05, 2.09, 2.42]; // Nov 24 (Jeremy: a bit harder): +5% Fl
 // Oct 15 (per-modifier study, docs/STUDY_FINDINGS.md): Rounding Error 1 -> 2 depth (it cost ~17 win points),
 // Rationing rank 2 2 -> 1 depth (~9 points for 2 depth). The rest stay: modest unevenness is part of the fun (Jeremy).
 const DEPTH_MODS = [
-  { id:'foes',  name:'Tougher Scuffs', max:4, costs:[1,1,1,1], desc:r=>`Enemies and bosses have +${r*15}% Health.` },
+  { id:'foes',  name:'Tougher Scuffs', max:4, costs:[1,1,1,1], desc:r=>`Enemies and bosses have +${r*15}% Health on Floor 1, +${Math.round(r*15*DEPTH_FLOOR_GROWTH[1])}% on Floor 2 and +${Math.round(r*15*DEPTH_FLOOR_GROWTH[2])}% on Floor 3.` },
   { id:'rest',  name:'Rationing Rations', max:2, costs:[1,2], /* Nov 25 (census): rank 2 (no camp heal) was the ladder's biggest 1-point drop; costs 2 */ desc:r=> r===2 ? 'Camp rest heals nothing.' : 'Camp rest heals half as much.' },
   { id:'frail', name:'Clumsy',         max:3, costs:[1,1,2], desc:r=>`Start with ${r*4} less max Health.` },
   { id:'swarm', name:'Swarming',       max:2, costs:[1,2], desc:r=>`Minion spawns place ${r} extra die${r>1?'s':''}.` },
   { id:'slim',  name:'Burden of Choice', max:1, costs:[1], desc:r=> 'Overkills add no loot option, and every loot reward offers one fewer die.' },
   { id:'fury',  name:'Zeal',           max:2, costs:[3,1], desc:r=> r===1 ? 'Every enemy hit deals +1 damage.' : 'Every enemy hit deals +1 damage, and heavy turns and boss specials +1 more.' },
-  { id:'dread', name:'Dread',          max:3, costs:[1,1,1], desc:r=>`Deadly encounters are ${r*12}% more likely to take an Elite room, Elite and Deadly foes have +${Math.round(r*DREAD_HP*100)}% Health (with Tougher Scuffs, at most +${Math.round(STRONG_FOE_DEPTH_CAP*100)}% in all), and Floor 1 gains its own Deadly card.` },
+  { id:'dread', name:'Dread',          max:3, costs:[1,1,1], desc:r=>`Deadly encounters are ${r*12}% more likely to take an Elite room, Elite and Deadly foes have +${Math.round(r*DREAD_HP*100)}% Health (with Tougher Scuffs, at most +${Math.round(STRONG_FOE_DEPTH_CAP*100)}% in all; both grow x1.75 on Floor 2 and x2.5 on Floor 3), and Floor 1 gains its own Deadly card.` },
   // Oct 12 (Jeremy: "test out these two"): cheap one-point levers, being measured.
   { id:'dues',  name:'Union Dues',     max:1, costs:[1], desc:r=>'Receiving a shrine\'s boon costs 2 Health.' },
   { id:'round', name:'Rounding Error', max:1, costs:[2], desc:r=>'Your Heal faces heal 1 less (never below 1).' },
@@ -61,14 +61,20 @@ function currentDepth(){ return (S && S.depth) || 1; }
 function depthLabel(d){ return (d||1) - 1; }
 function depthScoreMul(depth){ return 1 + 0.25*((depth||1)-1); }
 
+// Depth grows by floor (Dec 19, Jeremy, after the depth-growth study): Depth's extra foe Health counts x1 on Floor 1,
+// x1.75 on Floor 2 and x2.5 on Floor 3 (Depth's penalties used to be flat, so they faded once a build came together).
+// Depth 0 has no extra Health, so it is unchanged.
+const DEPTH_FLOOR_GROWTH = [1, 1.75, 2.5];
+function depthGrowth(floorIdx){ return DEPTH_FLOOR_GROWTH[floorIdx] || 1; }
 function floorHpMul(floorIdx){
-  return (BASE_HP_MUL[floorIdx]||1) * (1 + 0.15*depthRank('foes'));
+  return (BASE_HP_MUL[floorIdx]||1) * (1 + 0.15*depthRank('foes')*depthGrowth(floorIdx));
 }
 // Elite and Deadly foes (Nov 25, Jeremy picked A after the high-Depth study): Tougher Scuffs and Dread add up instead of
 // multiplying, and their Depth bonus tops out at +80% (it reached +156%: a 156 HP Whence Wolf on Floor 2 at Depth 14).
 const STRONG_FOE_DEPTH_CAP = 0.8;
 function strongFoeHpMul(floorIdx){
-  return (BASE_HP_MUL[floorIdx]||1) * (1 + Math.min(STRONG_FOE_DEPTH_CAP, 0.15*depthRank('foes') + DREAD_HP*depthRank('dread')));
+  const g = depthGrowth(floorIdx); // the +80% cap grows with the floor too
+  return (BASE_HP_MUL[floorIdx]||1) * (1 + Math.min(STRONG_FOE_DEPTH_CAP*g, (0.15*depthRank('foes') + DREAD_HP*depthRank('dread'))*g));
 }
 
 /* ---- Persistent bests ---- */
