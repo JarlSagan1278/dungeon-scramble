@@ -159,6 +159,9 @@ function pathTrailAppendSegment(svg, a, b, animate, curved){
   // line, that reads as crossing itself the moment a later segment of the
   // same path also passes through that middle tile. Bowing it slightly to
   // one side keeps the two visually distinct instead of overlapping.
+  // Dec 19 (Kat: path steps flashed, chains popped in and out on her Android phone): the glow is a wider soft stroke under
+  // each link (.path-trail-glow), not a drop-shadow filter on the whole layer -- a filtered layer re-rasterizes everything
+  // in it on each frame of a link's draw-in, which repainted most of the screen per tap (paint trace, check.js paint)
   let el;
   if(curved){
     const dx = b.x-a.x, dy = b.y-a.y;
@@ -175,17 +178,16 @@ function pathTrailAppendSegment(svg, a, b, animate, curved){
     el.setAttribute('x1', a.x); el.setAttribute('y1', a.y);
     el.setAttribute('x2', b.x); el.setAttribute('y2', b.y);
   }
+  const glow = el.cloneNode(false); glow.setAttribute('class', 'path-trail-glow');
   el.setAttribute('class', 'path-trail-line');
-  svg.appendChild(el);
+  svg.appendChild(glow); svg.appendChild(el);
   if(animate && !PREFS.reducedMotion){
     const len = curved ? el.getTotalLength() : (Math.hypot(b.x-a.x, b.y-a.y) || 1);
-    el.style.strokeDasharray = String(len);
-    el.style.strokeDashoffset = String(len);
+    [glow, el].forEach(n=>{ n.style.strokeDasharray = String(len); n.style.strokeDashoffset = String(len); });
     // eslint-disable-next-line no-unused-expressions
     el.getBoundingClientRect(); // force layout so the transition below doesn't get coalesced with the dash-offset write above
     requestAnimationFrame(()=>{
-      el.style.transition = 'stroke-dashoffset 0.22s ease-out';
-      el.style.strokeDashoffset = '0';
+      [glow, el].forEach(n=>{ n.style.transition = 'stroke-dashoffset 0.22s ease-out'; n.style.strokeDashoffset = '0'; });
     });
   }
 }
@@ -2902,12 +2904,18 @@ function renderPathOnly(){
   refreshChangedDice(tray, before, trayCls);
   bindTrayDice();
   renderPathStrip();
-  refreshPathBits(); // the counter is still rebuilt on purpose: its pop-in replays on every tap
+  refreshPathBits(); // the counter updates in place and bumps on every tap (Dec 19)
 }
 // What a path change redraws besides the dice and coins: counter, Go, chest lock, enemy hp-bar preview, lethal tag.
 function refreshPathBits(){
   const wrap = document.querySelector('.tray-float-wrap');
-  if(wrap){ wrap.querySelectorAll('.path-counter-float').forEach(n=>n.remove()); const end = zoneEndMarker(wrap, 7), t = document.createElement('template'); t.innerHTML = pathCounterHTML(); wrap.insertBefore(t.content, end && end.parentNode===wrap ? end : null); } // inside its zone's markers (Dec 14)
+  if(wrap){ // Dec 19 (Kat's flashing): an existing counter is updated in place and bumps (transform only, its own layer);
+    // only a counter that wasn't there yet is inserted (and pops in). Rebuilding it every tap blinked it out and back in.
+    const olds = [...wrap.querySelectorAll('.path-counter-float')], html = pathCounterHTML().trim();
+    if(olds.length===1 && html){ const old = olds[0]; morphElement(old, html);
+      const now = wrap.querySelector('.path-counter-float');
+      if(now===old && !PREFS.reducedMotion && old.animate) old.animate([{transform:'scale(1.14)'},{transform:'scale(1)'}], {duration:170, easing:'ease-out'}); }
+    else { olds.forEach(n=>n.remove()); const end = zoneEndMarker(wrap, 7), t = document.createElement('template'); t.innerHTML = html; wrap.insertBefore(t.content, end && end.parentNode===wrap ? end : null); } } // inside its zone's markers (Dec 14)
   const go = document.getElementById('resolve-btn');
   if(go){ const canExtend = anyMoveAvailable(), disabled = S.path.length===0 && canExtend;
     go.classList.toggle('disabled', disabled); go.classList.toggle('go-idle', disabled && !S.transitioning && !S.needRoll); go.classList.toggle('pulse', !disabled && !canExtend); }
@@ -2916,10 +2924,10 @@ function refreshPathBits(){
   // enemy health bar (damage preview + Lethal/Overkill hint): rebuilt from the card markup, only that node swapped
   const old = document.querySelector('#enc-panel .fo-enemy .fo-hpwrap');
   if(old){ const t = document.createElement('div'); t.innerHTML = renderEncounterCard(S.encounter,'faceoff');
-    const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) old.replaceWith(nw); }
+    const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) morphElement(old, nw.outerHTML); } // Dec 19: in place (replacing restarted its animations)
   // the quest sign's live count (Nov 4)
   const sign = document.querySelector('#enc-panel .fo-quests-float');
-  if(sign){ const t = document.createElement('div'); t.innerHTML = questSignHTML(S.encounter); if(t.firstElementChild) sign.replaceWith(t.firstElementChild); }
+  if(sign){ const h = questSignHTML(S.encounter); if(h && h.trim()) morphElement(sign, h); } // Dec 19: in place (its lights' flicker restarted every tap)
   syncLethalWarning();
   updatePathTrail();
   rollPathCounter();

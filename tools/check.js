@@ -13,6 +13,7 @@ const ALL = [
   ['wrap',       'tools/tests/test_wrap.js'],       // Dungeoneer seam moves
   ['ui',         'tools/tests/test_ui.js'],         // camp flow, shrine screen, quest paper, music, portrait, uploads
   ['pathrender', 'tools/tests/test_pathrender.js'], // fast path redraw == full redraw
+  ['pathpaint', 'tools/tests/test_pathpaint.js'], // a path tap rebuilds nothing outside the tray (Dec 19, Kat's flashing)
   ['trayfast',   'tools/tests/test_trayfast.js'],   // fast tray redraw == full redraw
   ['playback',   'tools/tests/test_playback.js'],   // turn playback fast path == full redraw, every step (Nov 4)
   ['fuzzredraw', 'tools/tests/test_fuzzredraw.js'], // random fight actions: in-place redraw == full rebuild, every screen (Dec 16)
@@ -39,7 +40,7 @@ const ALL = [
   ['reveal',     'tools/tests/test_reveal.js'],    // every tap on records, Codex, settings, camp, fight: what it shows is in view (Dec 7)
   ['pc',         'tools/tests/test_pc.js'],         // PC layout (?pc=1): split fight, hover panel, key letters, off on phones (Nov 13)
 ];
-const QUICK = new Set(['sim', 'pathrender', 'trayfast', 'playback', 'ui', 'scramble']);
+const QUICK = new Set(['sim', 'pathrender', 'pathpaint', 'trayfast', 'playback', 'ui', 'scramble']);
 
 (async () => {
   const which = process.argv[2] === 'quick' ? ALL.filter(([k]) => QUICK.has(k)) : ALL;

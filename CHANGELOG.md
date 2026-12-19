@@ -15,6 +15,7 @@
 - Doors no longer say "tap to enter" (they open by themselves; Grangerer).
 - Sidesteps, Leaps and Pivots pass a Boost on to the next die instead of wasting it (Jeremy: softens the Boost change).
 - The swap suggester counts a blank face against a die (a blank can wall off a path), so it suggests Attack Die I out before Maneuver Die I; healing dice count as much as players value them.
+- Less flashing while placing a path (Kat): a tap no longer rebuilds the damage counter, the enemy's health bar or the Quests sign (they update in place, so their animations don't restart), and the chain layer lost its whole-layer glow filter and fade (the glow is now a soft stroke under each chain), so adding a link no longer repaints every chain. check.js `pathpaint` fails if a path tap rebuilds anything outside the tray.
 
 ## 1.42.216 (Dec 19, 2026)
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.

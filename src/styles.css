@@ -988,9 +988,9 @@
     100%{ box-shadow:0 0 0 0 rgba(212,175,82,0); filter:brightness(1); }
   }
 
-  #path-trail-svg{ opacity:0.88; }
-
-  #path-trail-svg{ filter:drop-shadow(0 0 3px rgba(212,175,82,0.65)); }
+  /* Dec 19: no opacity or filter on the chain layer (both made every link's draw-in repaint the whole layer); the
+     line's 0.88 and its glow live on the strokes themselves (.path-trail-line / .path-trail-glow) */
+  #path-trail-svg{ will-change:transform; }
 
   /* ===== One fixed screen height: every screen is at least as tall as the game screen ===== */
   .wrap{ min-height:var(--screen-h); }
@@ -2947,7 +2947,8 @@ body:has(.loot-overlay) #enc-panel :is(.fo-name, .fo-hpwrap, .fo-turnlabel, .fo-
 .path-coin .icon-svg{ width:18px; height:18px; }
 .tray-wrap.tray-wrap-full{ margin:0 auto; max-width:none !important; }
 /* path trail: opacity on the whole svg so segment joints don't double-darken */
-.path-trail-line{ stroke:var(--gold); stroke-width:4; stroke-linecap:round; fill:none; opacity:1 !important; stroke-linejoin:round; filter:none !important; }
+.path-trail-line{ stroke:var(--gold); stroke-opacity:0.88; stroke-width:4; stroke-linecap:round; fill:none; opacity:1 !important; stroke-linejoin:round; filter:none !important; }
+.path-trail-glow{ stroke:rgba(212,175,82,0.16); stroke-width:9; stroke-linecap:round; stroke-linejoin:round; fill:none; filter:none !important; }
 .path-strip{ display:flex; flex-wrap:nowrap; align-items:center; gap:0; min-width:0; padding:1px 0 3px; min-height:36px; box-sizing:border-box; }
 .tray.tray-room-in{ animation:tray-room-in-kf .45s ease-out both; }
 .reduced-motion .tray.tray-room-in{ animation:none; }

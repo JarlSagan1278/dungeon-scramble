@@ -1051,3 +1051,6 @@ passes a pending Boost on to the next die (instead of wasting it); PLAYER_HOT_CA
   is unchanged. The cap cut 6-11 H.O.T. a run (of ~47-57 gained). Without it stacks reach 26-29 at Depth 0 and 44-50 at
   Depth 7 (the biggest stack in 400 runs), i.e. a rare long heal-over-time streak: an over-strong player piece, which
   the balance philosophy allows.
+- **A cap of 9** (same runs, PLAYER_HOT_CAP 9): win 100 / 74 / 98 / 58% (rows as above; all within noise of as is
+  and of no cap), damage taken per fight the same. It loses 3-7 H.O.T. a run to the cap (as is 6-11) and the stack
+  never shows two digits. It keeps most of no-cap's gain (+5 H.O.T. a run vs +9) without the 44-50 stacks.
