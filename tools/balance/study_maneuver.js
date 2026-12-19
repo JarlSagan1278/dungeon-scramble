@@ -441,10 +441,10 @@ let res = await page.evaluate((cfg)=>{
     rec.floor=S.floorIdx+1; rec.turns=log.turns; rec.maxHp=S.maxHealth; rec.offers=window.__offers||[]; rec.relicsEnd=(S.relics||[]).map(r=>r.id||r);
     runs.push(rec);
   }
-  return {runs, rev:window.__rev, camp:window.__camp, turns:window.__turns, man:Object.assign(window.__man,window.__end), tok:window.__tok||{}};
+  return {runs, rev:window.__rev, camp:window.__camp, turns:window.__turns, man:Object.assign(window.__man,window.__end), tok:window.__tok||{}, extra:window.__studyExtra||null}; // extra (Dec 19): counters a patchJs study may leave in window.__studyExtra
 }, cfg);
-const turnsData=res.turns, man=res.man, tokUse=res.tok, campLog=res.camp, revLog=res.rev; res=res.runs; if(campLog) console.error('CAMP '+JSON.stringify(campLog)); if(revLog) console.error('REV '+JSON.stringify(revLog));
-require('fs').writeFileSync('' + __dirname + '/out_'+(cfg.label||'x')+'.json', JSON.stringify({cfg,res,tokUse,turns:cfg.keepTurns?turnsData:undefined}));
+const extra=res.extra; const turnsData=res.turns, man=res.man, tokUse=res.tok, campLog=res.camp, revLog=res.rev; res=res.runs; if(campLog) console.error('CAMP '+JSON.stringify(campLog)); if(revLog) console.error('REV '+JSON.stringify(revLog));
+require('fs').writeFileSync('' + __dirname + '/out_'+(cfg.label||'x')+'.json', JSON.stringify({cfg,res,tokUse,extra,turns:cfg.keepTurns?turnsData:undefined}));
 // summarize
 const n=res.length, wins=res.filter(r=>r.result==='VICTORY').length;
 const byFloor=[1,2,3].map(f=>{const fs=res.flatMap(r=>r.fights).filter(x=>x.floor===f&&x.done);const nt=fs.map(x=>x.turns);return {f, fights:fs.length, avgTurns:(nt.reduce((a,x)=>a+x,0)/Math.max(1,nt.length)).toFixed(2), oneTurn:(nt.filter(x=>x<=1).length/Math.max(1,nt.length)*100).toFixed(0)+'%', taken:(fs.reduce((a,x)=>a+(x.taken||0),0)/Math.max(1,fs.length)).toFixed(1)};});
