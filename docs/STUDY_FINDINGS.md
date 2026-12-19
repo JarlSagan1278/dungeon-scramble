@@ -1009,9 +1009,9 @@ Round 3 (all eight rules on: round 2's five without Rot Clock, plus three new). 
 All three new rules are safe; Blink's +5 at d7 in round 2 was mostly chance (+1 here).
 
 ### Load-Bearing newcomer check (Dec 19)
-Weak bot (skill 60), Depth 0, gnome x 4 classes, Floor 1 boss forced to the Rogue Golemancer, 600 runs each, 1.42.217 with the rule vs the rule removed: Golemancer fights lost 0.0% -> 0.2%, 3.5 -> 3.3 turns, median lowest health 11 both. Even this weak bot doesn't model newcomers (it never dies on Floor 1), so the real-player data (Golemancer kills ~3x as many new players) is still the thing to watch after release.
+Weak bot (skill 60), Depth 0, gnome x 4 classes, Floor 1 boss forced to the Rogue Golemancer, 600 runs each, 1.42.218 with the rule vs the rule removed: Golemancer fights lost 0.0% -> 0.2%, 3.5 -> 3.3 turns, median lowest health 11 both. Even this weak bot doesn't model newcomers (it never dies on Floor 1), so the real-player data (Golemancer kills ~3x as many new players) is still the thing to watch after release.
 
-### Stalls, Frenzy and boss roadblocks (Dec 19, 1.42.217 with all nine boss rules)
+### Stalls, Frenzy and boss roadblocks (Dec 19, 1.42.218 with all nine boss rules)
 Bot, every class (origin rotating) x 4 play styles x Depth 0 / 7, 40 runs a cell (4,000 runs; 400 more with a study-only
 Frenzy). Styles: default (heal-loving), aggro (damage x1.5, defence x0.4, old loot weights), weak (skill 60), turtle
 (damage x0.3, defence x3, every Block point valued, loot weighted to Block/heal/H.O.T.). New bot knobs dmgW/defW/turtle.
@@ -1034,8 +1034,8 @@ Frenzy). Styles: default (heal-loving), aggro (damage x1.5, defence x0.4, old lo
 - Big-boss deaths are attrition, not one-shots (median 8 turns, biggest hit ~10 of 16 health for default). Rare 26-31
   hits from Myceleus/Toadtaur when a turtle lets Minions pile up (dmgPerMinion).
 
-### Maneuvers keep a Boost; no player H.O.T. cap (Dec 19, 1.42.217)
-Bot, 10 classes x default/weak x Depth 0/7, 400 runs a row, snapshot builds of 1.42.217: as is; a Sidestep/Leap/Pivot
+### Maneuvers keep a Boost; no player H.O.T. cap (Dec 19, 1.42.218)
+Bot, 10 classes x default/weak x Depth 0/7, 400 runs a row, snapshot builds of 1.42.218: as is; a Sidestep/Leap/Pivot
 passes a pending Boost on to the next die (instead of wasting it); PLAYER_HOT_CAP 6 -> none.
 
 | row | win as is / Maneuvers keep Boost / no H.O.T. cap | Maneuvers a turn (as is -> keep Boost) |

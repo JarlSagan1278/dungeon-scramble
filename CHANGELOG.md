@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.42.217 (Dec 19, 2026)
+## 1.42.218 (Dec 19, 2026)
 - Bosses break the rules (Jeremy). All nine bosses now follow their own rule, shown on the face-off like Odd Permutation, in the Codex's Foe rules list and on the path counter:
   - Rogue Golemancer, **Load-Bearing**: takes half path damage while any Minion stands; each Minion you clear deals it 2.
   - Grosteque Grafter, **Grafted Limbs**: at 2/3 and 1/3 health a graft tears off: first Harvest, then Grafted Plate become a do-nothing Limp.
@@ -16,6 +16,9 @@
 - Sidesteps, Leaps and Pivots pass a Boost on to the next die instead of wasting it (Jeremy: softens the Boost change).
 - The swap suggester counts a blank face against a die (a blank can wall off a path), so it suggests Attack Die I out before Maneuver Die I; healing dice count as much as players value them.
 - Less flashing while placing a path (Kat): a tap no longer rebuilds the damage counter, the enemy's health bar or the Quests sign (they update in place, so their animations don't restart), and the chain layer lost its whole-layer glow filter and fade (the glow is now a soft stroke under each chain), so adding a link no longer repaints every chain. check.js `pathpaint` fails if a path tap rebuilds anything outside the tray.
+
+## 1.42.217 (Dec 19, 2026)
+- The Toadtaur Wizard fight fits the phone card again (it was 2 px too tall at 395x769): its three-line name in the face-off is set a little tighter (11.5 px, line height 1). Only this boss's name is long enough to use it.
 
 ## 1.42.216 (Dec 19, 2026)
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.
@@ -1264,7 +1267,6 @@ Release-review fixes (docs/RELEASE_GAPS.md, items 1, 4 and 5):
 - Relics re-tiered from the depth-7 relic study: tier S (unlocks after clearing depth 2) is Scavenger's Acumen, Evasion Tank and Minus-One Mantra; tier A (after your first victory) is Hard Hat Act, Perfect Fifth and Prime Edge. Mandated Lunch Break and Combonatorics are no longer gated.
 - Depth menu shows the depth each modifier's next rank adds (and the total once maxed).
 - Music groundwork (no music in the game yet): spec, six MIDI sketches and a preview page in docs/music.
-
 
 ## 1.39.2 (released Oct 12, 2026; bug hunt clean, 24 setups)
 - Much faster path taps: about 2.5x (median ~119 ms -> ~47 ms per tap, slowest 10% ~175 -> ~63 ms, at phone-like speed). A path tap now redraws only what it changes (dice, path coins, damage counter, Go, chest lock, the enemy bar's damage preview) instead of the whole screen; the stone arch is a cached image; the room floor no longer forces a second layout. `tools/test_pathrender.js` checks the fast update matches a full redraw.
