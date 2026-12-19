@@ -26,13 +26,14 @@
 //     so extra loot choices help instead of hurting. false = the old dieScore heuristic.
 //   relicLock (default false): the bot declines every relic shrine offer and walks away from bargain shrines,
 //     so the forced relics are the only ones held (a clean with/without comparison).
+//   dmgW / defW / turtle (Dec 19, stall study): scale the path score's damage and defence parts; turtle also values all Block.
 //   faceW / relicPref (Dec 19, choice replay): override the loot face weights / relic preference table.
 //   Default heal weights (Dec 19, Jeremy): heal 2, H.O.T. 2.2, leech 3 = how players value sustain (Depth 7 bot win 42% -> 71%).
 //   Old bot: faceW {heal:1, hot:1.1, leech:2.1}.
 //   man1Faces (Nov 9): replace Maneuver I's faces, e.g. ["Dodge","Dodge","Leap","Leap","Pivot","blank"]; tnTurns: test knob for the old Turning Number poster.
 // usage: node study_maneuver.js '<json config>'
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
-const cfg = Object.assign({ runs:40, skill:1500, origin:'dwarf', klass:'armsmaster', hpMul:[1,1,1], dmgAdd:[0,0,0], hpAdd:[0,0,0], bossHpMul:[1,1,1], maxTurns:400, dmgMul:1, takenMul:1, label:'', lootMode:'best', questAware:true, swapManeuver:false, payoff:'none', hitAdd:[0,0,0], bigBossHitAdd:0, fxAdd:{}, pivotFace:'pivot', manLevel:1, manRider:null, bossMode:'cycle', intentAware:true, forceBoss:null, forceRelics:[], relicLock:false, tokens:true, lootV2:true, playerLike:true, abilityRate:1, trayActRate:1, tokenRate:1, lootRandomRate:0 }, JSON.parse(process.argv[2]||'{}'));
+const cfg = Object.assign({ runs:40, skill:1500, origin:'dwarf', klass:'armsmaster', hpMul:[1,1,1], dmgAdd:[0,0,0], hpAdd:[0,0,0], bossHpMul:[1,1,1], maxTurns:400, dmgMul:1, takenMul:1, label:'', lootMode:'best', questAware:true, swapManeuver:false, payoff:'none', hitAdd:[0,0,0], bigBossHitAdd:0, fxAdd:{}, pivotFace:'pivot', manLevel:1, manRider:null, bossMode:'cycle', intentAware:true, forceBoss:null, forceRelics:[], relicLock:false, tokens:true, lootV2:true, playerLike:true, abilityRate:1, trayActRate:1, tokenRate:1, lootRandomRate:0, dmgW:1, defW:1, turtle:false }, JSON.parse(process.argv[2]||'{}'));
 (async()=>{
 const b=await chromium.launch();const page=await b.newPage();
 page.on('pageerror',e=>console.log('PAGEERR',e.message));
@@ -253,7 +254,8 @@ let res = await page.evaluate((cfg)=>{
     }
     const okAt = hasRelic('hungry_blade') ? 5 : 10;
     const okBonus = (cfg.playerLike && overshoot >= okAt) ? 4 : 0; // Overkill = one more loot choice
-    let v = dmg - (cfg.playerLike ? 0.3 : 0.6)*overshoot + okBonus + (ef.dotToEncounter||0)*1.2 + Math.min(ef.healGain||0, missing)*0.9*(missing>3?1:0.5) + blockV + (ef.hotToPlayer||0)*0.8;
+    if(cfg.turtle) blockV = (ef.blockGain||0)*1.0; // turtle: every point of Block is worth keeping
+    let v = cfg.dmgW*(dmg - (cfg.playerLike ? 0.3 : 0.6)*overshoot + okBonus + (ef.dotToEncounter||0)*1.2) + cfg.defW*(Math.min(ef.healGain||0, missing)*0.9*(missing>3?1:0.5) + blockV + (ef.hotToPlayer||0)*0.8);
     // killing is worth a lot (ends the enemy's counterattack)
     if(dmg>=need) v += 6;
     return v;
