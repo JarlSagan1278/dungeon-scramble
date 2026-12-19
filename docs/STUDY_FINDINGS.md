@@ -880,3 +880,18 @@ sqrt (no boosted heals, full up to x4 then 2*sqrt); max (no boosted heals, Boost
   Easier still: +17 win points at Depth 7 and +10 at Depth 13 under today's rule. Losing a fight costs a loot pick but
   also a fight's damage, and ~2.7 more relics per run outweigh both. Under a relic room the Boost rule hardly matters at
   Depth 7 (86-87%); at Depth 13 sqrt/max cost 5-7 points.
+
+**Dec 19: Depth that grows by floor + "highest Boost only"** (tools/balance/bg_depthgrow.py + agg_depthgrow.py, build
+1.42.215, plain expert bot, gnome x4 classes, the game's own Depth presets, 400 runs per row). Growth multiplies Depth's
+foe Health bonus (Tougher Scuffs; Dread on Elite/Deadly foes, cap included) by floor; Depth 0 is unchanged.
+| Rule | Growth by floor | Win d7 / d13 / d19 | Deaths F1/F2/F3 at d7 | Boss fights lost F1/F2/F3 at d7 | Final boss turns d7 / d13 / d19 |
+|---|---|---|---|---|---|
+| today | flat | 71% / 34% / 21% | 2/19/8% | 2/7/3% | 5 / 6 / 7 |
+| highest Boost only | flat | 58% / 24% / 19% | 4/28/10% | 4/12/6% | 7 / 7 / 8 |
+| highest Boost only | x1 / 1.5 / 2 | 50% / 21% / 12% | 2/36/12% | 2/16/10% | 8 / 9 / 10 |
+| highest Boost only | x1 / 1.75 / 2.5 | 48% / 16% / 9% | 3/34/15% | 3/13/9% | 8 / 10 / 10 |
+- At the real presets "highest Boost only" costs more than in the earlier studies (-13 points at d7), as these presets
+  lean on foe Health (Tougher Scuffs 2, Dread 1), which long Boost chains used to melt.
+- Growth adds the losses on Floors 2 and 3; Floor 1 deaths stay at 2-4% at d7, so the early game is untouched.
+- The bot is far weaker than skilled players (humans 12-0 at Depth 7+), so for them these settings should turn "never
+  lose" into "sometimes lose". x1 / 1.5 / 2 is the gentler curve; the steeper one mostly hurts Depth 13+.
