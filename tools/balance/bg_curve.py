@@ -9,7 +9,7 @@ PRESETS = {"d0":{},"d1":{"foes":1},"d3":{"foes":1,"rest":1,"frail":1},"d5":{"foe
  "d11":{"foes":2,"rest":2,"frail":2,"swarm":1,"dread":1,"dues":1,"gauntlet":1},"d13":{"foes":3,"rest":2,"frail":2,"swarm":1,"dread":2,"dues":1,"gauntlet":1},
  "d15":{"foes":3,"rest":2,"frail":2,"swarm":1,"dread":3,"dues":1,"gauntlet":1,"slim":1},"d17":{"foes":3,"rest":2,"frail":2,"swarm":1,"dread":3,"dues":1,"gauntlet":1,"slim":1,"round":1},
  "d19":{"foes":3,"rest":2,"frail":2,"swarm":2,"dread":3,"dues":1,"gauntlet":1,"slim":1,"round":1}}
-BUILDS = {'old': os.environ.get('DS_OLD'), 'new': os.environ.get('DS_NEW')}
+BUILDS = {b: p for b, p in {'old': os.environ.get('DS_OLD'), 'new': os.environ.get('DS_NEW')}.items() if p}  # a build left unset is skipped
 KEEP = os.environ.get('DEPTHS', ','.join(PRESETS)).split(',')
 cells = [(b, d, k) for d in KEEP for b in BUILDS for k in ['arcanist', 'engineer', 'armsmaster', 'dungeoneer']]
 def run(c):
