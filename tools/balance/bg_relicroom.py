@@ -16,12 +16,21 @@ DEPTHS = dict(d0={}, **g['DEPTHS'])
 RELIC_ROOM = ("(function(){ const orig=window.drawRoomCard; window.drawRoomCard=function(floor){ "
               "if(S.routeStep===5){ const c=enc('Department Spore','Shrine',0,{boon:'Pick one of three relics', effect:{type:'relicChoice'}}); window.__rr=(window.__rr||0)+1; return c; } "
               "return orig(floor); }; })();")
+# Dec 19 (Jeremy, "the exact version"): each floor's first fight in a Standard slot (route slot 2, else 5) becomes the
+# relic room; shrine rolls everywhere stay as they are (the relic room does not use up the stretch's shrine), so every
+# floor loses exactly one fight and its loot. A floor whose slots 2 and 5 both roll shrines gets no relic room.
+RELIC_SWAP = ("(function(){ const oRC=window.drawRoomCard, oDE=window.drawEncounter; window.__rrF={}; "
+              "window.drawRoomCard=function(floor){ const c=oRC(floor); "
+              "if(c.type!=='Shrine' && (S.routeStep===2||S.routeStep===5) && !window.__rrF[S.floorIdx]){ window.__rrF[S.floorIdx]=1; window.__rrHit=1; "
+              "return enc('Department Spore','Shrine',0,{boon:'Pick one of three relics', effect:{type:'relicChoice'}}); } return c; }; "
+              "window.drawEncounter=function(kind){ const prev=S.segmentShrineUsed; window.__rrHit=0; const e=oDE(kind); if(window.__rrHit) S.segmentShrineUsed=prev; return e; }; "
+              "const oNG=window.newGame; window.newGame=function(){ window.__rrF={}; return oNG.apply(this, arguments); }; })();")
 cells = []
 for rule in ['today', 'sqrt', 'max']:
-    for room in ['base', 'rr']:
+    for room in ['base', 'rr', 'rrx']:
         for dn, dm in DEPTHS.items():
             for k in ['arcanist', 'engineer', 'armsmaster', 'dungeoneer']:
-                js = g['patch'](rule) + (RELIC_ROOM if room == 'rr' else '')
+                js = g['patch'](rule) + {'base': '', 'rr': RELIC_ROOM, 'rrx': RELIC_SWAP}[room]
                 cells.append(('rr_%s_%s_%s_%s' % (rule, room, dn, k), dict(klass=k, origin='gnome', depthMods=dm, patchJs=js)))
 if ONLY: cells = [c for c in cells if ONLY in c[0]]
 def run(c):

@@ -8,7 +8,7 @@ def pct(a, b): return '%3.0f%%' % (100*a/b) if b else '  - '
 print('rule  room dep | runs win | deaths F1/F2/F3 (share of runs) | boss fights lost F1/F2/F3 | relics/run | loot offers/run | fights/run | max HP at end')
 for rule in ['today','sqrt','max']:
     for dep in ['d0','d7','d13']:
-        for room in ['base','rr']:
+        for room in ['base','rr','rrx']:
             runs = rows.get((rule, room, dep))
             if not runs: continue
             n = len(runs); w = sum(r['result']=='VICTORY' for r in runs)

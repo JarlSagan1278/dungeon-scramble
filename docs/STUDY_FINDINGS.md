@@ -869,3 +869,14 @@ sqrt (no boosted heals, full up to x4 then 2*sqrt); max (no boosted heals, Boost
 - With the plain bot, sqrt and max cost only 2 points at Depth 7 and 6-9 at Depth 13. Both remove one-turn boss kills
   (2% -> 0%) and add a turn to the final boss (5 -> 6 at d7, 6 -> 7 at d13). max is the harshest at Depth 13 without the
   relic room (25%), mostly at the Floor 2 bosses (22% of fights lost vs 13%).
+- **Exact version (Dec 19, Jeremy):** each floor's first fight in a Standard slot (room 2, else room 5) becomes the relic
+  room and shrine rolls stay as they are, so every floor loses exactly one fight and its loot (bg_relicroom.py, room
+  'rrx'; compare with the "as now" rows above, same build and bot):
+  | Rule | Win d0 / d7 / d13 | Boss fights lost F1/F2/F3 at d7 | Relics per run (d7) | Loot offers per run (d7) | Fights per run (d7) |
+  |---|---|---|---|---|---|
+  | today | 100% / 87% / 44% | 0/6/2% | 4.3 (was 1.6) | 11.5 (was 12.9) | 11.6 (was 13.2) |
+  | sqrt | 100% / 86% / 39% | 1/6/2% | 4.3 | 11.4 | 11.5 |
+  | max | 99% / 87% / 37% | 1/4/3% | 4.3 | 11.6 | 11.7 |
+  Easier still: +17 win points at Depth 7 and +10 at Depth 13 under today's rule. Losing a fight costs a loot pick but
+  also a fight's damage, and ~2.7 more relics per run outweigh both. Under a relic room the Boost rule hardly matters at
+  Depth 7 (86-87%); at Depth 13 sqrt/max cost 5-7 points.
