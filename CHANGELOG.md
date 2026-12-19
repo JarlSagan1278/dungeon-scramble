@@ -1,12 +1,16 @@
 # Changelog
 
 ## 1.42.217 (Dec 19, 2026)
-- Bosses break the rules (Jeremy). Five bosses now follow their own rule, shown on the face-off like Odd Permutation, in the Codex's Foe rules list and on the path counter:
+- Bosses break the rules (Jeremy). All nine bosses now follow their own rule, shown on the face-off like Odd Permutation, in the Codex's Foe rules list and on the path counter:
   - Rogue Golemancer, **Load-Bearing**: takes half path damage while any Minion stands; each Minion you clear deals it 2.
   - Grosteque Grafter, **Grafted Limbs**: at 2/3 and 1/3 health a graft tears off: first Harvest, then Grafted Plate become a do-nothing Limp.
   - The Necrorancher, **Herd Mentality**: each Minion you clear (damage, Leap or Nullify) deals it 1.
   - Ceramic Golem, **Brittle**: the turn after Shatterpour drops its Shield, your path's damage is doubled.
   - Toadtaur Wizard, **Blink**: dice before your path's first Maneuver deal x0.75, dice after it x1.25.
+  - Heating Elemental, **Exothermic**: every D.O.T. and H.O.T. on it ticks twice a turn.
+  - Bellicose Biomancer, **Mutation**: one face type deals x1.5 to it, changing every turn (Attack, Combo, D.O.T.); the plaque shows this turn's and the next.
+  - Myceleus, **Spore Bloom**: at its turn it heals 1 for each Minion still on your Tray.
+  - Fix: the first-time tip for a boss rule had no text and threw (tips are off in tests; check.js expect now covers every foe rule).
   - Bot-tested first (STUDY_FINDINGS "Boss rule-breakers"): none raises boss losses by more than chance except Blink (+5 points at Depth 7, fights no longer).
 
 ## 1.42.216 (Dec 19, 2026)

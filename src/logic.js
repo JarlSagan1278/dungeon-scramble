@@ -2119,12 +2119,17 @@ function foeRuleState(e){
   if(e.rule==='loadbearing') return { rule:e.rule, minions: (S && S.tray) ? S.tray.filter(c=>c.minion).length : 0 };
   if(e.rule==='limbs'){ const k = e._limbs||0; return { rule:e.rule, left: 2-k, next: LIMB_ORDER[k]||null }; }
   if(e.rule==='brittle') return { rule:e.rule, on: !!e._brittle };
-  if(e.rule==='herd' || e.rule==='blink') return { rule:e.rule };
+  if(e.rule==='herd' || e.rule==='blink' || e.rule==='exo') return { rule:e.rule };
+  if(e.rule==='bloom') return { rule:e.rule, minions: (S && S.tray) ? S.tray.filter(c=>c.minion).length : 0 };
+  if(e.rule==='mut'){ const k = e._mutN||0, lab = x=> x==='dot' ? 'D.O.T.' : LABEL[x];
+    return { rule:e.rule, weak: MUT_CYCLE[k % 3], weakLabel: lab(MUT_CYCLE[k % 3]), nextLabel: lab(MUT_CYCLE[(k+1) % 3]) }; }
   return null;
 }
 // Grafted Limbs (Dec 19): the moves the Grosteque Grafter loses at 2/3 and 1/3 health, in order; each becomes a do-nothing Limp
 // (removing them instead made Pruning, its wind-up, come every turn: Depth 13 losses 5% -> 11% in the bot study).
 const LIMB_ORDER = ['Harvest', 'Grafted Plate'];
+// Mutation (Dec 19, Bellicose Biomancer): the face type it takes x1.5 from, one per turn in this order
+const MUT_CYCLE = ['hit', 'combo', 'dot'];
 function limbsCheck(e){
   if(!e || e.rule!=='limbs' || !e.kit || !(e.curHealth>0)) return;
   const broke = e.curHealth <= e.maxHealth/3 ? 2 : e.curHealth <= e.maxHealth*2/3 ? 1 : 0;
@@ -2140,6 +2145,7 @@ function foeRuleMul(type, len){
   const st = foeRuleState(); if(!st || !/^(hit|combo|dot|leech)$/.test(type)) return 1;
   if(st.rule==='null') return (type===st.nullType || (st.nullType==='dot' && type==='leech')) ? 0 : 1;
   if(st.rule==='parity') return ((len % 2 === 0) === (st.weak==='even')) ? 1.25 : 0.75; // Nov 25 (census): x1.5 made it easier than plain foes
+  if(st.rule==='mut') return type===st.weak ? 1.5 : 1;
   return 1;
 }
 function computePathEffects(path){
@@ -2178,7 +2184,7 @@ function computePathEffects(path){
 
   // Relics adjust the per-die steps (see applyRelicsToSteps); take the totals
   // from them so the live preview includes every relic bonus.
-  if((S.relics && S.relics.length) || (S.klass && (S.klass.seamDamage || S.klass.flurry)) || (S.encounter && /^(parity|pythag|asymptote|loadbearing|herd|brittle|blink)$/.test(S.encounter.rule||''))){ // these foe rules: totals from the steps
+  if((S.relics && S.relics.length) || (S.klass && (S.klass.seamDamage || S.klass.flurry)) || (S.encounter && /^(parity|pythag|asymptote|loadbearing|herd|brittle|blink|mut)$/.test(S.encounter.rule||''))){ // these foe rules: totals from the steps
     const st = computePathSteps(path);
     totalDamage = st.reduce((a,x)=>a+x.dmg,0);
     dotToEncounter = st.reduce((a,x)=>a+x.dotToEncounter,0);
@@ -2238,7 +2244,7 @@ function computePathSteps(path){
   const out = applyClassToSteps(applyRelicsToSteps(steps, path));
   // Foe rules scale what each face does to the foe (the same multipliers computePathEffects uses for the preview)
   if(S && S.encounter && S.encounter.rule){
-    out.forEach(st=>{ const m = foeRuleMul(st.type, path.length); if(m!==1){ st.dmg = (st.dmg||0)*m; st.dotToEncounter = (st.dotToEncounter||0)*m; if(m===0) st.foeNulled = true; } });
+    out.forEach(st=>{ const m = foeRuleMul(st.type, path.length); if(m!==1){ st.dmg = (st.dmg||0)*m; st.dotToEncounter = (st.dotToEncounter||0)*m; if(m===0) st.foeNulled = true; if(m===1.5 && S.encounter.rule==='mut' && (st.dmg>0 || st.dotToEncounter>0)) st.foeMut = true; } });
     // Nov 24: x1.5 / x0.75 must not leave fractions ("0.8 damage"): the path's total is rounded (half up) and the
     // whole numbers handed back to the steps with the largest fractional parts
     // Pythagorean Theorem (Nov 25): a die reached by a diagonal step (row and column both change) deals x1.5
@@ -2247,7 +2253,7 @@ function computePathSteps(path){
     // Blink (Dec 19, Toadtaur Wizard): dice before the path's first Maneuver deal x0.75, dice after it x1.25
     if(S.encounter.rule==='blink'){ const first = path.findIndex(i=>/^(dodge|leap|pivot)$/.test(pathFaceForIdx(i).type));
       out.forEach((st,k)=>{ const m = (first>=0 && k>first) ? 1.25 : 0.75; if(st.dmg>0 || st.dotToEncounter>0){ st.dmg = (st.dmg||0)*m; st.dotToEncounter = (st.dotToEncounter||0)*m; st.foeBlink = m; } }); }
-    if(S.encounter.rule==='parity' || S.encounter.rule==='pythag' || S.encounter.rule==='blink') ['dmg','dotToEncounter'].forEach(k=>{
+    if(/^(parity|pythag|blink|mut)$/.test(S.encounter.rule)) ['dmg','dotToEncounter'].forEach(k=>{
       const tot = out.reduce((a,x)=>a+(x[k]||0),0); let left = Math.round(tot + 1e-9);
       const fr = out.map((x,i)=>({i, f:(x[k]||0) - Math.floor(x[k]||0)}));
       out.forEach(x=>{ if(x[k]) { x[k] = Math.floor(x[k]); left -= x[k]; } });
@@ -2324,6 +2330,7 @@ function applyPathStep(step){
   if(step.flurryBonus){ if(!S._relicQ) S._relicQ = []; S._relicQ.push({die:step.idx, text:'+'+step.flurryBonus+' Flurry'}); } // Knuckleduster passive
   if(step.foeDiag && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Diagonal! \u00d71.5', 'e'); }
   if(step.foeCapped && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Capped!', 'e'); }
+  if(step.foeMut && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Mutated! \u00d71.5', 'e'); teleLog('boss_rule', {rule:'mut', type:foeRuleState(e).weak}); }
   if(step.foeBrittle && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Brittle! \u00d72', 'e'); }
   if(step.foeHerd && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout(e.rule==='loadbearing' ? 'Golem down!' : 'Herd hurt!', 'e'); }
   if(step.foeNulled && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Immune!', 'e'); } // Null Hypothesis bit: once per turn
@@ -2711,10 +2718,12 @@ function runEnemyBeat(i, noWind){
   const beats = [
     () => {
       if(!(e.curDOT>0)) return {quiet:true}; // nothing to show: no pause (Nov 25 feel audit: empty beats were ~1.1 s of dead air a turn)
-      e.curHealth = capUpper(e.curHealth-e.curDOT, e.maxHealth);
-      const t = `${e.name} takes ${e.curDOT} D.O.T. damage.`;
+      const dTick = e.rule==='exo' ? 2*e.curDOT : e.curDOT; // Exothermic (Dec 19, Heating Elemental): D.O.T. ticks twice
+      e.curHealth = capUpper(e.curHealth-dTick, e.maxHealth);
+      const t = `${e.name} takes ${dTick} D.O.T. damage${e.rule==='exo'?' (Exothermic: it ticks twice)':''}.`;
       logMsg('dmg', t, 'bad');
-      S.stats.damageDealt += e.curDOT;
+      S.stats.damageDealt += dTick;
+      if(e.rule==='exo'){ teleLog('boss_rule', {rule:'exo', dot:dTick}); if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Exothermic! \u00d72', 'e'); }
       // D.O.T./H.O.T. are a depleting stack, not a flat standing effect --
       // each tick burns off 1 stack after applying, so a 3-stack ticks for
       // 3, then 2, then 1, then nothing, rather than hitting for 3 forever
@@ -2727,7 +2736,7 @@ function runEnemyBeat(i, noWind){
     () => {
       if(e.curHOT>0){
         if(typeof fxTick==='function') fxTick('enemy','hot',e.curHOT);
-        e.curHealth = cap(e.curHealth+e.curHOT, e.maxHealth);
+        e.curHealth = cap(e.curHealth+(e.rule==='exo' ? 2 : 1)*e.curHOT, e.maxHealth); // Exothermic: H.O.T. ticks twice too
         e.curHOT = Math.max(0, e.curHOT-1);
       }
       if(typeof playTone==='function') playTone('enemyDrum');
@@ -2937,6 +2946,10 @@ function bossNextSpecial(e){ const k = bossKitNow(e); return k.specials[(e.speci
 function bossTakeTurn(e, frozen){
   if(e.rule==='brittle') e._brittle = false; // Brittle lasts the one player turn after Shatterpour
   if(e.rule==='limbs') limbsCheck(e); // D.O.T. ticks can tear a graft off too
+  if(e.rule==='mut') e._mutN = (e._mutN||0) + 1; // Mutation: next player turn's weakness
+  if(e.rule==='bloom'){ const n = S.tray.filter(c=>c.minion).length; // Spore Bloom (Dec 19, Myceleus): heals 1 per Minion standing
+    if(n>0 && e.curHealth>0){ const was = e.curHealth; e.curHealth = Math.min(e.maxHealth, e.curHealth + n);
+      if(e.curHealth>was){ logMsg('sys', `Spore Bloom: ${e.name} heals ${e.curHealth-was} from its Minions.`, 'bad'); teleLog('boss_rule', {rule:'bloom', heal:e.curHealth-was}); if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Spore Bloom +'+(e.curHealth-was), 'e'); } } }
   const kit = bossKitNow(e);
   const parts = kit.each.map(a=>applyEnemyAct(e, a));
   const sp = bossNextSpecial(e);

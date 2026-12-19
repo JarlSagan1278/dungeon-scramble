@@ -143,5 +143,20 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.two === 2 && /Win streak 2/.test(r.line) && !/\d+ runs?|victor/i.test(r.line) && r.afterLoss === 0 && r.afterAbandon === 0 && r.best === 2, 'title: a win streak, no runs/victories count; a defeat or abandon ends it', r));
     await p.close();
   }
+  // 9. Foe rules (Dec 19: the boss rule-breakers had no first-time tip text, so the tip threw for real players): every foe
+  // with a rule has a FOE_RULES entry, and its first lesson shows text (tips are off under webdriver, so checked here)
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const foes = [].concat(FLOOR1_ENEMIES, FLOOR1_TRAPS, FLOOR1_BOSSES, FLOOR2_ENEMIES, FLOOR2_TRAPS, FLOOR2_BOSSES, FLOOR3_ENEMIES, FLOOR3_TRAPS, BIG_BOSSES, Object.keys(FOE_RULES).map(rule => ({ rule })));
+      const bad = []; const seen = new Set();
+      foes.forEach(f => { if (!f.rule || seen.has(f.rule)) return; seen.add(f.rule); const fr = FOE_RULES[f.rule];
+        const txt = TIP_TEXT['rule_' + f.rule] ? TIP_TEXT['rule_' + f.rule]() : fr && fr.tip;
+        if (!fr || !txt || !fr.text || !fr.short) bad.push(f.rule); });
+      return { rules: seen.size, bad };
+    });
+    out.push(line(r.rules >= 15 && !r.bad.length, 'every foe rule has its rule text and a first-time tip', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

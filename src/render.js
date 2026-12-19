@@ -2137,11 +2137,12 @@ function pathCounterHTML(){
     if(st && st.rule==='zerosum' && preview.blockGain>0) extras.push(`<span class="pcf-rule bad">Heals it +${Math.round(preview.blockGain*2)}</span>`);
     if(st && st.rule==='pythag'){ let d = 0; try{ d = computePathSteps(previewPathIdx()).filter(x=>x.foeDiag).length; }catch(err){} if(d) extras.push(`<span class="pcf-rule good">Diagonal &times;1.5</span>`); }
     // Dec 19 boss rule-breakers
-    if(st && /^(loadbearing|herd|brittle|blink)$/.test(st.rule)){ let ss = []; try{ ss = computePathSteps(previewPathIdx()); }catch(err){}
+    if(st && /^(loadbearing|herd|brittle|blink|mut)$/.test(st.rule)){ let ss = []; try{ ss = computePathSteps(previewPathIdx()); }catch(err){}
       const bonus = ss.reduce((a,x)=>a+(x.ruleBonus||0),0);
       if(ss.some(x=>x.foeHalf)) extras.push(`<span class="pcf-rule bad">Minions: half</span>`);
       if(bonus>0) extras.push(`<span class="pcf-rule good">Cleared +${bonus}</span>`);
       if(ss.some(x=>x.foeBrittle)) extras.push(`<span class="pcf-rule good">Brittle &times;2</span>`);
+      if(st.rule==='mut' && ss.some(x=>x.foeMut)) extras.push(`<span class="pcf-rule good">Mutated &times;1.5</span>`);
       if(st.rule==='blink' && ss.some(x=>x.foeBlink)) extras.push(ss.some(x=>x.foeBlink===1.25) ? `<span class="pcf-rule good">Blink &times;1.25</span>` : `<span class="pcf-rule bad">Blink &times;0.75</span>`); }
     if(st && st.rule==='asymptote'){ let c = false; try{ c = computePathSteps(previewPathIdx()).some(x=>x.foeCapped); }catch(err){} if(c) extras.push(`<span class="pcf-rule bad">Capped at ${ASYMPTOTE_CAP}</span>`); } }
   if(!val && extras.length) return `<div class="path-counter-float pcf-nodmg"><span class="pcf-extra">${extras.join(' ')}</span></div>`;
@@ -8116,7 +8117,8 @@ function updateTips(){
     markTipSeen(t.k); LESSON_ROOM = lessonRoomKey();
     _tip = {k:t.k, pathLen:S.path.length, at:performance.now(), el:t.el};
     const b = document.createElement('div'); b.id='tip-bubble'; b.className='guide-bubble tip-bubble';
-    b.innerHTML = `<div class="guide-text">${TIP_TEXT[t.k](t.arg)}</div>`; b.onclick = hideTip; document.body.appendChild(b); try{ playTone('uiTick'); }catch(e){}
+    const rk = /^rule_/.test(t.k) && FOE_RULES[t.k.slice(5)]; // Dec 19: boss rules have no TIP_TEXT line; their Codex tip is the lesson
+    b.innerHTML = `<div class="guide-text">${TIP_TEXT[t.k] ? TIP_TEXT[t.k](t.arg) : rk ? `<b>${rk.name}</b>: ${rk.tip}` : ''}</div>`; b.onclick = hideTip; document.body.appendChild(b); try{ playTone('uiTick'); }catch(e){}
     const r = document.createElement('div'); r.id='tip-ring'; r.className='guide-ring'; document.body.appendChild(r);
   }
   const b=document.getElementById('tip-bubble'), r=document.getElementById('tip-ring'), tray=document.getElementById('tray');
