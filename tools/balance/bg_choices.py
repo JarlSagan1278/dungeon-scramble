@@ -8,7 +8,7 @@ D7 = {"foes":2,"rest":1,"frail":1,"swarm":1,"dread":1,"dues":1}
 HUMAN_RELICS = {"echo_chime":73,"combo_gauntlet":72,"bloodletter":67,"banner":64,"flask":64,"gambeson":44,"lucky_coin":38,"warding_bell":33,"whetstone":33,
  "barbed_buckler":33,"venom_vial":33,"hungry_blade":30,"pivot_compass":22,"overflow_chalice":20,"iron_rations":18,"shrine_bell":18,"frost_charm":17,
  "dodger_cloak":17,"tincture":0,"spite_thorns":0,"grave_tally":0,"leaper_spurs":0,"kettle":0}
-VARIANTS = {"base":{}, "relics":{"relicPref":HUMAN_RELICS}, "heal":{"faceW":{"heal":2.0,"hot":2.2,"leech":3.0}}, "fork":{"fork":"smart"},
+VARIANTS = {"base":{"faceW":{"heal":1.0,"hot":1.1,"leech":2.1}}, "relics":{"relicPref":HUMAN_RELICS,"faceW":{"heal":1.0,"hot":1.1,"leech":2.1}}, "heal":{}, "fork":{"fork":"smart","faceW":{"heal":1.0,"hot":1.1,"leech":2.1}},
  "all":{"relicPref":HUMAN_RELICS, "faceW":{"heal":2.0,"hot":2.2,"leech":3.0}, "fork":"smart"}}
 KEEP = os.environ.get('VARIANTS', ','.join(VARIANTS)).split(',')
 cells = [(v, k) for v in KEEP for k in ['arcanist','engineer','armsmaster','dungeoneer']]

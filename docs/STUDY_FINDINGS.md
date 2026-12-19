@@ -957,3 +957,4 @@ Then `bg_choices.py` (Depth 7, gnome, 1.42.216, 200 runs per class) gave the bot
 - **The human edge is mostly sustain.** Valuing heal faces in loot takes the bot from 42% to 71% and cuts Floor 2 deaths by two thirds. Relic taste changes nothing measurable; the fork habit is worth ~5 points.
 - **Calibration:** future studies that want a player-like bot should run with the heal `faceW` above (plus `fork:'smart'`). Old studies with the default weights under-rate players by ~30 points at Depth 7, and over-rate how deadly Floor 2 is.
 - Design read: healing dice are the strongest loot choice by a wide margin, and the bot's weights undervalued them. Not a bug (players found it; sustain is fun), but worth watching if Depth difficulty is tuned from bot numbers.
+- Dec 19: the study bot now values healing loot like players do by default (Depth 7 bot win 42% -> 71%); older bot win rates read ~30 points low.

@@ -27,6 +27,8 @@
 //   relicLock (default false): the bot declines every relic shrine offer and walks away from bargain shrines,
 //     so the forced relics are the only ones held (a clean with/without comparison).
 //   faceW / relicPref (Dec 19, choice replay): override the loot face weights / relic preference table.
+//   Default heal weights (Dec 19, Jeremy): heal 2, H.O.T. 2.2, leech 3 = how players value sustain (Depth 7 bot win 42% -> 71%).
+//   Old bot: faceW {heal:1, hot:1.1, leech:2.1}.
 //   man1Faces (Nov 9): replace Maneuver I's faces, e.g. ["Dodge","Dodge","Leap","Leap","Pivot","blank"]; tnTurns: test knob for the old Turning Number poster.
 // usage: node study_maneuver.js '<json config>'
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
@@ -230,7 +232,7 @@ let res = await page.evaluate((cfg)=>{
   // ---- policy ----
   const dieScoreV1 = d => d.faces.reduce((a,f)=>a + ({hit:1,combo:1.6,heal:.6,block:.6,shield:.6,boost:.8,leap:.3,dodge:.3,pivot:.3,nullify:.4}[f.type]||.2)*(f.value||0.5),0)/ (d.faces.length||1);
   // v2 (Oct 12): per-face value, sustain weighted up (the relic study showed sustain decides runs)
-  const FV = {hit:1, combo:1.5, dot:1.25, leech:2.1, heal:1.0, hot:1.1, block:1.0, shield:1.0, dodge:0.5, leap:0.6, pivot:0.6, fumble:-1.2, blank:0};
+  const FV = {hit:1, combo:1.5, dot:1.25, leech:3.0, heal:2.0, hot:2.2, block:1.0, shield:1.0, dodge:0.5, leap:0.6, pivot:0.6, fumble:-1.2, blank:0};
   if(cfg.faceW) Object.assign(FV, cfg.faceW); // faceW (Dec 19 choice replay): loot face weights, e.g. {heal:2}
   const FLAT = {freeze:3.2, nullify:1.6, swap:1.4, reroll:1.4};
   const faceV = f => FLAT[f.type]!=null ? FLAT[f.type] : f.type==='boost' ? Math.max(0,(f.value||2)-1)*1.7 : (FV[f.type]!=null?FV[f.type]:0.3)*(f.value||1);
