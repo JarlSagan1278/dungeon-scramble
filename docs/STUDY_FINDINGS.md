@@ -1010,3 +1010,26 @@ All three new rules are safe; Blink's +5 at d7 in round 2 was mostly chance (+1 
 
 ### Load-Bearing newcomer check (Dec 19)
 Weak bot (skill 60), Depth 0, gnome x 4 classes, Floor 1 boss forced to the Rogue Golemancer, 600 runs each, 1.42.217 with the rule vs the rule removed: Golemancer fights lost 0.0% -> 0.2%, 3.5 -> 3.3 turns, median lowest health 11 both. Even this weak bot doesn't model newcomers (it never dies on Floor 1), so the real-player data (Golemancer kills ~3x as many new players) is still the thing to watch after release.
+
+### Stalls, Frenzy and boss roadblocks (Dec 19, 1.42.217 with all nine boss rules)
+Bot, every class (origin rotating) x 4 play styles x Depth 0 / 7, 40 runs a cell (4,000 runs; 400 more with a study-only
+Frenzy). Styles: default (heal-loving), aggro (damage x1.5, defence x0.4, old loot weights), weak (skill 60), turtle
+(damage x0.3, defence x3, every Block point valued, loot weighted to Block/heal/H.O.T.). New bot knobs dmgW/defW/turtle.
+- **Endless fights happen only to a player who refuses to attack.** Default/aggro/weak: no run hit the 400-turn cap;
+  longest fight 43 turns; boss fights reach turn 15 in 0-3.4% (weak, Depth 7), regular fights in 0-0.4%. Turtle: 11
+  (Depth 0) and 18 (Depth 7) of 400 runs hit the cap, sitting at full health for 300+ turns. The stalled foes are almost
+  all regular: Rogue Technician 26 (Zero-Sum: Block heals it), Extractnid Matriarch 9, Self-Replicating Forge 7,
+  Bio-Mutant Escape 5, others 1-2; one boss (Toadtaur, 324 turns).
+- **Frenzy at boss turn 15** (+1 damage per boss damage act per turn past 14, stacking; boss heals and H.O.T. halved):
+  turtle boss fights max 324 -> 42 turns (Depth 0), 107 -> 42 (Depth 7); win rate 82 -> 81%, 32 -> 33%; boss fights lost
+  2.3 -> 2.6%, 10.8 -> 11.5%. It doesn't touch normal play (reached in <=3.4% of boss fights) and doesn't end the stalls
+  on regular foes (TIMEOUT 11 -> 11, 18 -> 19).
+- **No boss is a hard roadblock for a class.** Boss fights lost by class (both depths, all styles): floor bosses 0-6% for
+  every class; Extruzeon 10-24%, Myceleus 3-16%, Toadtaur 2-13%. Only flag (over 2x the boss average and >=8%): Medic vs
+  Toadtaur 13.4% (67 fights; average 6.5%), weak evidence.
+- **By style the walls are the final bosses at Depth 7:** Extruzeon lost 17.5% default, 38-43% aggro/weak/turtle;
+  Myceleus 8.6% default, 43-48% aggro/turtle; Toadtaur 2.8% default, 15-34% others. Aggro (little defence) also loses
+  21-24% to the Necrorancher and the Ceramic Golem. At Depth 0 no boss takes more than 12% of any style's fights (turtle
+  vs Myceleus); default and weak lose under 1% everywhere.
+- Big-boss deaths are attrition, not one-shots (median 8 turns, biggest hit ~10 of 16 health for default). Rare 26-31
+  hits from Myceleus/Toadtaur when a turtle lets Minions pile up (dmgPerMinion).
