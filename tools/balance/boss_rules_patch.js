@@ -6,6 +6,8 @@
 //   brittle Ceramic Golem, Brittle: the player turn after Shatterpour drops its Shield, path damage is doubled.
 //   blink  Toadtaur Wizard, Blink: dice before the path's first Maneuver (Leap/Dodge/Pivot) deal half.
 //   rot    Myceleus, Rot Clock: each turn the next edge die (clockwise) rots blank; at most 4 at a time, oldest regrows.
+// Round 2 (window.__BRV=2): Grafter's broken specials become a do-nothing 'Limp' (removing them made Pruning come every
+// turn); Blink is x0.75 before the first Maneuver and x1.25 after (like Odd Permutation); Rot Clock keeps at most 2 dice.
 (function(){
   window.__brFx = window.__studyExtra = {};
   const ON = new Set(window.__BR || ['golem','graft','necro','brittle','blink','rot']);
@@ -13,7 +15,7 @@
     'Toadtaur Wizard, Assistant to the Co-consul':'blink', 'Myceleus, Co-consul of Rot':'rot' };
   const rule = () => { const e = S && S.encounter; const r = e && RULE[e.name]; return r && ON.has(r) ? r : null; };
   const MAN = /^(leap|dodge|pivot)$/;
-  const half = x => Math.ceil((x||0)/2);
+  const half = x => Math.ceil((x||0)/2); const V2 = window.__BRV===2;
   const minionsNow = () => S.tray.filter(c=>c.minion).length;
   // ---- per-step damage (planning and resolution both use computePathSteps) ----
   const origSteps = computePathSteps;
@@ -30,7 +32,9 @@
     if(r==='brittle' && S.encounter._brittle) out.forEach(st=>{ if(st.dmg>0) st.dmg *= 2; });
     if(r==='blink'){
       const types = path.map(i=>pathFaceForIdx(i).type); const first = types.findIndex(t=>MAN.test(t));
-      out.forEach((st,k)=>{ if(first<0 || k<first){ if(st.dmg>0) st.dmg = half(st.dmg); if(st.dotToEncounter>0) st.dotToEncounter = half(st.dotToEncounter); } });
+      if(V2){ out.forEach((st,k)=>{ const m = (first>=0 && k>first) ? 1.25 : 0.75; if(st.dmg>0) st.dmg *= m; if(st.dotToEncounter>0) st.dotToEncounter *= m; });
+        ['dmg','dotToEncounter'].forEach(f=>{ const tot = Math.round(out.reduce((a,x)=>a+(x[f]||0),0)); out.forEach(x=>{ if(x[f]) x[f]=Math.floor(x[f]); }); let left = tot - out.reduce((a,x)=>a+(x[f]||0),0); for(const x of out){ if(left<=0) break; if(x[f]>0){ x[f]++; left--; } } }); }
+      else out.forEach((st,k)=>{ if(first<0 || k<first){ if(st.dmg>0) st.dmg = half(st.dmg); if(st.dotToEncounter>0) st.dotToEncounter = half(st.dotToEncounter); } });
     }
     return out;
   };
@@ -55,8 +59,9 @@
   function graftCheck(e){
     if(!e.kit || e.curHealth<=0) return; const broke = e.curHealth <= e.maxHealth/3 ? 2 : e.curHealth <= e.maxHealth*2/3 ? 1 : 0;
     while((e._limbs||0) < broke){ e._limbs = (e._limbs||0) + 1; const drop = e._limbs===1 ? 'Harvest' : 'Grafted Plate';
-      const nextName = bossNextSpecial(e).name; e.kit.specials = e.kit.specials.filter(s=>s.name!==drop);
-      const ni = e.kit.specials.findIndex(s=>s.name===nextName); e.specialIdx = ni>=0 ? ni : 0; // keep the telegraphed move unless it was cut
+      if(V2){ e.kit.specials = e.kit.specials.map(s=>s.name===drop ? {name:'Limp', acts:[]} : s); }
+      else { const nextName = bossNextSpecial(e).name; e.kit.specials = e.kit.specials.filter(s=>s.name!==drop);
+      const ni = e.kit.specials.findIndex(s=>s.name===nextName); e.specialIdx = ni>=0 ? ni : 0; } // keep the telegraphed move unless it was cut
       window.__brFx.graft=(window.__brFx.graft||0)+1; }
   }
   // ---- boss turns: Brittle lasts one player turn; Grafter checks after D.O.T. ticks ----
@@ -78,7 +83,7 @@
   window.scrambleTray = function(gate){
     const res = origScr(gate);
     if(rule()==='rot'){ const e = S.encounter; e._rotN = (e._rotN||0); e._rot = e._rot || [];
-      e._rot.push(EDGE[e._rotN % EDGE.length]); e._rotN++; if(e._rot.length > 4) e._rot.shift();
+      e._rot.push(EDGE[e._rotN % EDGE.length]); e._rotN++; if(e._rot.length > (V2 ? 2 : 4)) e._rot.shift();
       e._rot.forEach(i=>{ const c = S.tray[i]; if(c && !c.minion) c.blank = true; }); window.__brFx.rot=(window.__brFx.rot||0)+1; }
     return res;
   };
