@@ -1033,3 +1033,21 @@ Frenzy). Styles: default (heal-loving), aggro (damage x1.5, defence x0.4, old lo
   vs Myceleus); default and weak lose under 1% everywhere.
 - Big-boss deaths are attrition, not one-shots (median 8 turns, biggest hit ~10 of 16 health for default). Rare 26-31
   hits from Myceleus/Toadtaur when a turtle lets Minions pile up (dmgPerMinion).
+
+### Maneuvers keep a Boost; no player H.O.T. cap (Dec 19, 1.42.217)
+Bot, 10 classes x default/weak x Depth 0/7, 400 runs a row, snapshot builds of 1.42.217: as is; a Sidestep/Leap/Pivot
+passes a pending Boost on to the next die (instead of wasting it); PLAYER_HOT_CAP 6 -> none.
+
+| row | win as is / Maneuvers keep Boost / no H.O.T. cap | Maneuvers a turn (as is -> keep Boost) |
+|---|---|---|
+| default, Depth 0 | 100 / 100 / 100% | 1.80 -> 1.86 |
+| default, Depth 7 | 75 / 76 / 76% | 1.60 -> 1.66 |
+| weak, Depth 0 | 98 / 98 / 97% | 1.64 -> 1.66 |
+| weak, Depth 7 | 51 / 54 / 56% | 1.44 -> 1.48 |
+
+- **Maneuvers keep a Boost** is safe and small: win within noise (+0-3 points), the bot routes through ~3% more
+  Maneuvers, fights ~2% shorter. Its value is feel (a Boost is no longer thrown away by a Maneuver), not balance.
+- **No H.O.T. cap** is safe for win rate (+0-5 points, the most for the weak bot at Depth 7) and damage taken per fight
+  is unchanged. The cap cut 6-11 H.O.T. a run (of ~47-57 gained). Without it stacks reach 26-29 at Depth 0 and 44-50 at
+  Depth 7 (the biggest stack in 400 runs), i.e. a rare long heal-over-time streak: an over-strong player piece, which
+  the balance philosophy allows.
