@@ -50,7 +50,7 @@ WHAT'S INSIDE
 - 36 achievements, with bronze, silver and gold milestones
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
 - 56 six-sided loot dice to find, equip and unlock as starting boons
-- 27 relics and 32 shrines to discover
+- 28 relics and 32 shrines to discover
 - Camps where you choose to rest or train your dice
 - Depth: 10 stackable difficulty modifiers, with class badges and dice finishes to earn
 

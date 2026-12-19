@@ -1710,7 +1710,7 @@ function boostTargetIdx(){
   if(!(S.pendingFreeBoost>0)) return -1;
   for(const idx of S.path){
     const f = getFaceForIdx(idx);
-    if(f.type==='boost') continue;
+    if(f.type==='boost'){ if(typeof hasRelic==='function' && hasRelic('compound_interest')) continue; return -1; } // Dec 19: a Boost face replaces the token (Compound Interest multiplies them)
     return idx;
   }
   return -1;

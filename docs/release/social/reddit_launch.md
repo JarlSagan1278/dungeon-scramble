@@ -18,7 +18,7 @@ Video post with the vertical trailer if the sub allows it, otherwise a link post
 >
 > Each turn you roll a 4x4 tray of 16 dice and draw one path through them. Every die on the path fires in order: hits, blocks, loops, combos, leaps over a die. Foes show what they'll do next turn, so the puzzle is finding the path that kills them before they hit you, or blocks just enough.
 >
-> - Floor 1 is free. One $4.99 purchase unlocks the full dungeon (three floors, the bosses, 56 loot dice, 27 relics). No ads, no energy, plays offline.
+> - Floor 1 is free. One $4.99 purchase unlocks the full dungeon (three floors, the bosses, 56 loot dice, 28 relics). No ads, no energy, plays offline.
 > - Portrait, one hand, runs are about 20-40 minutes.
 > - It started as a board game Kat and I played at our dining room table.
 >

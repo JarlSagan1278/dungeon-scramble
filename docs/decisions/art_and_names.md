@@ -51,5 +51,5 @@ Art sources, licensing, repaint batches and imports; the names sheet workflow an
 ## Dec 12, 2026
 - Spelling fixes (Jeremy): Filement Bunny -> Filament Bunny, Anti-Euclidian Space -> Anti-Euclidean Space (art files renamed; old
   saves are translated on load by NAME_FIXES in logic.js). Grosteque Grafter stays as is on purpose ("sounds like gross tech").
-- Store and press numbers aligned with the game: 56 loot dice, 27 relics, 10 classes (6 to unlock), 37 achievements. "37 monsters"
+- Store and press numbers aligned with the game: 56 loot dice, 28 relics, 10 classes (6 to unlock), 37 achievements. "37 monsters"
   is right: 36 in the Bestiary plus the secret Additive Inverse.

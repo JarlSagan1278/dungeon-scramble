@@ -1,3 +1,6 @@
-- Smoother on older phones: fights no longer redraw the whole screen at every step, which made the screen flicker on some Android phones.
-- Room doors wait for your tap again.
-Thanks for playing! Questions or ideas: contact@dungeonscramble.com
+- Boosts no longer chain: the last Boost before a die is the one that counts, and healing is never boosted.
+- Depth now bites the whole run: its health bonus grows on Floors 2 and 3.
+- New rare relic, Compound Interest, brings Boost chains back.
+- Bosses drop next floor's loot; loot favors dice you've seen least.
+- Weak relics buffed, clearer quests, less flicker.
+Thanks for playing! Ideas: contact@dungeonscramble.com

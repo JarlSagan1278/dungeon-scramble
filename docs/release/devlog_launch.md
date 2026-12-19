@@ -16,7 +16,7 @@ Each turn, sixteen dice land in a 4x4 tray and you draw one path through them. E
 WHAT'S IN THE FULL GAME
 - 3 dungeon floors, 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
 - 4 origins and 10 classes (6 to unlock), including a Ranger with Pointer, a gray schnauzer who fetches dice for you
-- 56 loot dice and 27 relics
+- 56 loot dice and 28 relics
 - The Daily Dungeon, Guild Ranks, Depth challenges and 37 achievements
 
 FAIR PRICE, NO ADS

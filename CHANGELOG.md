@@ -4,6 +4,7 @@
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.
 - Depth grows by floor (Jeremy): the Tougher Scuffs and Dread Health bonuses are x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3 (the strong-foe cap grows with them). Depth 0 is unchanged.
 - New S relic, Compound Interest: Boosts in a row multiply each other again (x2 then x3 is x6), for the rare run built around chaining. Healing is still never boosted.
+- The Boost token's badge no longer marks a die past a Boost face (that Boost face replaces the token, unless you hold Compound Interest).
 
 ## 1.42.215 (Dec 18, 2026)
 - Less flicker: seven more looping glows repainted the screen every frame (setup Start button, camp upgrade button, camp organize targets, the boss's rage glow, the loot chest ring, the tutorial die outline, the PC cursor ring). Each now pulses a layer's opacity instead (setup screen: 240 repaints in 2 seconds before, 0 now). The boss's rage glow is a red halo behind it.

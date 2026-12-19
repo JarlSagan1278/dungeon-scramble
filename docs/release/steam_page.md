@@ -1,7 +1,7 @@
 # Dungeon Scramble: Steam store page draft
 
 Drafted Nov 25, 2026 from build 1.42.164; recounted Dec 13 on 1.42.211 from the built game: 37 enemies, 12 traps, 9 bosses
-(6 floor bosses + 3 Big Bosses), 32 shrines, 56 loot dice (20 Alloy, 20 Gilded, 16 Magic), 27 relics, 10 Depth modifiers,
+(6 floor bosses + 3 Big Bosses), 32 shrines, 56 loot dice (20 Alloy, 20 Gilded, 16 Magic), 28 relics, 10 Depth modifiers,
 12 Guild Ranks, 6 foe rules (+1 secret), 10 classes (4 to start, 6 to unlock), 4 origins, 37 achievements (36 on Steam: the store app's purchase medal is left out). Recount before
 submitting if content changes. Steam pages are edited in Steamworks > Store Page Admin once the $100 app fee is paid.
 Wording follows the Play listing (store_listing.md) and the press kit. No other games' names anywhere (Steam rejects them in
@@ -35,7 +35,7 @@ pays a bounty for its Wanted poster, and three more wait deeper down.
 WHAT'S INSIDE
 - 4 origins (Dwarf, Gnome, Halfling, Pixie) and 10 classes: 4 to start and 6 to unlock, among them a Ranger with Pointer, a gray schnauzer who boosts the dice around him. Each class has its own zone of the tray and its own skill
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses
-- 56 loot dice to find, wear and unlock as starting boons, and 27 relics
+- 56 loot dice to find, wear and unlock as starting boons, and 28 relics
 - 32 shrines, camps where you rest or train your dice, and forks where you pick your door
 - A Daily Dungeon: the same dungeon for everyone each day, one scored try, and a result to share
 - Guild Ranks: every run earns renown toward 12 ranks, each with a gift for future runs

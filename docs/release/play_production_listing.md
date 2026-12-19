@@ -29,7 +29,7 @@ WHAT'S INSIDE
 - 4 origins and 10 classes: 4 to start and 6 to unlock, including a Ranger with Pointer, a gray schnauzer who gives +1 to the dice around him. Each class has its own zone of the tray and a once-per-turn skill.
 - 3 dungeon floors with 37 monsters, 12 traps and 9 bosses, including 3 Big Bosses
 - 56 six-sided loot dice to find, equip and unlock as starting boons
-- 27 relics and 32 shrines
+- 28 relics and 32 shrines
 - Camps where you choose to rest or train your dice
 - The Daily Dungeon: the same dungeon for everyone each day, one scored try, a result to share
 - Guild Rank: every run earns renown toward a permanent rank, with a starting gift at each step
@@ -48,7 +48,7 @@ Paste into the production release's "Release notes" box when promoting from Clos
 Dungeon Scramble is here!
 Roll 16 dice, draw one path, and each die you step on hits, blocks or heals, in order. Monsters show their next move, so every roll is a small puzzle.
 - Floor 1 is free; one purchase ($4.99) unlocks the full dungeon for good
-- 10 classes, 56 loot dice, 27 relics, 9 bosses
+- 10 classes, 56 loot dice, 28 relics, 9 bosses
 - Daily Dungeon, Guild Rank and Depth challenges
 No ads, no account, plays offline. Thank you to every tester who helped get it here!
 ```

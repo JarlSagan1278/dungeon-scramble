@@ -22,7 +22,7 @@ Play data (players who share): `unlock_offer` = the $4.99 screen shown, `unlock`
    Google Play" button on the itch demo's end screen, the "Out now on Google Play" line and button on
    dungeonscramble.com, and the Google Play row in the press kit. (itch updates itself on push; the site too.)
 3. **itch page:** replace the third paragraph of the description with:
-   > The full game, with three floors, 56 loot dice, 27 relics and the Big Bosses, is out now on Android: https://play.google.com/store/apps/details?id=com.dungeonscramble.game (Floor 1 free, one $4.99 purchase unlocks the rest, no ads). iPhone and Steam are next.
+   > The full game, with three floors, 56 loot dice, 28 relics and the Big Bosses, is out now on Android: https://play.google.com/store/apps/details?id=com.dungeonscramble.game (Floor 1 free, one $4.99 purchase unlocks the rest, no ads). iPhone and Steam are next.
 4. **Tester group:** the launch thank-you in `play_testers.md` (asks for a review).
 5. **Friends and family:** the text below. Ask each one who plays to leave an honest review: early reviews are what
    Play's ranking leans on most.
@@ -63,7 +63,7 @@ Send from dungeonscramblegame@gmail.com. Attach post_launch.mp4 or a press-kit l
 > Hi, Dungeon Scramble is out today on Google Play. It's a turn-based dice roguelike that my wife Katlynn and I first
 > designed as a tabletop game: each turn you roll 16 dice into a 4x4 tray and draw a single path through them, and every
 > die you step on hits, blocks, heals or maneuvers, in order. Monsters show their next move, so each roll is a small puzzle.
-> Floor 1 is free; one $4.99 purchase unlocks the full dungeon (3 floors, 10 classes, 56 loot dice, 27 relics, a Daily
+> Floor 1 is free; one $4.99 purchase unlocks the full dungeon (3 floors, 10 classes, 56 loot dice, 28 relics, a Daily
 > Dungeon). No ads, no account, offline. Press kit with screenshots, trailer and facts: https://dungeonscramble.com/press
 > Store: https://play.google.com/store/apps/details?id=com.dungeonscramble.game
 > Happy to provide promo codes. Thanks for reading! — Jeremy Friedman, Dungeon Scramble
@@ -83,7 +83,7 @@ Promo codes: Play Console > Monetize with Play > Promo codes (in-app product `fu
 ### itch devlog (Day 1)
 **Title:** The full game is out on Android
 > Dungeon Scramble is out on Google Play: https://play.google.com/store/apps/details?id=com.dungeonscramble.game
-> The demo here stays free (Floors 1-2). The Android version has the whole dungeon: Floor 3, the Big Bosses, 56 loot dice, 27 relics and 10 classes. Floor 1 is free there too; one $4.99 purchase unlocks the rest, no ads.
+> The demo here stays free (Floors 1-2). The Android version has the whole dungeon: Floor 3, the Big Bosses, 56 loot dice, 28 relics and 10 classes. Floor 1 is free there too; one $4.99 purchase unlocks the rest, no ads.
 > Every sale goes toward the Steam and iPhone versions. Thank you for playing the demo!
 
 ### r/AndroidGaming (Day 2)

@@ -100,7 +100,7 @@ Payments & subscriptions > Redeem code). Trailer: https://youtu.be/jHe-jtdhSwo .
 No obligation; if it's not your thing, no reply needed. Happy to send extra codes for a giveaway. Thanks! — Jeremy*
 
 **C list notes, ready to paste** (Dec 15; reply in the Nov 16 follow-up thread so they see the history; replace [CODE]; no further follow-up after this one):
-  > Hi [name], one last note from me, I promise: Dungeon Scramble, the dice roguelike I wrote about in November, is now out on Google Play, so it finally lives on a phone next to Slice & Dice. The full game has three floors, 56 loot dice, 27 relics and the Big Bosses (no ads, no energy, works offline). Here's a code for the full game: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). Store page: https://play.google.com/store/apps/details?id=com.dungeonscramble.game . No reply needed if it's not your thing. Thanks! — Jeremy
+  > Hi [name], one last note from me, I promise: Dungeon Scramble, the dice roguelike I wrote about in November, is now out on Google Play, so it finally lives on a phone next to Slice & Dice. The full game has three floors, 56 loot dice, 28 relics and the Big Bosses (no ads, no energy, works offline). Here's a code for the full game: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). Store page: https://play.google.com/store/apps/details?id=com.dungeonscramble.game . No reply needed if it's not your thing. Thanks! — Jeremy
 
 **Round 3 notes, ready to paste** (Dec 14; first lines from each channel's video titles, not from watching. Skim the named video for 30 seconds before sending so the line is true. Replace [CODE]):
 
