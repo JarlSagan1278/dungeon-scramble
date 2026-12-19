@@ -1007,3 +1007,6 @@ Round 3 (all eight rules on: round 2's five without Rot Clock, plus three new). 
 | Bellicose Biomancer, Mutation (x1.5 from one face type, Hit -> Combo -> D.O.T., each turn) | 3 -> 3% | 9 -> 4% | 5.9 -> 5.0 |
 | Toadtaur, Blink x0.75/x1.25 (same rule as round 2) | 3 -> 4% | 9 -> 9% | 9.3 -> 9.2 |
 All three new rules are safe; Blink's +5 at d7 in round 2 was mostly chance (+1 here).
+
+### Load-Bearing newcomer check (Dec 19)
+Weak bot (skill 60), Depth 0, gnome x 4 classes, Floor 1 boss forced to the Rogue Golemancer, 600 runs each, 1.42.217 with the rule vs the rule removed: Golemancer fights lost 0.0% -> 0.2%, 3.5 -> 3.3 turns, median lowest health 11 both. Even this weak bot doesn't model newcomers (it never dies on Floor 1), so the real-player data (Golemancer kills ~3x as many new players) is still the thing to watch after release.
