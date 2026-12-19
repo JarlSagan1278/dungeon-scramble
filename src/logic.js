@@ -2115,7 +2115,26 @@ function foeRuleState(e){
   if(e.rule==='bounty') return { rule:'bounty' };
   if(e.rule==='mirror') return { rule:'mirror', echo: Math.max(0, (e.dmg||0) - (e.baseDmg||0)) };
   if(e.rule==='zerosum' || e.rule==='pythag' || e.rule==='asymptote') return { rule:e.rule };
+  // Dec 19 boss rule-breakers
+  if(e.rule==='loadbearing') return { rule:e.rule, minions: (S && S.tray) ? S.tray.filter(c=>c.minion).length : 0 };
+  if(e.rule==='limbs'){ const k = e._limbs||0; return { rule:e.rule, left: 2-k, next: LIMB_ORDER[k]||null }; }
+  if(e.rule==='brittle') return { rule:e.rule, on: !!e._brittle };
+  if(e.rule==='herd' || e.rule==='blink') return { rule:e.rule };
   return null;
+}
+// Grafted Limbs (Dec 19): the moves the Grosteque Grafter loses at 2/3 and 1/3 health, in order; each becomes a do-nothing Limp
+// (removing them instead made Pruning, its wind-up, come every turn: Depth 13 losses 5% -> 11% in the bot study).
+const LIMB_ORDER = ['Harvest', 'Grafted Plate'];
+function limbsCheck(e){
+  if(!e || e.rule!=='limbs' || !e.kit || !(e.curHealth>0)) return;
+  const broke = e.curHealth <= e.maxHealth/3 ? 2 : e.curHealth <= e.maxHealth*2/3 ? 1 : 0;
+  while((e._limbs||0) < broke){
+    const lost = LIMB_ORDER[e._limbs||0]; e._limbs = (e._limbs||0) + 1;
+    e.kit.specials = e.kit.specials.map(sp=> sp.name===lost ? {name:'Limp', limp:true, acts:[]} : sp);
+    logMsg('sys', `A graft tears off ${e.name}: no more ${lost}.`, 'good');
+    if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Graft torn off!', 'e');
+    teleLog('boss_rule', {rule:'limbs', lost});
+  }
 }
 function foeRuleMul(type, len){
   const st = foeRuleState(); if(!st || !/^(hit|combo|dot|leech)$/.test(type)) return 1;
@@ -2159,7 +2178,7 @@ function computePathEffects(path){
 
   // Relics adjust the per-die steps (see applyRelicsToSteps); take the totals
   // from them so the live preview includes every relic bonus.
-  if((S.relics && S.relics.length) || (S.klass && (S.klass.seamDamage || S.klass.flurry)) || (S.encounter && /^(parity|pythag|asymptote)$/.test(S.encounter.rule||''))){ // these foe rules: totals from the steps
+  if((S.relics && S.relics.length) || (S.klass && (S.klass.seamDamage || S.klass.flurry)) || (S.encounter && /^(parity|pythag|asymptote|loadbearing|herd|brittle|blink)$/.test(S.encounter.rule||''))){ // these foe rules: totals from the steps
     const st = computePathSteps(path);
     totalDamage = st.reduce((a,x)=>a+x.dmg,0);
     dotToEncounter = st.reduce((a,x)=>a+x.dotToEncounter,0);
@@ -2225,7 +2244,10 @@ function computePathSteps(path){
     // Pythagorean Theorem (Nov 25): a die reached by a diagonal step (row and column both change) deals x1.5
     if(S.encounter.rule==='pythag') out.forEach((st,k)=>{ if(k===0) return; const a = path[k-1], b = path[k];
       if(Math.floor(a/4)!==Math.floor(b/4) && a%4!==b%4 && (st.dmg>0 || st.dotToEncounter>0)){ st.dmg = (st.dmg||0)*1.5; st.dotToEncounter = (st.dotToEncounter||0)*1.5; st.foeDiag = true; } });
-    if(S.encounter.rule==='parity' || S.encounter.rule==='pythag') ['dmg','dotToEncounter'].forEach(k=>{
+    // Blink (Dec 19, Toadtaur Wizard): dice before the path's first Maneuver deal x0.75, dice after it x1.25
+    if(S.encounter.rule==='blink'){ const first = path.findIndex(i=>/^(dodge|leap|pivot)$/.test(pathFaceForIdx(i).type));
+      out.forEach((st,k)=>{ const m = (first>=0 && k>first) ? 1.25 : 0.75; if(st.dmg>0 || st.dotToEncounter>0){ st.dmg = (st.dmg||0)*m; st.dotToEncounter = (st.dotToEncounter||0)*m; st.foeBlink = m; } }); }
+    if(S.encounter.rule==='parity' || S.encounter.rule==='pythag' || S.encounter.rule==='blink') ['dmg','dotToEncounter'].forEach(k=>{
       const tot = out.reduce((a,x)=>a+(x[k]||0),0); let left = Math.round(tot + 1e-9);
       const fr = out.map((x,i)=>({i, f:(x[k]||0) - Math.floor(x[k]||0)}));
       out.forEach(x=>{ if(x[k]) { x[k] = Math.floor(x[k]); left -= x[k]; } });
@@ -2233,6 +2255,22 @@ function computePathSteps(path){
     });
     // Asymptote (Nov 25): the path deals it at most ASYMPTOTE_CAP a turn; D.O.T. stacks (and their ticks) are not capped
     if(S.encounter.rule==='asymptote'){ let left = ASYMPTOTE_CAP; out.forEach(st=>{ if(!(st.dmg>0)) return; if(st.dmg > left){ st.dmg = left; st.foeCapped = true; } left -= st.dmg; }); }
+    // Brittle (Dec 19, Ceramic Golem): the player turn after Shatterpour drops its Shield, path damage is doubled
+    if(S.encounter.rule==='brittle' && S.encounter._brittle) out.forEach(st=>{ if(st.dmg>0){ st.dmg *= 2; st.foeBrittle = true; } });
+    // Load-Bearing (Rogue Golemancer) and Herd Mentality (The Necrorancher), Dec 19: each Minion the path clears deals the boss
+    // 2 / 1 (step.ruleBonus, part of step.dmg: applyPathStep clears Minions only for the rest); Load-Bearing also halves
+    // (rounded up) a step's damage while any Minion stands. Mirrors applyPathStep's order: reveal, Nullify, damage clears, Leap.
+    if(S.encounter.rule==='loadbearing' || S.encounter.rule==='herd'){
+      const per = S.encounter.rule==='loadbearing' ? 2 : 1; let m = S.tray.filter(c=>c.minion).length;
+      out.forEach(st=>{
+        if(st.revealIdx!=null && m>0) m--;
+        let cl = 0; if(st.nullify){ cl += m; m = 0; }
+        if(per===2 && m>0 && st.dmg>0){ st.dmg = Math.ceil(st.dmg/2); st.foeHalf = true; }
+        const byDmg = Math.min(m, st.dmg||0); cl += byDmg; m -= byDmg;
+        if(st.leapClearIdx!=null && m>0){ cl++; m--; }
+        if(cl>0){ st.ruleBonus = cl*per; st.dmg = (st.dmg||0) + st.ruleBonus; st.foeHerd = st.ruleBonus; }
+      });
+    }
   }
   return out;
 }
@@ -2286,6 +2324,8 @@ function applyPathStep(step){
   if(step.flurryBonus){ if(!S._relicQ) S._relicQ = []; S._relicQ.push({die:step.idx, text:'+'+step.flurryBonus+' Flurry'}); } // Knuckleduster passive
   if(step.foeDiag && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Diagonal! \u00d71.5', 'e'); }
   if(step.foeCapped && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Capped!', 'e'); }
+  if(step.foeBrittle && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Brittle! \u00d72', 'e'); }
+  if(step.foeHerd && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout(e.rule==='loadbearing' ? 'Golem down!' : 'Herd hurt!', 'e'); }
   if(step.foeNulled && !S._foeNullShown){ S._foeNullShown = true; if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Immune!', 'e'); } // Null Hypothesis bit: once per turn
   if(step.dmg>0){
     e.curHealth = capUpper(e.curHealth-absorbWithShield(e, step.dmg), e.maxHealth);
@@ -2301,12 +2341,13 @@ function applyPathStep(step){
   if(step.nullify) applyNullify();
   // One minion cleared per point of damage dealt (any damaging die: Hits, Combos, bonuses).
   { const m0 = S.tray.filter(c=>c.minion).length;
-    for(let k=0; k<(step.dmg||0); k++){ if(!S.tray.some(c=>c.minion)) break; clearOneMinion(); }
+    for(let k=0; k<(step.dmg||0)-(step.ruleBonus||0); k++){ if(!S.tray.some(c=>c.minion)) break; clearOneMinion(); } // ruleBonus (Load-Bearing/Herd) clears nothing more
     const cl = m0 - S.tray.filter(c=>c.minion).length; if(cl>0) teleLog('minions_cleared', {n:cl, left:m0-cl}); }
   if(step.leapClearIdx!=null){
     clearMinionAt(step.leapClearIdx);
     logMsg('sys', 'Leaped clean over a Minion: cleared it!', 'good');
   }
+  if(e.rule==='limbs') limbsCheck(e);
 }
 
 // Balance (v1.32.25): your own H.O.T. can't stack past this -- it used to snowball into near-permanent healing.
@@ -2879,7 +2920,9 @@ function applyEnemyAct(e, act){
       const n = S.tray.filter(c=>c.minion).length;
       return n>0 ? dealEncounterDamage(e, v*n) : `${e.name} finds no Minions on your Tray.`;
     }
-    case 'dropShield': e.curShield = 0; return `${e.name} drops its Shield.`;
+    case 'dropShield': e.curShield = 0;
+      if(e.rule==='brittle'){ e._brittle = true; teleLog('boss_rule', {rule:'brittle'}); return `${e.name} drops its Shield: it is Brittle next turn (your path deals double).`; }
+      return `${e.name} drops its Shield.`;
   }
   return '';
 }
@@ -2892,6 +2935,8 @@ function bossNextSpecial(e){ const k = bossKitNow(e); return k.specials[(e.speci
 // it after the first turn that ends at or below half HP, so the special the
 // player saw coming is always the one that happens.
 function bossTakeTurn(e, frozen){
+  if(e.rule==='brittle') e._brittle = false; // Brittle lasts the one player turn after Shatterpour
+  if(e.rule==='limbs') limbsCheck(e); // D.O.T. ticks can tear a graft off too
   const kit = bossKitNow(e);
   const parts = kit.each.map(a=>applyEnemyAct(e, a));
   const sp = bossNextSpecial(e);

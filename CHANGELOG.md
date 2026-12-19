@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.42.217 (Dec 19, 2026)
+- Bosses break the rules (Jeremy). Five bosses now follow their own rule, shown on the face-off like Odd Permutation, in the Codex's Foe rules list and on the path counter:
+  - Rogue Golemancer, **Load-Bearing**: takes half path damage while any Minion stands; each Minion you clear deals it 2.
+  - Grosteque Grafter, **Grafted Limbs**: at 2/3 and 1/3 health a graft tears off: first Harvest, then Grafted Plate become a do-nothing Limp.
+  - The Necrorancher, **Herd Mentality**: each Minion you clear (damage, Leap or Nullify) deals it 1.
+  - Ceramic Golem, **Brittle**: the turn after Shatterpour drops its Shield, your path's damage is doubled.
+  - Toadtaur Wizard, **Blink**: dice before your path's first Maneuver deal x0.75, dice after it x1.25.
+  - Bot-tested first (STUDY_FINDINGS "Boss rule-breakers"): none raises boss losses by more than chance except Blink (+5 points at Depth 7, fights no longer).
+
 ## 1.42.216 (Dec 19, 2026)
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.
 - Depth grows by floor (Jeremy): the Tougher Scuffs and Dread Health bonuses are x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3 (the strong-foe cap grows with them). Depth 0 is unchanged.

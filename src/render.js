@@ -2136,6 +2136,13 @@ function pathCounterHTML(){
     if(st && st.rule==='mirror' && preview.totalDamage>=2) extras.push(`<span class="pcf-rule bad">Echo +${Math.min(INVERSE_ECHO_CAP, Math.floor(preview.totalDamage/2))} next turn</span>`);
     if(st && st.rule==='zerosum' && preview.blockGain>0) extras.push(`<span class="pcf-rule bad">Heals it +${Math.round(preview.blockGain*2)}</span>`);
     if(st && st.rule==='pythag'){ let d = 0; try{ d = computePathSteps(previewPathIdx()).filter(x=>x.foeDiag).length; }catch(err){} if(d) extras.push(`<span class="pcf-rule good">Diagonal &times;1.5</span>`); }
+    // Dec 19 boss rule-breakers
+    if(st && /^(loadbearing|herd|brittle|blink)$/.test(st.rule)){ let ss = []; try{ ss = computePathSteps(previewPathIdx()); }catch(err){}
+      const bonus = ss.reduce((a,x)=>a+(x.ruleBonus||0),0);
+      if(ss.some(x=>x.foeHalf)) extras.push(`<span class="pcf-rule bad">Minions: half</span>`);
+      if(bonus>0) extras.push(`<span class="pcf-rule good">Cleared +${bonus}</span>`);
+      if(ss.some(x=>x.foeBrittle)) extras.push(`<span class="pcf-rule good">Brittle &times;2</span>`);
+      if(st.rule==='blink' && ss.some(x=>x.foeBlink)) extras.push(ss.some(x=>x.foeBlink===1.25) ? `<span class="pcf-rule good">Blink &times;1.25</span>` : `<span class="pcf-rule bad">Blink &times;0.75</span>`); }
     if(st && st.rule==='asymptote'){ let c = false; try{ c = computePathSteps(previewPathIdx()).some(x=>x.foeCapped); }catch(err){} if(c) extras.push(`<span class="pcf-rule bad">Capped at ${ASYMPTOTE_CAP}</span>`); } }
   if(!val && extras.length) return `<div class="path-counter-float pcf-nodmg"><span class="pcf-extra">${extras.join(' ')}</span></div>`;
   return `<div class="path-counter-float ${big?'pcf-big':''} ${tier>=2?'pcf-t'+tier:''}">
@@ -4914,7 +4921,7 @@ function keyCardHTML(){
 // Nov 25 (Jeremy): the foe rules in the Codex, so they can be looked up after their one-time tip. A rule shows once you've
 // met a foe that has it (the Bestiary page of that foe says it too); the others stay hidden.
 function foeRulesKeyHTML(){
-  const B = META.bestiary || {}, all = [...FLOOR1_ENEMIES, ...FLOOR2_ENEMIES, ...FLOOR3_ENEMIES].filter(e=>e.rule && FOE_RULES[e.rule]).concat(B[INVERSE_NAME] ? [{name:INVERSE_NAME, rule:'mirror'}] : []); // the Easter egg's rule shows only once you've met it
+  const B = META.bestiary || {}, all = [...FLOOR1_ENEMIES, ...FLOOR2_ENEMIES, ...FLOOR3_ENEMIES, ...FLOOR1_BOSSES, ...FLOOR2_BOSSES, ...BIG_BOSSES].filter(e=>e.rule && FOE_RULES[e.rule]).concat(B[INVERSE_NAME] ? [{name:INVERSE_NAME, rule:'mirror'}] : []); // the Easter egg's rule shows only once you've met it
   if(!all.length) return '';
   return `<div class="cx-rules"><div class="cx-rules-h">Foe rules</div>${all.map(e=>{ const R = FOE_RULES[e.rule];
     return B[e.name] ? `<div class="cx-rule"><b>${R.name}</b> <small>(${e.name})</small><span>${R.tip}</span></div>` : `<div class="cx-rule locked"><b>???</b><span>Meet the foe that follows this rule to learn it.</span></div>`; }).join('')}</div>`;

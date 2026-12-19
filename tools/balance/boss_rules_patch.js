@@ -8,14 +8,19 @@
 //   rot    Myceleus, Rot Clock: each turn the next edge die (clockwise) rots blank; at most 4 at a time, oldest regrows.
 // Round 2 (window.__BRV=2): Grafter's broken specials become a do-nothing 'Limp' (removing them made Pruning come every
 // turn); Blink is x0.75 before the first Maneuver and x1.25 after (like Odd Permutation); Rot Clock keeps at most 2 dice.
+// Round 3 (window.__BRV=3, round 2 rules plus): Myceleus Spore Bloom (heals 1 per Minion on your tray each turn) instead of
+// Rot Clock; Heating Elemental Exothermic (D.O.T. and its H.O.T. tick double); Bellicose Biomancer Mutation (x1.5 from one
+// face type, Hit -> Combo -> D.O.T., changing each turn).
 (function(){
   window.__brFx = window.__studyExtra = {};
-  const ON = new Set(window.__BR || ['golem','graft','necro','brittle','blink','rot']);
+  const V3 = window.__BRV===3; const ON = new Set(window.__BR || ['golem','graft','necro','brittle','blink','rot','bloom','exo','mut']);
   const RULE = { 'Rogue Golemancer':'golem', 'Grosteque Grafter':'graft', 'The Necrorancher':'necro', 'Ceramic Golem':'brittle',
-    'Toadtaur Wizard, Assistant to the Co-consul':'blink', 'Myceleus, Co-consul of Rot':'rot' };
+    'Toadtaur Wizard, Assistant to the Co-consul':'blink', 'Myceleus, Co-consul of Rot':(V3?'bloom':'rot') };
+  if(V3){ RULE['Heating Elemental']='exo'; RULE['Bellicose Biomancer']='mut'; }
+  const MUT = ['hit','combo','dot'];
   const rule = () => { const e = S && S.encounter; const r = e && RULE[e.name]; return r && ON.has(r) ? r : null; };
   const MAN = /^(leap|dodge|pivot)$/;
-  const half = x => Math.ceil((x||0)/2); const V2 = window.__BRV===2;
+  const half = x => Math.ceil((x||0)/2); const V2 = window.__BRV>=2;
   const minionsNow = () => S.tray.filter(c=>c.minion).length;
   // ---- per-step damage (planning and resolution both use computePathSteps) ----
   const origSteps = computePathSteps;
@@ -29,6 +34,9 @@
         st.ruleBonus = cl * (r==='golem' ? 2 : 1); // planning estimate; resolution counts real clears
       });
     }
+    if(r==='mut'){ const w = MUT[(S.encounter._mutN||0) % 3];
+      out.forEach(st=>{ if(w==='dot'){ if(st.type==='dot' && st.dotToEncounter>0) st.dotToEncounter = Math.round(st.dotToEncounter*1.5); }
+        else if(st.type===w && st.dmg>0) st.dmg = Math.round(st.dmg*1.5); }); }
     if(r==='brittle' && S.encounter._brittle) out.forEach(st=>{ if(st.dmg>0) st.dmg *= 2; });
     if(r==='blink'){
       const types = path.map(i=>pathFaceForIdx(i).type); const first = types.findIndex(t=>MAN.test(t));
@@ -55,6 +63,7 @@
       if(bonus>0 && e.curHealth>0){ e.curHealth = Math.max(0, e.curHealth - absorbWithShield(e, bonus)); S.stats.damageDealt += bonus; window.__brFx[r]=(window.__brFx[r]||0)+bonus; }
     }
     if(r==='graft') graftCheck(e);
+    if(r==='exo'){ e._preDot = e.curDOT||0; e._preHot = e.curHOT||0; }
   };
   function graftCheck(e){
     if(!e.kit || e.curHealth<=0) return; const broke = e.curHealth <= e.maxHealth/3 ? 2 : e.curHealth <= e.maxHealth*2/3 ? 1 : 0;
@@ -69,6 +78,12 @@
   window.bossTakeTurn = function(e, frozen){
     if(rule()==='graft') graftCheck(e);
     if(rule()==='brittle') e._brittle = false;
+    if(rule()==='exo'){ // the turn's ticks already landed once: land them again
+      if(e._preDot>0){ e.curHealth = Math.max(0, e.curHealth - e._preDot); S.stats.damageDealt += e._preDot; window.__brFx.exoDot=(window.__brFx.exoDot||0)+e._preDot; }
+      if(e._preHot>0 && e.curHealth>0){ e.curHealth = Math.min(e.maxHealth, e.curHealth + e._preHot); window.__brFx.exoHot=(window.__brFx.exoHot||0)+e._preHot; }
+      e._preDot = e._preHot = 0; if(e.curHealth<=0) return `${e.name} burns out.`; }
+    if(rule()==='mut') e._mutN = (e._mutN||0) + 1;
+    if(rule()==='bloom'){ const n = minionsNow(); if(n>0 && e.curHealth>0){ e.curHealth = Math.min(e.maxHealth, e.curHealth + n); window.__brFx.bloom=(window.__brFx.bloom||0)+n; } }
     return origBoss(e, frozen);
   };
   const origAct = applyEnemyAct;

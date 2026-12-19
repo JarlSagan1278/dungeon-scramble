@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.216';
+const GAME_VERSION = '1.42.217';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -492,9 +492,9 @@ const FLOOR1_SHRINES = [
   ]}}),
 ];
 const FLOOR1_BOSSES = [
-  enc('Rogue Golemancer','Boss',30,{dmg:2,minion:1,flavor:'"You cannot handle my golems, adventurer."'}),
+  enc('Rogue Golemancer','Boss',30,{rule:'loadbearing',dmg:2,minion:1,flavor:'"You cannot handle my golems, adventurer."'}),
   enc('Heating Elemental','Boss',40,{dmg:3,hot:1,quests:['35 damage: survive to turn 5'],flavor:'"Anyone know the average melting point on the Plane of Immolation?"'}),
-  enc('Grosteque Grafter','Boss',40,{dmg:2,shield:2,quests:['8 dot: deal 10+ damage in a single round'],flavor:'Oft criticized for reusing parts of other bosses.'}),
+  enc('Grosteque Grafter','Boss',40,{rule:'limbs',dmg:2,shield:2,quests:['8 dot: deal 10+ damage in a single round'],flavor:'Oft criticized for reusing parts of other bosses.'}),
 ];
 
 const FLOOR2_ENEMIES = [
@@ -544,9 +544,9 @@ const FLOOR2_SHRINES = [
   enc('Cryotherapist','Shrine',0,{boon:'Heal 15 and 2 Freeze tokens', effect:{type:'multi', effects:[{type:'heal', amount:15},{type:'grantToken', token:'freeze', charges:2}]}}),
 ];
 const FLOOR2_BOSSES = [
-  enc('The Necrorancher','Boss',48,{dmg:2,minion:2,quests:['nullify: deal 12 damage in a single turn'],flavor:'Herder of the haunted, granger of the ghoulish, planter of the parasitic.'}),
+  enc('The Necrorancher','Boss',48,{rule:'herd',dmg:2,minion:2,quests:['nullify: deal 12 damage in a single turn'],flavor:'Herder of the haunted, granger of the ghoulish, planter of the parasitic.'}),
   enc('Bellicose Biomancer','Boss',50,{dmg:4,hot:2,quests:['20 damage: gain 3 hot','20 damage: deal 5 dot'],flavor:'Not content with creating life, this relentless innovator seeks new ways to destroy it.'}),
-  enc('Ceramic Golem','Boss',70,{dmg:3,shield:3,quests:['8 dot: deal 15+ damage in a single round','30 damage: 5 maneuvers'],flavor:'The bespoke sommelier of the Co-Consul, now cracked and seeping with drink.'}),
+  enc('Ceramic Golem','Boss',70,{rule:'brittle',dmg:3,shield:3,quests:['8 dot: deal 15+ damage in a single round','30 damage: 5 maneuvers'],flavor:'The bespoke sommelier of the Co-Consul, now cracked and seeping with drink.'}),
 ];
 
 // Oct 13 (Jeremy: Floor 3 should be harder than Floor 2): attack +2 on Easy/Standard/Deadly cards, +1 on Elites
@@ -593,7 +593,7 @@ const FLOOR3_SHRINES = [
 ];
 const BIG_BOSSES = [
   enc('Extruzeon, Co-consul of Waste','Big Boss',99,{dmg:6,shield:2,hot:1,quests:['30 damage: 3 boosts','30 damage: 6 maneuvers in a single turn','freeze: 20+ damage'],flavor:'"And to think\u2026I hesitated."'}),
-  enc('Toadtaur Wizard, Assistant to the Co-consul','Big Boss',78,{dmg:4,quests:['30 damage: 3 leaps','30 damage: 6 maneuvers in a single turn','freeze: 15+ damage'],flavor:'"The wizdom of the toads flows through my three-chambered heart!"'}),
+  enc('Toadtaur Wizard, Assistant to the Co-consul','Big Boss',78,{rule:'blink',dmg:4,quests:['30 damage: 3 leaps','30 damage: 6 maneuvers in a single turn','freeze: 15+ damage'],flavor:'"The wizdom of the toads flows through my three-chambered heart!"'}),
   enc('Myceleus, Co-consul of Rot','Big Boss',84,{dmg:2,minion:2,dot:1,hot:2,quests:['30 damage: 3 combos','30 damage: 6 maneuvers in a single turn','nullify: 15+ damage'],flavor:'"All must rot away to naught!"'}),
 ];
 
@@ -670,6 +670,13 @@ const FOE_RULES = {
   asymptote: { name:'Asymptote', short:()=>`max <b>${ASYMPTOTE_CAP}</b> a turn`, text:()=>`Your path deals it at most <b>${ASYMPTOTE_CAP}</b> a turn. <b>D.O.T.</b> ignores the limit.`, tip:`It takes at most ${ASYMPTOTE_CAP} path damage a turn, however big the path. D.O.T. ticks ignore the limit: stack it.` },
   // Nov 25 (Easter egg, Jeremy: a dark version of the player): Your Additive Inverse hits back with half of what you dealt it, a turn later
   mirror: { name:'Mirror Image', short:t=>t.echo ? `echo <b>+${t.echo}</b> next hit` : `<b>echoes</b> your damage`, text:t=>`Half the damage you deal it this turn is added to its <b>next</b> attack${t.echo?` (now <b>+${t.echo}</b>)`:''}.`, tip:`Every turn, half the damage you deal it (at most ${INVERSE_ECHO_CAP}) is added to its next attack. Block the echo, Freeze it away, or finish it fast.` },
+  // Dec 19 (Jeremy: bosses as rule-breakers; bot-tested, STUDY_FINDINGS "Boss rule-breakers"). Each boss rule is double-edged or
+  // helps the player; none makes a fight much longer. Names are Claude's (blue in the names sheet).
+  loadbearing: { name:'Load-Bearing', short:t=>t.minions ? `<b>½</b> while Minions stand` : `<b>+2</b> per Minion cleared`, text:()=>`Takes <b>half</b> path damage while any Minion stands. Each Minion you clear deals it <b>2</b>.`, tip:'Its Golems hold it up: while any Minion is on your Tray your path deals it half, and every Minion you clear deals it 2. Clear them first.' },
+  limbs: { name:'Grafted Limbs', short:t=>t.left ? `<b>${t.left}</b> graft${t.left===1?'':'s'} left` : `grafts torn off`, text:t=>t.left ? `At ${t.left===2?'2/3':'1/3'} health it tears off a graft: <b>${t.next}</b> becomes a limp.` : `Both grafts are torn off: it only limps between Prunings.`, tip:'At 2/3 and at 1/3 of its health a graft falls off: first Harvest, then Grafted Plate. Each lost move becomes a turn where it only limps.' },
+  herd: { name:'Herd Mentality', short:()=>`<b>+1</b> per Minion cleared`, text:()=>`Each Minion you clear deals it <b>1</b>.`, tip:'Its herd is part of it: every Minion you clear (by damage, a Leap or Nullify) deals it 1.' },
+  brittle: { name:'Brittle', short:t=>t.on ? `<b>×2</b> this turn!` : `<b>×2</b> after Shatterpour`, text:t=>t.on ? `Its Shield just fell: your path's damage is <b>doubled</b> this turn.` : `The turn after Shatterpour drops its Shield, your path's damage is <b>doubled</b>.`, tip:'Fired clay cracks: the turn after its Shatterpour drops its Shield, your path deals double damage. Brace for the pour, then strike.' },
+  blink: { name:'Blink', short:()=>`<b>Maneuver</b> first: ×1.25`, text:()=>`Dice before your path's first <b>Maneuver</b> deal &times;0.75; dice after it deal &times;1.25.`, tip:'It blinks away from a straight attack: dice before your path\'s first Leap, Sidestep or Pivot deal ×0.75, dice after it ×1.25.' },
   bounty: { name:'Most Wanted', short:()=>`<b>Wanted</b> hits twice`, text:()=>`Complete its <b>Wanted</b> poster: the path hits <b>twice</b>.`, tip:'A path that completes one of its Wanted posters deals its damage a second time, as a bounty.' },
 };
 const BOSS_KITS = {

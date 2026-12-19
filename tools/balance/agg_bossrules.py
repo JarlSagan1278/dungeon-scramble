@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 for d in ['d7', 'd13']:
     print('==', d)
     per = {}
-    for v in ['base', 'rules', 'rules2']:
+    for v in ['base', 'rules2', 'rules3']:
         runs = []; extra = collections.Counter()
         for f in glob.glob(os.path.join(HERE, 'out_br_%s_%s_*.json' % (v, d))):
             j = json.load(open(f)); runs += j['res']; extra.update(j.get('extra') or {})
@@ -18,10 +18,10 @@ for d in ['d7', 'd13']:
                 if f['type'] in ('Boss', 'Big Boss'): b[f['name'].split(',')[0]].append(f)
         per[v] = b
     names = sorted(set(per.get('base', {})) | set(per.get('rules', {})))
-    print('%-22s | %-24s | %-24s | %-24s' % ('boss', 'base: n lost turns minHP', 'rules', 'rules2'))
+    print('%-22s | %-24s | %-24s | %-24s' % ('boss', 'base: n lost turns minHP', 'rules2', 'rules3'))
     for n in names:
         row = []
-        for v in ['base', 'rules', 'rules2']:
+        for v in ['base', 'rules2', 'rules3']:
             fs = per.get(v, {}).get(n, [])
             if not fs: row.append('-'); continue
             lost = sum(f.get('died', False) for f in fs); done = [f for f in fs if f.get('done')]

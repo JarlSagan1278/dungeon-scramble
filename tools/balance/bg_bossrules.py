@@ -7,7 +7,7 @@ RUNS = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 PATCH = open(os.path.join(HERE, 'boss_rules_patch.js')).read()
 DEPTHS = {'d7': {"foes":2,"rest":1,"frail":1,"swarm":1,"dread":1,"dues":1},
           'd13': {"foes":3,"rest":2,"frail":2,"swarm":1,"dread":2,"dues":1,"gauntlet":1}}
-VARIANTS = {'base': {}, 'rules': {'patchJs': PATCH}, 'rules2': {'patchJs': 'window.__BRV=2;' + PATCH}}
+VARIANTS = {'base': {}, 'rules': {'patchJs': PATCH}, 'rules2': {'patchJs': 'window.__BRV=2;' + PATCH}, 'rules3': {'patchJs': 'window.__BRV=3;' + PATCH}}
 KEEP = os.environ.get('VARIANTS', ','.join(VARIANTS)).split(',')
 cells = [(v, d, k) for d in DEPTHS for v in KEEP for k in ['arcanist', 'engineer', 'armsmaster', 'dungeoneer']]
 def run(c):
