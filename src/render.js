@@ -1985,9 +1985,9 @@ function renderEncounterCard(e, mode){
     const kit = bossKitNow(e), sp = nextTurn.special;
     const base = kit.each.map(a=>chip(a,'','')).join('');
     const frozen = !!S.freezeNext;
-    const spMain0 = sp.acts.find(a=>iconKey[a.type]) || sp.acts[0];
+    const spMain0 = sp.acts.find(a=>iconKey[a.type]) || sp.acts[0] || {type:'none', value:0}; // Limp (torn-off graft) has no acts
     const spMain = spMain0.type==='dmg' ? {...spMain0, value:enemyHitTaken(spMain0.value + zealBonus(true), wardSp)} : spMain0;
-    const spTip = `${sp.name}: ${sp.herald?`(brought ${sp.herald.value} Minions with its warning) `:''}${sp.acts.map(a=>actText({...a,_hv:true})).join(', ')}${frozen?' (canceled by Freeze)':''}${relicNote}`;
+    const spTip = `${sp.name}: ${sp.herald?`(brought ${sp.herald.value} Minions with its warning) `:''}${sp.acts.length ? sp.acts.map(a=>actText({...a,_hv:true})).join(', ') : 'does nothing'}${frozen?' (canceled by Freeze)':''}${relicNote}`;
     const spNum = !spMain.value ? '' : spMain.type==='dmgPerMinion' ? perMinNum(spMain, true) : `<b class="enc-n">${spMain.value}</b>`;
     const special = `<span class="boss-cycle-item next enemy-action-badge boss-special${sp.windup&&!frozen?' heavy':''}${frozen?' frozen':''}" title="${spTip}">${iconKey[spMain.type]?iconSpanSolid(iconKey[spMain.type]):''}${spNum} ${sp.name}</span>`;
     return `<div class="boss-cycle-row${kit.each.length>1?' crowded':''}"><span class="hint" style="margin:0;">Next turn:</span>${base}${special}${thawChip}</div>`;
