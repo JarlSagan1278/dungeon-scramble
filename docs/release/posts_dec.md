@@ -208,3 +208,20 @@ Sharing Saturday: what changed this week (Claude writes it that morning from the
 > Android version is waiting on Google's review. Floors 1-2 are free in the browser.
 
 Then the two-week numbers: which places brought itch views and plays; keep those for a weekly rhythm and drop the rest.
+
+## Sat Dec 19 · Sharing Saturday #3 (r/roguelikedev; "what we learned" entry)
+Comment in today's thread; attach sharing_saturday_dec19.jpg (1.42.216 PC fight: Hit 2, Boost, Hit 3, Boost, Hit 2 = 12; still, not a GIF). It also covers the launch, so the one-line "it's out" reply under the Dec 12 comment can be skipped.
+
+> **Dungeon Scramble** - https://dungeonscramble.itch.io/dungeon-scramble
+>
+> Dice roguelike my wife and I made from our board game. You roll 16 dice into a 4x4 grid and draw one path through them, and each die you step on hits, blocks, heals or moves you. It went live on Google Play this week: https://play.google.com/store/apps/details?id=com.dungeonscramble.game
+>
+> This was a balance week, mostly because our best testers stopped losing on the hardest settings.
+>
+> **Boosts stopped chaining.** A Boost die multiplies the next die in your path. Boosts used to multiply each other too, so a lucky tray could do several hundred damage in one turn. Now only the last Boost before a die counts. Chaining isn't gone: it's a rare relic now, Compound Interest, so it's a run you stumble into instead of the default plan. Healing is never boosted.
+>
+> **Difficulty grows by floor.** Higher difficulty levels give enemies extra Health. That bonus is now x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3, so the start stays friendly and the end gets tense.
+>
+> **Teaching our balance bot to play like people.** We have a headless bot that plays thousands of runs to check difficulty. I logged every turn of 29 real runs and gave the bot the same dice. Turn by turn, the bot did as well as the players or better. The difference was loot: players took healing dice about twice as often. When the bot valued healing the same way, its win rate at our middle difficulty went from 42% to 71%. So every balance number we'd been tuning with was about 30 points too harsh. Lesson learned: check your bot's choices, not just its moves.
+>
+> Smaller stuff: bosses drop the next floor's loot, loot leans toward dice you've seen least, quest signs say "3 dice or fewer" instead of "Path 1-3", and less flicker on some phones.
