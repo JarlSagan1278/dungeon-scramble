@@ -895,3 +895,17 @@ foe Health bonus (Tougher Scuffs; Dread on Elite/Deadly foes, cap included) by f
 - Growth adds the losses on Floors 2 and 3; Floor 1 deaths stay at 2-4% at d7, so the early game is untouched.
 - The bot is far weaker than skilled players (humans 12-0 at Depth 7+), so for them these settings should turn "never
   lose" into "sometimes lose". x1 / 1.5 / 2 is the gentler curve; the steeper one mostly hurts Depth 13+.
+
+## Difficulty curve, old vs new rules (Dec 19, 2026; tools/balance/bg_curve.py + agg_curve.py)
+Plain expert bot, gnome, four starting classes, 200 runs per point, the game's own Depth presets. Old = 1.42.215 (Boosts chain, boosted heals, flat Depth), new = 1.42.216 (last Boost counts, no boosted heals, Depth health bonus x1 / x1.75 / x2.5 by floor).
+
+| Depth | Win old | Win new | Deaths F1/F2/F3 old | new | Final boss turns old -> new |
+|---|---|---|---|---|---|
+| 0 | 98% | 95% | 0/2/1 | 0/3/3 | 4 -> 5 |
+| 3 | 91% | 77% | 1/7/2 | 0/15/8 | 5 -> 7 |
+| 7 | 65% | 41% | 6/21/9 | 6/34/21 | 5 -> 8 |
+| 11 | 50% | 24% | 16/26/9 | 15/48/13 | 5 -> 8 |
+| 15 | 36% | 17% | 32/25/8 | 33/40/11 | 7 -> 11 |
+| 19 | 21% | 7% | 31/39/10 | 37/48/9 | 6.5 -> 7.5 |
+
+14-26 points off every Depth past 0; Floor 1 deaths unchanged, Floor 2 deaths up about half, Floor 3 doubled at Depths 3-7; steepest step Depth 3 -> 7. Humans were 12-0 at Depth 7+ on the old rules, so watch play data for real losses at Depth 7-11. Chart: https://claude.ai/artifact/NoEeQyg7edLVEXdf6Qftkx
