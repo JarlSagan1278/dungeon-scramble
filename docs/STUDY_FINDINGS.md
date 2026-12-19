@@ -998,3 +998,12 @@ Extruzeon has no new rule and still moved 21-34% at d13: per-boss differences un
 | Myceleus, Rot Clock (an edge die rots blank each turn; r1 max 4, r2 max 2) | 7 -> 24 -> 14% | 8 -> 33 -> 20% | too strong both rounds |
 
 Win d7 72% -> 64% (r1) -> 68% (r2); d13 34% -> 29% -> 31%. Losing dice outright (Rot Clock) is the strongest lever in the game: even 2 blank dice add 6-11 points of boss losses.
+
+Round 3 (all eight rules on: round 2's five without Rot Clock, plus three new). Win d7 72% (base 72%), d13 35% (base 34%).
+| Boss, rule | d7 lost base -> r3 | d13 lost base -> r3 | Fight turns d7 |
+|---|---|---|---|
+| Myceleus, Spore Bloom (heals 1 per Minion on your tray at its turn) | 7 -> 7% | 8 -> 4% | 9.2 -> 9.5 |
+| Heating Elemental, Exothermic (D.O.T. on it and its own H.O.T. tick double) | 1 -> 1% | 7 -> 4% | 4.1 -> 4.0 |
+| Bellicose Biomancer, Mutation (x1.5 from one face type, Hit -> Combo -> D.O.T., each turn) | 3 -> 3% | 9 -> 4% | 5.9 -> 5.0 |
+| Toadtaur, Blink x0.75/x1.25 (same rule as round 2) | 3 -> 4% | 9 -> 9% | 9.3 -> 9.2 |
+All three new rules are safe; Blink's +5 at d7 in round 2 was mostly chance (+1 here).
