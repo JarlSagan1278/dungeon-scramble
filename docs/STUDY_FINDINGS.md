@@ -983,3 +983,18 @@ Same as "Depth that grows by floor" above (bg_depthgrow.py on 1.42.215 with rule
 | New rules (1.42.216) | 100% | 92% | 70% | 49% | 32% | 28% | 14% |
 | Deaths F1/F2/F3, new | 0/0/0 | 0/4/4 | 3/14/13 | 13/24/14 | 25/28/15 | 26/36/10 | 32/43/11 |
 Steepest step on the new rules: Depth 11 -> 13. From Depth 11 on a quarter of runs end on Floor 1 under both rule sets (Depth presets, not growth). Chart updated: https://claude.ai/artifact/NoEeQyg7edLVEXdf6Qftkx
+
+## Boss rule-breakers (Dec 19, 2026; tools/balance/boss_rules_patch.js + bg_bossrules.py, study-only patch on 1.42.216)
+Heal-loving bot, gnome x4 classes, 800 runs per row at Depth 7 and 13. Share of boss fights lost, base -> rules (round 1) -> round 2.
+Extruzeon has no new rule and still moved 21-34% at d13: per-boss differences under ~5 points at d7 / ~10 at d13 are chance.
+
+| Boss, rule | d7 lost | d13 lost | Verdict |
+|---|---|---|---|
+| Rogue Golemancer, Load-Bearing (half damage while a Minion stands; each Minion cleared deals 2) | 2 -> 4 -> 1% | 9 -> 7 -> 12% | safe |
+| Grosteque Grafter, Grafted Limbs (round 1 removed its moves: Pruning came every turn; round 2 turns them into a do-nothing "Limp") | 2 -> 4 -> 1% | 5 -> 11 -> 5% | safe in round 2 |
+| The Necrorancher, Herd Mentality (each Minion cleared deals 1) | 2 -> 3 -> 4% | 3 -> 8 -> 3% | safe |
+| Ceramic Golem, Brittle (double damage the turn after Shatterpour drops its Shield) | 5 -> 2 -> 0.4% | 3 -> 5 -> 5% | safe, 1 turn shorter |
+| Toadtaur Wizard, Blink (r1: half before the first Maneuver; r2: x0.75 before, x1.25 after) | 3 -> 13 -> 9% | 9 -> 18 -> 10% | r1 too strong; r2 +5 at d7, fights not longer |
+| Myceleus, Rot Clock (an edge die rots blank each turn; r1 max 4, r2 max 2) | 7 -> 24 -> 14% | 8 -> 33 -> 20% | too strong both rounds |
+
+Win d7 72% -> 64% (r1) -> 68% (r2); d13 34% -> 29% -> 31%. Losing dice outright (Rot Clock) is the strongest lever in the game: even 2 blank dice add 6-11 points of boss losses.
