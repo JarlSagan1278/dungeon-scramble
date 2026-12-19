@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.217 (Dec 19, 2026)
+- The Toadtaur Wizard fight fits the phone card again (it was 2 px too tall at 395x769): its three-line name in the face-off is set a little tighter (11.5 px, line height 1). Only this boss's name is long enough to use it.
+
 ## 1.42.216 (Dec 19, 2026)
 - Boosts no longer chain (Jeremy): a Boost right after a Boost replaces it, so x2 then x3 is x3. Only the last Boost before a die counts. Healing is never boosted: Heal, Regen and the healing half of Leech stay at their face value.
 - Depth grows by floor (Jeremy): the Tougher Scuffs and Dread Health bonuses are x1 on Floor 1, x1.75 on Floor 2 and x2.5 on Floor 3 (the strong-foe cap grows with them). Depth 0 is unchanged.
