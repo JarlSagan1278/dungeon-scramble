@@ -1116,3 +1116,29 @@ death rate / healthy deaths (entered at >=60% health) / spike fights (one turn >
 - **Read:** the layers are the problem, not Atomic Pull or Meltdown's rate: only the cap brings Extruzeon in line with
   the other two Big Bosses (expert Depth 13 deaths 50% -> 13%, Toadtaur 10%). Meltdown +1 and Pull 6 only delay the
   stack. At Depth 0 every version is easy (expert 99-100%). The cap makes the fight about 1.5 turns longer at Depth 13.
+
+## Loot/relic buff study + Attack Die I study (Dec 20, 2026; tools/balance/bg_buff.py, bg_atk.py, agg_buff.py on 1.42.222)
+Expert bot, Depth 7, the four standard pairs, 480 runs per cell (4 x 120), relic shrines declined (relicLock) unless
+noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no relic) wins 67.7%; with shrines open
+79.8%. Differences under about 6 points are noise.
+
+| Cell | Win vs baseline |
+|---|---|
+| Greataxe as is / buffed (blank -> Hit 1) | -0.2 / -0.2 |
+| Blunderbuss as is / buffed (Fumble 1 -> Hit 1) | -0.6 / +1.5 |
+| Acid Potion as is / buffed (blank -> D.O.T. 1) | -1.9 / -1.3 |
+| Winged Boots as is / buffed (Nullify -> Block 2) | +0.4 / **+9.0** |
+| Warp Crossbow as is / buffed (blank -> Hit 2) | **+8.3** / +9.6 |
+| Hungry Blade / Pivot Compass relic | -3.5 / -2.7 |
+| Shrine Bell (vs shrines open) | -2.1 |
+| Attack I nerfed (Combo 1 -> blank) | **-30.8** (floor reached 2.85 -> 2.09) |
+| Maneuver dice turned into Attack dice | -0.2 |
+| Both (nerf + Maneuver -> Attack) | -39.4 |
+| Greataxe / Blunderbuss replacing a Maneuver I instead | -0.8 / +1.0 |
+
+- **No dead loot or relics:** with 3x the runs nothing lands clearly below "nothing"; the census's weak list was noise.
+  The Alloy weapons are worth about one Attack I. Warp Crossbow is strong as is (needs no buff).
+- **Winged Boots** is the one buff that clearly helps (Nullify -> Block 2 takes it from even to strong).
+- **Train sets are not why loot looks weak:** replacing a Maneuver I instead of an Attack I changes nothing.
+- **Nerfing Attack I is far too big a lever:** Combo 1 alone is worth ~31 points of win rate. With the nerf, Maneuver
+  dice are worth ~9 points more than (weak) Attack dice; normally Maneuver and Attack are even (as in Nov 8).
