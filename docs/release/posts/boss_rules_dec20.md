@@ -1,4 +1,4 @@
-# Boss rules posts (Dec 20, 2026, build 1.42.220)
+# Boss rules posts (Dec 20, 2026, build 1.42.220; devlog updated for 1.42.222)
 
 Written to docs/release/voice.md. Pictures: `bosses/slide_00.jpg` (all nine) + `slide_01..09.jpg` (one each), 1080x1350;
 `bosses/bosses_16x9.jpg` (1920x1080). Short vertical videos: `bosses/clips/`. Remake with `node build.js --release &&
@@ -40,7 +40,9 @@ shows it as you build your path, and the Codex keeps it once you've met that bos
 
 Other stuff in this update: a Maneuver now passes its Boost on to the next die, the swap suggester knows blank faces are
 bad, your H.O.T. can stack to 9, doors don't say "tap to enter" anymore, and building a path shouldn't make the screen
-flash on some phones.
+flash on some phones. Extruzeon's growing attack now stops at +6, since our bot kept finding turns where it took a full
+health bar in one hit. And the Android app now gives you Floors 1 and 2 free instead of just Floor 1, same as the demo
+(once Google approves the update).
 
 The demo has six of the nine bosses (Floors 1 and 2, one boss per floor each run). The Floor 3 bosses are in the full
 game on Google Play.
