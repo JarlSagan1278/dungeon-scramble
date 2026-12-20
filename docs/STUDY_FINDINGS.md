@@ -1070,3 +1070,31 @@ floor, the boss rules and the H.O.T. cap have no real data.
   and Nick's first runs at their usual Depths (first losses?), turn damage tails (no more 700+ turns), boss fight length
   with the new rules, and Floor 1 newcomer deaths (the Golemancer's Load-Bearing rule).
 
+
+## Relic, loot dice and fairness census (Dec 20, 2026; tools/balance/bg_health.py + agg_health.py on 1.42.220)
+Expert study bot, Depth 7, relic shrines declined, one forced piece per run. Baseline (no relic, no forced loot; the
+four standard origin/class pairs plus every class with each origin that has its own relics): Guard 68%, Armsmaster 57%,
+Dungeoneer 70%, Arcanist 59%, average 64%. Relics 240 runs each (noise about +-6), loot dice 160 each (one Attack I
+swapped for the die from the start; noise about +-8). Fairness: 2 bots (regular REG profile, expert) x Depth 0/7/13,
+480 runs each; per fight the study now records the biggest one-turn health drop (`maxDrop`).
+- **Relics, strongest:** Scavenger's Acumen +23 (Armsmaster +34, Arcanist +31), Mycorrhizal Bond +15, Nature's Thorns
+  +14, Minus-One Mantra +13 (Arcanist +32), Exponential Decay +10. Strong player pieces are allowed; Scavenger's
+  Acumen is the one far outlier.
+- **Relics, weak:** Inductive Step -8 (Guard/Armsmaster/Dungeoneer -11 to -14; only Arcanist gains) is the one relic
+  that clearly hurts. Bloodthirst -4 and FTLeporter -3 lean negative. About ten more sit at -1 to +4 (Prime Edge, Power
+  Word: Safe, Compound Interest, Terminal Velocity, Percolation Theory, Equal and Opposite, Bisection Method, Giant
+  Killer, Klein Bottle, Need Before Greed): harmless but close to dead.
+- **Loot by tier (median change vs an Attack I):** Alloy +2, Gilded +8, Magic +13: the tiers step up as they should.
+  Tops: Greathammer +7 (Alloy), Thorned Bulwark +15 and Portable RNGenerator +14 (Gilded), Glacial Gorget +23, Exile
+  Elixir +22, Aloo'Minium Armor +21, Measurably Lucky Test Tube +20 (Magic). Below an Attack I: Greataxe and Blunderbuss
+  -7, Acid Potion -6, Lance and Tarot Deck -5 (Alloy); Winged Boots -5, Poison Sword -2, Maximum Capacitor -1 (Gilded);
+  Warp Crossbow 0 (Magic, the weakest Magic die by 5 points). Arcanist gains most from nearly every defensive die.
+- **Win rates:** expert 100 / 71 / 41% at Depth 0 / 7 / 13; regular 85 / 27 / 5%.
+- **Fairness, the one outlier: Extruzeon.** Its worst one-turn hit is 100% of max health at Depth 7 and 13 (both bots).
+  Expert Depth 7: spike (one turn >= 40% of max health) in 33% of its fights, 15 deaths after entering at >= 60%
+  health; regular Depth 7: kills 59%, spike in 55%. Likely cause: Layer by Layer's growth (+2 a hit after Meltdown)
+  stacked under Atomic Pull's 9. No other foe one-shots; next worst are Self-Replicating Forge (healthy deaths 11-16 at
+  Depth 7), Anti-Euclidean Space (worst hit 94-100%, spikes 28-43%) and Toadtaur Wizard (81-88%). Whence Wolf and
+  Illegal Operation kill often on Floor 2 but almost never from full health: hard, not unfair.
+- **Suggested next:** a study of Extruzeon fixes (cap Layer by Layer, or Meltdown grows +1); a look at Inductive Step
+  and the weak Alloy weapons (Greataxe, Blunderbuss); Scavenger's Acumen stays unless it feels too strong in play.
