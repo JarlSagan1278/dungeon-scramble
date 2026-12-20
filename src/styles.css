@@ -1407,6 +1407,9 @@ body.is-resolving .lethal-tag, body.is-resolving .die .face-val .icon-svg, body.
 #room-floor .rf-plane{ backface-visibility:hidden; -webkit-backface-visibility:hidden; }
 
 #room-floor ~ .panel, #room-floor ~ .enc-panel{ z-index:2; }
+/* Dec 20: the foe-rule plaque now hangs under the foe, where the path counter's top rim rises over it; the room panel sits
+   one layer above the tray so the plaque stays readable while you draw a path (phone layout) */
+body:not(.pc) #room-floor ~ #enc-panel{ z-index:3; }
 .hall-fx{ transform:translateZ(0); }
 
 /* 1.32.63: the room is lit as one thing. Floor torchlight breathes on the same clock as the wall glow, freezes with it during a turn,
@@ -3993,7 +3996,7 @@ body:not(.pc) .fo-band{ overflow-x:clip; }
 .cx-rule{ margin:8px 0 0; padding:5px 9px; border:2px solid #0c0705; border-radius:9px; background:#3a2752; box-shadow:0 2px 0 #0c0705; text-align:left; line-height:1.25; }
 .cx-rule b{ font:400 14px/1.2 var(--font-display); color:#e2c8ff; } .cx-rule small{ color:#cdb8e6; font-size:11px; }
 .cx-rule span{ display:block; font-size:12.5px; color:#f3e3c3; margin-top:2px; } .cx-rule.locked{ opacity:.6; }
-.cx-rules{ margin-top:12px; } .cx-rules-h{ font:400 16px var(--font-display); color:var(--gold); margin-bottom:2px; }
+.cx-rules{ margin-top:12px; } /* Dec 20: its heading is the Codex red ribbon (.cx-floor); gold on parchment was hard to read */
 /* Phone (Nov 24): one line hung under the foe's column, so a foe rule never makes the room taller (it pushed the tray 37px down, off a 769px phone) */
 /* Dec 20 (Jeremy): centred under the foe, not hung under the player; fitFoeRule() shifts it left (--fr-dx) only if it would leave the room */
 body:not(.pc) .foe-rule{ position:absolute; top:100%; left:50%; right:auto; transform:translateX(calc(-50% + var(--fr-dx, 0px))); margin:2px 0 0; max-width:none; padding:1px 6px 2px; white-space:nowrap; line-height:1.1; z-index:2; }

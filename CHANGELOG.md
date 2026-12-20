@@ -4,6 +4,8 @@
 - Extruzeon shows its rule like the other bosses: a **Layer by Layer** plaque ("+1 each hit", then "hits +5, grows +2" as the layers build up), its own first-time tip and a Codex entry. The growing attack itself is unchanged.
 - Foe-rule plaques sit under the foe (centred under it, nudged left only when a long one would leave the room), not under your hero (Jeremy).
 - Fix (Exothermic, 1.42.218): the numbers floating over the Heating Elemental on a D.O.T. or H.O.T. tick showed one tick, not the doubled amount it lost or healed; and the "Lethal next turn" warning counted one tick when deciding whether its D.O.T. kills it first.
+- On the phone the room sits above the Tray, so a plaque under the foe reads over the damage counter's rim instead of being half hidden by it.
+- Codex > Key: the "Foe rules" heading is the red ribbon the other Codex sections use (gold on parchment was hard to read).
 - Tests: check.js `pathpaint` also runs in iPhone mode.
 
 ## 1.42.219 (Dec 20, 2026)

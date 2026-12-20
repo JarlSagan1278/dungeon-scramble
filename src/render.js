@@ -4948,7 +4948,7 @@ function keyCardHTML(){
 function foeRulesKeyHTML(){
   const B = META.bestiary || {}, all = [...FLOOR1_ENEMIES, ...FLOOR2_ENEMIES, ...FLOOR3_ENEMIES, ...FLOOR1_BOSSES, ...FLOOR2_BOSSES, ...BIG_BOSSES].filter(e=>e.rule && FOE_RULES[e.rule]).concat(B[INVERSE_NAME] ? [{name:INVERSE_NAME, rule:'mirror'}] : []); // the Easter egg's rule shows only once you've met it
   if(!all.length) return '';
-  return `<div class="cx-rules"><div class="cx-rules-h">Foe rules</div>${all.map(e=>{ const R = FOE_RULES[e.rule];
+  return `<div class="cx-rules"><div class="cx-floor"><span>Foe rules</span></div>${all.map(e=>{ const R = FOE_RULES[e.rule];
     return B[e.name] ? `<div class="cx-rule"><b>${R.name}</b> <small>(${e.name})</small><span>${R.tip}</span></div>` : `<div class="cx-rule locked"><b>???</b><span>Meet the foe that follows this rule to learn it.</span></div>`; }).join('')}</div>`;
 }
 function keyShow(cell){
