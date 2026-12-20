@@ -41,3 +41,7 @@ Encounter tiers, boss kits and telegraphs, heavy turns, new monsters, per-monste
 - **Dec 19, 2026 (Jeremy: "Build last three"):** Spore Bloom (Myceleus), Exothermic (Heating Elemental) and Mutation (Bellicose Biomancer) built too, so all nine bosses have a rule (1.42.218).
 - **Dec 19, 2026 (Jeremy): Frenzy on hold.** A turn-15 soft enrage was tested (STUDY_FINDINGS "Stalls, Frenzy and boss roadblocks"): it caps a turtling player's boss fights at ~42 turns without changing win rates, but most stalls are regular foes (Rogue Technician most), and only a player who refuses to attack ever stalls. Not built for now.
 - **Dec 20, 2026 (Jeremy, after the boss-rule salience sheet):** Extruzeon's Layer by Layer gets a plaque like the other eight boss rules (display only, 1.42.220). Foe-rule plaques move from under the player to under the foe: "either centered or below the enemy, not justified under the player portrait" (built: centred under the foe, shifted left only as far as the room's edge needs).
+
+- **Dec 20, 2026: Extruzeon's Layer by Layer is capped at +6** (1.42.222). Jeremy chose the cap after the fairness study
+  (uncapped it hit for a full health bar in one turn at Depth 7+) and the fix study (cap +6 brought Depth 13 deaths
+  from 50% to 13%, in line with Toadtaur 10%; Meltdown +1 and Atomic Pull 6 did much less). See STUDY_FINDINGS.

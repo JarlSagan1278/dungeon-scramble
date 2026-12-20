@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.221';
+const GAME_VERSION = '1.42.222';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -682,9 +682,10 @@ const FOE_RULES = {
   blink: { name:'Blink', short:()=>`<b>Maneuver</b> first: ×1.25`, text:()=>`Dice before your path's first <b>Maneuver</b> deal &times;0.75; dice after it deal &times;1.25.`, tip:'It blinks away from a straight attack: dice before your path\'s first Leap, Sidestep or Pivot deal ×0.75, dice after it ×1.25.' },
   // Dec 20 (Jeremy, after the salience sheet): Extruzeon's Layer by Layer (in its kit since Oct 13: the base attack's grow)
   // gets a plaque like the other boss rules. Display only: the growth itself stays in BOSS_KITS.
-  layers: { name:'Layer by Layer', short:t=>t.layers ? `hits <b>+${t.layers}</b>, grows <b>+${t.grow}</b>` : `<b>+${t.grow}</b> each hit`, text:t=>`Its base attack grows by <b>${t.grow}</b> every time it hits${t.layers?` (now <b>+${t.layers}</b>)`:''}. The layers never come off.`, tip:'It prints itself thicker: every hit adds a layer, so its base attack grows by 1 each turn (by 2 after Meltdown) and never shrinks. Bring it down fast.' },
+  layers: { name:'Layer by Layer', short:t=>t.layers>=t.cap ? `hits <b>+${t.layers}</b> (max)` : t.layers ? `hits <b>+${t.layers}</b>, grows <b>+${t.grow}</b>` : `<b>+${t.grow}</b> each hit`, text:t=>`Its base attack grows by <b>${t.grow}</b> every time it hits, up to <b>+${t.cap}</b>${t.layers?` (now <b>+${t.layers}</b>)`:''}. The layers never come off.`, tip:'It prints itself thicker: every hit adds a layer, so its base attack grows by 1 each turn (by 2 after Meltdown), up to +6, and never shrinks. Bring it down fast.' },
   bounty: { name:'Most Wanted', short:()=>`<b>Wanted</b> hits twice`, text:()=>`Complete its <b>Wanted</b> poster: the path hits <b>twice</b>.`, tip:'A path that completes one of its Wanted posters deals its damage a second time, as a bounty.' },
 };
+const LAYER_CAP = 6; // Extruzeon's Layer by Layer stops at +6 (Dec 20, fairness study)
 const BOSS_KITS = {
   'Rogue Golemancer':{ each:[{type:'dmg',value:1}], specials:[
     {name:'Summon Golems', acts:[{type:'minion',value:2}]},

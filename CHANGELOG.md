@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.222 (Dec 20, 2026)
+- Extruzeon's **Layer by Layer stops at +6** (Jeremy, after the fairness study: uncapped, its attack reached a full health bar in one turn at Depth 7+; with the cap it is as deadly as the Toadtaur Wizard and Myceleus). The plaque and the action tip show the cap.
+- The room floor and the ground shadows are no longer rebuilt when a resize or a late image moved nothing (they sometimes redrew in the middle of a path tap; found by the paint check).
+
 ## 1.42.221 (Dec 20, 2026)
 - Phone app: **Floors 1 and 2 are free** (was Floor 1), the same as the itch and Steam demos (Jeremy; Grangerer: Floor 1 was too short a look). The unlock screen comes after the Floor 2 boss and names what the purchase adds: Floor 3, the Big Bosses, Magic loot and Depth. A run saved at the old Floor 1 gate plays on into Floor 2. Google's rating sheet still waits until after the unlock. Store listing, press kit and website texts say two floors free.
 

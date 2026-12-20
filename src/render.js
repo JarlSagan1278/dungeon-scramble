@@ -721,15 +721,6 @@ function syncRoomFloor(card){
     // app, past the bottom of the screen; now it reaches exactly the screen's bottom edge and no further.
     // PC layout (Nov 13, second pass): the floor stops at the bottom of the room column, level with the tray
     const floorBelow = pc && app !== appEl ? 0 : -Math.min(30, Math.max(0, Math.round((window.innerHeight - app.getBoundingClientRect().bottom)/zf)));
-    const fl = document.createElement('div'); fl.id = 'room-floor';
-    fl.style.cssText = `left:${-appL}px;width:${vw}px;top:${hy}px;bottom:${floorBelow}px;clip-path:polygon(${xl}px 0,${xr}px 0,${xr}px ${yb}px,100% ${yb}px,100% 100%,0 100%,0 ${yb}px,${xl}px ${yb}px);`;
-    fl.style.setProperty('--ld', '-'+Math.round(performance.now()%3100)+'ms');
-    const fcv = bakedFloorCanvas(vw, Math.max(1, Math.round(app.offsetHeight - hy - floorBelow)));
-    if(fcv){ fl.innerHTML = '<div class="rf-light"></div>'; fl.insertBefore(fcv, fl.firstChild); }
-    else fl.innerHTML = '<div class="rf-plane"></div><div class="rf-fade"></div><div class="rf-light"></div><div class="rf-vig"></div>';
-    // Oct 31 (Jeremy): the floor's color per floor (ROOM_TINTS) carries on below the arch, down the rest of the screen;
-    // the part inside the arch is already tinted by the card's own layer, so this starts at the card's bottom edge
-    { const T = ROOM_TINTS[Math.min(3,(S.floorIdx||0)+1)]; if(T) fl.insertAdjacentHTML('beforeend', `<div class="room-tint" style="top:${yb}px;background:${T[0]};mix-blend-mode:multiply"></div>`); }
     // Ground shadows: a feet shadow plus a tall soft pool running down through the health bar, name and chips.
     // All measuring happens before anything is inserted, so this costs one layout, not two (Oct 12).
     const hf = card.querySelector('.hall-fx');
@@ -744,6 +735,22 @@ function syncRoomFloor(card){
         shadows.push({cx:(r.left + r.width/2 - cr.left)/sc, fb:(r.bottom - cr.top)/sc, H:(B - r.bottom)/sc + 16});
       });
     }
+    // Dec 20: a resync whose measurements all match the floor on screen keeps it (image loads and resizes that moved
+    // nothing used to rebuild the floor and shadows, sometimes in the middle of a path tap; check.js: pathpaint)
+    const key = [hy, vw, yb, xl, xr, floorBelow, Math.round(app.offsetHeight), S.floorIdx||0, ROOM_TEX_VER,
+      shadows.map(o=>[o.cx, o.fb, o.H].map(Math.round).join(',')).join(';')].join('|');
+    const old = app.querySelector(':scope > #room-floor');
+    if(old && old._rfKey === key && (!hf || hf.querySelectorAll('.rf-shadow').length === shadows.length*2)) return;
+    const fl = document.createElement('div'); fl.id = 'room-floor';
+    fl.style.cssText = `left:${-appL}px;width:${vw}px;top:${hy}px;bottom:${floorBelow}px;clip-path:polygon(${xl}px 0,${xr}px 0,${xr}px ${yb}px,100% ${yb}px,100% 100%,0 100%,0 ${yb}px,${xl}px ${yb}px);`;
+    fl.style.setProperty('--ld', '-'+Math.round(performance.now()%3100)+'ms');
+    const fcv = bakedFloorCanvas(vw, Math.max(1, Math.round(app.offsetHeight - hy - floorBelow)));
+    if(fcv){ fl.innerHTML = '<div class="rf-light"></div>'; fl.insertBefore(fcv, fl.firstChild); }
+    else fl.innerHTML = '<div class="rf-plane"></div><div class="rf-fade"></div><div class="rf-light"></div><div class="rf-vig"></div>';
+    // Oct 31 (Jeremy): the floor's color per floor (ROOM_TINTS) carries on below the arch, down the rest of the screen;
+    // the part inside the arch is already tinted by the card's own layer, so this starts at the card's bottom edge
+    { const T = ROOM_TINTS[Math.min(3,(S.floorIdx||0)+1)]; if(T) fl.insertAdjacentHTML('beforeend', `<div class="room-tint" style="top:${yb}px;background:${T[0]};mix-blend-mode:multiply"></div>`); }
+    fl._rfKey = key;
     document.querySelectorAll('#room-floor, .rf-shadow').forEach(n=>n.remove()); // Nov 4: removed after measuring, not before
     app.insertBefore(fl, app.firstChild);
     shadows.forEach(({cx, fb, H})=>{
@@ -1985,7 +1992,7 @@ function renderEncounterCard(e, mode){
       const a = a0.type==='dmg' ? {...a0, value:enemyHitTaken(a0.value + (a0.grow ? (e.layers||0) : 0) + zealBonus(false), false)} : a0; // Zeal (and Extruzeon's layers) show in the warning
       const ik = iconKey[a.type]; if(!ik) return '';
       const num = a.type==='dmgPerMinion' ? perMinNum(a, false) : `<b class="enc-n">${a.value}</b>`;
-      return `<span class="boss-cycle-item next enemy-action-badge ${extraCls}${a.grow?' grows':''}" title="${label ? label+': ' : ((LABEL[ik]||'') ? LABEL[ik]+' '+a.value+': ' : '')}${actText(a)}${a.grow?` (Layer by Layer: grows by ${a.grow} every turn)`:''}">${iconSpanSolid(ik)}${num}${label?' '+label:''}</span>`;
+      return `<span class="boss-cycle-item next enemy-action-badge ${extraCls}${a.grow?' grows':''}" title="${label ? label+': ' : ((LABEL[ik]||'') ? LABEL[ik]+' '+a.value+': ' : '')}${actText(a)}${a.grow?` (Layer by Layer: grows by ${a.grow} every turn, up to +${LAYER_CAP})`:''}">${iconSpanSolid(ik)}${num}${label?' '+label:''}</span>`;
     };
     const kit = bossKitNow(e), sp = nextTurn.special;
     const base = kit.each.map(a=>chip(a,'','')).join('');

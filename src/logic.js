@@ -2122,7 +2122,7 @@ function foeRuleState(e){
   if(e.rule==='limbs'){ const k = e._limbs||0; return { rule:e.rule, left: 2-k, next: LIMB_ORDER[k]||null }; }
   if(e.rule==='brittle') return { rule:e.rule, on: !!e._brittle };
   if(e.rule==='herd' || e.rule==='blink' || e.rule==='exo') return { rule:e.rule };
-  if(e.rule==='layers') return { rule:e.rule, layers: e.layers||0, grow: e.phase===2 ? 2 : 1 }; // Extruzeon (Dec 20: plaque only)
+  if(e.rule==='layers') return { rule:e.rule, layers: e.layers||0, grow: e.phase===2 ? 2 : 1, cap: LAYER_CAP }; // Extruzeon (Dec 20: plaque only)
   if(e.rule==='bloom') return { rule:e.rule, minions: (S && S.tray) ? S.tray.filter(c=>c.minion).length : 0 };
   if(e.rule==='mut'){ const k = e._mutN||0, lab = x=> x==='dot' ? 'D.O.T.' : LABEL[x];
     return { rule:e.rule, weak: MUT_CYCLE[k % 3], weakLabel: lab(MUT_CYCLE[k % 3]), nextLabel: lab(MUT_CYCLE[(k+1) % 3]) }; }
@@ -2919,7 +2919,10 @@ function applyEnemyAct(e, act){
       if(!act.grow) return dealEncounterDamage(e, v);
       // Layer by Layer (Oct 13, Extruzeon): this attack grows by act.grow after every hit, through both phases.
       const t = dealEncounterDamage(e, v + (e.layers||0));
-      e.layers = (e.layers||0) + act.grow;
+      // Dec 20 (Jeremy, after the fairness study): the layers stop at LAYER_CAP (+6). Uncapped, Meltdown's +2 a hit
+      // reached one-turn hits of a full health bar at Depth 7+ (expert Depth 13: 50% died to it; capped 13%, Toadtaur 10%).
+      if((e.layers||0) >= LAYER_CAP) return `${t} ${e.name} is printed as thick as it gets: its attack stays at ${v + e.layers}.`;
+      e.layers = Math.min(LAYER_CAP, (e.layers||0) + act.grow);
       return `${t} ${e.name} adds a layer: its attack grows to ${v + e.layers}.`;
     }
     case 'minion': enemySound('squeak'); return spawnMinions(e, v) || `${e.name} tries to summon minions, but your Tray has no room.`;
