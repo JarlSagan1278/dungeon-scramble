@@ -1,4 +1,4 @@
-// Boss-rule promo set (Dec 20, Jeremy: "make some promotional material with the new boss mechanics").
+// Boss-rule promo set (Dec 20, Jeremy: "make some promotional material with the new boss mechanics"; text in his voice, docs/release/voice.md).
 // node build.js --release && node tools/media/bosses.js [noshot]
 //   -> docs/release/media/bosses/: shot_<n>.png (raw phone shots), slide_00.png (cover, 3x3) + slide_01..09.png (one boss
 //      rule each), all 1080x1350 (4:5 carousel), and bosses_16x9.png (1920x1080 grid for itch / X / Bluesky).
@@ -10,23 +10,23 @@ const ROOT = '/home/user/dungeon-scramble/';
 // [boss name, floorIdx, setup js, counter chip regex, stamp text, rule name, headline, line]
 const B = [
   ['Rogue Golemancer', 0, 'placePendingMinions(3)', /Minions: half/, 'Golem down!', 'Load-Bearing',
-    'Its Golems hold it up.', 'Half damage while any Minion stands. Every one you clear hits it for 2.'],
+    '', 'Takes half damage while its Minions are up. Each one you clear hits it for 2.'],
   ['Heating Elemental', 0, 'S.encounter.curDOT=3', null, 'Exothermic! \u00d72', 'Exothermic',
-    'It runs hot.', 'Every D.O.T. and H.O.T. on it ticks twice. Burn it down before it heals up.'],
+    '', 'D.O.T. and H.O.T. tick twice on it. Good for your poison, bad when it heals.'],
   ['Grosteque Grafter', 0, '', null, 'Graft torn off!', 'Grafted Limbs',
-    'Cut it down to size.', 'At 2/3 and 1/3 health a graft falls off, and one of its moves goes with it.'],
+    '', 'Loses a move each time it drops another third of its health.'],
   ['The Necrorancher', 1, 'placePendingMinions(3)', /Cleared/, 'Herd hurt!', 'Herd Mentality',
-    'The herd is part of it.', 'Every Minion you clear off your Tray hurts the Necrorancher too.'],
+    '', 'Each Minion you clear off your Tray hits it for 1.'],
   ['Bellicose Biomancer', 1, '', /Mutated/, 'Mutated! \u00d71.5', 'Mutation',
-    'A new weakness every turn.', 'Hit, then Combo, then D.O.T. deal \u00d71.5. The plaque shows what\u2019s next.'],
+    '', 'Its weak spot changes every turn: Hit, then Combo, then D.O.T.'],
   ['Ceramic Golem', 1, 'S.encounter._brittle=true', /Brittle/, 'Brittle! \u00d72', 'Brittle',
-    'Wait for the crack.', 'When its Shatterpour drops its Shield, your next path deals double.'],
+    '', 'When Shatterpour breaks its Shield, your next path does double.'],
   ['Extruzeon, Co-consul of Waste', 2, 'S.encounter.layers=5;S.encounter.phase=2', null, null, 'Layer by Layer',
-    'It prints itself thicker.', 'Every hit adds a layer: its attack grows each turn and never shrinks.'],
+    '', 'Its attack goes up every time it hits you, and stays up.'],
   ['Toadtaur Wizard, Assistant to the Co-consul', 2, '', /Blink/, null, 'Blink',
-    'It blinks away from a straight attack.', 'Lead with a Maneuver: dice after it deal \u00d71.25, dice before it \u00d70.75.'],
+    '', 'Start with a Maneuver. Dice after it do more, dice before it do less.'],
   ['Myceleus, Co-consul of Rot', 2, 'placePendingMinions(3)', null, 'Spore Bloom +3', 'Spore Bloom',
-    'Starve the mushrooms.', 'At its turn it heals 1 for every Minion still on your Tray.'],
+    '', 'Heals 1 for every Minion still on your Tray.'],
 ];
 const CROP = { top: 52, bottom: 484 }; // CSS px of the 395x769 phone: the room, plaque and counter
 
@@ -94,9 +94,9 @@ const CROP = { top: 52, bottom: 484 }; // CSS px of the 395x769 phone: the room,
   };
   // cover: 3x3 of the bosses
   await snap('slide_00.png', 1080, 1350, `
-    <img class="logo" src="${logo}"><div class="h disp">9 bosses. 9 broken rules.</div>
+    <img class="logo" src="${logo}"><div class="h disp">Every boss has a rule now</div>
     <div class="grid">${shots.map((s, n) => `<div class="cell"><div class="frame"><img src="${s}"></div><span class="disp">${B[n][5]}</span></div>`).join('')}</div>
-    <div class="sub">Every boss now bends the rules of the dice. Read the plaque, then plan your path.</div>`, `
+    <div class="sub">It's on a plaque under the boss, and the damage counter shows it as you build your path.</div>`, `
     .logo{position:absolute;left:50%;top:22px;transform:translateX(-50%);width:420px}
     .h{position:absolute;top:222px;width:100%;text-align:center;font-size:58px;color:#f3d57a;text-shadow:0 4px 0 #120b07}
     .grid{position:absolute;left:60px;right:60px;top:318px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 26px}
@@ -110,21 +110,21 @@ const CROP = { top: 52, bottom: 484 }; // CSS px of the 395x769 phone: the room,
     const [name, , , , , rule, head, line] = B[n];
     const nm = name.split(',')[0];
     await snap(`slide_${String(n + 1).padStart(2, '0')}.png`, 1080, 1350, `
-      <div class="top"><div class="lab">BOSS RULE ${n + 1} / 9 &middot; ${nm}</div><div class="rule disp">${rule}</div><div class="head">${head}</div></div>
+      <div class="top"><div class="lab">${nm}</div><div class="rule disp">${rule}</div></div>
       <div class="frame shot"><img src="${shots[n]}"></div>
       <div class="line">${line}</div>
       <img class="mini" src="${logo}">`, `
       .top{position:absolute;top:34px;left:60px;right:60px;text-align:center}
-      .lab{font-size:27px;letter-spacing:.12em;color:#d4af52;font-weight:700}
+      .lab{font-size:32px;color:#d4af52;font-weight:700}
       .rule{font-size:84px;line-height:1.05;color:#f3d57a;text-shadow:0 5px 0 #120b07;margin-top:4px}
       .head{font-size:40px;font-style:italic;color:#f1e2c4;margin-top:2px}
-      .shot{position:absolute;left:50%;top:252px;transform:translateX(-50%);width:800px}
-      .line{position:absolute;left:80px;right:200px;top:1168px;text-align:center;font-size:36px;line-height:1.22;color:#f1e2c4;text-wrap:balance}
+      .shot{position:absolute;left:50%;top:206px;transform:translateX(-50%);width:820px}
+      .line{position:absolute;left:70px;right:200px;top:1150px;text-align:center;font-size:36px;line-height:1.22;color:#f1e2c4;text-wrap:balance}
       .mini{position:absolute;right:34px;bottom:14px;width:150px;opacity:.95}`);
   }
   // 16:9 grid
   await snap('bosses_16x9.png', 1920, 1080, `
-    <div class="left"><img class="logo" src="${logo}"><div class="h disp">9 bosses.<br>9 broken rules.</div><div class="sub">Every boss bends the rules of the dice. Read the plaque, then plan your path.</div><div class="pill">Free demo</div></div>
+    <div class="left"><img class="logo" src="${logo}"><div class="h disp">Every boss has<br>a rule now</div><div class="sub">It's on a plaque under the boss, and the damage counter shows it as you build your path.</div><div class="pill">Free demo</div></div>
     <div class="grid">${shots.map((s, n) => `<div class="cell"><div class="frame"><img src="${s}"></div><span class="disp">${B[n][5]}</span></div>`).join('')}</div>`, `
     .left{position:absolute;left:60px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;text-align:center}
     .logo{width:500px}
