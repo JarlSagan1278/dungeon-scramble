@@ -7010,7 +7010,7 @@ function runCardData(outcome){
   const killer = st.killedBy || (S.encounter && S.encounter.curHealth>0 ? S.encounter.name : '');
   return {
     name, who: `${S.origin.name} ${S.klass.name}`, depth: depthLabel(currentDepth()), color: S.klass.color || '#d4af52',
-    outcome: outcome==='victory' ? `Conquered the dungeon in ${st.turnsTaken} turns` : outcome==='demo' ? `Cleared Floor ${BUILD.demo?2:1} in ${st.turnsTaken} turns` : `Fell on Floor ${S.floorIdx+1}${killer?` to ${killer}`:''}`,
+    outcome: outcome==='victory' ? `Conquered the dungeon in ${st.turnsTaken} turns` : outcome==='demo' ? `Cleared Floor 2 in ${st.turnsTaken} turns` : `Fell on Floor ${S.floorIdx+1}${killer?` to ${killer}`:''}`,
     stats: [['Damage', Math.round(st.damageDealt)], ['Best turn', st.bestTurn||0], ['Blocked', st.damageBlocked||0], ['Foes beaten', st.encountersDefeated]],
     dice: S.tray.map(c=>{ const f = pickPreviewFace(c.die.faces); return {cat:c.die.cat, type:f.type, value:f.value, name:c.die.name}; }),
     relics: (S.relics||[]).map(relicById).filter(Boolean),
@@ -7539,8 +7539,8 @@ function renderVictory(){
 function openUnlockPanel(){
   const owned = ()=> hasFullGame();
   const body = ()=> `<div class="unlock-panel">
-      <p class="up-lede"><strong>${owned() ? 'You have the full dungeon.' : 'Floor 1 is free.'}</strong></p>
-      <p class="hint">${owned() ? 'Thank you for supporting Dungeon Scramble!' : 'The full dungeon adds two more floors, every loot die and relic, and the depth challenges. One purchase, no ads.'}</p>
+      <p class="up-lede"><strong>${owned() ? 'You have the full dungeon.' : 'Floors 1 and 2 are free.'}</strong></p>
+      <p class="hint">${owned() ? 'Thank you for supporting Dungeon Scramble!' : 'The full dungeon adds Floor 3, the three Big Bosses, the Magic loot and its relics, and Depth. One purchase, no ads.'}</p>
       ${owned() ? '' : `<div class="small-btn-row up-row">
         <button class="primary" id="up-buy">Unlock${STORE.price() ? ` &middot; ${STORE.price()}` : ''}</button>
         <button class="btn-records" id="up-restore">Restore purchase</button>
@@ -7562,10 +7562,12 @@ function openUnlockPanel(){
   wire();
 }
 function renderUnlock(){
+  // Dec 20: a run saved at the old Floor 1 gate (before Floors 1-2 were free) just carries on into Floor 2
+  if(S.floorIdx < FREE_FLOORS-1){ S._unlockFx = false; continueAfterUnlock(); render(); return; }
   if(!S._unlockFx){ S._unlockFx = true; teleLog('unlock_offer', {price: STORE.price(), store: STORE.native()}); /* Dec 10: unlock screens shown vs purchases (teleLog 'unlock') */ if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); if(typeof spawnConfettiRain==='function') spawnConfettiRain(); }
   const price = STORE.price(), test = STORE.freeTest();
-  app.innerHTML = `<div class="panel end-screen unlock-screen"><h2>Floor 1 Cleared!</h2>
-    <p class="end-lede">Unlock the full dungeon and this run keeps going: two more floors, every loot die and relic, and the depth challenges. One purchase, no ads.</p>
+  app.innerHTML = `<div class="panel end-screen unlock-screen"><h2>Floor 2 Cleared!</h2>
+    <p class="end-lede">Unlock the full dungeon and this run keeps going: Floor 3, the Big Bosses, Magic loot and Depth. One purchase, no ads.</p>
     <div class="end-swap"><div class="end-main">${runCardHTML('demo')}${demoTeaserHTML()}</div></div>
     <div class="unlock-actions">
       <button class="primary unlock-buy" id="unlock-buy-btn">Unlock the full dungeon${price ? ` &middot; ${price}` : ''}</button>
@@ -7589,20 +7591,19 @@ function renderDemoEnd(){
     if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory');
     if(typeof spawnConfettiRain==='function') spawnConfettiRain();
   }
-  app.innerHTML = endScreenHTML({ outcome:'demo', title:BUILD.demo ? 'Floor 2 Cleared!' : 'Floor 1 Cleared!', lede: BUILD.app ? 'Your run ends here. Clear Floor 1 again any time to unlock the full dungeon.' : 'That is the end of the free demo.',
+  app.innerHTML = endScreenHTML({ outcome:'demo', title:'Floor 2 Cleared!', lede: BUILD.app ? 'Your run ends here. You can unlock the full dungeon any time in Settings.' : 'That is the end of the free demo.',
     seal:'', relic:'', again:'Play Again', note:demoTeaserHTML() });
   wireRunCard('demo');
 }
 // Demo end teaser (Jeremy, Oct 22): a peek at the Gilded and Magic loot dice the full game holds (one Gilded, two Magic,
 // picked from the showiest that have art). Loot dice stay in the demo build, so their art is available here.
-const DEMO_TEASER_GILDED = ['Greaterhammer','Drill Shield','Charge-Atlatl','Portable RNGenerator','Mining Mines','Cool Whip'];
 const DEMO_TEASER_MAGIC = ['Greatesthammer','Dodecahedron of Future Pasts','Warp Crossbow','N-th Dimensional Printer',"Hospitaler's Merciful Guillotine",'Straw of the Last Lamia','Axiom of Choice','273.15 Kelvin Box'];
 function demoTeaserHTML(){
   const pickFrom = (names, pool, n)=>pickN(names.map(nm=>pool.find(d=>d.name===nm)).filter(d=>d && LOOT_ART[d.name]), n);
-  const dice = BUILD.demo ? pickFrom(DEMO_TEASER_MAGIC, MAGIC, 3) : pickFrom(DEMO_TEASER_GILDED, GILDED, 1).concat(pickFrom(DEMO_TEASER_MAGIC, MAGIC, 2)); // the Floors 1-2 demo already shows Gilded loot
+  const dice = pickFrom(DEMO_TEASER_MAGIC, MAGIC, 3); // the free Floors 1-2 (demo and, since Dec 20, the store app) already show Gilded loot
   const buy = (BUILD.demo && playLinkOn()) ? `<a class="demo-buy-btn" href="${PLAY_URL}" target="_blank" rel="noopener" onclick="teleLog('store_link',{to:'play',from:'demoEnd'})">Get the full game on Google Play</a>` : ''; // Dec 10: the demo's way to buy
   if(!dice.length) return buy ? `<div class="demo-teaser">${buy}</div>` : '';
-  return `<div class="demo-teaser">${buy}<div class="demo-teaser-cap">${BUILD.demo ? 'Floor 3 and the Big Bosses wait in the full game, with dice like these:' : 'Two more floors wait in the full game, with dice like these:'}</div>
+  return `<div class="demo-teaser">${buy}<div class="demo-teaser-cap">Floor 3 and the Big Bosses wait in the full game, with dice like these:</div>
     <div class="demo-teaser-row">${dice.map((d,i)=>`<div class="demo-teaser-die" title="${d.name}: ${d.faces.map(f=>LABEL[f.type]+(f.value!=null&&f.type!=='blank'?' '+f.value:'')).join(', ')}"><div class="demo-teaser-top"><img class="demo-teaser-art tier-${GILDED.includes(d)?'gilded':'magic'}" src="${LOOT_ART[d.name]}" alt="${d.name}"><div class="demo-teaser-faces">${d.faces.map(f=>`<span class="demo-face${f.type==='blank'?' blank':''}">${f.type==='blank'?'':iconSpan(f.type, f.value)}</span>`).join('')}</div></div><span class="demo-teaser-name tier-${GILDED.includes(d)?'gilded':'magic'}">${d.name}</span></div>`).join('')}</div></div>`;
 }
 // Defeat scene (Nov 15, Jeremy): the room the hero fell in, drawn by the fight's own renderEncounterCard, without bars,
@@ -7625,8 +7626,8 @@ function defeatSceneHTML(cls){
 function defeatGoalHTML(){
   const L = META.lifetime || {}, hist = getRunHistory(), prev = hist.slice(1); // [0] is this run (recordRunHistory ran first)
   let goal = '';
-  if(BUILD.demo){
-    if(!prev.some(r=>r.outcome==='demo')) goal = 'Beat the Floor 2 boss to clear the demo.';
+  if(BUILD.demo || (BUILD.app && !hasFullGame())){ // Dec 20: the store app's free part is Floors 1-2 too
+    if(!prev.some(r=>r.outcome==='demo')) goal = BUILD.demo ? 'Beat the Floor 2 boss to clear the demo.' : 'Beat the Floor 2 boss to clear the free floors.';
   } else if(!(L.victories>=1)){
     goal = 'Your first win unlocks the Halfling, Depth and new relics.';
   } else if(!((L.victoriesByOrigin||{})[S.origin.id]>=1)){

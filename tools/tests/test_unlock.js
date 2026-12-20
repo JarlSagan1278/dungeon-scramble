@@ -1,5 +1,6 @@
 // Store app unlock (Oct 26): in the app build (node build.js --app) clearing Floor 1 without the unlock waits on the
 // unlock screen (saved), a purchase carries the same run into Floor 2, and the tester build is never gated.
+// Dec 20: the gate moved to after Floor 2 (Floors 1-2 free, like the demo); an old save at the Floor 1 gate plays on.
 // usage: node tools/tests/test_unlock.js   (needs dist/app from `node build.js --app`; prints ok/FAIL lines)
 const path = require('path'), fs = require('fs');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
@@ -13,7 +14,10 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
       newGame('dwarf', 'guard');
       for (let g = 0; g < 8 && S.screen !== 'game'; g++) { if (S.screen === 'camp') campLeave(); else advanceRoute(); }
       S.routeStep = S.route.length; advanceRoute(); render();
-      const r = { app: BUILD.app, gate: S.screen, floor: S.floorIdx };
+      const r = { app: BUILD.app, gate1: S.screen, floor1: S.floorIdx }; // Dec 20: Floor 1 is no longer the gate
+      for (let g = 0; g < 8 && S.screen !== 'game'; g++) { if (S.screen === 'camp') campLeave(); else advanceRoute(); }
+      S.routeStep = S.route.length; advanceRoute(); render();
+      r.gate = S.screen; r.floor = S.floorIdx;
       if (S.screen === 'unlock') {
         r.fits = document.documentElement.scrollHeight <= innerHeight;
         r.saved = (() => { saveGame(); const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.screen; })();
@@ -26,13 +30,22 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
   };
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const t = await run('dungeon_scramble.html');
-  ok(!t.app && t.gate !== 'unlock' && t.floor === 1, `tester build is never gated (${JSON.stringify(t)})`);
+  ok(!t.app && t.gate !== 'unlock' && t.floor === 2, `tester build is never gated (${JSON.stringify(t)})`);
   if (fs.existsSync(path.resolve(__dirname, '../../dist/app/dungeon_scramble.html'))) {
     const a = await run('app/dungeon_scramble.html');
-    ok(a.app && a.gate === 'unlock' && a.floor === 0, `app build waits on the unlock screen after Floor 1 (${a.gate})`);
+    ok(a.app && a.gate1 !== 'unlock' && a.floor1 === 1, `app build plays on into Floor 2 for free (${a.gate1}, floor ${a.floor1 + 1})`);
+    ok(a.app && a.gate === 'unlock' && a.floor === 1, `app build waits on the unlock screen after Floor 2 (${a.gate})`);
     ok(a.fits && a.saved === 'unlock', `unlock screen fits the card and the run is saved there (${a.fits}, ${a.saved})`);
-    ok(a.after !== 'unlock' && a.afterFloor === 1 && a.unlocked, `buying carries the same run into Floor 2 (${a.after}, floor ${a.afterFloor + 1})`);
-    // Dec 9: Settings > Full Dungeon unlocks without finishing Floor 1 (no store in a browser: free test unlock)
+    ok(a.after !== 'unlock' && a.afterFloor === 2 && a.unlocked, `buying carries the same run into Floor 3 (${a.after}, floor ${a.afterFloor + 1})`);
+    // Dec 20: a run saved at the old Floor 1 gate carries on into Floor 2 when it is opened again
+    const op = await browser.newPage({ viewport: { width: 395, height: 769 } }); op.on('pageerror', e => errors.push(e.message));
+    await op.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} });
+    await op.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await op.waitForTimeout(400);
+    const old = await op.evaluate(() => { newGame('dwarf', 'guard'); S.routeStep = S.route.length; S.floorIdx = 0; S.screen = 'unlock'; render();
+      return { screen: S.screen, floor: S.floorIdx, unlocked: hasFullGame() }; });
+    await op.close();
+    ok(old.screen !== 'unlock' && old.floor === 1 && !old.unlocked, `a run saved at the old Floor 1 gate plays on into Floor 2 (${JSON.stringify(old)})`);
+    // Dec 9: Settings > Full Dungeon unlocks without finishing Floor 2 (no store in a browser: free test unlock)
     const page = await browser.newPage({ viewport: { width: 395, height: 769 } }); page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} });
     await page.goto('file://' + path.resolve(__dirname, '../../dist/app/dungeon_scramble.html')); await page.waitForTimeout(500);
@@ -45,7 +58,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
       r.after = hasFullGame(); r.msg = (document.getElementById('up-msg') || {}).textContent; r.buyGone = !document.getElementById('up-buy');
       return r; });
     await page.close();
-    ok(sp.btn && sp.panel && sp.inView && !sp.before && sp.after && sp.buyGone, `Settings > Full Dungeon unlocks without finishing Floor 1 (${JSON.stringify(sp)})`);
+    ok(sp.btn && sp.panel && sp.inView && !sp.before && sp.after && sp.buyGone, `Settings > Full Dungeon unlocks without finishing Floor 2 (${JSON.stringify(sp)})`);
     // Dec 10: in the phone app (Play billing present) a store that can't find the product never unlocks for free
     const np = await browser.newPage({ viewport: { width: 395, height: 769 } }); np.on('pageerror', e => errors.push(e.message));
     await np.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} window.__checks = 0;

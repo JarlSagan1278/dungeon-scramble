@@ -95,7 +95,7 @@ the developer; more of them are being redrawn from scratch over time. No AI gene
 about the hand-retouching is the best mitigation. Redrawing the remaining AI-assisted art shrinks the disclosure.)
 
 ## Price
-Planned $7.99 on Steam (release plan, Oct 21: $5.99 phones / $7.99 Steam). Google Play launched Dec 12 at $4.99 (Floor 1 free,
+Planned $7.99 on Steam (release plan, Oct 21: $5.99 phones / $7.99 Steam). Google Play launched Dec 12 at $4.99 (Floors 1-2 free since Dec 20, Floor 1 before;
 one unlock); Steam is the full game up front with a separate free demo (Floors 1-2). Jeremy to confirm $7.99 vs matching
 $4.99-$5.99 before the page goes live. Steam suggests regional prices from the USD price.
 

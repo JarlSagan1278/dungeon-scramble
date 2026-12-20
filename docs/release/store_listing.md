@@ -32,7 +32,7 @@ Alternates: "Roguelike Dice-Path Dungeon" (27; repeats "Dungeon" from the name, 
 
 ## Promotional text (App Store, max 170)
 
-**Roll the dice, draw your path, kick in the door. A roguelike dungeon crawl with telegraphed fights. Floor 1 is free; the rest is one purchase. No ads.** (150)
+**Roll the dice, draw your path, kick in the door. A roguelike dungeon crawl with telegraphed fights. Two floors free; the rest is one purchase. No ads.**
 
 Promotional text can be changed without a new build: use it later for launch news or a sale.
 
@@ -57,12 +57,12 @@ WHAT'S INSIDE
 Expect monsters like the Anti-Euclidean Space, the Gnomeowners Association and Extruzeon, Co-consul of Waste.
 
 FAIR PRICE, NO ADS
-Floor 1 is free to play, start to finish. One purchase unlocks the Full Dungeon for good. No ads, no energy timers, no account. Your progress stays on your device, and the game plays offline.
+The first two floors are free to play, start to finish. One purchase unlocks the Full Dungeon for good. No ads, no energy timers, no account. Your progress stays on your device, and the game plays offline.
 
 Designed by Jeremy and Katlynn, who first built it as a board game.
 ```
 
-Claims check: "you always see / show their next move" = the face-off next-turn chips (`enemyNextTurnPreview`); "unlock as starting boons" = 3 copies rule; "rest or train your dice" = the camp fire is Rest OR Train; "plays offline" = true for the web build (service worker) and the native app, apart from the store purchase itself; "50+ loot dice" (56) and "20+ relics" (27) are deliberately rounded (Jeremy, Oct 23). [CONFIRM what exactly Floor 1 free includes, e.g. all four classes or only some, and update "Floor 1 is free to play, start to finish."]
+Claims check: "you always see / show their next move" = the face-off next-turn chips (`enemyNextTurnPreview`); "unlock as starting boons" = 3 copies rule; "rest or train your dice" = the camp fire is Rest OR Train; "plays offline" = true for the web build (service worker) and the native app, apart from the store purchase itself; "50+ loot dice" (56) and "20+ relics" (27) are deliberately rounded (Jeremy, Oct 23). [CONFIRM what exactly Floor 1 free includes, e.g. all four classes or only some, and update "The first two floors are free to play, start to finish."]
 
 ## App Store keywords (max 100)
 

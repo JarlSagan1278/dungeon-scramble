@@ -1528,7 +1528,7 @@ function advanceRoute(){
   if(S.routeStep >= S.route.length){
     // move to next floor
     if(BUILD.demo && S.floorIdx===1){ S.screen='demoEnd'; return; } // free demo build: Floors 1-2 (Nov 8, Jeremy; was Floor 1 only)
-    if(S.floorIdx===0 && !hasFullGame()){ S.screen='unlock'; return; } // store app: Floor 1 is free, one purchase unlocks the rest
+    if(S.floorIdx===FREE_FLOORS-1 && !hasFullGame()){ S.screen='unlock'; return; } // store app: Floors 1-2 are free (Dec 20; Floor 1 before), one purchase unlocks the rest
     if(S.floorIdx < FLOORS.length-1){
       S.floorIdx++; dailyMark('|');
       S.routeStep = 0;
@@ -1626,12 +1626,14 @@ function advanceRoute(){
   }
 }
 
-/* ---- Full-game unlock (Oct 26): the store app is free to install, Floor 1 is free, one purchase unlocks the rest ----
+/* ---- Full-game unlock (Oct 26): the store app is free to install, Floors 1-2 are free (Dec 20, Jeremy; Floor 1 until
+   then, same as the itch and Steam demos now), one purchase unlocks the rest ----
    Only the app build (BUILD.app) is gated; the tester site and the itch.io demo are not. The unlock is remembered on the
    device; Restore asks the store again (after a reinstall or on a new phone). STORE talks to the native purchase plugin
    once it exists (window.DSStore: { price, buy(), restore() } returning promises of true/false); until then a test
    purchase stands in, and the unlock screen says so plainly. */
 const UNLOCK_KEY = 'dungeonScrambleFullGame_v1';
+const FREE_FLOORS = 2; // floors the store app gives free; the unlock screen waits after the last of them
 function hasFullGame(){ if(!BUILD.app) return true; try{ return localStorage.getItem(UNLOCK_KEY)==='yes'; }catch(e){ return false; } }
 function grantFullGame(how){ try{ localStorage.setItem(UNLOCK_KEY, 'yes'); }catch(e){} teleLog('unlock', {how}); }
 // Dec 10 (Jeremy: ratings decide how visible a new game is on Play): Google's own rating sheet (in-app review, store app
@@ -1669,7 +1671,7 @@ const STORE = {
     return new Promise(r=>setTimeout(()=>r(true), 400)); },
   restore(){ const f = this.native() ? ()=> window.DSStore.restore(true) : (typeof window!=='undefined' && window.DSStoreRestore); return f ? Promise.resolve(f()).catch(()=>false) : Promise.resolve(false); }, /* Restore button: the player asked (Dec 11: iPhone may ask for the password) */
 };
-// After a purchase on the Floor 1 unlock screen the same run carries on into Floor 2.
+// After a purchase on the unlock screen the same run carries on into Floor 3.
 function continueAfterUnlock(){ if(!S || S.screen!=='unlock') return; S.screen='game'; advanceRoute(); }
 
 function finishStep(){
@@ -3361,7 +3363,7 @@ function onEncounterDefeated(){
   if(deeper){ const d = pickLootNUnused(FLOORS[S.floorIdx+1].lootPool, 1)[0]; if(d){ options = options.slice(0, Math.max(1, options.length-1)).concat([d]); } }
   S.lootChoice = { options, lootName: lootFloor.lootName, overkill, nearMiss, final: isFinal };
   teleLog('room_win', {name:e.name, type:e.type, turns:S.turnNumber+1, ms:(S._roomStartedAt!=null)?Math.max(0,teleActiveMs()-S._roomStartedAt):null, overkill, overBy:Math.max(0,Math.round(-e.curHealth)), nearMiss, offered:options.length, hp:S.health});
-  if(isBoss && !isFinal && S.floorIdx >= 1) RATE_PENDING = 'floorBoss';
+  if(isBoss && !isFinal && S.floorIdx >= 1 && hasFullGame()) RATE_PENDING = 'floorBoss'; // never before the unlock (Dec 20: the free part now has the Floor 2 boss)
   if(!isFinal) teleLog('loot_offer', {tier:(options[0]&&options[0].cat)||null, overkill, offered:options.map(o=>o.name)});
   if(typeof markDiceDiscovered==='function') S.lootChoice.fresh = peekFreshDice(options);
   // A Boss/Big Boss kill or an Overkill each get a distinct sound + a big

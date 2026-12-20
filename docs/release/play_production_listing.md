@@ -37,7 +37,7 @@ WHAT'S INSIDE
 - 37 achievements
 
 FAIR PRICE, NO ADS
-Floor 1 is free to play, start to finish. One purchase unlocks the full dungeon for good. No ads, no energy timers, no account. Your progress stays on your phone, and the game plays offline.
+The first two floors are free to play, start to finish. One purchase unlocks the full dungeon for good. No ads, no energy timers, no account. Your progress stays on your phone, and the game plays offline.
 
 Made by Jeremy and Katlynn Friedman, from the board game we designed together.
 ```
@@ -47,7 +47,7 @@ Paste into the production release's "Release notes" box when promoting from Clos
 ```
 Dungeon Scramble is here!
 Roll 16 dice, draw one path, and each die you step on hits, blocks or heals, in order. Monsters show their next move, so every roll is a small puzzle.
-- Floor 1 is free; one purchase ($4.99) unlocks the full dungeon for good
+- Floors 1 and 2 are free; one purchase ($4.99) unlocks the full dungeon for good
 - 10 classes, 56 loot dice, 28 relics, 9 bosses
 - Daily Dungeon, Guild Rank and Depth challenges
 No ads, no account, plays offline. Thank you to every tester who helped get it here!

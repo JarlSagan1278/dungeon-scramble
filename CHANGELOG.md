@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.221 (Dec 20, 2026)
+- Phone app: **Floors 1 and 2 are free** (was Floor 1), the same as the itch and Steam demos (Jeremy; Grangerer: Floor 1 was too short a look). The unlock screen comes after the Floor 2 boss and names what the purchase adds: Floor 3, the Big Bosses, Magic loot and Depth. A run saved at the old Floor 1 gate plays on into Floor 2. Google's rating sheet still waits until after the unlock. Store listing, press kit and website texts say two floors free.
+
 ## 1.42.220 (Dec 20, 2026)
 - Extruzeon shows its rule like the other bosses: a **Layer by Layer** plaque ("+1 each hit", then "hits +5, grows +2" as the layers build up), its own first-time tip and a Codex entry. The growing attack itself is unchanged.
 - Foe-rule plaques sit under the foe (centred under it, nudged left only when a long one would leave the room), not under your hero (Jeremy).
