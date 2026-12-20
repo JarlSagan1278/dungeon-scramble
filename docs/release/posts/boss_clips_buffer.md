@@ -5,6 +5,7 @@ TikTok 6b1c23b75ead0a865d983788, YouTube 6b1c23e75ead0a865d983a11 (short, catego
 Limits on the free plan: 10 scheduled posts per channel, and YouTube 1 post per day (Pacific days). Boss posts go at
 11:15 AM Pacific so they don't clash with the 5:30 PM Lessons / Puzzle posts. The clips are already uploaded (asset ids below).
 
+From Dec 20 (1.42.222 live on Play) new posts say "First two floors free" instead of "Floor 1 free".
 IG/TikTok text = line + " Floor 1 free on Google Play: link in bio\n\n#roguelike #indiegame #dicegame #indiedev #boardgame"
 YouTube text = line + "\n\nFloor 1 free on Google Play: https://play.google.com/store/apps/details?id=com.dungeonscramble.game\nFree browser demo: https://dungeonscramble.itch.io/dungeon-scramble\n\n#roguelike #indiegame #dicegame #shorts"
 
@@ -27,3 +28,4 @@ YouTube text = line + "\n\nFloor 1 free on Google Play: https://play.google.com/
 
 ## Done
 - Dec 19 evening: IG #1, #2; TikTok #1, #2; YouTube #1 (Dec 24). Everything else waits for slots (both IG and TikTok at 10/10).
+- Dec 20 midday: IG #3 and TikTok #3 (Dec 22), YouTube #2 (Dec 27), with the "First two floors free" wording. #1 IG/TikTok sent earlier today. All three channels at 10/10 again.
