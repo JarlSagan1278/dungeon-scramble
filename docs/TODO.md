@@ -1,6 +1,6 @@
 # Dungeon Scramble — TODO
 
-Updated Nov 26, 2026 (build 1.42.173; Nov 26 shipped: PC hero sheet, touch rewards, chain hint, accessibility and text passes; PC layout prototypes were tried and dropped, see decisions/look_and_feel.md). Nov 24-25 shipped: foe rules (6 + a secret), Daily guard rail, five unlockable
+Updated Dec 20, 2026 (build 1.42.219; item 0 current). Nov 26 (build 1.42.173; Nov 26 shipped: PC hero sheet, touch rewards, chain hint, accessibility and text passes; PC layout prototypes were tried and dropped, see decisions/look_and_feel.md). Nov 24-25 shipped: foe rules (6 + a secret), Daily guard rail, five unlockable
 classes with signature objects (Pointer the schnauzer, printer, cauldron, field kit, deck), the Additive Inverse Easter
 egg, tiered achievements (35), the Wanted poster pop-up, boss wind-up tip, text audit, idle-work cap, Steam achievement
 wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PROJECT_CONTEXT.md`); study results in
@@ -9,8 +9,10 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
 ## Now: first players
 0. **Grangerer's feedback (Dec 18, docs/playtests/2026-12-18_grangerer.md).** Done in 1.42.215: flicker hunt, quest wording,
    minor relic buffs, boss loot one tier up, loot favours least-seen dice. Done in 1.42.216 (Dec 19): last Boost counts,
-   no boosted heals, Depth grows by floor, Compound Interest relic. Still waiting on Jeremy: which boss rule-breakers to build
-   (ideas listed in the Dec 18 chat: one rule per boss, telegraphed on the face-off like Odd Permutation).
+   no boosted heals, Depth grows by floor, Compound Interest relic. Done in 1.42.218-219 (Dec 19-20, on Play): all nine bosses
+   break a rule, Maneuvers pass a Boost on, swap suggester counts blanks, no "tap to enter", path-tap flashing fix (Kat),
+   H.O.T. cap 9. Parked: purples by Floor 3 (no fun fix), Frenzy/enrage (only turtling stalls), price (more data).
+   Open: tray arranging ("deck building", 0f.4) and Kat's phone check of the flashing fix.
 0. **Reddit (Dec 1): "a bit laggy on mobile" on itch.** Jeremy asked which device and when; follow up once they answer. (Short screens: fixed in 1.42.181.)
 0b. **Make the dice read as real cubes (Jeremy, Dec 4):** "increase the salience of the dice themselves... show an isometric
    view of a die to hammer home that they are actually cubes." Places a true 3D cube (CSS 3D, six real faces) could show:
