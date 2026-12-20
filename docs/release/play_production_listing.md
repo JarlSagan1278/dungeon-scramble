@@ -1,6 +1,6 @@
 # Google Play production listing, paste-ready (Dec 3, 2026, build 1.42.183)
 
-For Play Console > Grow users > Store presence > Main store listing, before applying for production (Dec 8-9). Older
+For Play Console > Grow users > Store presence > Main store listing, before applying for production (Dec 8-9). Dec 20: Jeremy updated the live listing to this text (two floors free, 1.42.222). Older
 draft and age-rating, privacy and category answers: docs/release/store_listing.md (still valid). Wording rules: "each die
 you step on hits, blocks or heals, in order"; never "every die fires"; no "free", "best" or "#1" in the title.
 
