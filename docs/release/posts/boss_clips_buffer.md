@@ -5,9 +5,9 @@ TikTok 6b1c23b75ead0a865d983788, YouTube 6b1c23e75ead0a865d983a11 (short, catego
 Limits on the free plan: 10 scheduled posts per channel, and YouTube 1 post per day (Pacific days). Boss posts go at
 11:15 AM Pacific so they don't clash with the 5:30 PM Lessons / Puzzle posts. The clips are already uploaded (asset ids below).
 
-From Dec 20 (1.42.222 live on Play) new posts say "First two floors free" instead of "Floor 1 free".
-IG/TikTok text = line + " Floor 1 free on Google Play: link in bio\n\n#roguelike #indiegame #dicegame #indiedev #boardgame"
-YouTube text = line + "\n\nFloor 1 free on Google Play: https://play.google.com/store/apps/details?id=com.dungeonscramble.game\nFree browser demo: https://dungeonscramble.itch.io/dungeon-scramble\n\n#roguelike #indiegame #dicegame #shorts"
+From Dec 20 (1.42.222 live on Play) every post says "First two floors free" instead of "Floor 1 free" (the 15 queued posts were edited too; use that wording in the templates below).
+IG/TikTok text = line + " First two floors free on Google Play: link in bio\n\n#roguelike #indiegame #dicegame #indiedev #boardgame"
+YouTube text = line + "\n\nFirst two floors free on Google Play: https://play.google.com/store/apps/details?id=com.dungeonscramble.game\nFree browser demo: https://dungeonscramble.itch.io/dungeon-scramble\n\n#roguelike #indiegame #dicegame #shorts"
 
 | # | asset id | thumb ms | line | YouTube title |
 |---|---|---|---|---|
