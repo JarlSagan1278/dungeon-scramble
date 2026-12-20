@@ -1,0 +1,29 @@
+# Boss clips in Buffer (Dec 20, 2026; Jeremy: "schedule them in Buffer, one every day")
+
+Buffer org "My organization" 6b1ae0b11b0da6e6a343aab6. Channels: Instagram 6b1c24ea5ead0a865d98468a (reel, shouldShareToFeed),
+TikTok 6b1c23b75ead0a865d983788, YouTube 6b1c23e75ead0a865d983a11 (short, categoryId 20, needs a title).
+Limits on the free plan: 10 scheduled posts per channel, and YouTube 1 post per day (Pacific days). Boss posts go at
+11:15 AM Pacific so they don't clash with the 5:30 PM Lessons / Puzzle posts. The clips are already uploaded (asset ids below).
+
+IG/TikTok text = line + " Floor 1 free on Google Play: link in bio\n\n#roguelike #indiegame #dicegame #indiedev #boardgame"
+YouTube text = line + "\n\nFloor 1 free on Google Play: https://play.google.com/store/apps/details?id=com.dungeonscramble.game\nFree browser demo: https://dungeonscramble.itch.io/dungeon-scramble\n\n#roguelike #indiegame #dicegame #shorts"
+
+| # | asset id | thumb ms | line | YouTube title |
+|---|---|---|---|---|
+| 1 | 6b27511b7d05501a253be33e | 4500 | Every boss has its own rule now. The Rogue Golemancer takes half damage while its golems are up, so clear them first. | Rogue Golemancer: clear the golems first |
+| 2 | 6b27511bbe1551a467d3a899 | 6000 | The Heating Elemental runs hot. Poison ticks twice on it, but so does its healing. | Heating Elemental: poison ticks twice |
+| 3 | 6b27511c4068b6b35bd37004 | 5000 | Knock a third of the Grosteque Grafter's health off and a graft falls off, along with one of its moves. | Grosteque Grafter: knock its grafts off |
+| 4 | 6b27511c4068b6b35bd37005 | 5000 | The Necrorancher's herd is part of it. Every Minion you clear off your Tray hurts it too. | The Necrorancher: hit the herd |
+| 5 | 6b27511c15ed6f0fc06c6bdc | 4000 | The Bellicose Biomancer's weak spot moves every turn: Hit, then Combo, then D.O.T. | Bellicose Biomancer: the weak spot moves |
+| 6 | 6b27511d7d05501a253be340 | 5000 | Wait for the Ceramic Golem's Shield to break, then hit it with everything. Your next path does double. | Ceramic Golem: hit it when the Shield breaks |
+| 7 | 6b27511dbe1551a467d3a89c | 6500 | Extruzeon gets stronger every time it hits you, and it doesn't go back down. Kill it fast. | Extruzeon gets stronger every hit |
+| 8 | 6b27511dbe1551a467d3a89e | 5000 | The Toadtaur Wizard blinks away from a straight attack. Lead with a Maneuver or your hits get weaker. | Toadtaur Wizard: lead with a Maneuver |
+| 9 | 6b27511ecbd811272167ab8b | 6000 | Myceleus heals off the Minions left on your Tray. Clear them and it starves. | Myceleus heals off your Minions |
+
+## Plan (IG + TikTok one a day; YouTube on its free days)
+- IG + TikTok: #1 Dec 20, #2 Dec 21, #3 Dec 22, #4 Dec 23, #5 Dec 24, #6 Dec 25, #7 Dec 26, #8 Dec 27, #9 Dec 28 (11:15 AM PT).
+  If a day has passed before a slot opened, use the next free day (keep the order, one per day).
+- YouTube: #1 Dec 24, #2 Dec 27, #3 Dec 29, #4 Dec 30, #5 Dec 31, #6 Jan 2, #7 Jan 3, #8 Jan 4, #9 Jan 5 (11:15 AM PT).
+
+## Done
+- Dec 19 evening: IG #1, #2; TikTok #1, #2; YouTube #1 (Dec 24). Everything else waits for slots (both IG and TikTok at 10/10).
