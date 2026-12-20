@@ -2,7 +2,10 @@
 
 Written to docs/release/voice.md. Pictures: `bosses/slide_00.jpg` (all nine) + `slide_01..09.jpg` (one each), 1080x1350;
 `bosses/bosses_16x9.jpg` (1920x1080). Short vertical videos: `bosses/clips/`. Remake with `node build.js --release &&
-node tools/media/bosses.js` (and `boss_clips.js`). Drafts only, nothing posted yet. Steam posts don't link itch.
+node tools/media/bosses.js` (and `boss_clips.js`). Steam posts don't link itch.
+Posted Dec 20: itch devlog (Jeremy); Instagram carousel (Buffer). TikTok carousel failed on TikTok's photo-post outage
+(Buffer post 6b281e8bd041768ecbccedd4, retry it). Reddit: r/playmygame removed it (too soon after the last), r/IndieGaming
+was only days ago, so this one goes to r/roguelikes (check its self-promotion rules first).
 
 ## Reddit (16:9 grid or one clip)
 
