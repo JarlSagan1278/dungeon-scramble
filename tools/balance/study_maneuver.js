@@ -417,7 +417,7 @@ let res = await page.evaluate((cfg)=>{
     newGame(cfg.origin, cfg.klass, null, '', cfg.depthMods||{});
     (cfg.forceRelics||[]).forEach(id=>grantRelic(id,{silent:true, via:'study'}));
     // forceLoot (Oct 13 loot-dice study): that loot die replaces one Attack Die I at the start of every run.
-    if(cfg.forceLoot){ const d = [...ALLOY, ...GILDED, ...MAGIC].find(x=>x.name===cfg.forceLoot); const c = S.tray.find(x=>x.die.name==='Attack Die I') || S.tray.find(x=>x.die.cat==='attack');
+    if(cfg.forceLoot){ const d = [...ALLOY, ...GILDED, ...MAGIC].find(x=>x.name===cfg.forceLoot); const c = S.tray.find(x=>x.die.name===(cfg.lootReplace||'Attack Die I')) || S.tray.find(x=>x.die.cat==='attack'); // lootReplace (Dec 20): which starting die it takes
       if(d && c){ c.die = clone(d); c.faceIdx = 0; S.usedLootNames.add(d.name); } }
     if(cfg.manLevel>1){ S.tray.forEach(c=>{ if(c.die.cat==='maneuver') c.die=clone(Object.assign({},basic('maneuver',cfg.manLevel),{level:cfg.manLevel})); }); }
     if(cfg.swapManeuver){ S.tray.forEach(c=>{ if(c.die.cat==='maneuver') c.die=clone(basic('attack',c.die.level)); }); }
