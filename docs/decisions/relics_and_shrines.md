@@ -32,3 +32,7 @@ Relic tiers, gating, gem look and names; the shrine overhaul, shrine value rule 
 - **Dec 18, 2026 (Jeremy, after Grangerer's feedback): minor buffs to the weak relics; no guaranteed relic shrine.** Mandated Lunch Break heals 3 after a victory (was 2), Percolation Theory +4 at Rest (was 3), Klein Bottle +10 max health (was 8), Exponential Decay +2 D.O.T. per D.O.T. face (was 1), Union Health Plan +2 per Heal face (was 1), Strength in Mooks 2 Block per Minion (was 1), Bloodthirst Overkill at 5 extra (was 6).
 
 - **Dec 19, 2026 (Jeremy): "a relic now needs to allow for boost chaining, so it is still a rare playstyle."** New S-tier relic Compound Interest (path family): Boosts in a row multiply each other (the old chaining rule). Healing is still never boosted.
+
+- **Dec 20, 2026: FTLeporter stays as it is.** The relic census put it at -3 (within noise) with the study bot; Jeremy
+  loves it in play, so the number is read as the bot not using teleporting Pivots well, not as a weak relic. Don't buff
+  or cut it from bot numbers alone.
