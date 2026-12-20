@@ -1098,3 +1098,21 @@ swapped for the die from the start; noise about +-8). Fairness: 2 bots (regular 
   Illegal Operation kill often on Floor 2 but almost never from full health: hard, not unfair.
 - **Suggested next:** a study of Extruzeon fixes (cap Layer by Layer, or Meltdown grows +1); a look at Inductive Step
   and the weak Alloy weapons (Greataxe, Blunderbuss); Scavenger's Acumen stays unless it feels too strong in play.
+
+## Extruzeon fix study (Dec 20, 2026; tools/balance/bg_extru.py + agg_extru.py on 1.42.220, study-only patches)
+Every run meets the chosen Big Boss on Floor 3 (forceBoss); 120 runs per cell (4 classes x 30), expert and regular
+bot, Depth 0/7/13. Variants: as is (attack +1 a hit, Meltdown +2 a hit, Atomic Pull 9); Meltdown +1; layers capped
+at +6; Atomic Pull 6; Toadtaur Wizard and Myceleus unchanged as the yardstick. Numbers are for the boss fight itself:
+death rate / healthy deaths (entered at >=60% health) / spike fights (one turn >= 40% of max health).
+
+| Bot, Depth | As is | Meltdown +1 | Cap +6 | Pull 6 | Toadtaur | Myceleus |
+|---|---|---|---|---|---|---|
+| Expert, 7 | 10 / 7 / 26% | 6 / 6 / 23% | 4 / 4 / 21% | 11 / 8 / 20% | 4 / 3 / 15% | 10 / 9 / 17% |
+| Expert, 13 | 50 / 50 / 62% | 35 / 31 / 50% | 13 / 9 / 23% | 27 / 27 / 38% | 10 / 10 / 23% | 9 / 9 / 14% |
+| Regular, 7 | 51 / 38 / 55% | 54 / 50 / 48% | 21 / 19 / 40% | 52 / 50 / 46% | 25 / 17 / 21% | 26 / 17 / 13% |
+| Regular, 13 | 71 / 71 / 79% (14 met) | 87 / 73 / 60% | 0 / 0 / 0% (7 met) | 86 / 79 / 79% | 44 / 44 / 56% | 33 / 33 / 0% |
+
+- Run win rate, expert Depth 13: as is 24%, Meltdown +1 28%, cap 47%, Pull 6 34%, Toadtaur 46%, Myceleus 32%.
+- **Read:** the layers are the problem, not Atomic Pull or Meltdown's rate: only the cap brings Extruzeon in line with
+  the other two Big Bosses (expert Depth 13 deaths 50% -> 13%, Toadtaur 10%). Meltdown +1 and Pull 6 only delay the
+  stack. At Depth 0 every version is easy (expert 99-100%). The cap makes the fight about 1.5 turns longer at Depth 13.

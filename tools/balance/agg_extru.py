@@ -13,8 +13,8 @@ for prof in ['x', 'r']:
             if not rs: continue
             name = BOSS.get(v, 'Extruzeon')
             fs = [fi for r in rs for fi in r.get('fights', []) if fi['type'] == 'Big Boss' and fi['name'].startswith(name)]
-            met = len(fs) or 1; died = sum(bool(f['died']) for f in fs)
-            healthy = sum(bool(f['died']) and f['php0'] >= 0.6 * f['pmax0'] for f in fs)
+            met = len(fs) or 1; died = sum(bool(f.get('died')) for f in fs)
+            healthy = sum(bool(f.get('died')) and f['php0'] >= 0.6 * f['pmax0'] for f in fs)
             mh = [(f.get('maxDrop') or 0) / max(1, f['pmax0']) for f in fs]
             win = sum(r['result'] == 'VICTORY' for r in rs) / len(rs)
             print('  %-9s %5d %4.0f%% %6d %6.1f%% %6.1f%% %5.1f%% %5.0f%% %5.1f' % (v, len(rs), win*100, len(fs), died/met*100,
