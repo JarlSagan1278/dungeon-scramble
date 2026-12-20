@@ -7,7 +7,8 @@
 import json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__))
-N = int(sys.argv[1]) if len(sys.argv) > 1 else 100
+N = int(sys.argv[1]) if len(sys.argv) > 1 else 60   # runs per class per relic; baselines get 2N
+LN = int(os.environ.get('LOOTN', 40)); FN = int(os.environ.get('FAIRN', 30))  # per class per loot die; per fairness cell
 CAT = json.load(open(os.environ['CAT']))
 D = {"d0":{},"d7":{"foes":2,"rest":1,"frail":1,"swarm":1,"dread":1,"dues":1},
      "d13":{"foes":3,"rest":2,"frail":2,"swarm":1,"dread":2,"dues":1,"gauntlet":1}}
@@ -26,14 +27,15 @@ for rid, name, origin in CAT['relics']:
 for tier in ['alloy', 'gilded', 'magic']:
     for name in CAT[tier]:
         for k, o in PAIRS:
-            cells.append(('ld_%s_%s_%s' % (slug(name), k, o), dict(base, klass=k, origin=o, forceLoot=name), N))
+            cells.append(('ld_%s_%s_%s' % (slug(name), k, o), dict(base, klass=k, origin=o, forceLoot=name), LN))
 for dep in D:
     for prof in ['r', 'x']:
         for k, _ in PAIRS:
             for _, o in PAIRS:
                 cfg = dict(REG) if prof == 'r' else {}
                 cfg.update(klass=k, origin=o, depthMods=D[dep])
-                cells.append(('fr_%s_%s_%s_%s' % (prof, dep, k, o), cfg, max(20, N // 2)))
+                cells.append(('fr_%s_%s_%s_%s' % (prof, dep, k, o), cfg, FN))
+order = {'bs':0,'bo':0,'rl':1,'fr':2,'ld':3}; cells.sort(key=lambda c: order[c[0][:2]])
 seen = set(); cells = [c for c in cells if not (c[0] in seen or seen.add(c[0]))]
 def run(c):
     label, cfg, runs = c; path = os.path.join(HERE, 'out_' + label + '.json')

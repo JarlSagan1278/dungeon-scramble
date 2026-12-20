@@ -34,7 +34,7 @@ def census(prefix, items):
     return rows
 def slug(s): return ''.join(ch if ch.isalnum() else '-' for ch in s.lower())
 out['relics'] = census('rl', CAT['relics'])
-print('\nRELICS (win-rate change vs no relic, 400 runs each; noise ~ +-5):')
+print('\nRELICS (win-rate change vs no relic, 240 runs each; noise ~ +-6):')
 for x in out['relics']: print('  %+5.1f  %-22s %-9s %s' % (x['delta']*100, x['name'], x['origin'], x['byClass']))
 loot = [(slug(n), n, t) for t in ['alloy','gilded','magic'] for n in CAT[t]]
 rows = census('ld', [(s, n, '') for s, n, t in loot]); tier = {n: t for s, n, t in loot}
