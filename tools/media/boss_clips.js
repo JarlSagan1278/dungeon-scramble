@@ -1,7 +1,7 @@
 // Short boss videos for socials (Dec 20, Jeremy: "maybe some shorter boss videos for socials"). One real turn per boss
 // where its rule shows: lid flick, the path is drawn (the counter shows the rule's chip), Go, the dice fire, the stamp or
 // the boss's own turn, then the next roll. Framed 1080x1920 (Reels / Shorts / TikTok) with a one-line caption on top,
-// written to docs/release/voice.md. No sound.
+// written to docs/release/voice.md. Music: the game's own fight music with drums (social_music.js), -14 LUFS, faded out at the end.
 // node build.js --release && node tools/media/boss_clips.js [1,4,9]  -> docs/release/media/bosses/clips/<n>_<rule>.mp4
 const L = require('./lib'); const fs = require('fs'); const path = require('path'); const { execFileSync } = require('child_process');
 const OUT = path.join(L.OUT, 'bosses', 'clips'); fs.mkdirSync(OUT, { recursive: true });
@@ -110,6 +110,14 @@ const only = (process.argv[2] || '').split(',').filter(Boolean).map(Number);
     execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-loop', '1', '-i', path.join(dir, 'frame.png'), '-f', 'concat', '-safe', '0', '-i', `${dir}/list.txt`,
       '-filter_complex', '[1:v]fps=30,scale=816:1602:flags=lanczos[v];[0:v][v]overlay=132:269:shortest=1,format=yuv420p',
       '-c:v', 'libx264', '-crf', '20', '-preset', 'slow', '-movflags', '+faststart', '-r', '30', mp4]);
+    { // music bed: rendered once per run, trimmed to the clip, loudness-normalised for phone feeds
+      const bed = path.join(CAST, 'bed.wav');
+      if (!fs.existsSync(bed) || !global.__bedDone) { execFileSync('node', [path.join(__dirname, 'social_music.js'), '12', bed, 'act']); global.__bedDone = true; }
+      const d0 = +execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).toString().trim(), tmp = mp4 + '.tmp.mp4';
+      execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', mp4, '-i', bed, '-filter_complex', `[1:a]atrim=0:${d0},loudnorm=I=-14:TP=-1.5:LRA=11,afade=t=in:d=0.15,afade=t=out:st=${Math.max(0, d0 - 0.8)}:d=0.8[a]`,
+        '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ar', '44100', '-shortest', '-movflags', '+faststart', tmp]);
+      fs.renameSync(tmp, mp4);
+    }
     const dur = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]).toString().trim();
     console.log(file, 'dmg', found.d, 'len', found.path.length, 'sec', (+dur).toFixed(1), Math.round(fs.statSync(mp4).size / 1024) + 'KB');
   }
