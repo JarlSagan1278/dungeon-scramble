@@ -307,6 +307,7 @@ function render(){
   // Nov 27: the chest art is measured with the other reads and drawn after the arch (drawing it first dirtied the layout,
   // so the next measurement forced a second full layout, ~10% of a fight redraw). A chip shift is only a transform.
   fitFoChips();
+  fitFoeRule();
   const chestM = measureChestArt();
   decorateArch();
   syncChestArt(chestM);
@@ -850,7 +851,7 @@ function tuckCampCog(){
   } catch(err){}
 }
 document.addEventListener('animationend', ev=>{ if(ev.target && ev.target.classList && ev.target.classList.contains('fo-arch')) decorateArch(); }, true);
-window.addEventListener('resize', ()=>{ if(document.querySelector('#enc-panel .fo-arch')){ decorateArch(); fitFoChips(); } else if(S && S.screen==='camp') tuckCampCog(); });
+window.addEventListener('resize', ()=>{ if(document.querySelector('#enc-panel .fo-arch')){ decorateArch(); fitFoChips(); fitFoeRule(); } else if(S && S.screen==='camp') tuckCampCog(); });
 
 function el(html){ const d=document.createElement('div'); d.innerHTML=html.trim(); return d.firstChild; }
 
@@ -3491,6 +3492,20 @@ function fitFoChips(){
     rows.forEach(c=>{ if(c.style.transform) c.style.transform = ''; });
     const dxs = rows.map(c=> c.getBoundingClientRect().right - c.parentElement.getBoundingClientRect().right); // reads
     rows.forEach((c,i)=>{ if(dxs[i] > 1) c.style.transform = `translateX(${-Math.ceil(dxs[i])}px)`; });     // writes
+  }catch(e){}
+}
+// Dec 20 (Jeremy: the foe-rule plaque belongs under the foe): CSS centres it under the foe's column; a long plaque that
+// would cross the room's right edge on a narrow phone is moved left just enough (6 px margin). Phone layout only.
+function fitFoeRule(){
+  try{
+    const p = document.querySelector('#enc-panel .fo-enemy .foe-rule, #enc-panel .foe-rule'); if(!p || document.body.classList.contains('pc')) return;
+    // refit when its size changes (the title font can land after the first fit and widen it); a transform never resizes it
+    if(!p._frObs && window.ResizeObserver){ p._frObs = new ResizeObserver(()=>fitFoeRule()); p._frObs.observe(p); }
+    if(p.style.getPropertyValue('--fr-dx')) p.style.removeProperty('--fr-dx');
+    const band = p.closest('.fo-band') || document.getElementById('app'); if(!band) return;
+    const over = p.getBoundingClientRect().right - (band.getBoundingClientRect().right - 6); // read
+    const z = p.currentCSSZoom || 1;
+    if(over > 0.5) p.style.setProperty('--fr-dx', (-Math.ceil(over / z)) + 'px');            // write
   }catch(e){}
 }
 function placeVs(){

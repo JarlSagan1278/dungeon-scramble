@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.42.220 (Dec 20, 2026)
+- Extruzeon shows its rule like the other bosses: a **Layer by Layer** plaque ("+1 each hit", then "hits +5, grows +2" as the layers build up), its own first-time tip and a Codex entry. The growing attack itself is unchanged.
+- Foe-rule plaques sit under the foe (centred under it, nudged left only when a long one would leave the room), not under your hero (Jeremy).
+- Fix (Exothermic, 1.42.218): the numbers floating over the Heating Elemental on a D.O.T. or H.O.T. tick showed one tick, not the doubled amount it lost or healed; and the "Lethal next turn" warning counted one tick when deciding whether its D.O.T. kills it first.
+- Tests: check.js `pathpaint` also runs in iPhone mode.
+
 ## 1.42.219 (Dec 20, 2026)
 - Your H.O.T. now stacks up to 9 (was 6; Grangerer, Jeremy). Bot study: win rates the same as with 6 or with no cap, and the stack never reaches two digits.
 

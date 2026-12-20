@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.219';
+const GAME_VERSION = '1.42.220';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -592,7 +592,7 @@ const FLOOR3_SHRINES = [
   ]}}),
 ];
 const BIG_BOSSES = [
-  enc('Extruzeon, Co-consul of Waste','Big Boss',99,{dmg:6,shield:2,hot:1,quests:['30 damage: 3 boosts','30 damage: 6 maneuvers in a single turn','freeze: 20+ damage'],flavor:'"And to think\u2026I hesitated."'}),
+  enc('Extruzeon, Co-consul of Waste','Big Boss',99,{rule:'layers',dmg:6,shield:2,hot:1,quests:['30 damage: 3 boosts','30 damage: 6 maneuvers in a single turn','freeze: 20+ damage'],flavor:'"And to think\u2026I hesitated."'}),
   enc('Toadtaur Wizard, Assistant to the Co-consul','Big Boss',78,{rule:'blink',dmg:4,quests:['30 damage: 3 leaps','30 damage: 6 maneuvers in a single turn','freeze: 15+ damage'],flavor:'"The wizdom of the toads flows through my three-chambered heart!"'}),
   enc('Myceleus, Co-consul of Rot','Big Boss',84,{rule:'bloom',dmg:2,minion:2,dot:1,hot:2,quests:['30 damage: 3 combos','30 damage: 6 maneuvers in a single turn','nullify: 15+ damage'],flavor:'"All must rot away to naught!"'}),
 ];
@@ -680,6 +680,9 @@ const FOE_RULES = {
   exo: { name:'Exothermic', short:()=>`<b>D.O.T./H.O.T.</b> ×2`, text:()=>`Every <b>D.O.T.</b> and <b>H.O.T.</b> on it ticks <b>twice</b> each turn (the stack still drops by 1).`, tip:'It runs hot: every D.O.T. and H.O.T. on it ticks twice a turn. Stack D.O.T. on it, and burn it down before its H.O.T. adds up.' },
   mut: { name:'Mutation', short:t=>`<b>${t.weakLabel}</b> ×1.5`, text:t=>`Weak to one face type, which changes every turn: <b>${t.weakLabel}</b> deals &times;1.5 now, <b>${t.nextLabel}</b> next.`, tip:'It keeps mutating: each turn one face type deals ×1.5 to it, in the order Attack, Combo, D.O.T. The plaque shows this turn\'s weakness and the next.' },
   blink: { name:'Blink', short:()=>`<b>Maneuver</b> first: ×1.25`, text:()=>`Dice before your path's first <b>Maneuver</b> deal &times;0.75; dice after it deal &times;1.25.`, tip:'It blinks away from a straight attack: dice before your path\'s first Leap, Sidestep or Pivot deal ×0.75, dice after it ×1.25.' },
+  // Dec 20 (Jeremy, after the salience sheet): Extruzeon's Layer by Layer (in its kit since Oct 13: the base attack's grow)
+  // gets a plaque like the other boss rules. Display only: the growth itself stays in BOSS_KITS.
+  layers: { name:'Layer by Layer', short:t=>t.layers ? `hits <b>+${t.layers}</b>, grows <b>+${t.grow}</b>` : `<b>+${t.grow}</b> each hit`, text:t=>`Its base attack grows by <b>${t.grow}</b> every time it hits${t.layers?` (now <b>+${t.layers}</b>)`:''}. The layers never come off.`, tip:'It prints itself thicker: every hit adds a layer, so its base attack grows by 1 each turn (by 2 after Meltdown) and never shrinks. Bring it down fast.' },
   bounty: { name:'Most Wanted', short:()=>`<b>Wanted</b> hits twice`, text:()=>`Complete its <b>Wanted</b> poster: the path hits <b>twice</b>.`, tip:'A path that completes one of its Wanted posters deals its damage a second time, as a bounty.' },
 };
 const BOSS_KITS = {

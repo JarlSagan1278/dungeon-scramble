@@ -11,9 +11,11 @@ const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chromium } = require('/opt/node22/lib/node_modules/playwright')); }
 (async () => {
   const browser = await chromium.launch();
+  const errors = [];
+  for (const webkit of [false, true]) { // iPhone mode swaps changed dice for fresh copies (WEBKIT_REPAINT, Nov 27)
   const page = await browser.newPage({ viewport: { width: 395, height: 769 } });
-  const errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {} });
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(wk => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); if (wk) localStorage.setItem('dungeonScrambleWebkitTest', '1'); } catch (e) {} }, webkit);
   await page.goto('file://' + path.resolve(__dirname, '../../dist/dungeon_scramble.html'));
   const out = await page.evaluate(async () => {
     const res = [];
@@ -33,7 +35,8 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
         if (n.nodeType !== 1) return;
         // the reach overlay is drawn fresh on purpose (iPhone repaint fix, Nov 27); bits inside the counter and hp bar may change
         if (n.classList && n.classList.contains('reach-layer')) return;
-        const t = m.target; if (!(t.closest && (t.closest('#tray') || t.closest('#path-strip') || t.closest('#path-trail-svg') || t.closest('.path-counter-float') || t.closest('.fo-hpwrap') || t.id === 'tray' || t.id === 'path-strip' || t.id === 'path-trail-svg'))) removed.push((t.id || t.className || t.tagName) + ' > ' + (n.id || n.className.baseVal || n.className || n.tagName));
+        const t = m.target; if (!t.isConnected) return; // inside a node already taken off (iPhone mode swaps changed dice for fresh copies; that removal is logged with the tray as target)
+        if (!(t.closest && (t.closest('#tray') || t.closest('#path-strip') || t.closest('#path-trail-svg') || t.closest('.path-counter-float') || t.closest('.fo-hpwrap') || t.id === 'tray' || t.id === 'path-strip' || t.id === 'path-trail-svg'))) removed.push((t.id || t.className || t.tagName) + ' > ' + (n.id || n.className.baseVal || n.className || n.tagName));
       })));
       mo.observe(document.getElementById('app'), { childList: true, subtree: true });
       const keep = () => ({
@@ -68,7 +71,9 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     }
     return res;
   });
-  console.log(out.join('\n'));
+  console.log(out.map(l => l.replace(/^(ok   |FAIL )/, '$1' + (webkit ? 'iPhone mode ' : ''))).join('\n'));
+  await page.close();
+  }
   console.log(errors.length ? 'PAGE ERRORS:\n' + errors.join('\n') : 'no page errors');
   await browser.close();
 })();

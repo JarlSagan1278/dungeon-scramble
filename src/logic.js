@@ -2120,6 +2120,7 @@ function foeRuleState(e){
   if(e.rule==='limbs'){ const k = e._limbs||0; return { rule:e.rule, left: 2-k, next: LIMB_ORDER[k]||null }; }
   if(e.rule==='brittle') return { rule:e.rule, on: !!e._brittle };
   if(e.rule==='herd' || e.rule==='blink' || e.rule==='exo') return { rule:e.rule };
+  if(e.rule==='layers') return { rule:e.rule, layers: e.layers||0, grow: e.phase===2 ? 2 : 1 }; // Extruzeon (Dec 20: plaque only)
   if(e.rule==='bloom') return { rule:e.rule, minions: (S && S.tray) ? S.tray.filter(c=>c.minion).length : 0 };
   if(e.rule==='mut'){ const k = e._mutN||0, lab = x=> x==='dot' ? 'D.O.T.' : LABEL[x];
     return { rule:e.rule, weak: MUT_CYCLE[k % 3], weakLabel: lab(MUT_CYCLE[k % 3]), nextLabel: lab(MUT_CYCLE[(k+1) % 3]) }; }
@@ -2726,15 +2727,16 @@ function runEnemyBeat(i, noWind){
       // each tick burns off 1 stack after applying, so a 3-stack ticks for
       // 3, then 2, then 1, then nothing, rather than hitting for 3 forever
       // until something else clears it.
-      if(typeof fxTick==='function') fxTick('enemy','dot',e.curDOT);
+      if(typeof fxTick==='function') fxTick('enemy','dot',dTick); // Dec 20: the floater shows what it lost (x2 when Exothermic)
       e.curDOT = Math.max(0, e.curDOT-1);
       if(e.curHealth<=0) return {stop:'encounterDefeated'};
       return null;
     },
     () => {
       if(e.curHOT>0){
-        if(typeof fxTick==='function') fxTick('enemy','hot',e.curHOT);
-        e.curHealth = cap(e.curHealth+(e.rule==='exo' ? 2 : 1)*e.curHOT, e.maxHealth); // Exothermic: H.O.T. ticks twice too
+        const hTick = (e.rule==='exo' ? 2 : 1)*e.curHOT; // Exothermic: H.O.T. ticks twice too
+        if(typeof fxTick==='function') fxTick('enemy','hot',hTick);
+        e.curHealth = cap(e.curHealth+hTick, e.maxHealth);
         e.curHOT = Math.max(0, e.curHOT-1);
       }
       if(typeof playTone==='function') playTone('enemyDrum');
@@ -3085,7 +3087,8 @@ function playerLethalRisk(){
     if(ef.freeze && !foeThawing()) frozen = true;
   }
   const hpAfterPath = S.health + (ef ? (ef.healGain||0) : 0);
-  if((e.curDOT||0) > 0 && e.curDOT >= e.curHealth - (ef ? ef.totalDamage : 0)) return null; // its own D.O.T. tick kills it
+  const dotTick = (e.curDOT||0) * (e.rule==='exo' ? 2 : 1); // Dec 20: Exothermic ticks twice
+  if(dotTick > 0 && dotTick >= e.curHealth - (ef ? ef.totalDamage : 0)) return null; // its own D.O.T. tick kills it
   const was = S.freezeNext; S.freezeNext = frozen;
   let pv; try{ pv = enemyNextTurnPreview(e); } finally { S.freezeNext = was; }
   const hit = pv.dmg||0; // relics already counted (enemyHitTaken)
