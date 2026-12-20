@@ -12,7 +12,7 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
    no boosted heals, Depth grows by floor, Compound Interest relic. Done in 1.42.218-219 (Dec 19-20, on Play): all nine bosses
    break a rule, Maneuvers pass a Boost on, swap suggester counts blanks, no "tap to enter", path-tap flashing fix (Kat),
    H.O.T. cap 9. Parked: purples by Floor 3 (no fun fix), Frenzy/enrage (only turtling stalls), price (more data).
-   Open: tray arranging ("deck building", 0f.4) and Kat's phone check of the flashing fix.
+   Tray arranging dropped (Jeremy, Dec 20). Open: Kat's phone check of the flashing fix; first real data on 1.42.216+ (STUDY_FINDINGS Dec 20 read).
 0. **Reddit (Dec 1): "a bit laggy on mobile" on itch.** Jeremy asked which device and when; follow up once they answer. (Short screens: fixed in 1.42.181.)
 0b. **Make the dice read as real cubes (Jeremy, Dec 4):** "increase the salience of the dice themselves... show an isometric
    view of a die to hammer home that they are actually cubes." Places a true 3D cube (CSS 3D, six real faces) could show:

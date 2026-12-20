@@ -1054,3 +1054,19 @@ passes a pending Boost on to the next die (instead of wasting it); PLAYER_HOT_CA
 - **A cap of 9** (same runs, PLAYER_HOT_CAP 9): win 100 / 74 / 98 / 58% (rows as above; all within noise of as is
   and of no cap), damage taken per fight the same. It loses 3-7 H.O.T. a run to the cap (as is 6-11) and the stack
   never shows two digits. It keeps most of no-cap's gain (+5 H.O.T. a run vs +9) without the 44-50 stacks.
+
+## Play data read, Dec 16-20 (Dec 20, 2026; sheet up to date with Drive, last record Dec 19 2:53 PM PT)
+16 run records since Dec 16, all on 1.42.206-1.42.213. **No one has played 1.42.216 or later yet** (Play players are on
+1.42.212 until Google approves the update; the playtest site had it from Dec 19), so the Boost change, Depth growing by
+floor, the boss rules and the H.O.T. cap have no real data.
+- **Regulars, 12 finished runs, 12 wins:** Nick 6 (Depth 0 x4, Depth 21 Dwarf Knuckleduster: new personal best past 19),
+  Grangerer 5 (climb 9, 0, 11, 13, 15: still unbeaten, ~2 Depth per win), Kat 2 (Depth 0 Ranger, Arcanist). Kat has a
+  Depth 1 Gnome Ranger run in progress on Floor 2 (Necrorancher, 24 turns). Regulars are now 45-0 since 1.42.195.
+- **Newcomers, 2:** p-fna1 (395x769, 1.42.213) lost run 1 to the Rogue Golemancer, then cleared the demo on run 2
+  (beat the Necrorancher, 17 min). p-qkw3 (475x661, 1.42.210) played the demo to the Grosteque Grafter (9 min).
+- **itch:** 258 views (247 on Dec 15): +11 in five days, no new strangers beyond the two above.
+- **Read:** the old rules were too easy for regulars (45-0, Grangerer at Depth 15 and climbing, Nick at 21), which is
+  what 1.42.216's Boost change and Depth growth aimed at. Next read: once Play testers are on 1.42.219, check Grangerer's
+  and Nick's first runs at their usual Depths (first losses?), turn damage tails (no more 700+ turns), boss fight length
+  with the new rules, and Floor 1 newcomer deaths (the Golemancer's Load-Bearing rule).
+
