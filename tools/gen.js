@@ -140,7 +140,7 @@ C+=ch(5,'Actions &amp; Statuses',`
 ${tbl(['Status','How it works'],[
 ['<b>Block</b>','Absorbs incoming damage point for point and is used up as it does. It lasts for the current fight only.'],
 ['<b>D.O.T.</b>','At round end the holder takes damage equal to its D.O.T., then it drops by 1 (3 deals 3, then 2, then 1). Your own D.O.T. ignores Block.'],
-['<b>H.O.T.</b>','At round end the holder heals equal to its H.O.T., then it drops by 1. Never above maximum Health. Your own H.O.T. is capped at 6.'],
+['<b>H.O.T.</b>','At round end the holder heals equal to its H.O.T., then it drops by 1. Never above maximum Health. Your own H.O.T. is capped at 9.'],
 ['<b>Shield</b> (enemy)','Some enemies gain Shield, which soaks up the damage you deal (Hits, Combos and quest bonuses) before their Health is touched. D.O.T. ignores Shield.'],
 ['<b>Minion</b>','Covers a random die in your Tray so it counts as a blank (new Minions land after the roll, so you never see what\'s under them). <b>Each point of damage your Path deals clears one</b> (quest bonuses and D.O.T. do not), and so do a Leap over it, a Maneuver landing on it, your Skill, or Nullify (all of them). A cleared Minion leaves a blank until the next Scramble. Minions never carry over to the next fight.']])}
 ${call('note','Resets','<b>Every status resets when a new room opens</b>: your Block, D.O.T. and H.O.T., and all of the enemy\'s statuses. Only relics that grant Block at the start of a fight (Hard Hat Act, Stronger Infill) give you any. An armed Boost shows as a gold chip on your status row; long-press any status chip to read it.')}

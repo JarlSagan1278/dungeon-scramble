@@ -2356,7 +2356,7 @@ function applyPathStep(step){
 }
 
 // Balance (v1.32.25): your own H.O.T. can't stack past this -- it used to snowball into near-permanent healing.
-const PLAYER_HOT_CAP = 6;
+const PLAYER_HOT_CAP = 9; // Dec 20 (Jeremy, study: win same as 6 or no cap; never shows two digits): was 6
 function addPlayerHOT(n){ S.playerHOT = Math.min(PLAYER_HOT_CAP, (S.playerHOT||0) + n); }
 
 // Nullify now clears EVERYTHING it can reach in one go (it used to clear just one of: Minions, your D.O.T., enemy H.O.T.).

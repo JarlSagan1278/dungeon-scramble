@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.219 (Dec 20, 2026)
+- Your H.O.T. now stacks up to 9 (was 6; Grangerer, Jeremy). Bot study: win rates the same as with 6 or with no cap, and the stack never reaches two digits.
+
 ## 1.42.218 (Dec 19, 2026)
 - Bosses break the rules (Jeremy). All nine bosses now follow their own rule, shown on the face-off like Odd Permutation, in the Codex's Foe rules list and on the path counter:
   - Rogue Golemancer, **Load-Bearing**: takes half path damage while any Minion stands; each Minion you clear deals it 2.

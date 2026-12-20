@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.218';
+const GAME_VERSION = '1.42.219';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -83,7 +83,7 @@ const FACE_DESC = {
   swap: "Tap it, then tap any die: they trade places (works mid-path too, on dice outside the path). This die then becomes a Pivot for the rest of the turn. Clear undoes it.",
   reroll: "Tap it, then tap any die to reroll it to a different non-blank face (works mid-path too, on dice outside the path). This die then becomes a Pivot for the rest of the turn.",
   heal: "Restores your health immediately.",
-  hot: "Heals you over time. Your H.O.T. can stack up to 6.",
+  hot: "Heals you over time. Your H.O.T. can stack up to 9.",
   block: "Gain Block, which reduces the next hit you take.",
   nullify: "Clears every harmful effect it can: Minions, your D.O.T. and the enemy's H.O.T.",
   blank: "No effect this turn.",
