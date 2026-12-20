@@ -1,6 +1,6 @@
-- Boosts no longer chain: the last Boost before a die is the one that counts, and healing is never boosted.
-- Depth now bites the whole run: its health bonus grows on Floors 2 and 3.
-- New rare relic, Compound Interest, brings Boost chains back.
-- Bosses drop next floor's loot; loot favors dice you've seen least.
-- Weak relics buffed, clearer quests, less flicker.
+- Every boss now breaks a rule: Golems that hold their master up, a boss weak to a new face each turn, spores that heal from Minions, and more.
+- Sidesteps, Leaps and Pivots pass a Boost on to the next die instead of wasting it.
+- Less flashing while you draw a path.
+- The swap suggester counts blank faces against a die.
+- Doors open without the "tap to enter" tag.
 Thanks for playing! Ideas: contact@dungeonscramble.com
