@@ -75,12 +75,12 @@ Each boss has its own rule now. Swipe for all nine. Free demo, link in bio. #ind
 >
 > This week every boss got its own rule. A tester told us the bosses felt like bigger regular monsters, which was fair: they hit harder and had more health, but you played them the same way. Now each one changes how you pick your path. The Ceramic Golem takes double damage the turn after its Shield breaks, Myceleus heals 1 for every Minion left on your tray, Extruzeon's attack goes up every time it hits and never comes back down, and so on (nine total).
 >
-> The rule sits on a plaque under the boss, and the damage counter shows what it's doing to your path while you build it ("Minions: half", "Blink x1.25"), so you never have to do the math in your head.
+> The rule sits on a plaque under the boss, and the damage counter shows what it's doing to your path while you build it ("Minions: half", "Blink x1.25"). When the rule kicks in you get a stamp on screen, and the Codex has all nine.
 >
 > We ran every rule through our balance bot before it went in, and a few didn't survive:
 >
 > - **Rot Clock** (Myceleus blanks a die on the edge of your tray each turn) was way too strong, even capped at 2 dice. Losing dice outright turned out to be the strongest lever in the whole game. We swapped it for Spore Bloom.
-> - **Blink** started as "dice before your first Maneuver do half". Too harsh. x0.75 before and x1.25 after plays about even, and it rewards the players who were already leading with a Maneuver.
+> - **Blink** started as "dice before your first Maneuver do half". Too harsh. Now it's x0.75 before and x1.25 after, which plays about even.
 > - **Grafted Limbs** first removed the Grafter's moves as it lost grafts. That backfired: with fewer moves in its loop, its worst attack came every turn. Now a lost graft becomes a turn where it just limps.
 >
 > We also checked that no boss turned into a wall for one class, with four bot play styles (normal, aggressive, weak and a turtle that barely attacks). The final bosses are still the hard ones, which is what we wanted.
