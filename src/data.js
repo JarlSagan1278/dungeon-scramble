@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.222';
+const GAME_VERSION = '1.42.223';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -412,7 +412,7 @@ const GILDED = lootSet([
   ['Thorned Bulwark', ['Hit1','Hit1','Block3','Block3','Block3','blank']],
   ['Cool Whip', ['Hit1','Combo2','Combo1','Combo1','Swap','blank']],
   ['Humor-inverter', ['Fumble1','Heal2','HOT2','HOT2','HOT2','blank']],
-  ['Winged Boots', ['Combo3','Dodge','Leap','Pivot','Nullify','Boost1']],
+  ['Winged Boots', ['Combo3','Dodge','Leap','Pivot','Block2','Boost1']], // Dec 21: Nullify -> Block 2 (buff study: even -> +9 win rate)
   ['Drill Shield', ['Hit2','Hit2','Block3','Block3','Nullify','blank']],
   ['Maximum Capacitor', ['Fumble1','Leap','Boost2','Boost3','Boost3','blank']],
   ['Mining Mines', ['Pivot','Combo2','Combo2','Boost2','Reroll','blank']],

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.223 (Dec 21, 2026)
+- **Winged Boots**: Nullify became Block 2 (Jeremy, after the buff study: runs holding the Boots won no more than runs without loot; with Block 2 they win about 9 points more).
+
 ## 1.42.222 (Dec 20, 2026)
 - Extruzeon's **Layer by Layer stops at +6** (Jeremy, after the fairness study: uncapped, its attack reached a full health bar in one turn at Depth 7+; with the cap it is as deadly as the Toadtaur Wizard and Myceleus). The plaque and the action tip show the cap.
 - The room floor and the ground shadows are no longer rebuilt when a resize or a late image moved nothing (they sometimes redrew in the middle of a path tap; found by the paint check).
