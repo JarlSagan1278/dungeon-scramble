@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.232 (Dec 21, 2026)
+- **Pop-ups grow before they scroll** (Jeremy: "plenty of room to grow menus upward"): on phones every pop-up may use the whole screen height, not 85% of it, like Settings and Equip. With 8 relics, the relics list and hero sheet scroll 64 px instead of 142 on Kat's S10; windows that already fit look the same (all 32 screen pictures match).
+
 ## 1.42.231 (Dec 21, 2026)
 - **Equip window** (Jeremy's phone): like Settings, it uses the whole screen height on phones instead of 85% of it, so the full tray and the Keep in Pocket / Suggest buttons show without scrolling (checked at 395x754, 395x769 and 360x722).
 
