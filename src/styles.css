@@ -4171,7 +4171,6 @@ body.pc .modal-overlay.hero-sheet-overlay.modal-closing .modal.hero-sheet{ anima
 .reduced-motion .hero-sheet, .reduced-motion .modal-overlay.hero-sheet-overlay .modal.hero-sheet{ animation:none !important; }
 
 /* Nov 27 (Jeremy): first loot screens: how to read a face, what the dots mean */
-.loot-help{ margin:10px 6px 2px; font-size:12.5px; line-height:1.35; color:#e8dcb6; text-align:center; }
 .guide-bubble .guide-skip.armed{ text-decoration:none; color:#5a3a1a; }
 .guide-bubble .guide-skip.armed u{ color:#a03a2a; font-weight:700; }
 
@@ -4587,3 +4586,8 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
 .cx-kaiju-pic{ width:100%; height:100%; display:block; }
 .cx-kaiju-big{ width:120px; height:120px; margin:0 auto; }
 .code-panel input{ font:inherit; font-size:20px; letter-spacing:.12em; text-transform:uppercase; text-align:center; width:min(240px, 100%); padding:8px; border:3px solid var(--line); border-radius:10px; background:#fff8ea; color:#2b1d12; margin:4px 0 10px; }
+.title-dice-pad{ position:absolute; pointer-events:auto; cursor:pointer; border-radius:50%; -webkit-tap-highlight-color:transparent; } /* Dec 21: bigger tap target over the socket dice */
+/* Dec 21: the dice Fetch will bring (Ranger), marked on the tray while you build a path: a dashed ring and the order */
+.fetch-mark{ position:absolute; margin:-3px; border:3px dashed #8fe08a; border-radius:11px; box-sizing:content-box; }
+.fetch-mark b{ position:absolute; right:-9px; top:-9px; width:18px; height:18px; border-radius:50%; background:#3f8a3a; color:#fff; border:2px solid #0c0705;
+  font:700 11px/14px Alegreya, serif; text-align:center; box-sizing:border-box; }

@@ -2506,12 +2506,17 @@ function syncReachLayer(){
   const wrap = tray.parentElement; if(!wrap) return;
   const dice = [...tray.querySelectorAll(':scope > .die.reach, :scope > .die.dim-l')];
   const old = wrap.querySelector(':scope > .reach-layer');
-  if(!dice.length){ if(old) old.remove(); return; }
+  // Dec 21 (Jeremy: "an indication of what fetch will do in a turn"): the dice Pointer will bring once the path ends get a
+  // dashed ring and their order (1, 2), from the same petFetchSteps the turn uses, so the marks are exactly what happens
+  let fetch = [];
+  try{ if(typeof S!=='undefined' && S && S.path && S.path.length && S.klass && (S.klass.pet || S.fetchArmed) && !S._resolvingPath) fetch = petFetchSteps(S.path); }catch(e){ fetch = []; }
+  if(!dice.length && !fetch.length){ if(old) old.remove(); return; }
   // Nov 27 (Jeremy: "fix the dimming too"): the dice the path can't reach are darkened by this layer as well (.dim-l turns
   // their own CSS dim off, so Chrome doesn't darken them twice)
   const boxes = reachBoxes(tray);
   const html = dice.map(d=>{ const b = boxes[d.dataset.idx]; if(!b) return ''; const cls = d.classList.contains('reach') ? 'reach-ring' : 'reach-dim';
-    return `<i class="${cls}" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"></i>`; }).join('');
+    return `<i class="${cls}" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"></i>`; }).join('')
+    + fetch.map((i,k)=>{ const b = boxes[i]; if(!b) return ''; return `<i class="fetch-mark" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"><b>${k+1}</b></i>`; }).join('');
   if(old && old._html === html) return; // nothing changed (the second call of a frame)
   if(old) old.remove();
   wrap.insertAdjacentHTML('beforeend', `<div class="reach-layer" data-morph-keep aria-hidden="true">${html}</div>`);
@@ -2644,7 +2649,7 @@ function mountTitleDiceD(layer, W, A){
   const below = document.querySelector('.title-content'); // the rank line, then New Run
   const landY = (below && !document.body.classList.contains('pc') ? (below.getBoundingClientRect().top - W.raw.top)/W.z : Math.min(ay(0.9), W.height - 6)) - sz*1.1; // PC: the buttons are in the other column // resting just above the New Run button (Dec 6)
   const spill = d=>{ if(d.out) return; if(typeof playDiceRollSound==='function') playDiceRollSound(); // one die per tap (Dec 6, Jeremy)
-    const i = dice.indexOf(d); { d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out');
+    const i = dice.indexOf(d); if(d.pad) d.pad.remove(); { d.out = true; d.busy = true; d.c.style.translate = ''; d.c.classList.add('out');
       const big = 1, tx = W.width*d.land - d.x, ty = landY - d.y, dur = 1150, t0 = performance.now();
       const fx = d.rx, fy = d.ry, fz = d.rz, ex = -22 + 360*(2+i), ey = (i?-1:1)*(30 + 90*Math.floor(Math.random()*4)) + 360*(i?-2:2), ez = 0;
       // keyframes along x: steady; y: up a little, fall, two bounces
@@ -2657,16 +2662,27 @@ function mountTitleDiceD(layer, W, A){
         if(u<1) requestAnimationFrame(step); else { d.busy = false; d.rx = -22; d.ry = ey % 360; d.rz = 0; draw(d); lie(d); } };
       requestAnimationFrame(step); }
   };
+  // Dec 21 (Jeremy: "be able to click the dice more"): a tap is never lost. A tap mid-roll rolls again from where the die
+  // is; a tap while it is still spilling out rolls it once it lands; the small die in its socket has a bigger tap pad.
+  const roll = d=>{ if(!d.out) return spill(d); if(!d.base){ d.queued = true; return; } // still on its way down
+    if(typeof playDiceRollSound==='function') playDiceRollSound();
+    d.busy = true; const id = d.rollId = (d.rollId||0) + 1;
+    const fx = d.rx, fy = d.ry, tx2 = -22 + 360*(1+Math.floor(Math.random()*2)), ty2 = d.ry + 270 + 90*Math.floor(Math.random()*4), t0 = performance.now();
+    const step = t=>{ if(d.rollId!==id) return; const u = Math.min(1,(t-t0)/650), e = 1 - Math.pow(1-u,3); d.rx = fx + (tx2-fx)*e; d.ry = fy + (ty2-fy)*e; draw(d);
+      d.c.style.transform = d.base + ` translateY(${-16*Math.sin(u*Math.PI)}px)`; if(u<1) requestAnimationFrame(step); else { d.c.style.transform = d.base; d.rx = -22; d.busy = false; draw(d); } };
+    requestAnimationFrame(step); };
   const lie = d=>{ // landed: it now behaves like the other title cubes (tap to roll), at a three-quarter view
+    d.base = d.c.style.transform;
     const idle = ()=>{ if(!d.c.isConnected) return; if(!d.busy && !reduced){ d.ry += 0.25; draw(d); } requestAnimationFrame(idle); }; requestAnimationFrame(idle); // only once rolled out does it turn slowly (Dec 6)
-    d.c.onclick = ev=>{ ev.stopPropagation(); if(d.busy) return; d.busy = true; if(typeof playDiceRollSound==='function') playDiceRollSound();
-      const fx = d.rx, fy = d.ry, tx2 = -22 + 360*(1+Math.floor(Math.random()*2)), ty2 = d.ry + 270 + 90*Math.floor(Math.random()*4), t0 = performance.now();
-      const base = d.c.style.transform;
-      const step = t=>{ const u = Math.min(1,(t-t0)/650), e = 1 - Math.pow(1-u,3); d.rx = fx + (tx2-fx)*e; d.ry = fy + (ty2-fy)*e; draw(d);
-        d.c.style.transform = base + ` translateY(${-16*Math.sin(u*Math.PI)}px)`; if(u<1) requestAnimationFrame(step); else { d.c.style.transform = base; d.rx = -22; d.busy = false; draw(d); } };
-      requestAnimationFrame(step); };
+    if(d.queued){ d.queued = false; roll(d); }
   };
-  dice.forEach(d=>{ d.c.style.pointerEvents = 'auto'; d.c.style.cursor = 'pointer'; d.c.onclick = ev=>{ ev.stopPropagation(); spill(d); }; });
+  const tap = d=> ev=>{ ev.stopPropagation(); askMotionPermission(); roll(d); };
+  dice.forEach(d=>{ d.c.style.pointerEvents = 'auto'; d.c.style.cursor = 'pointer'; d.c.onclick = tap(d);
+    const pad = Math.max(48, sz*1.9); // the socket die is ~28 px on a phone; this pad is the tap target until it spills
+    d.pad = el(`<div class="title-dice-pad" style="left:${d.x - pad/2}px;top:${d.y - pad/2}px;width:${pad}px;height:${pad}px"></div>`);
+    d.pad.onclick = ev=>{ ev.stopPropagation(); askMotionPermission(); spill(d); d.pad.remove(); }; layer.appendChild(d.pad); });
+  // Dec 21 (Jeremy): shaking the phone rolls the dice that are out, with the same three-jolt shake as the fight's tray
+  TITLE_SHAKE.roll = ()=>{ if(!layer.isConnected) return false; const out = dice.filter(d=>d.out); out.forEach(roll); return out.length > 0; };
   window.__titleSpill = k=> k==null ? dice.forEach(spill) : spill(dice[k]); // for the mockup's screenshots
 }
 // The cover picture as drawn, in the art wrap's own units (PC layout and short phones zoom it; PC crops it with
@@ -5235,12 +5251,10 @@ function renderLootModal(){
       };
       container.appendChild(card);
     });
-    // Nov 27 (Jeremy): the first few loot screens on a device say how to read a face and what the dots on a die mean
-    if(!fin && (META.lootHelpShown||0) < 3){
-      META.lootHelpShown = (META.lootHelpShown||0) + 1; saveMeta();
-      body.insertAdjacentHTML('beforeend', `<div class="loot-help">Hold any face to read what it does. The dots on a die: collect ${BOON_COPIES_NEEDED} copies across your runs and you can start a run with it.</div>`);
-    }
-    if(burst && lootTumbleOn()) lootTumble(container, options); // Dec 4 mockup (Jeremy): the dice tumble out as real cubes (after the help line: it makes the window taller, which moves the cards)
+    // Nov 27 (Jeremy): how to read a face and what the dots mean. Dec 21 (Jeremy): a first-time tip bubble instead of a
+    // line in the window (the window no longer grows), shown on the first loot screen only; Settings tips off skips it
+    if(!fin && !(META.lootHelpShown>0) && typeof tipsWanted==='function' && tipsWanted() && !TIPS_SEEN.has('loothelp')) setTimeout(()=>showLootHelpTip(overlay), burst ? 900 : 200);
+    if(burst && lootTumbleOn()) lootTumble(container, options); // Dec 4 mockup (Jeremy): the dice tumble out as real cubes 
   }
 
   if(S.lootChoice.opened){ reveal(false); return; }
@@ -5992,6 +6006,22 @@ function renderSwapModal(){
   };
 }
 
+// First loot screen (Dec 21): a one-time bubble over the top of the loot window. It goes away on a tap, or when the
+// window closes (a pick).
+function showLootHelpTip(overlay){
+  if(!overlay || !overlay.isConnected || overlay.classList.contains('modal-closing') || document.getElementById('loot-help-tip')) return;
+  const win = overlay.querySelector('.loot-modal'); if(!win || !overlay.querySelector('.loot-opt')) return;
+  markTipSeen('loothelp');
+  const b = document.createElement('div'); b.id='loot-help-tip'; b.className='guide-bubble tip-bubble loot-tip no-arrow';
+  b.innerHTML = `<div class="guide-text"><b>Hold any face</b> to read what it does.<br>The <b>dots</b> count copies: find ${BOON_COPIES_NEEDED} of a die across your runs and you can start a run with it.</div><div class="guide-skip">Got it</div>`;
+  document.body.appendChild(b);
+  const place = ()=>{ const r = win.getBoundingClientRect(), bw = Math.min(330, innerWidth-24); b.style.width = bw+'px'; b.style.left = Math.round((innerWidth-bw)/2)+'px';
+    const above = r.top - b.offsetHeight - 10; b.style.top = Math.round(above >= 8 ? above : Math.min(innerHeight - b.offsetHeight - 8, r.bottom + 10))+'px'; };
+  place();
+  const kill = ()=>{ clearInterval(iv); b.remove(); };
+  const iv = setInterval(()=>{ if(!overlay.isConnected || overlay.classList.contains('modal-closing')) kill(); else place(); }, 300);
+  b.onclick = kill;
+}
 // First loot pick (Nov 8, Jeremy: new players didn't know a loot die replaces one): a one-time bubble above the
 // Equip sheet, pointing down at "Your Tray". It goes away on a tap, or when the sheet closes.
 function showLootSwapTip(overlay){
@@ -7931,6 +7961,22 @@ function bindScrambleFlick(el){
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
+// Title dice shake (Dec 21): the same three jolts roll the title dice that have spilled out (mountTitleDiceD sets roll).
+const TITLE_SHAKE = { roll:null };
+(function(){
+  if(typeof window==='undefined') return;
+  let last = 0, hits = 0;
+  window.addEventListener('devicemotion', ev=>{
+    if(!TITLE_SHAKE.roll || !document.querySelector('.title-art-wrap .title-dice') || document.querySelector('.modal-overlay')) return;
+    let m; const a = ev.acceleration;
+    if(a && a.x!=null) m = Math.hypot(a.x, a.y, a.z);
+    else { const g = ev.accelerationIncludingGravity; if(!g || g.x==null) return; m = Math.abs(Math.hypot(g.x, g.y, g.z) - 9.81); }
+    if(m < 8) return;
+    const t = performance.now(); if(t - last < 120) return;
+    hits = (t - last < 650) ? hits + 1 : 1; last = t;
+    if(hits >= 3){ hits = 0; TITLE_SHAKE.roll(); }
+  });
+})();
 // Shake to roll: three jolts within a short window (the dice cup feel), only while the dice wait for their roll.
 (function(){
   if(typeof window==='undefined') return;

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.224 (Dec 21, 2026)
+- **Title dice** (Jeremy): a tap is never lost. Tapping a die mid-roll rolls it again, a tap while it is still falling rolls it once it lands, and the small dice on the logo have a bigger tap area. Shaking the phone (three jolts, like the fight's dice cup) rolls the dice that are out.
+- **Loot window help** (Jeremy): the "hold any face / the dots" line is now a one-time tip bubble on your first loot screen (tap to close; Settings tips off skips it). The window no longer grows for it.
+- **Ranger Fetch preview** (Jeremy): while you build a path, the dice Pointer will bring get a dashed green ring and their order (1, 2). The damage counter already counted them.
+
 ## 1.42.223 (Dec 21, 2026)
 - **Winged Boots**: Nullify became Block 2 (Jeremy, after the buff study: runs holding the Boots won no more than runs without loot; with Block 2 they win about 9 points more).
 
