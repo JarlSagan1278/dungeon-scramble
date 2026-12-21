@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.226 (Dec 21, 2026)
+- **Smoother fights** (Kat's S10, Jeremy's clip): every redraw during a turn rebuilt all 16 dice and the chest art (the chest art sits inside the tray and threw off the dice count), the room floor was rebuilt whenever the fighters' ground shadows moved, and the foe's picture was replaced on the first Go of each room. All of them now keep their element. The torches, glows, floor light and portrait breathing pause during a turn instead of stopping, so pressing Go no longer throws away and rebuilds most of the screen's layers (the tray's blank flash).
+- **Lid throw** no longer redraws the whole screen on the first throw of a room.
+- **Floor card** stays until you tap it ("Tap to go on").
+
 ## 1.42.225 (Dec 21, 2026)
 - **Equip screen dice** (Kat's phone): the dice in "Your Tray" now lay out like the fight tray's. The word (Hit, Sidestep) was pushed below the die and cut off, and the die's name ran into the icon.
 

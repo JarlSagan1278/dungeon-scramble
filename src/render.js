@@ -737,10 +737,22 @@ function syncRoomFloor(card){
     }
     // Dec 20: a resync whose measurements all match the floor on screen keeps it (image loads and resizes that moved
     // nothing used to rebuild the floor and shadows, sometimes in the middle of a path tap; check.js: pathpaint)
-    const key = [hy, vw, yb, xl, xr, floorBelow, Math.round(app.offsetHeight), S.floorIdx||0, ROOM_TEX_VER,
-      shadows.map(o=>[o.cx, o.fb, o.H].map(Math.round).join(',')).join(';')].join('|');
+    const key = [hy, vw, yb, xl, xr, floorBelow, Math.round(app.offsetHeight), S.floorIdx||0, ROOM_TEX_VER].join('|');
     const old = app.querySelector(':scope > #room-floor');
-    if(old && old._rfKey === key && (!hf || hf.querySelectorAll('.rf-shadow').length === shadows.length*2)) return;
+    const shadowCss = shadows.map(({cx, fb, H})=>[`left:${cx-96}px;top:${fb-18}px;height:${H}px;`, `left:${cx-78}px;top:${fb-20}px;`]);
+    // Dec 21 (hitch hunt): the shadows follow the chips under each fighter, which change height during a turn; they used
+    // to be in the key, so the whole floor (a big baked canvas, a repaint from scratch on a phone) was rebuilt with them
+    if(old && old._rfKey === key){
+      const pools = hf ? [...hf.querySelectorAll(':scope > .rf-pool')] : [], feet = hf ? [...hf.querySelectorAll(':scope > .rf-feet')] : [];
+      if(!hf || (pools.length === shadows.length && feet.length === shadows.length)){
+        shadowCss.forEach(([pc, fc], i)=>{ if(pools[i].style.cssText !== pc) pools[i].style.cssText = pc; if(feet[i].style.cssText !== fc) feet[i].style.cssText = fc; });
+        return;
+      }
+      hf.querySelectorAll('.rf-shadow').forEach(n=>n.remove());
+      shadowCss.forEach(([pc, fc])=>{ const pool = document.createElement('div'); pool.className = 'rf-shadow rf-pool'; pool.style.cssText = pc;
+        const ft = document.createElement('div'); ft.className = 'rf-shadow rf-feet'; ft.style.cssText = fc; hf.appendChild(pool); hf.appendChild(ft); });
+      return;
+    }
     const fl = document.createElement('div'); fl.id = 'room-floor';
     fl.style.cssText = `left:${-appL}px;width:${vw}px;top:${hy}px;bottom:${floorBelow}px;clip-path:polygon(${xl}px 0,${xr}px 0,${xr}px ${yb}px,100% ${yb}px,100% 100%,0 100%,0 ${yb}px,${xl}px ${yb}px);`;
     fl.style.setProperty('--ld', '-'+Math.round(performance.now()%3100)+'ms');
@@ -753,9 +765,9 @@ function syncRoomFloor(card){
     fl._rfKey = key;
     document.querySelectorAll('#room-floor, .rf-shadow').forEach(n=>n.remove()); // Nov 4: removed after measuring, not before
     app.insertBefore(fl, app.firstChild);
-    shadows.forEach(({cx, fb, H})=>{
-      const pool = document.createElement('div'); pool.className = 'rf-shadow rf-pool'; pool.style.cssText = `left:${cx-96}px;top:${fb-18}px;height:${H}px;`;
-      const feet = document.createElement('div'); feet.className = 'rf-shadow rf-feet'; feet.style.cssText = `left:${cx-78}px;top:${fb-20}px;`;
+    shadowCss.forEach(([pc, fc])=>{
+      const pool = document.createElement('div'); pool.className = 'rf-shadow rf-pool'; pool.style.cssText = pc;
+      const feet = document.createElement('div'); feet.className = 'rf-shadow rf-feet'; feet.style.cssText = fc;
       hf.appendChild(pool); hf.appendChild(feet);
     });
   }catch(err){}
@@ -2300,8 +2312,14 @@ function renderGame(){
   { const tw = app.querySelector('.tray-wrap'); if(tw){ tw.classList.remove('tray-shake'); if(S.justScrambled && !cubeRollOn()){ void tw.offsetWidth; tw.classList.add('tray-shake'); } } }
   { // during a fast playback redraw only the dice whose markup changed are swapped (bindTrayDice skips bound ones)
     const tray = document.getElementById('tray'), dice = S.tray.map((c,i)=>renderDie(c,i)), keys = dice.map(zoneNorm), prev = renderGame._dice;
-    if(fastDOM && prev && prev.length===keys.length && tray.children.length===keys.length){
-      keys.forEach((k,i)=>{ if(k!==prev[i]) morphElement(tray.children[i], dice[i]); }); // Nov 12: changed dice in place
+    // Dec 21 (hitch hunt): the chest art and roll layers live inside #tray too (data-morph-keep), so counting all children
+    // never matched and every in-place redraw rebuilt all 16 dice and the chest art; only the dice are compared now
+    const dn = fastDOM ? [...tray.children].filter(n=> !n.hasAttribute('data-morph-keep')) : [];
+    if(fastDOM && prev && prev.length===keys.length && dn.length===keys.length){
+      keys.forEach((k,i)=>{ if(k!==prev[i]) morphElement(dn[i], dice[i]); }); // Nov 12: changed dice in place
+    } else if(fastDOM){
+      const keep = [...tray.children].filter(n=> n.hasAttribute('data-morph-keep'));
+      tray.innerHTML = dice.join(''); keep.forEach(n=> tray.appendChild(n));
     } else tray.innerHTML = dice.join('');
     renderGame._dice = keys;
   }
@@ -2430,21 +2448,31 @@ const zoneNorm = s=>s.replace(/:\s?-[\d.]+ms/g, ':-0ms'); // negative delays are
 // zones, and taps update their classes without a redraw; if the live ones differ, the full redraw puts them right)
 const openTagClass = (html, re)=>{ const m = html.match(re); return m ? m[1].trim().split(/\s+/).filter(Boolean).sort().join(' ') : null; };
 const liveClass = el=> el ? [...el.classList].sort().join(' ') : null;
+// A new room's first frame carries one-off entrance effects (the card's door kick, the tray's slide-in, the door dust) that
+// the next frame doesn't; the snapshot leaves them out so that next frame still matches and is redrawn in place (Dec 21)
+function newRoomSkel(skel){ return skel.replace(/room-enter(?: room-enter-boss)? door-kick/, '').replace('tray-room-in', '').replace(/<div class="door-dust">[\s\S]*?<\/div>/, ''); }
 function patchGameDOM(html){
   const app = document.getElementById('app');
-  if(S.newRoomFx || (typeof window!=='undefined' && window.DS_NO_FASTPLAY) || !app){ renderGame._snap = null; return false; }
+  if((typeof window!=='undefined' && window.DS_NO_FASTPLAY) || !app){ renderGame._snap = null; return false; }
   const strs = GAME_ZONES.map(()=>null), raw = GAME_ZONES.map(()=>null);
   let dup = false;
   const skel = zoneNorm(html.replace(ZONE_RE, (m, k, inner)=>{ if(strs[k]!=null) dup = true; raw[k] = inner; strs[k] = zoneNorm(inner); return '§'+k; }));
   const prev = renderGame._snap;
   renderGame._snap = dup ? null : {skel, strs, trans: !!S.transitioning};
+  // Dec 21 (Jeremy: the lid throw sometimes flashed the whole screen): a new room's first frame is always a full rebuild,
+  // but it now keeps its snapshot like any other full redraw, so the next one (often the first lid throw) is in place
+  if(S.newRoomFx){ if(renderGame._snap) renderGame._snap.skel = newRoomSkel(skel); return false; } // the entrance effects are only on this frame
   if(dup || !prev || prev.skel!==skel || !document.querySelector('#enc-panel .fo-arch')) return false;
+  // Dec 21 (Jeremy: the portraits popped in late on new turns): the door-kick dust from the room's first frame is not in
+  // later markup; left in place it shifted the foe's picture one slot, so the morph replaced the picture (a fresh decode)
+  app.querySelectorAll('#enc-panel .door-dust').forEach(n=> n.remove());
   // taps between redraws (path taps, Swap/Reroll, the Skill) change the tray's classes, the counter, Go, the chest lock and
   // the foe's bar without a redraw: outside playback every zone is brought in line with the markup, and the tray's own
   // classes must already match
   const all = !S.transitioning || !prev.trans; // the first playback step follows taps too
   if(all){
     const tw = app.querySelector('.tray-wrap'), tr = document.getElementById('tray');
+    if(tr && !S.newRoomFx) tr.classList.remove('tray-room-in'); // the room's slide-in is over by the next redraw (Dec 21: it forced a full rebuild)
     if(liveClass(tr) !== openTagClass(html, /<div class="(tray [^"]*)" id="tray"/)) return false;
     if(tw && (liveClass(tw)||'').replace(/\s*tray-shake/,'') !== openTagClass(html, /<div class="(tray-wrap [^"]*)">/)) return false;
   }
@@ -2519,8 +2547,10 @@ function syncReachLayer(){
     + fetch.map((i,k)=>{ const b = boxes[i]; if(!b) return ''; return `<i class="fetch-mark" style="left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px"><b>${k+1}</b></i>`; }).join('');
   if(old && old._html === html) return; // nothing changed (the second call of a frame)
   if(old) old.remove();
-  wrap.insertAdjacentHTML('beforeend', `<div class="reach-layer" data-morph-keep aria-hidden="true">${html}</div>`);
-  wrap.lastElementChild._html = html;
+  // before the chest art, where a full redraw puts it (the chest art is kept by in-place redraws since Dec 21; same paint order)
+  const t = document.createElement('template'); t.innerHTML = `<div class="reach-layer" data-morph-keep aria-hidden="true">${html}</div>`;
+  const layer = t.content.firstElementChild; layer._html = html;
+  wrap.insertBefore(layer, wrap.querySelector(':scope > .chest-art'));
 }
 // A die as a real cube in the Codex (Dec 4, Jeremy: "the push to hold should still just show info of the shown face...
 // perhaps the 3d die could be in the codex"). A die's Codex page shows its six faces on a cube that turns slowly; drag it
@@ -3403,7 +3433,16 @@ function showFloorCard(num, _name){
       <div class="fc-sign"><div class="floor-card-num fc-tablet rb-${(FLOORS[num-1]&&FLOORS[num-1].lootName||'Alloy').toLowerCase()}">Floor ${ROMAN[num]||num}</div><div class="floor-card-name fc-name">${FLOOR_TITLES[num-1]||''}</div>${note}</div>
     </div></div>`);
   document.body.appendChild(node);
-  setTimeout(()=>{ if(node.parentNode) node.parentNode.removeChild(node); }, (PREFS.reducedMotion ? 1100 : 1700) + (note ? 1600 : 0));
+  // Dec 21 (Jeremy: "lets let the user tap it first"): the card stays until it is tapped, like the room's door. Automated
+  // tests keep the old timed card (it covers the screen), unless localStorage dungeonScrambleFloorTest asks for the tap.
+  let timed = false; try{ timed = !!navigator.webdriver && !localStorage.getItem('dungeonScrambleFloorTest'); }catch(e){}
+  if(timed){ setTimeout(()=>{ if(node.parentNode) node.parentNode.removeChild(node); }, (PREFS.reducedMotion ? 1100 : 1700) + (note ? 1600 : 0)); return; }
+  node.classList.add('fc-hold');
+  node.querySelector('.floor-card-box').insertAdjacentHTML('beforeend', '<div class="fc-tap">Tap to go on</div>');
+  const shownAt = performance.now();
+  node.onclick = ()=>{ if(performance.now() - shownAt < 350 || node.classList.contains('fc-out')) return; // a tap meant for the screen before it isn't eaten by the card
+    node.classList.add('fc-out'); if(typeof playTone==='function'){ try{ playTone('uiTick'); }catch(e){} }
+    setTimeout(()=>{ if(node.parentNode) node.parentNode.removeChild(node); }, PREFS.reducedMotion ? 0 : 200); };
 }
 
 // Soft tick on every button press (not Go / loot cards, which have their own sounds).

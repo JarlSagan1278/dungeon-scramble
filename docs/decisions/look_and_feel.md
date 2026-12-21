@@ -194,3 +194,4 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 
 - Dec 21, 2026: Title dice: taps are never ignored (mid-roll taps re-roll, taps while falling roll on landing, bigger tap pads on the logo dice); shaking the phone rolls the dice that are out (same three-jolt shake as the tray). (1.42.224)
 - Dec 21, 2026: The loot window's help line becomes a one-time first-loot tip bubble (Jeremy). The Ranger's Fetch dice are marked on the tray while building a path (dashed green ring + 1/2), Jeremy: "an indication of what fetch will do in a turn". (1.42.224)
+- Dec 21, 2026: The new-floor card stays on screen until the player taps it (Jeremy: "lets let the user tap it first"), with a small "Tap to go on" line.

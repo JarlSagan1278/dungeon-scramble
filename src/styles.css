@@ -1316,12 +1316,15 @@ body.hit-stop #app *, body.hit-stop #app *::before, body.hit-stop #app *::after{
 /* ---- Idle v2: bodies hold still; a brief eye-glint/light pulse instead of body motion ---- */
 
 /* While a path is resolving, pause purely decorative loops so phones spend the frame budget on the hit sequence */
-body.is-resolving .hall-fx i, body.is-resolving .tray-wrap .tray::before,
-body.is-resolving .idle-breath, body.is-resolving .chest-lock:not(.unlock) *, body.is-resolving .combo-ring, body.is-resolving .icon-svg svg.combo-ring *{ animation:none !important; }
+body.is-resolving .chest-lock:not(.unlock) *, body.is-resolving .combo-ring, body.is-resolving .icon-svg svg.combo-ring *{ animation:none !important; }
+/* Dec 21 (hitch hunt, Kat's S10): the big ambient loops pause instead of stopping. Stopping one drops its compositor layer
+   and starting it again makes a new one, painted from scratch: pressing Go threw away 45 of the screen's 66 layers and
+   the end of playback built them all again (the tray flashed blank for a few frames on Jeremy's phone). */
+body.is-resolving .hall-fx i, body.is-resolving .tray-wrap .tray::before, body.is-resolving .idle-breath,
+body.is-resolving .fo-torch, body.is-resolving .hall-fx .hf-glow, body.is-resolving #room-floor .rf-light{ animation-play-state:paused !important; }
 body.is-resolving .hall-fx i{ opacity:0; }
 /* Oct 13 perf pass: the trace showed the ambient loops (torches, hall/floor light, die sheens, minion eyes, glows)
    drive most of the paint and compositing during a turn's playback, so they rest while it plays. */
-body.is-resolving .fo-torch, body.is-resolving .hall-fx .hf-glow, body.is-resolving #room-floor .rf-light,
 body.is-resolving .die-sheen::before, body.is-resolving .die-sheen::after, body.is-resolving .minion-eye, body.is-resolving .minion-eye::after,
 body.is-resolving .die.minion, body.is-resolving .chest-lock:not(.unlock), body.is-resolving .path-counter-float, body.is-resolving .path-counter-float::after, body.is-resolving .util-btn.pulse,
 body.is-resolving .lethal-tag, body.is-resolving .die .face-val .icon-svg, body.is-resolving .die.trayact-ready .face-val{ animation:none !important; }
@@ -4598,3 +4601,14 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
 .swap-modal .swap-tray .loot-preview-tile .name-tag{ height:27cqw; }
 .swap-modal .swap-tray .loot-preview-tile .face-val{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:46cqw; padding-top:2cqw; box-sizing:border-box; }
 .swap-modal .swap-tray .loot-preview-tile .face-word{ position:absolute; left:0; right:0; bottom:3cqw; margin:0; text-align:center; font-size:15cqw !important; line-height:1.05; white-space:nowrap; }
+/* Dec 21 (Jeremy): the floor card waits for a tap (fades in and holds; a tap fades it out) */
+#floor-card.fc-hold{ pointer-events:auto; cursor:pointer; animation:fc-hold-in .3s ease-out both; }
+#floor-card.fc-hold .floor-card-box.fc-scene{ animation:fc-hold-box .4s ease-out both !important; }
+#floor-card.fc-hold.fc-out{ animation:fc-hold-out .2s ease-in forwards; }
+@keyframes fc-hold-in{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes fc-hold-box{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+@keyframes fc-hold-out{ from{ opacity:1; } to{ opacity:0; } }
+.reduced-motion #floor-card.fc-hold, .reduced-motion #floor-card.fc-hold .floor-card-box{ animation:none !important; }
+#floor-card .fc-tap{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:14px; white-space:nowrap; font:italic 17px var(--font-ui); color:#f1e2c4; text-shadow:0 2px 0 rgba(0,0,0,.8); animation:fc-tap-in .4s ease-out 1s both; }
+@keyframes fc-tap-in{ from{ opacity:0; } to{ opacity:.9; } }
+.reduced-motion #floor-card .fc-tap{ animation:none; opacity:.9; }
