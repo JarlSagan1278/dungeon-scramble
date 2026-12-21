@@ -6,6 +6,7 @@ node tools/media/bosses.js` (and `boss_clips.js`). Steam posts don't link itch.
 Posted Dec 20: itch devlog (Jeremy); Instagram carousel (Buffer). TikTok carousel failed on TikTok's photo-post outage
 (Buffer post 6b281e8bd041768ecbccedd4, retry it). Reddit: r/playmygame removed it (too soon after the last), r/IndieGaming
 was only days ago, so this one goes to r/roguelikes (check its self-promotion rules first).
+Posted Dec 21: Reddit post to r/roguelites (Jeremy; picked over r/roguelikes, which is mostly traditional roguelikes).
 
 ## Reddit (16:9 grid or one clip)
 
