@@ -4620,6 +4620,9 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
    screen height (less a small margin) instead of the 85% every pop-up gets, so it no longer scrolls on a phone */
 .modal-overlay:has(> .modal.settings-journal){ padding-top:12px; padding-bottom:12px; }
 .modal.settings-journal{ max-height:calc(100vh - 30px); max-height:calc(100dvh - 30px); }
+/* Dec 21 (Jeremy's phone): the Equip window too, on phones (PC lays it out side by side) */
+body:not(.pc) .modal-overlay.modal-bottom:has(> .modal.swap-modal){ padding-top:12px; padding-bottom:max(12px, env(safe-area-inset-bottom)); }
+body:not(.pc) .modal.swap-modal{ max-height:calc(100vh - 30px); max-height:calc(100dvh - 30px); }
 @media (max-height:740px){ .settings-journal .settings-toggle-row{ padding-top:3px !important; padding-bottom:3px !important; } } /* Kat's 360x722: the in-run book fits too */
 /* Dec 21 (hitch hunt; Jeremy's clip: the foe's picture vanished while a tip showed): a fight held ~87 MB of picture layers
    at phone pixel density, and the phone dropped the foe's layer to make room for the tip. On phones the big soft glows
