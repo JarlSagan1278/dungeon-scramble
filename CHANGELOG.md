@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.227 (Dec 21, 2026)
+- **Faster turns on slow phones:** each redraw used to ask the browser for every running animation once per screen region, which forced a full style pass each time (up to about 130 ms a turn at S10 speed). The game now keeps its own list of the animations it starts. The path line measures all its dice before drawing instead of between segments.
+
 ## 1.42.226 (Dec 21, 2026)
 - **Smoother fights** (Kat's S10, Jeremy's clip): every redraw during a turn rebuilt all 16 dice and the chest art (the chest art sits inside the tray and threw off the dice count), the room floor was rebuilt whenever the fighters' ground shadows moved, and the foe's picture was replaced on the first Go of each room. All of them now keep their element. The torches, glows, floor light and portrait breathing pause during a turn instead of stopping, so pressing Go no longer throws away and rebuilds most of the screen's layers (the tray's blank flash).
 - **Lid throw** no longer redraws the whole screen on the first throw of a room.

@@ -2,6 +2,17 @@
    RENDER
    ========================================================================= */
 const app = document.getElementById('app');
+// Dec 21 (speed, Kat's S10): every animation the game starts from script (el.animate) is listed here, so a fight redraw can
+// drop the ones on redrawn parts without asking the browser (getAnimations forces a full style pass: up to 130 ms a turn)
+const SCRIPT_ANIMS = new Set();
+try{
+  const origAnimate = Element.prototype.animate;
+  if(origAnimate) Element.prototype.animate = function(){
+    const a = origAnimate.apply(this, arguments);
+    try{ SCRIPT_ANIMS.add(a); const drop = ()=> SCRIPT_ANIMS.delete(a); a.addEventListener('cancel', drop); a.addEventListener('remove', drop); }catch(e){}
+    return a;
+  };
+}catch(e){}
 
 // Clear-button confirm-arm state. Pure UI/interaction state (not game
 // state), so it lives here rather than on S -- clearing a path you spent a
@@ -212,10 +223,11 @@ function updatePathTrail(){
   const isIncrementalAdd = path.length===trailLastPath.length+1
     && trailLastPath.every((v,i)=> v===path[i]);
   if(!isIncrementalAdd){
+    // Dec 21 (speed): every point is measured before anything is drawn; measuring between draws forced a layout per segment
+    const pts = path.map(i=> pathTrailCenterOf(trayEl, i));
     svg.innerHTML = '';
     for(let i=1;i<path.length;i++){
-      const a = pathTrailCenterOf(trayEl, path[i-1]);
-      const b = pathTrailCenterOf(trayEl, path[i]);
+      const a = pts[i-1], b = pts[i];
       if(a && b) pathTrailAppendSegment(svg, a, b, false, adjLeap(trayRC(path[i-1]), trayRC(path[i])));
     }
   } else {
@@ -2480,6 +2492,7 @@ function patchGameDOM(html){
   const want = strs.map(z=> !!(z && z.trim()));
   const ends = GAME_ZONES.map((_,k)=> ZONE_OPTIONAL[k] && !live[k] && want[k] ? zoneEndMarker(app, k) : null);
   if(!live.every((n,k)=> n!==false && (n || !want[k] || ends[k]))) return false; // a missing zone needs its marker
+  const zoneNodes = [];
   strs.forEach((z,k)=>{
     const changed = all || z!==prev.strs[k];
     if(!want[k]){ if(live[k] && changed) live[k].remove(); return; }
@@ -2487,11 +2500,20 @@ function patchGameDOM(html){
     // Nov 12 (one redraw path): a changed region is updated in place (morphElement) instead of swapped whole, so the
     // parts of it that didn't change keep their element and running CSS animations
     if(changed) morphElement(live[k], raw[k]);
-    // either way, drop script-driven animations a full redraw would have dropped with the old element
-    // (e.g. the monster's wind-up pose, which holds its last frame); CSS animations carry on
     const node = changed ? app.querySelector(GAME_ZONES[k]) : live[k];
-    try{ if(node) node.getAnimations({subtree:true}).forEach(a=>{ if(!(typeof CSSAnimation!=='undefined' && a instanceof CSSAnimation) && !(typeof CSSTransition!=='undefined' && a instanceof CSSTransition)) a.cancel(); }); }catch(err){}
+    if(node) zoneNodes.push(node);
   });
+  // either way, drop script-driven animations a full redraw would have dropped with the old element
+  // (e.g. the monster's wind-up pose, which holds its last frame); CSS animations carry on.
+  // Dec 21 (speed): one document-wide ask instead of one per region: each ask forced a style pass, up to 200 ms a turn on a slow phone
+  try{
+    SCRIPT_ANIMS.forEach(a=>{
+      const t = a.effect && a.effect.target;
+      if(!t || !t.isConnected){ SCRIPT_ANIMS.delete(a); return; }
+      if(zoneNodes.some(z=> z.contains(t))){ SCRIPT_ANIMS.delete(a); a.cancel(); return; }
+      if(a.playState === 'finished'){ const f = a.effect.getTiming && a.effect.getTiming().fill; if(f !== 'forwards' && f !== 'both') SCRIPT_ANIMS.delete(a); }
+    });
+  }catch(err){}
   // what script added outside the regions, which a full redraw would have rebuilt away: the hit shake on the card
   { const col = app.querySelector('#enc-panel .enc-card-col'); if(col && col.classList.contains('enc-impact')){ col.classList.remove('enc-impact'); ['--impact-scale','--impact-rot','--impact-dur'].forEach(v=>col.style.removeProperty(v)); if(!col.getAttribute('style')) col.removeAttribute('style'); } }
   renderGame._fast = (renderGame._fast||0) + 1;
