@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.225 (Dec 21, 2026)
+- **Equip screen dice** (Kat's phone): the dice in "Your Tray" now lay out like the fight tray's. The word (Hit, Sidestep) was pushed below the die and cut off, and the die's name ran into the icon.
+
 ## 1.42.224 (Dec 21, 2026)
 - **Title dice** (Jeremy): a tap is never lost. Tapping a die mid-roll rolls it again, a tap while it is still falling rolls it once it lands, and the small dice on the logo have a bigger tap area. Shaking the phone (three jolts, like the fight's dice cup) rolls the dice that are out.
 - **Loot window help** (Jeremy): the "hold any face / the dots" line is now a one-time tip bubble on your first loot screen (tap to close; Settings tips off skips it). The window no longer grows for it.

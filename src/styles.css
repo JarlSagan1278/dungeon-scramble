@@ -4591,3 +4591,10 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
 .fetch-mark{ position:absolute; margin:-3px; border:3px dashed #8fe08a; border-radius:11px; box-sizing:content-box; }
 .fetch-mark b{ position:absolute; right:-9px; top:-9px; width:18px; height:18px; border-radius:50%; background:#3f8a3a; color:#fff; border:2px solid #0c0705;
   font:700 11px/14px Alegreya, serif; text-align:center; box-sizing:border-box; }
+/* Dec 21 (Kat's Galaxy S10 photo): the Equip screen's tray dice lay out like the fight tray's (icon centred, the word pinned
+   to the bottom edge, the name arc above), scaled to the smaller tile, so the word is never pushed out of the die */
+.swap-modal .swap-tray .swap-item{ container-type:inline-size; }
+.swap-modal .swap-tray .loot-preview-tile:not(.blank){ position:relative; padding:0 !important; }
+.swap-modal .swap-tray .loot-preview-tile .name-tag{ height:27cqw; }
+.swap-modal .swap-tray .loot-preview-tile .face-val{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:46cqw; padding-top:2cqw; box-sizing:border-box; }
+.swap-modal .swap-tray .loot-preview-tile .face-word{ position:absolute; left:0; right:0; bottom:3cqw; margin:0; text-align:center; font-size:15cqw !important; line-height:1.05; white-space:nowrap; }
