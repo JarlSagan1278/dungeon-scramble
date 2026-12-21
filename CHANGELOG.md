@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.230 (Dec 21, 2026)
+- **Chain flicker** (Jeremy's clip under the loot window): the relic keychain redrew its chain, padlock cut-out and screen-sized picture every frame even when nothing moved (about 1,900 changes in 2 s). It now redraws only when the chest moves, and a gem at rest stops updating. Less work for the phone in every fight with relics too.
+
 ## 1.42.229 (Dec 21, 2026)
 - **Settings** (Jeremy's phone): the book uses the whole screen height instead of 85% of it, so it no longer scrolls on a phone (rows sit a little closer on short screens like Kat's).
 - **Main Menu** (Jeremy): during a run, Settings has a Main Menu tile. It saves the run and goes back to the title; Continue Saved Game picks it up.

@@ -5634,7 +5634,7 @@ function relicKeysSync(){
   document.body.classList.toggle('relic-keys', !!want);
   if(!want){ if(RK.el){ RK.el.remove(); RK.el = null; RK.ids = ''; cancelAnimationFrame(RK.raf); RK.raf = 0; } return; }
   const ids = S.relics.join(',');
-  if(!RK.el){ RK.el = el('<div class="rk-layer" aria-label="Relics"><svg class="rk-chain"><defs><mask id="rk-mask" maskUnits="userSpaceOnUse"><rect class="rk-m-all" fill="#fff"/><rect class="rk-m-lock" fill="#000"/></mask></defs><g mask="url(#rk-mask)"><path class="rk-c0"/><path class="rk-c1"/><path class="rk-c0 rk-gold"/><path class="rk-c1 rk-gold"/></g></svg></div>'); document.body.appendChild(RK.el); RK.ids = ''; }
+  if(!RK.el){ RK.el = el('<div class="rk-layer" aria-label="Relics"><svg class="rk-chain"><defs><mask id="rk-mask" maskUnits="userSpaceOnUse"><rect class="rk-m-all" fill="#fff"/><rect class="rk-m-lock" fill="#000"/></mask></defs><g mask="url(#rk-mask)"><path class="rk-c0"/><path class="rk-c1"/><path class="rk-c0 rk-gold"/><path class="rk-c1 rk-gold"/></g></svg></div>'); document.body.appendChild(RK.el); RK.ids = ''; RK._ck = ''; }
   if(RK.ids !== ids){
     const old = new Map(RK.charms.map(c=>[c.id, c]));
     RK.el.querySelectorAll('.rk-charm').forEach(n=>n.remove());
@@ -5678,11 +5678,15 @@ function relicKeysFrame(t){
   // the chain: two drooping swags, from the chest's corners to the padlock's shackle
   const qy = (a,b,u)=> y0 + 4*sag*u*(1-u); // a gentle sag
   const P0 = `M${xL} ${y0} Q${(xL+lx)/2} ${y0+2*sag} ${lx-8*z} ${y0}`, P1 = `M${lx+8*z} ${y0} Q${(xR+lx)/2} ${y0+2*sag} ${xR} ${y0}`;
-  const svg = RK.el.querySelector('svg'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight);
-  RK.el.querySelectorAll('.rk-c0').forEach(n=>n.setAttribute('d', P0)); RK.el.querySelectorAll('.rk-c1').forEach(n=>n.setAttribute('d', P1));
-  RK.el.style.setProperty('--rk-z', z);
-  // Dec 12 (Jeremy): the chain runs behind the padlock: the lock's body is cut out of it
-  { const a = svg.querySelector('.rk-m-all'), m = svg.querySelector('.rk-m-lock'); a.setAttribute('width', innerWidth); a.setAttribute('height', innerHeight);
+  // Dec 21 (Jeremy's chain flicker): write the chain only when it moved. Rewriting the same path, mask and
+  // screen-sized SVG every frame repainted it 60 times a second, and Android phones blinked it under the loot window.
+  const ck = [innerWidth, innerHeight, P0, P1, z, Lr.left, Lr.top, Lr.width, Lr.height].join('|');
+  if(RK._ck !== ck){ RK._ck = ck;
+    const svg = RK.el.querySelector('svg'); svg.setAttribute('width', innerWidth); svg.setAttribute('height', innerHeight);
+    RK.el.querySelectorAll('.rk-c0').forEach(n=>n.setAttribute('d', P0)); RK.el.querySelectorAll('.rk-c1').forEach(n=>n.setAttribute('d', P1));
+    RK.el.style.setProperty('--rk-z', z);
+    // Dec 12 (Jeremy): the chain runs behind the padlock: the lock's body is cut out of it
+    const a = svg.querySelector('.rk-m-all'), m = svg.querySelector('.rk-m-lock'); a.setAttribute('width', innerWidth); a.setAttribute('height', innerHeight);
     m.setAttribute('x', Lr.left + Lr.width*0.08); m.setAttribute('y', Lr.top + Lr.height*0.12); m.setAttribute('width', Lr.width*0.84); m.setAttribute('height', Lr.height*0.86); m.setAttribute('rx', 6*z); }
   // charms: spread over both swags (left one gets the extra), skipping the padlock
   const n = RK.charms.length, nl = Math.ceil(n/2), nr = n - nl, reduced = typeof PREFS!=='undefined' && PREFS.reducedMotion;
@@ -5691,8 +5695,11 @@ function relicKeysFrame(t){
   RK.charms.forEach((c,i)=>{
     const p = i < nl ? at(i, nl, xL, lx-8*z) : at(i-nl, nr, lx+8*z, xR);
     if(!reduced){ const a = -K*Math.sin(c.th) - C*c.w; c.w += a*dt; c.th += c.w*dt; c.th = Math.max(-1.3, Math.min(1.3, c.th)); } else { c.th = 0; c.w = 0; }
+    if(Math.abs(c.th) < 1e-3 && Math.abs(c.w) < 1e-3){ c.th = 0; c.w = 0; } // at rest: stop nudging it
     c.x = p.x; c.y = p.y;
-    c.n.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${c.th}rad)`; c.n.style.setProperty('--rk-len', (c.len*z)+'px');
+    const tf = `translate(${p.x}px, ${p.y}px) rotate(${c.th.toFixed(4)}rad)`, ln = (c.len*z)+'px';
+    if(c._tf !== tf){ c._tf = tf; c.n.style.transform = tf; }
+    if(c._ln !== ln){ c._ln = ln; c.n.style.setProperty('--rk-len', ln); }
   });
   // neighbours knock: two gems swinging into each other trade some of their swing
   for(let i=1;i<n;i++){ const a = RK.charms[i-1], b = RK.charms[i]; if(i===nl) continue;
