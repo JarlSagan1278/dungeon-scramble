@@ -264,12 +264,17 @@ window.addEventListener('resize', ()=>{
 // children, so toggling a class on #app works the same way the path-trail
 // SVG and low-health vignette persist outside that rebuild. ----
 let lastScreenKey = null;
+// Dec 21 (speed): a style write that changes nothing still marks the page for a fresh layout; timers that re-place a
+// bubble every 300 ms use this so an unmoved bubble costs nothing
+function styleIf(el, prop, v){ if(el.style[prop] !== v) el.style[prop] = v; }
+function styleVarIf(el, prop, v){ if(el.style.getPropertyValue(prop) !== String(v)) el.style.setProperty(prop, v); }
 function maybeScreenTransition(key){
   if(key===lastScreenKey) return;
   lastScreenKey = key;
-  app.classList.remove('screen-fade-in');
-  void app.offsetWidth; // force reflow so re-adding the class restarts the animation even on back-to-back changes
-  app.classList.add('screen-fade-in');
+  // Dec 21 (speed): two identical fades take turns; a new animation name restarts it without the forced layout
+  // (void offsetWidth) the old remove/re-add needed, which cost a whole extra layout of the new screen on every change
+  const b = app.classList.contains('screen-fade-in');
+  app.classList.toggle('screen-fade-in', !b); app.classList.toggle('screen-fade-in-b', b);
 }
 
 // Pre-game screen the player sees before S exists: 'title' is the landing
@@ -3645,7 +3650,7 @@ function maybeShowSymbolIntro(){
       // Oct 28 (release review): sit at the top of the fight scene (over the back wall), never over the dice, the rail
       // buttons, the HP bars or the enemy's next-move chips
       const place = ()=>{ const f = document.querySelector('.fo-side'); const scene = f && f.parentElement; if(!scene || !card.isConnected) return;
-        const r = scene.getBoundingClientRect(); card.style.top = Math.max(4, Math.round(r.top + 6)) + 'px'; };
+        const r = scene.getBoundingClientRect(); styleIf(card, 'top', Math.max(4, Math.round(r.top + 6)) + 'px'); };
       place();
       requestAnimationFrame(()=>{ place(); card.classList.add('show'); });
       let gone = false, watch = 0;
@@ -4329,18 +4334,28 @@ function juiceLow(){ return !!PREFS.lowIntensity || SLOW_DEVICE; }
 // timed while a turn plays or the dice roll; if the median frame is slower than ~35 fps (or 1 in 10 frames freezes), the lighter effects (the same as
 // Settings > Gentler effects) switch on by themselves for the rest of the session. Fast devices never change.
 let SLOW_DEVICE = false;
+// Dec 21 (hitch hunt): the frames timed while a turn plays or the dice roll are also kept per fight and filed with the
+// run's play data as a 'frames' event when the fight ends (takeFrameStats, called from teleLog), so real phones can be
+// compared from build to build. Timing still runs only while something plays; idle costs nothing.
+let FRAME_LOG = [];
+function takeFrameStats(){
+  const f = FRAME_LOG; FRAME_LOG = [];
+  if(f.length < 10) return null;
+  const s = f.slice().sort((a,b)=>a-b), q = p=> Math.round(s[Math.min(s.length-1, Math.floor(s.length*p))]);
+  return { n:f.length, med:q(.5), p95:q(.95), worst:Math.round(s[s.length-1]), over50:f.filter(x=>x>50).length, over100:f.filter(x=>x>100).length, slow:SLOW_DEVICE?1:0 };
+}
 (function(){
   if(typeof window==='undefined' || !window.requestAnimationFrame) return;
-  let last = 0, f = [], checks = 0;
+  let last = 0, f = [], checks = 0, judged = false;
   const loop = t=>{
     const busy = typeof S!=='undefined' && S && (S.transitioning || document.querySelector('#tray > .roll-layer'));
-    if(busy && last && !document.hidden){ const dt = t - last; if(dt > 4 && dt < 250) f.push(dt); }
+    if(busy && last && !document.hidden){ const dt = t - last; if(dt > 4 && dt < 1000){ if(FRAME_LOG.length < 4000) FRAME_LOG.push(dt); if(dt < 250) f.push(dt); } }
     if(!busy){ last = 0; setTimeout(()=>requestAnimationFrame(loop), 400); return; } // idle: check again in a moment, no frame loop (Nov 25)
     last = t;
-    if(f.length >= 90){ const sorted = f.slice().sort((a,b)=>a-b), m = sorted[45], long = f.filter(x=>x>50).length; f = []; checks++;
+    if(!judged && f.length >= 90){ const sorted = f.slice().sort((a,b)=>a-b), m = sorted[45], long = f.filter(x=>x>50).length; f = []; checks++;
       // slow on average, or one frame in ten freezing
-      if(m > 28 || long >= 9){ SLOW_DEVICE = true; try{ teleLog('slow_device', {median:Math.round(m)}); }catch(e){} return; } // stays on: stop timing
-      if(checks >= 3) return; } // three good windows: a fast device, stop timing
+      if(m > 28 || long >= 9){ SLOW_DEVICE = true; judged = true; try{ teleLog('slow_device', {median:Math.round(m)}); }catch(e){} } // stays on
+      else if(checks >= 3) judged = true; } // three good windows: a fast device
     requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 })();
@@ -6076,8 +6091,8 @@ function showLootHelpTip(overlay){
   const b = document.createElement('div'); b.id='loot-help-tip'; b.className='guide-bubble tip-bubble loot-tip no-arrow';
   b.innerHTML = `<div class="guide-text"><b>Hold any face</b> to read what it does.<br>The <b>dots</b> count copies: find ${BOON_COPIES_NEEDED} of a die across your runs and you can start a run with it.</div><div class="guide-skip">Got it</div>`;
   document.body.appendChild(b);
-  const place = ()=>{ const r = win.getBoundingClientRect(), bw = Math.min(330, innerWidth-24); b.style.width = bw+'px'; b.style.left = Math.round((innerWidth-bw)/2)+'px';
-    const above = r.top - b.offsetHeight - 10; b.style.top = Math.round(above >= 8 ? above : Math.min(innerHeight - b.offsetHeight - 8, r.bottom + 10))+'px'; };
+  const place = ()=>{ const r = win.getBoundingClientRect(), bw = Math.min(330, innerWidth-24); styleIf(b, 'width', bw+'px'); styleIf(b, 'left', Math.round((innerWidth-bw)/2)+'px');
+    const above = r.top - b.offsetHeight - 10; styleIf(b, 'top', Math.round(above >= 8 ? above : Math.min(innerHeight - b.offsetHeight - 8, r.bottom + 10))+'px'); };
   place();
   const kill = ()=>{ clearInterval(iv); b.remove(); };
   const iv = setInterval(()=>{ if(!overlay.isConnected || overlay.classList.contains('modal-closing')) kill(); else place(); }, 300);
@@ -6093,7 +6108,7 @@ function showLootSwapTip(overlay){
   b.innerHTML = `<div class="guide-text"><b>New die!</b> Your Tray always holds 16 dice, so this one <b>replaces</b> one of them. Tap the die to swap out, then <b>Replace</b>. The old die goes to your <b>Back Pocket</b>, which can save you once from 0 Health. Every die has 6 faces; a <b>blank</b> does nothing and ends your path.</div><span class="guide-skip">Got it</span>`;
   document.body.appendChild(b);
   const place = ()=>{ const r = head.getBoundingClientRect(), bw = Math.min(330, innerWidth-24);
-    b.style.width = bw+'px'; b.style.left = Math.round((innerWidth-bw)/2)+'px'; b.style.top = Math.max(8, Math.round(r.top - b.offsetHeight - 14))+'px'; };
+    styleIf(b, 'width', bw+'px'); styleIf(b, 'left', Math.round((innerWidth-bw)/2)+'px'); styleIf(b, 'top', Math.max(8, Math.round(r.top - b.offsetHeight - 14))+'px'); };
   place();
   const kill = ()=>{ clearInterval(iv); b.remove(); };
   const iv = setInterval(()=>{ if(!overlay.isConnected || overlay.classList.contains('modal-closing')) kill(); else place(); }, 300);
@@ -8155,11 +8170,11 @@ if(typeof window!=='undefined') setInterval(()=>{ try{ updateGuide(); }catch(e){
 // to the ring when the target is further down (a die in a lower row, the Go or Skill button on the rail).
 function pointBubbleAt(b, bw, q, topY){
   const left = Math.max(8, Math.min(innerWidth - bw - 8, q.left + q.width/2 - bw/2));
-  b.style.left = Math.round(left) + 'px'; b.style.top = Math.round(topY) + 'px';
-  b.classList.remove('no-arrow');
-  b.style.setProperty('--arrow-x', Math.max(16, Math.min(bw - 16, q.left + q.width/2 - left)) + 'px');
+  styleIf(b, 'left', Math.round(left) + 'px'); styleIf(b, 'top', Math.round(topY) + 'px');
+  if(b.classList.contains('no-arrow')) b.classList.remove('no-arrow');
+  styleVarIf(b, '--arrow-x', Math.max(16, Math.min(bw - 16, q.left + q.width/2 - left)) + 'px');
   const tail = (q.top - 7) - (topY + b.offsetHeight + 8);
-  b.style.setProperty('--tail', Math.max(0, Math.round(tail)) + 'px');
+  styleVarIf(b, '--tail', Math.max(0, Math.round(tail)) + 'px');
 }
 
 /* ---- Floor tips (Jeremy, Oct 26): one-line lessons the first time a situation comes up ----
@@ -8267,17 +8282,17 @@ function updateTips(){
   const tel = _tip && document.querySelector(_tip.el);
   if(!b || !r || !tray || !tel){ hideTip(); return; }
   const tr=tray.getBoundingClientRect(), q=tel.getBoundingClientRect(), bw=Math.round(tr.width*0.72);
-  b.style.width=bw+'px';
+  styleIf(b, 'width', bw+'px');
   const inTray = q.top >= tr.top-2;
   if(inTray){ pointBubbleAt(b, bw, q, tr.top-b.offsetHeight-12); }
   else if(_tip.k==='quest'){ // the quest sign hangs near the top of the room: the bubble sits just under it, the ring says where
     const left = Math.max(8, Math.min(innerWidth-bw-8, q.left+q.width/2-bw/2));
-    b.style.left=Math.round(left)+'px'; b.style.top=Math.round(q.bottom+12)+'px'; b.classList.add('no-arrow'); b.style.setProperty('--tail','0px'); }
+    styleIf(b, 'left', Math.round(left)+'px'); styleIf(b, 'top', Math.round(q.bottom+12)+'px'); b.classList.add('no-arrow'); styleVarIf(b, '--tail', '0px'); }
   else { // a chip or HP bar up in the room: the bubble sits above it, pointing down at it (it may cover the art for a moment, never the dice)
     const left = Math.max(8, Math.min(innerWidth-bw-8, q.left+q.width/2-bw/2));
-    b.style.left=Math.round(left)+'px'; b.style.top=Math.round(Math.max(4, q.top-b.offsetHeight-12))+'px'; b.classList.remove('no-arrow');
-    b.style.setProperty('--arrow-x', Math.max(14, Math.min(bw-14, q.left+q.width/2-left))+'px'); b.style.setProperty('--tail','0px'); }
-  r.style.left=Math.round(q.left-5)+'px'; r.style.top=Math.round(q.top-5)+'px'; r.style.width=Math.round(q.width+10)+'px'; r.style.height=Math.round(q.height+10)+'px';
+    styleIf(b, 'left', Math.round(left)+'px'); styleIf(b, 'top', Math.round(Math.max(4, q.top-b.offsetHeight-12))+'px'); b.classList.remove('no-arrow');
+    styleVarIf(b, '--arrow-x', Math.max(14, Math.min(bw-14, q.left+q.width/2-left))+'px'); styleVarIf(b, '--tail', '0px'); }
+  styleIf(r, 'left', Math.round(q.left-5)+'px'); styleIf(r, 'top', Math.round(q.top-5)+'px'); styleIf(r, 'width', Math.round(q.width+10)+'px'); styleIf(r, 'height', Math.round(q.height+10)+'px');
 }
 if(typeof window!=='undefined') setInterval(()=>{ try{ updateTips(); }catch(e){} }, 300);
 

@@ -426,7 +426,9 @@
      render -- Camp/Encounter/Loot/Victory etc. each get a quick fade+rise
      in instead of snapping to the new screen instantly. */
   #app.screen-fade-in{ animation: screen-fade-in 0.24s ease-out; }
+  #app.screen-fade-in-b{ animation: screen-fade-in-b 0.24s ease-out; }
   @keyframes screen-fade-in{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
+  @keyframes screen-fade-in-b{ from{ opacity:0; transform:translateY(8px);} to{ opacity:1; transform:translateY(0);} }
 
   /* Turn resolution: each die in the played path gets its own brief pulse
      (color keyed by what it did -- see --resolve-color, set inline by

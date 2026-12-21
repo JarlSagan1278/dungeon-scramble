@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.228 (Dec 21, 2026)
+- **Fewer forced layouts:** the screen fade no longer forces a full layout of the new screen on every screen change, and the tip bubbles that re-place themselves every 300 ms only touch the page when they actually moved.
+- **Play data:** each fight now files a `frames` event (frames timed while turns play and dice roll: count, median, 95th percentile, worst, frames over 50 and 100 ms), so real phones can be compared build to build.
+
 ## 1.42.227 (Dec 21, 2026)
 - **Faster turns on slow phones:** each redraw used to ask the browser for every running animation once per screen region, which forced a full style pass each time (up to about 130 ms a turn at S10 speed). The game now keeps its own list of the animations it starts. The path line measures all its dice before drawing instead of between segments.
 

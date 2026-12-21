@@ -321,6 +321,8 @@ function teleLog(type, data){
     if(typeof S==='undefined' || !S) return;
     if(!S.tele) S.tele = newTelemetry(); // older saves that predate telemetry
     if(S.tele.events.length >= MAX_TELE_EVENTS) return;
+    // Dec 21 (hitch hunt): how smoothly the fight's turns played on this device (render.js takeFrameStats)
+    if((type==='room_win' || type==='run_end') && typeof takeFrameStats==='function'){ const fs = takeFrameStats(); if(fs) S.tele.events.push({ t: teleActiveMs(), f: S.floorIdx+1, s: S.routeStep, e: 'frames', ...fs }); }
     S.tele.events.push({ t: teleActiveMs(), f: S.floorIdx+1, s: S.routeStep, e: type, ...(data||{}) });
     if(type==='room_start' && typeof sendLiveRun==='function') sendLiveRun('room'); // Nov 9: live copy for consenting players
     if(type==='room_win' && typeof sendLiveRun==='function') sendLiveRun('fight'); // Dec 2: also when a fight ends, so a quit point is known to the fight
