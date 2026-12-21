@@ -4660,6 +4660,7 @@ const SETTINGS_TILE_ICONS = {
   records:'<path d="M9 5h14v6a7 7 0 0 1-14 0z" fill="#ffd75e"/><path d="M9 7H5c0 4 2 6 5 6M23 7h4c0 4-2 6-5 6" fill="none"/><path d="M16 18v4M11 27h10l-1-5h-8z" fill="#c99a2e"/>',
   credits:'<path d="M16 27s-10-6.2-10-14a5.5 5.5 0 0 1 10-3.2A5.5 5.5 0 0 1 26 13c0 7.8-10 14-10 14z" fill="#e8746b"/>',
   export:'<rect x="5" y="11" width="22" height="16" rx="3" fill="#a8743f"/><path d="M5 16h22" fill="none"/><path d="M16 3v10M12 9l4 4 4-4" fill="none" stroke-width="2.8"/>',
+  menu:'<path d="M8 28V13a8 8 0 0 1 16 0v15z" fill="#a8743f"/><path d="M16 6v22M8 18h16" fill="none" stroke="#6b4423"/><circle cx="20" cy="20" r="1.6" fill="#ffd75e"/><path d="M4 28h24" fill="none"/>',
 };
 function settingsTileHTML(id, cls, label, icon, title){
   return `<button id="${id}" class="${cls} settings-tile"${title?` title="${title}"`:''}><svg class="toy-ic" viewBox="0 0 32 32" aria-hidden="true">${SETTINGS_TILE_ICONS[icon]}</svg><span>${label}</span></button>`;
@@ -4724,6 +4725,7 @@ function openSettingsModal(){
         ${settingsTileHTML('settings-codex-btn', 'btn-codex', 'Codex', 'codex', 'Bestiary, Dice, Relics, Key')}
         ${settingsTileHTML('settings-records-btn', 'btn-records', 'Heroes', 'records', 'Hall of Heroes, Run History, Achievements')}
         ${BUILD.release ? settingsTileHTML('settings-credits-btn', 'btn-credits', 'Credits', 'credits') : settingsTileHTML('settings-export-data-btn', 'btn-export', 'Export Data', 'export', 'Export Play Data')}
+        ${inRun ? settingsTileHTML('settings-menu-btn', 'btn-mainmenu', 'Main Menu', 'menu', 'Back to the title screen. Your run is saved: Continue Saved Game picks it up.') : ''}
       </div>
       <div class="settings-danger-row">
         <button id="settings-backup-btn" class="settings-backup-btn">Back up progress</button>
@@ -4763,6 +4765,14 @@ function openSettingsModal(){
   { const t = overlay.querySelector('#pref-pc-layout'); if(t) t.onchange = (ev)=>{ try{ localStorage.setItem('dungeonScramblePC', ev.target.checked ? '1' : '0'); }catch(e){} closeModal(overlay, ()=>{ applyPcMode(); render(); }); }; }
   overlay.querySelector('#pref-flick-roll').onchange = (ev)=>{ setPref('flickRoll', ev.target.checked); if(!ev.target.checked && S && S.needRoll && rollNow()) render(); };
   overlay.querySelector('#pref-vibration').onchange = (ev)=>{ setPref('vibration', ev.target.checked); if(ev.target.checked) vibrate(30); };
+  // Dec 21 (Jeremy: "There should also be a way back to the main menu from the game"): the run is saved and the title
+  // screen's Continue Saved Game resumes it. A turn still playing finishes first, so the save holds its result.
+  const menuBtn = overlay.querySelector('#settings-menu-btn');
+  if(menuBtn) menuBtn.onclick = ()=>{
+    menuBtn.disabled = true;
+    const go = ()=>{ if(S && S.transitioning){ setTimeout(go, 150); return; } try{ maybeAutosave(); }catch(e){} location.reload(); };
+    go();
+  };
   const restartBtn = overlay.querySelector('#settings-restart-btn');
   if(restartBtn) restartBtn.onclick = ()=>{
     close();

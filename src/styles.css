@@ -1819,6 +1819,8 @@ button.btn-howto{ background:#8a5aa0; color:#fff3dc; }
 button.btn-log{ background:#a65c35; color:#fff3dc; }
 button.btn-export{ background:#2d7b76; color:#fff3dc; }
 button.btn-backup{ background:#9a7b2c; color:#fff3dc; } /* Oct 21: Back Up Progress */
+button.btn-mainmenu{ background:#5d5470; color:#fff3dc; } /* Dec 21: Main Menu (in a run) */
+button.btn-mainmenu:hover:not(:disabled){ background:#6e6585; }
 button.btn-codex:hover:not(:disabled){ background:#6e9c48; }
 button.btn-records:hover:not(:disabled){ background:#5d79b8; }
 button.btn-howto:hover:not(:disabled){ background:#9a6ab0; }
@@ -4614,3 +4616,18 @@ body.bevel3d #tray > .die.thaw-greyed{ filter:drop-shadow(2px 4px 0 var(--dside)
 #floor-card .fc-tap{ position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:14px; white-space:nowrap; font:italic 17px var(--font-ui); color:#f1e2c4; text-shadow:0 2px 0 rgba(0,0,0,.8); animation:fc-tap-in .4s ease-out 1s both; }
 @keyframes fc-tap-in{ from{ opacity:0; } to{ opacity:.9; } }
 .reduced-motion #floor-card .fc-tap{ animation:none; opacity:.9; }
+/* Dec 21 (Jeremy: "this menu has room to be larger but still scrolls awkwardly"): the Settings book may use the whole
+   screen height (less a small margin) instead of the 85% every pop-up gets, so it no longer scrolls on a phone */
+.modal-overlay:has(> .modal.settings-journal){ padding-top:12px; padding-bottom:12px; }
+.modal.settings-journal{ max-height:calc(100vh - 30px); max-height:calc(100dvh - 30px); }
+@media (max-height:740px){ .settings-journal .settings-toggle-row{ padding-top:3px !important; padding-bottom:3px !important; } } /* Kat's 360x722: the in-run book fits too */
+/* Dec 21 (hitch hunt; Jeremy's clip: the foe's picture vanished while a tip showed): a fight held ~87 MB of picture layers
+   at phone pixel density, and the phone dropped the foe's layer to make room for the tip. On phones the big soft glows
+   hold still at their usual brightness (the Reduce motion look for them), the dust motes go and combo rings stop pulsing:
+   about a quarter less (66 MB, 32 layers instead of 56). Torches, breathing portraits and the quest candle still move.
+   PC keeps every loop. */
+body:not(.pc) #room-floor .rf-light{ animation:none !important; opacity:.8; }
+body:not(.pc) .hall-fx .hf-glow{ animation:none !important; opacity:.6; }
+body:not(.pc) .tray-wrap .tray::before{ animation:none !important; opacity:.5; }
+body:not(.pc) .hall-fx i{ display:none; }
+body:not(.pc) .combo-ring{ animation:none !important; opacity:1; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.229 (Dec 21, 2026)
+- **Settings** (Jeremy's phone): the book uses the whole screen height instead of 85% of it, so it no longer scrolls on a phone (rows sit a little closer on short screens like Kat's).
+- **Main Menu** (Jeremy): during a run, Settings has a Main Menu tile. It saves the run and goes back to the title; Continue Saved Game picks it up.
+- **Foe picture vanishing on Android** (Jeremy's clip: the Lichen-Thrope disappeared while a tip showed): a fight held about 87 MB of picture layers at phone pixel density, and the phone dropped the foe's layer to make room for the tip. On phones the floor light, hall glows and chest glow now hold still at their usual brightness, the dust motes are gone and combo rings stop pulsing: about a quarter less (66 MB, 32 layers instead of 56). Torches, breathing portraits and the quest candle still move; PC keeps every loop.
+
 ## 1.42.228 (Dec 21, 2026)
 - **Fewer forced layouts:** the screen fade no longer forces a full layout of the new screen on every screen change, and the tip bubbles that re-place themselves every 300 ms only touch the page when they actually moved.
 - **Play data:** each fight now files a `frames` event (frames timed while turns play and dice roll: count, median, 95th percentile, worst, frames over 50 and 100 ms), so real phones can be compared build to build.
