@@ -133,7 +133,7 @@ const CHECK=()=>{
     if(f(S.health)&&S.health<=0&&!S.transitioning) bad.push('alive at '+S.health+' HP (a defeat was skipped)'); // Nov 11: the both-down bug
     if(!f(S.playerBlock)||S.playerBlock<0) bad.push('block '+S.playerBlock);
     if(!f(S.playerDOT)||S.playerDOT<0) bad.push('pDOT '+S.playerDOT);
-    if(!f(S.playerHOT)||S.playerHOT<0||S.playerHOT>6) bad.push('pHOT '+S.playerHOT);
+    if(!f(S.playerHOT)||S.playerHOT<0||S.playerHOT>PLAYER_HOT_CAP) bad.push('pHOT '+S.playerHOT);
     if(!Array.isArray(S.tray)||S.tray.length!==16) bad.push('tray len '+(S.tray&&S.tray.length));
     else S.tray.forEach((c,i)=>{ if(!c||!c.die||!Array.isArray(c.die.faces)) bad.push('tray die '+i); else if(c.faceIdx==null||!c.die.faces[c.faceIdx]) bad.push('face idx '+i+' '+c.faceIdx); });
     if(Array.isArray(S.backPocket)&&S.backPocket.some(x=>!x)) bad.push('pocket hole');
