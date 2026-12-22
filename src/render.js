@@ -3584,7 +3584,7 @@ function fitFoChips(){
   }catch(e){}
 }
 // Dec 20 (Jeremy: the foe-rule plaque belongs under the foe): CSS centres it under the foe's column; a long plaque that
-// would cross the room's right edge on a narrow phone is moved left just enough (6 px margin). Phone layout only.
+// would cross the room's right edge on a narrow phone is moved left just enough (34 px margin, clear of the arch's mushrooms). Phone layout only.
 function fitFoeRule(){
   try{
     const p = document.querySelector('#enc-panel .fo-enemy .foe-rule, #enc-panel .foe-rule'); if(!p || document.body.classList.contains('pc')) return;
@@ -3592,7 +3592,7 @@ function fitFoeRule(){
     if(!p._frObs && window.ResizeObserver){ p._frObs = new ResizeObserver(()=>fitFoeRule()); p._frObs.observe(p); }
     if(p.style.getPropertyValue('--fr-dx')) p.style.removeProperty('--fr-dx');
     const band = p.closest('.fo-band') || document.getElementById('app'); if(!band) return;
-    const over = p.getBoundingClientRect().right - (band.getBoundingClientRect().right - 6); // read
+    const over = p.getBoundingClientRect().right - (band.getBoundingClientRect().right - 34); // read (Dec 22: 34 px clears the arch's mushrooms, which drew over the plaque's end)
     const z = p.currentCSSZoom || 1;
     if(over > 0.5) p.style.setProperty('--fr-dx', (-Math.ceil(over / z)) + 'px');            // write
   }catch(e){}

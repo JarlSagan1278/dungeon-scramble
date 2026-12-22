@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.233 (Dec 22, 2026)
+- **The Punished** (Jeremy): a quest, "8 D.O.T.: deal 16+ damage in a single round". Hitting the Asymptote cap now pays D.O.T., which ignores the cap.
+- **Foe rule plaque** (phones): the number inside the rule line no longer carries the title's gap ("max 16  a turn" read off-centre), and the plaque stays 34 px from the room's edge so the arch's mushrooms no longer cover its end.
+- **Damage counter**: a foe-rule chip (Capped at 16, Blink, Minions: half...) gets its own centred row, so Block/Heal/D.O.T. no longer hang off the bubble's edge. The bubble now draws over the rule plaque, not under it.
+
 ## 1.42.232 (Dec 21, 2026)
 - **Pop-ups grow before they scroll** (Jeremy: "plenty of room to grow menus upward"): on phones every pop-up may use the whole screen height, not 85% of it, like Settings and Equip. With 8 relics, the relics list and hero sheet scroll 64 px instead of 142 on Kat's S10; windows that already fit look the same (all 32 screen pictures match).
 

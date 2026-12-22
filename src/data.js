@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.232';
+const GAME_VERSION = '1.42.233';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -560,7 +560,7 @@ const FLOOR3_ENEMIES = [
   enc('Gestalt Network','Enemy',20,{dmg:5,dot:2,flavor:'"You will join us. Our population is mushrooming."'}),
   enc("Oilephant's Foot",'Enemy',30,{dmg:4,hot:3,quests:['15 damage: 4 support actions'],flavor:'"An Oilephant never forgets" refers to the long-lasting effects of radiation.'}),
   enc('Extractnid Matriarch','Enemy',22,{dmg:6,minion:3,quests:['nullify: 10+ damage'],flavor:'Undisturbed for eons, this primordial weaver and its brood now stir and hunger for glass.'}),
-  enc('The Punished','Enemy',36,{dmg:6,rule:'asymptote',minion:1,flavor:'Those foolish enough to try and harness forms they are unable to comprehend.'}),
+  enc('The Punished','Enemy',36,{dmg:6,rule:'asymptote',minion:1,quests:['8 dot: deal 16+ damage in a single round'],flavor:'Those foolish enough to try and harness forms they are unable to comprehend.'}),
   enc('Profane Geometry','Enemy',35,{dmg:6,hot:2,quests:['10 damage: adventurer H.O.T. = D.O.T.'],flavor:'A simulacrum of the divine, insatiable as the curiosity by which it was conjured.'}),
   enc('Sacred(?) Geometry','Enemy',38,{dmg:6,dot:2,quests:['10 damage: encounter D.O.T. = H.O.T.'],flavor:'A mere reflection of the divine geometry. The impossible beauty pains your eyes.'}),
   enc('Eelagator Escapee','Enemy',44,{dmg:5,shield:2,quests:['10 damage: 2 nullify','10 damage: route hollow proof'],flavor:'"Such a successful grafting that it escaped of its own measure!"'}),

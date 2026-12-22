@@ -1415,6 +1415,9 @@ body.is-resolving .lethal-tag, body.is-resolving .die .face-val .icon-svg, body.
 /* Dec 20: the foe-rule plaque now hangs under the foe, where the path counter's top rim rises over it; the room panel sits
    one layer above the tray so the plaque stays readable while you draw a path (phone layout) */
 body:not(.pc) #room-floor ~ #enc-panel{ z-index:3; }
+/* Dec 22 (Jeremy: "the damage bubble should go in the layer above the rule"): the tray, whose only piece that reaches
+   the plaque is the path counter, sits one layer above the room again */
+body:not(.pc) #room-floor ~ .tray-panel{ z-index:4; }
 .hall-fx{ transform:translateZ(0); }
 
 /* 1.32.63: the room is lit as one thing. Floor torchlight breathes on the same clock as the wall glow, freezes with it during a turn,
@@ -3031,6 +3034,9 @@ body:has(.loot-overlay) #enc-panel :is(.fo-name, .fo-hpwrap, .fo-turnlabel, .fo-
 .path-counter-float{ pointer-events:none; position:absolute; top:-10px; right:0px; background:radial-gradient(circle at 32% 28%, #f3dd98, var(--gold) 60%); color:#241c10; border:3px solid var(--line); z-index:13; display:flex; box-shadow:0 3px 8px rgba(0,0,0,0.55); animation:pop-in 0.2s ease-out; transition:font-size .15s var(--ease-pop); flex-direction:column !important; align-items:center !important; gap:2px !important; border-radius:999px !important; padding:6px 10px 8px !important; min-width:58px; box-sizing:border-box; }
 .path-counter-float .pcf-extra{ display:grid !important; grid-template-columns:auto auto; gap:1px 7px !important; justify-items:start; font-size:11px; }
 .path-counter-float .pcf-extra:has(> .pcf-x:only-child){ grid-template-columns:auto; justify-items:center; }
+/* Dec 22 (Jeremy: the Block chip hung off the bubble): a foe-rule chip gets its own centred row under the effects */
+.path-counter-float .pcf-extra > .pcf-rule{ grid-column:1 / -1; justify-self:center; }
+.path-counter-float .pcf-extra:has(> .pcf-rule):not(:has(> .pcf-x ~ .pcf-x)){ grid-template-columns:auto; justify-items:center; }
 .path-counter-float.pcf-nodmg{ padding:8px 12px !important; }
 .path-counter-float.pcf-nodmg .pcf-extra{ gap:4px; font-size:15px; }
 
@@ -4008,6 +4014,7 @@ body:not(.pc) .fo-band{ overflow-x:clip; }
 /* Dec 20 (Jeremy): centred under the foe, not hung under the player; fitFoeRule() shifts it left (--fr-dx) only if it would leave the room */
 body:not(.pc) .foe-rule{ position:absolute; top:100%; left:50%; right:auto; transform:translateX(calc(-50% + var(--fr-dx, 0px))); margin:2px 0 0; max-width:none; padding:1px 6px 2px; white-space:nowrap; line-height:1.1; z-index:2; }
 body:not(.pc) .foe-rule b{ display:inline; font-size:12px; margin-right:5px; }
+body:not(.pc) .foe-rule span b{ margin-right:0; font-size:inherit; } /* Dec 22 (Jeremy: plaque looked off): the number inside the rule line kept the title's gap */
 body:not(.pc) .foe-rule .fr-long{ display:none; } body:not(.pc) .foe-rule .fr-short{ display:inline; font-size:11.5px; }
 .tray .die.foe-nulled{ filter:saturate(.35) brightness(.7) drop-shadow(0 4px 0 var(--line)); }
 .tray .die.foe-nulled::after{ content:''; position:absolute; inset:14%; z-index:8; pointer-events:none; border-radius:50%; border:4px solid #c9a0ff; box-shadow:0 0 0 2px #2a1840, inset 0 0 0 2px #2a1840; background:linear-gradient(45deg, transparent 44%, #2a1840 44% 46%, #c9a0ff 46% 54%, #2a1840 54% 56%, transparent 56%); }

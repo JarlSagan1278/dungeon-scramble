@@ -45,3 +45,4 @@ Encounter tiers, boss kits and telegraphs, heavy turns, new monsters, per-monste
 - **Dec 20, 2026: Extruzeon's Layer by Layer is capped at +6** (1.42.222). Jeremy chose the cap after the fairness study
   (uncapped it hit for a full health bar in one turn at Depth 7+) and the fix study (cap +6 brought Depth 13 deaths
   from 50% to 13%, in line with Toadtaur 10%; Meltdown +1 and Atomic Pull 6 did much less). See STUDY_FINDINGS.
+- Dec 22, 2026 (Jeremy: "if DOTs are so encouraged in the Punished fight, there should probably be at least one quest with a dot reward"): The Punished gets "8 dot: deal 16+ damage in a single round" (hit the Asymptote cap, get D.O.T., which ignores it). Claude picked the numbers (the Grafter pays 8 D.O.T. for 10+); 1.42.233.
