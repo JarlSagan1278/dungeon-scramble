@@ -79,7 +79,7 @@ const FIGHT = () => { META.lifetime.victories = 3; META.coachSeen = { armsmaster
   out.push((/New Run/.test(c0 || '') && steps.every(Boolean) && scr === 'game' && p1 === 1 && p2 === 2 && p3 === 1 ? 'ok   ' : 'FAIL ')
     + `keyboard only: title -> setup -> camp -> door -> fight; arrows + Space build a Path, Esc steps back (${JSON.stringify({ c0, steps, scr, p1, p2, p3 })})`);
   // controller: D-pad, A, B, Y, Select, and holding A on the shrine's Hold button
-  await p.evaluate(() => { window.__pad = { connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }; window.__pcPads = [window.__pad]; clearPathAll(); S.encounter.maxHealth = S.encounter.curHealth = 80; render(); pcCurOn = false; });
+  await p.evaluate(() => { window.__pad = { connected: true, buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0, 0, 0, 0] }; window.__pcPads = [window.__pad]; clearPathAll(); S.encounter.maxHealth = S.encounter.curHealth = 80; render(); pcCur = document.querySelector('#tray > .die[data-idx="5"]'); pcCurOn = false; }); // a middle die: from the right column, D-pad right goes to the buttons (failed 1 run in 4 until Dec 22)
   const btn = async (i, ms = 110) => { await p.evaluate(i => { __pad.buttons[i] = { pressed: true, value: 1 }; }, i); await p.waitForTimeout(ms); await p.evaluate(i => { __pad.buttons[i] = { pressed: false, value: 0 }; }, i); await p.waitForTimeout(110); };
   await btn(15); await btn(0); const g1 = await p.evaluate(() => S.path.length); // the first D-pad press only shows the cursor (on a legal die)
   for (const d of [15, 13, 14, 12]) { await btn(d); await btn(0); if ((await p.evaluate(() => S.path.length)) > 1) break; }
