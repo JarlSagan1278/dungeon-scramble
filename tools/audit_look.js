@@ -29,7 +29,7 @@ const ITEMS = [
   ['action_key', FIGHT + "openInfoModal('Action Key', keyCardHTML());"],
   ['log', FIGHT + "openInfoModal('Log', '');"],
   ['quest_poster', FIGHT + "S.encounter.quests=['5 damage: 3 maneuvers','3 damage: route square root']; S.encounter.questsDone=[false,false]; render(); openQuestPoster();"],
-  ['action_note', FIGHT, { click: '.fo-enemy .fo-chips .status-chip, .fo-enemy .enemy-action-badge' }],
+  ['action_note', FIGHT, { click: '.fo-enemy .fo-chips .status-chip, .fo-enemy .next-plaque' }],
   ['face_tooltip', FIGHT + "showFaceTooltip(document.querySelector('#tray > .die').getBoundingClientRect(), '<strong>Hit 1</strong>'+FACE_DESC.hit);"],
   ['toast', FIGHT + "showToast('Copied: paste it anywhere');", { wait: 400 }],
   ['toast_good', FIGHT + "showToast('Nicely done! Long-press any die to see what its face does.', 'good');", { wait: 400 }],

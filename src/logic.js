@@ -627,7 +627,7 @@ const ACHIEVEMENTS = [
     check: L => L.victories>=1},
   {id:'all_origins', name:'Jack of All Trades', desc:'Win a run with every Origin.',
     check: L => ['dwarf','gnome','halfling','pixie'].every(id=>(L.victoriesByOrigin[id]||0)>0)},
-  {id:'all_classes', name:'Master Tactician', desc:'Win a run with every Class.',
+  {id:'all_classes', name:'Master Tactician', desc:'Win a run with each starting Class: Guard, Armsmaster, Dungeoneer and Arcanist.',
     check: L => ['guard','armsmaster','dungeoneer','arcanist'].every(id=>(L.victoriesByClass[id]||0)>0)},
   {id:'floor_3', name:'Into the Deep', desc:'Reach Floor 3 in a single run.',
     check: L => L.bestFloorReached>=3},
@@ -3108,15 +3108,28 @@ function minionsAfterPath(steps){ // {left, cleared}: landing on one uncovers it
 // Minions cleared), and the D.O.T. the enemy is about to add, which ticks the same turn. check.js 'lethal' plays random
 // turns and fails if the warning is ever missing or wrong (Dec 22). Quest rewards aren't promised. Returns null or the numbers for the tip.
 function playerLethalRisk(){
+  const o = pathOutlook(); if(!o || o.foeDead) return null;
+  let {hp, block, dot, hot} = o;
+  const hit = o.pv.dmg||0; // relics already counted (enemyHitTaken)
+  const left = hp - Math.max(0, hit - block);
+  if(left <= 0) return {hit, block, dot:0, hot:0, hp};
+  dot += o.pv.dot||0; // a Scorch or Grazing lands before your D.O.T. ticks
+  // runPlayerUpkeep: D.O.T. takes you to 0 at worst, then H.O.T. heals, and only then is a death checked
+  if(Math.max(0, left - dot) + hot <= 0) return {hit, block, dot, hot, hp};
+  return null;
+}
+// Where things stand when the foe acts, counting the path being built. Shared by the lethal warning and the Next Turn
+// plaque (Dec 22), so the two can never disagree. pv = enemyNextTurnPreview at that moment; foeDead = it won't get to act.
+function pathOutlook(){
   const e = S && S.encounter;
   if(!e || e.type==='Shrine' || !(e.curHealth>0) || S.screen!=='game') return null;
-  let block = S.playerBlock||0, dot = S.playerDOT||0, hot = S.playerHOT||0, frozen = !!S.freezeNext, ef = null, hp = S.health, minsLeft = null;
+  let block = S.playerBlock||0, dot = S.playerDOT||0, hot = S.playerHOT||0, frozen = !!S.freezeNext, ef = null, hp = S.health, minsLeft = null, foeDead = false;
   let foeHp = e.curHealth, foeDot = e.curDOT||0;
-  if(S.path && S.path.length){ try{ ef = computePathEffects(previewPathIdx()); }catch(err){ ef = null; } }
+  if(S.path && S.path.length && !S.transitioning){ try{ ef = computePathEffects(previewPathIdx()); }catch(err){ ef = null; } } // in playback the path is already landing
   if(ef){
     foeHp -= Math.max(0, ef.totalDamage - (e.curShield||0)); // its Shield soaks the path first
-    if(foeHp <= 0) return null; // this path kills it first
-    if(e.rule==='zerosum') foeHp = Math.min(e.maxHealth, foeHp + Math.round((ef.blockGain||0)*2));
+    if(foeHp <= 0) foeDead = true; // this path kills it first
+    if(e.rule==='zerosum' && !foeDead) foeHp = Math.min(e.maxHealth, foeHp + Math.round((ef.blockGain||0)*2));
     foeDot += ef.dotToEncounter||0;
     block += ef.blockGain||0; hot += ef.hotToPlayer||0;
     if(ef.freeze && !foeThawing()) frozen = true;
@@ -3132,16 +3145,10 @@ function playerLethalRisk(){
     if(hasRelic('bloodletter')) heal(Math.floor(ef.totalDamage/6));
   }
   const dotTick = foeDot * (e.rule==='exo' ? 2 : 1); // Dec 20: Exothermic ticks twice
-  if(dotTick > 0 && dotTick >= foeHp) return null; // its own D.O.T. tick kills it
+  if(dotTick > 0 && dotTick >= foeHp) foeDead = true; // its own D.O.T. tick kills it
   const was = S.freezeNext; S.freezeNext = frozen;
   let pv; try{ pv = enemyNextTurnPreview(e, minsLeft); } finally { S.freezeNext = was; }
-  const hit = pv.dmg||0; // relics already counted (enemyHitTaken)
-  const left = hp - Math.max(0, hit - block);
-  if(left <= 0) return {hit, block, dot:0, hot:0, hp};
-  dot += pv.dot||0; // a Scorch or Grazing lands before your D.O.T. ticks
-  // runPlayerUpkeep: D.O.T. takes you to 0 at worst, then H.O.T. heals, and only then is a death checked
-  if(Math.max(0, left - dot) + hot <= 0) return {hit, block, dot, hot, hp};
-  return null;
+  return {foeDead, hp, block, dot, hot, frozen, minsLeft, pv};
 }
 
 function upgradeOneBasicDie(cat){

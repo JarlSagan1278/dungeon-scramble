@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.42.235 (Dec 22, 2026)
+From the clarity review (Jeremy picked mockup A and changes 2, 4 and 5):
+- **Next Turn plaque**: one sign under the foe replaces the two rows of small chips. The big number is what you'll really lose, counting the Block, Freeze and Minions of the path you're building. Red = a wind-up or heavy turn, blue = your Block soaks it all, ice = frozen. Tap it for the split. It lines up with the foe-rule sign below it.
+- **Wanted posters**: goals and rewards are 11 px, on slightly wider paper, and the Floor 3 bosses no longer cover the rewards. A path that finishes a goal lights the poster up (the old glow never showed).
+- **Tutorial**: the first bubble is just "Tap the glowing die." and no longer covers your hero's name and Health. Maneuvers are explained the first time one can reach a die a plain step can't.
+- **Master Tactician** now says what it checks: a win with each starting Class.
+
 ## 1.42.234 (Dec 22, 2026)
 Bugs from a full review of the rules code (each one now has a check: `undo` and `lethal` in tools/check.js):
 - **"Lethal next turn" tells the truth.** It missed deadly turns when a foe's Shield soaked your path, when a heal went past full Health, and when the foe was about to add D.O.T. (Scorch, Grazing, R.O.T.: it ticks the same turn). It also warned when you were safe: H.O.T. keeping you up, your path's D.O.T. killing the foe first, or Minions you clear before a Stampede. 21,000 random turns: none missed, none false (the old one was wrong about 1 turn in 40).

@@ -501,7 +501,7 @@ function lungeFigure(side, dmg){
       el.animate([{translate:'0 0', scale:'1 1'},{translate:'3px 0', scale:'1.015 .99', offset:.4},{translate:'0 0', scale:'1 1'}], {duration:260, easing:'ease-out'});
     } else if(side==='enemyWind'){
       el.animate([{translate:'0 0', scale:'1 1'},{translate:'9px 1px', scale:'1.05 .95'}], {duration:200, easing:'ease-out', fill:'forwards'});
-      document.querySelectorAll('#enc-panel .fo-enemy .fo-chips .enemy-action-badge').forEach(c=>{
+      document.querySelectorAll('#enc-panel .fo-enemy .next-plaque').forEach(c=>{
         if(c.animate) c.animate([{scale:'1'},{scale:'1.2', offset:0.5},{scale:'1'}], {duration:300, easing:'ease-out'});
       });
     } else if(side==='enemyStrike'){
@@ -748,7 +748,7 @@ function syncRoomFloor(card){
         const side = card.querySelector(sel); const fig = side && side.querySelector('.fo-fig'); if(!fig) return;
         const art = fig.querySelector('img,svg,.fo-img') || fig, r = art.getBoundingClientRect();
         let B = r.bottom + 30;
-        side.querySelectorAll('.fo-name, .fo-chips, .fo-chips *, .fo-turnlabel').forEach(e=>{ B = Math.max(B, e.getBoundingClientRect().bottom); });
+        side.querySelectorAll('.fo-name, .fo-chips, .fo-chips *').forEach(e=>{ B = Math.max(B, e.getBoundingClientRect().bottom); });
         shadows.push({cx:(r.left + r.width/2 - cr.left)/sc, fb:(r.bottom - cr.top)/sc, H:(B - r.bottom)/sc + 16});
       });
     }
@@ -1919,10 +1919,52 @@ const ENCOUNTER_NO_FLIP = new Set(['Grafted Grifter','Whence Wolf','Roudy Rinott
 // reward badges. Monsters always stand in front of the paper, so the paper moves instead (measured at 395x769).
 // Nov 8: re-swept with the taller route-goal signs (screenshot each reward badge with and without the monster)
 const QUEST_PAPER_NUDGE = {'The Strike/Break-er':[-36,-14],'Self-Replicating Forge':[-25,-18],'Bio-Mutant Escape':[-31,-17],'Extractnid Matriarch':[-23,-6],
-  'Anti-Euclidean Space':[-22,-12],'Extruzeon, Co-consul of Waste':[-12,-6],'Myceleus, Co-consul of Rot':[-10,-4],'Ergot Eruption':[-7,0],
+  'Anti-Euclidean Space':[-22,-12],'Extruzeon, Co-consul of Waste':[-15,-10],'Myceleus, Co-consul of Rot':[-19,-10],'Toadtaur Wizard, Assistant to the Co-consul':[-7,-9],'Rusty Golem':[-6,0],'Ergot Eruption':[-7,0],
   'Unventilated Workshop':[-6,0],'Leper Con-Trap':[-5,0],'Ditched Heist':[-5,0],'Grafted Grifter':[-15,-14],'The Warcart':[-9,0],'Roudy Rinotter':[-15,0]};
 function questPaperStyle(e){ const n = QUEST_PAPER_NUDGE[e && e.name]; return n ? ` style="--qdx:${n[0]}px;--qdy:${n[1]}px"` : ''; }
 let foPlayer = null; // the hero's half of the face-off band, set each renderGame()
+// The Next Turn plaque (Dec 22, Jeremy picked mockup A): one sign for everything the foe does next. The big number is what
+// you'll really lose to its hit, counting the Block, Freeze and Minions of the path being built (pathOutlook, the same sums
+// as the lethal warning). Red = a wind-up or heavy turn, blue = your Block soaks it all, ice = frozen. The split, the
+// Freeze answer and the phase are in the note a tap opens.
+function nextTurnPlaqueHTML(e){
+  const o = pathOutlook(); if(!o) return '';
+  const pv = o.pv, boss = !!e.kit, frozen = o.frozen, sp = boss ? pv.special : null, hot = !!pv.heavy && !frozen;
+  const KEY = {minion:'minion', shield:'block', heal:'heal', hot:'hot', dot:'dot'};
+  const say = (t,v)=> t==='dmg' ? `${v} damage` : t==='minion' ? `${v} Minion${v===1?'':'s'} on your Tray` : t==='shield' ? `gains ${v} Shield` : t==='heal' ? `heals ${v}` : t==='hot' ? `gains H.O.T. ${v}` : t==='dot' ? `gives you D.O.T. ${v}` : t==='dropShield' ? 'drops its Shield' : '';
+  const sum = {}, add = (t,v)=>{ if(KEY[t] && v) sum[t] = (sum[t]||0) + v; };
+  const note = [];
+  const nMin = o.minsLeft!=null ? o.minsLeft : S.tray.filter(c=>c.minion).length;
+  if(boss){
+    const each = bossKitNow(e).each, line = (acts, hv)=> acts.map(a=>{
+      if(a.type==='dmgPerMinion') return `${a.value} damage per Minion on your Tray (${nMin} now: ${nMin ? enemyHitTaken(a.value*nMin + zealBonus(hv), hv && pv.ward) : 0})`;
+      if(a.type!=='dmg') return say(a.type, a.value);
+      return say('dmg', enemyHitTaken(a.value + (a.grow ? (e.layers||0) : 0) + zealBonus(hv), hv && pv.ward)) + (a.grow ? ` (grows by ${a.grow} every turn, up to +${LAYER_CAP})` : ''); }).filter(Boolean).join(', ');
+    each.forEach(a=> add(a.type, a.value)); if(!frozen) sp.acts.forEach(a=> add(a.type, a.value));
+    note.push(`Every turn: ${line(each, false)}.`);
+    note.push(`${sp.name}: ${line(sp.acts, true) || 'does nothing'}${frozen ? ' (canceled by Freeze)' : ''}.`);
+    if(!frozen && sp.acts.length) note.push('A Freeze cancels only the special.');
+  } else if(!frozen){
+    ['minion','shield','heal','hot','dot'].forEach(k=> add(k, (e[k]||0) * (pv.heavyStat===k ? 2 : 1)));
+    const all = [pv.dmg ? say('dmg', pv.dmg) : ''].concat(Object.keys(sum).map(k=> say(k, sum[k]))).filter(Boolean).join(', ');
+    if(!all) return '';
+    note.push(`This turn: ${all}.`);
+    const n = HEAVY_EVERY[e.tier];
+    if(pv.heavy) note.push('Heavy turn: one of them is doubled. A Freeze skips it.'); else if(n) note.push(`Every ${n===2?'2nd':n+'rd'} turn is a heavy turn that doubles one of them.`);
+  } else note.push('Frozen: it skips its next turn.');
+  const gross = pv.dmg||0, net = Math.max(0, gross - o.block), cut = gross - net, safe = gross>0 && net===0;
+  if(cut) note.push(net ? `Your Block soaks ${cut}, so you take ${net}.` : 'Your Block soaks the whole hit.');
+  const relics = [pv.ward && !frozen ? 'Bisection Method halves it' : '', gross && hasRelic('gambeson') ? 'Minus-One Mantra: -1 a hit' : ''].filter(Boolean); if(relics.length) note.push(`Counted in: ${relics.join(', ')}.`);
+  if(e.thaw) note.push("It was frozen last turn, so a Freeze won't work on this one.");
+  const chip = (k,v)=> `<span>${iconSpanSolid(KEY[k])}${v}</span>`, ks = Object.keys(sum);
+  const lead = gross ? `${iconSpanSolid(safe ? 'block' : 'hit')}<s${cut ? '' : ' hidden'}>${gross}</s><b>${net}</b>` : frozen && !boss ? iconSpanSolid('freeze') : ks.length ? `${iconSpanSolid(KEY[ks[0]])}<b>${sum[ks[0]]}</b>` : `${iconSpanSolid('hit')}<b>0</b>`;
+  const rest = (gross ? ks : ks.slice(1)).map(k=> chip(k, sum[k])).join('') + (e.thaw ? `<span class="np-thaw">${iconSpanSolid('freeze')}</span>` : '');
+  const n = HEAVY_EVERY[e.tier], to = n ? n - ((e.turnsActed||0) % n) : 0;
+  const head = boss ? sp.name : frozen ? 'Frozen' : pv.heavy ? 'Heavy turn' : 'Next turn';
+  const under = rest || (frozen && !boss ? 'skips a turn' : cut ? 'after Block' : !boss && !pv.heavy && n ? `heavy in ${to}` : gross ? 'damage' : ({minion:'Minions',shield:'Shield',heal:'healing',hot:'H.O.T.',dot:'D.O.T.'})[ks[0]] || '');
+  const when = [boss && e.phase===2 ? 'Phase 2' : '', hot ? (boss ? 'Wind-up!' : 'Heavy turn!') : !boss && n && !frozen ? `Heavy in ${to}` : 'Next turn'].filter(Boolean).join(' \u00b7 ');
+  return `<div class="next-plaque${frozen ? ' np-ice' : safe ? ' np-safe' : hot ? ' np-heavy' : ''}${o.foeDead ? ' np-beaten' : ''}" title="${head}${gross ? ' '+net : ''}: ${note.join(' ')}" data-when="${when}"><span class="np-n">${lead}</span><span class="np-side"><span class="np-t${boss && frozen ? ' np-off' : ''}">${head}</span><span class="np-x">${under}</span></span></div>`;
+}
 function renderEncounterCard(e, mode){
   const curHealthClamped = Math.max(0,e.curHealth);
   const hpPct = e.maxHealth? curHealthClamped/e.maxHealth*100 : 0;
@@ -1964,14 +2006,6 @@ function renderEncounterCard(e, mode){
   if(e.curHOT) statusTipLines.push(`H.O.T. ${e.curHOT}: ${STATUS_DESC.hot}`);
   if(e.curShield) statusTipLines.push(`Shield ${e.curShield}: ${STATUS_DESC.shield}`);
   const statusTip = statusTipLines.join('\n');
-  let quests = '';
-  if(e.quests && e.quests.length){
-    quests = '<div class="quest-list">' + e.quests.map((q,i)=>`
-      <div class="quest ${e.questsDone[i]?'complete':''}">
-        <span class="quest-mark">${e.questsDone[i]?'✔':'○'}</span>
-        <span>${q}</span>
-      </div>`).join('') + '</div>';
-  }
   // A brand-new room gets a one-shot entrance flourish (see advanceRoute()
   // in logic.js) so stepping into it actually registers, instead of the
   // card just silently having different stats than a moment ago.
@@ -1979,64 +2013,9 @@ function renderEncounterCard(e, mode){
   if(S.newRoomFx && S.newRoomFx.boss && !PREFS.reducedMotion && /Boss/.test(e.type)) BOSS_DROP_PENDING = true;
   const doorDustHTML = S.newRoomFx ? '<div class="door-dust">'+[0,1,2,3,4,5,6].map(i=>`<i style="--dx:${(i-3)*17}px;--dy:${-10-((i*7)%5)*5}px;--d:${i*28}ms"></i>`).join('')+'</div>' : '';
   const isBoss = e.type==='Boss' || e.type==='Big Boss';
-  // Regular (non-boss) encounters don't cycle through one action at a time
-  // like bosses do -- every listed effect fires every turn, all at once.
-  // So rather than a plain gray stats line, give them the same icon-badge
-  // treatment as the boss cycle row (all badges "active", since none of
-  // them are held back for a future turn) -- easier to read at a glance,
-  // and visually consistent between boss and regular encounter cards.
-  const nextTurn = enemyNextTurnPreview(e);
-  // Nov 12: hit numbers are what you'll take before Block, so relics that cut hits show in them (tooltip says which)
-  const relicHitNote = ward => { const r = [ward?'Warding Bell halves it':'', hasRelic('gambeson')?'Gambeson -1':''].filter(Boolean); return r.length ? ` (${r.join(', ')})` : ''; };
-  // Thaw (Dec 7): frozen last turn, so Freeze won't work on its next one
-  const thawChip = e.thaw ? `<span class="boss-cycle-item next enemy-action-badge thaw-chip" title="Thawing: it was frozen last turn, so a Freeze won't stop its next turn">${iconSpanSolid('freeze')}</span>` : '';
-  const regularActionsRow = (!isBoss) ? (()=>{
-    // v1.35.0: elite/deadly enemies telegraph a heavy turn (one stat doubled).
-    const hs = nextTurn.heavy ? nextTurn.heavyStat : null;
-    const items = [];
-    if(e.dmg) items.push({type:'hit', stat:'dmg', label:'Hit', val:e.dmg});
-    if(e.minion) items.push({type:'minion', stat:'minion', label:'Minion', val:e.minion});
-    if(e.shield) items.push({type:'block', stat:'shield', label:'Shield', val:e.shield});
-    if(e.heal) items.push({type:'heal', stat:'heal', label:'Heal', val:e.heal});
-    if(e.hot) items.push({type:'hot', stat:'hot', label:'H.O.T.', val:e.hot});
-    if(e.dot) items.push({type:'dot', stat:'dot', label:'D.O.T.', val:e.dot});
-    if(!items.length) return '';
-    // Oct 14 (Jeremy): icon + a readable number, no word (the number squeezed inside the icon was illegible); names are for boss specials only.
-    const relicNote = relicHitNote(nextTurn.ward);
-    const chips = items.map(it=>{ const v0 = (it.stat===hs ? it.val*2 : it.val) + (it.stat==='dmg' ? zealBonus(!!hs) : 0); const v = it.stat==='dmg' ? enemyHitTaken(v0, nextTurn.ward) : v0; return `<span class="boss-cycle-item next enemy-action-badge${it.stat===hs?' heavy':''}" title="${it.label} ${v}${it.stat===hs?' (heavy turn: doubled)':''}${it.stat==='dmg'&&v!==v0?relicNote:''}: ${enemyActionTooltip(it.type, v)}">${iconSpanSolid(it.type)}<b class="enc-n">${v}</b></span>`; }).join('');
-    return `<div class="boss-cycle-row"><span class="hint" style="margin:0;">Each turn:</span>${chips}${thawChip}</div>`;
-  })() : '';
   const art = e.inverse ? ((S.portrait && !S.portrait.placeholder) ? S.portrait.img : null) : ART_WRONG.has(e.name) ? null : MONSTER_ART[e.name]; // the Easter egg wears your own portrait
-  // v1.35.0: a boss's base attack (every turn) plus its next special, named.
-  const bossCycle = (isBoss && e.kit) ? (()=>{
-    const iconKey = {dmg:'hit', dmgPerMinion:'hit', minion:'minion', shield:'block', heal:'heal', hot:'hot', dot:'dot'};
-    // Damage-per-Minion moves show the total for the Minions on your Tray now (literature review, Oct 14): the tiny
-    // minion mark says it scales; the tooltip has the per-Minion number. Zeal adds once, as in enemyNextTurnPreview.
-    const minsNow = S.tray ? S.tray.filter(c=>c.minion).length : 0;
-    const wardSp = !!nextTurn.ward, relicNote = relicHitNote(wardSp);
-    const perMinTotal = (a, hv) => { const t = a.value*minsNow; return t>0 ? enemyHitTaken(t + zealBonus(hv), hv && wardSp) : 0; };
-    const perMinNum = (a, hv) => `<b class="enc-n">${perMinTotal(a, hv)}</b><small class="enc-per">${iconSpan('minion')}</small>`;
-    const actText = a => a.type==='dmgPerMinion' ? `${a.value} per Minion on your Tray (${minsNow} now: ${perMinTotal(a, !!a._hv)} damage)` : a.type==='dropShield' ? 'drops its Shield' : enemyActionTooltip(iconKey[a.type], a.value);
-    const chip = (a0, extraCls, label) => {
-      const a = a0.type==='dmg' ? {...a0, value:enemyHitTaken(a0.value + (a0.grow ? (e.layers||0) : 0) + zealBonus(false), false)} : a0; // Zeal (and Extruzeon's layers) show in the warning
-      const ik = iconKey[a.type]; if(!ik) return '';
-      const num = a.type==='dmgPerMinion' ? perMinNum(a, false) : `<b class="enc-n">${a.value}</b>`;
-      return `<span class="boss-cycle-item next enemy-action-badge ${extraCls}${a.grow?' grows':''}" title="${label ? label+': ' : ((LABEL[ik]||'') ? LABEL[ik]+' '+a.value+': ' : '')}${actText(a)}${a.grow?` (Layer by Layer: grows by ${a.grow} every turn, up to +${LAYER_CAP})`:''}">${iconSpanSolid(ik)}${num}${label?' '+label:''}</span>`;
-    };
-    const kit = bossKitNow(e), sp = nextTurn.special;
-    const base = kit.each.map(a=>chip(a,'','')).join('');
-    const frozen = !!S.freezeNext;
-    const spMain0 = sp.acts.find(a=>iconKey[a.type]) || sp.acts[0] || {type:'none', value:0}; // Limp (torn-off graft) has no acts
-    const spMain = spMain0.type==='dmg' ? {...spMain0, value:enemyHitTaken(spMain0.value + zealBonus(true), wardSp)} : spMain0;
-    const spTip = `${sp.name}: ${sp.herald?`(brought ${sp.herald.value} Minions with its warning) `:''}${sp.acts.length ? sp.acts.map(a=>actText({...a,_hv:true})).join(', ') : 'does nothing'}${frozen?' (canceled by Freeze)':''}${relicNote}`;
-    const spNum = !spMain.value ? '' : spMain.type==='dmgPerMinion' ? perMinNum(spMain, true) : `<b class="enc-n">${spMain.value}</b>`;
-    const special = `<span class="boss-cycle-item next enemy-action-badge boss-special${sp.windup&&!frozen?' heavy':''}${frozen?' frozen':''}" title="${spTip}">${iconKey[spMain.type]?iconSpanSolid(iconKey[spMain.type]):''}${spNum} ${sp.name}</span>`;
-    return `<div class="boss-cycle-row${kit.each.length>1?' crowded':''}"><span class="hint" style="margin:0;">Next turn:</span>${base}${special}${thawChip}</div>`;
-  })() : '';
-  if(mode==='faceoff'){
     // The doorway face-off: your hero on the left, the monster (mirrored to face you) on the
     // right, each with their own health bar underneath. See decorateArch() for the stone frame.
-    const chipsOnly = (isBoss ? bossCycle : regularActionsRow).replace(/<span class="hint"[^>]*>[^<]*<\/span>/,'');
     const tierWord = (e.tier==='elite'||e.tier==='deadly') ? (e.tier==='elite'?'Elite':'Deadly') : '';
     const typeWord = isBoss ? (e.type + '') : [tierWord, e.type!=='Enemy'?e.type:''].filter(Boolean).join(' ');
     const typeTag = typeWord ? `<small class="fo-type${isBoss?' fo-type-inline':''}${e.tier==='deadly'?' fo-type-deadly':''}">${typeWord}</small>` : '';
@@ -2072,39 +2051,11 @@ function renderEncounterCard(e, mode){
             </div>`}${fx.deltaHTML}${tickFloatersHTML('enemy')}<div class="kill-hint fo-hint ${killHint?'kill-hint-'+killHint.state:''}" ${killHint?`data-hint="${killHint.state}"`:''}>${killHint?killHint.text:'&nbsp;'}</div></div>
           <div class="fo-name${e.name.length>34?' fo-name-long':''}" ${e.flavor?`title="${e.flavor.replace(/"/g,'&quot;')}"`:''}>${typeTag}${nbHyphen(e.name)}</div>
           <div class="fo-chips fo-buffs">${hudChips(statuses)}</div>
-          ${chipsOnly?`<div class="fo-turnlabel${nextTurn.heavy?' heavy':''}" title="${isBoss?'Every turn the boss makes its base attack plus the special shown (Freeze cancels the special).':(HEAVY_EVERY[e.tier]?'The enemy does all of these every turn. Every '+HEAVY_EVERY[e.tier]+(HEAVY_EVERY[e.tier]===2?'nd':'rd')+' turn is a heavy turn that doubles one of them (Freeze cancels it).':'The enemy does all of these every turn.')}">${isBoss?(e.phase===2?(nextTurn.heavy?'Phase 2 &middot; Wind-up!':'Phase 2'):(nextTurn.heavy?'Wind-up next!':'Next turn')):(nextTurn.heavy?'Heavy turn next!':(HEAVY_EVERY[e.tier]?'Heavy in '+(HEAVY_EVERY[e.tier]-((e.turnsActed||0)%HEAVY_EVERY[e.tier])):'Every turn'))}</div>`:''}
-          <div class="fo-chips">${chipsOnly}</div>
+          <div class="fo-chips fo-next">${nextTurnPlaqueHTML(e)}</div>
           ${foeRulePlaqueHTML(e)}
         </div><!--/z4-->
       </div>
       ${e.flavor?`<div class="fo-flavor">${e.flavor}</div>`:''}
-    </div>`;
-  }
-  return `
-    <div class="enc-card ${roomEnterCls}">
-      <div class="enc-header">
-        <h3 class="enc-name-txt">${nbHyphen(e.name)}</h3>
-        <span class="enc-type">${e.type}</span>
-      </div>
-      <div class="enc-card-body">
-        <div class="enc-top-row">
-          <div class="enc-portrait ${fx.cls==='flash-damage'?'dmg-flash':fx.cls==='flash-heal'?'heal-flash':''}">
-            ${art?`<img class="enc-art" src="${art}" alt="${e.name}"/>`
-              : (e.type!=='Shrine' ? `<div class="enc-art-wrap">${mysteryFigureHTML('width:70%; aspect-ratio:1/1;')}</div>` : '')}
-          </div>
-          <div class="enc-vitals">
-            <div class="bar-row status-tooltip-target" ${statusTip?`title="${statusTip}"`:''} style="position:relative;"><span>${iconSpan('heal')}</span><div class="bar ${fx.cls} ${killHint?'bar-'+killHint.state:''}">
-                <div class="bar-fill hp" style="width:${hpPct}%"></div>
-                ${dmgPreviewWidthPct>0?`<div class="bar-fill dmg-preview" style="left:${dmgPreviewLeftPct}%; width:${dmgPreviewWidthPct}%;" title="Projected damage from your current path"></div>`:''}
-              </div><span>${curHealthClamped.toFixed(0)}/${e.maxHealth}</span>${fx.deltaHTML}</div>
-            ${killHint?`<div class="kill-hint kill-hint-${killHint.state}" data-hint="${killHint.state}">${killHint.text}</div>`:''}
-            ${isBoss ? bossCycle : regularActionsRow}
-            <div class="statuses">${statuses}</div>
-            ${quests}
-            ${e.flavor?`<div class="enc-flavor">${e.flavor}</div>`:''}
-          </div>
-        </div>
-      </div>
     </div>`;
 }
 
@@ -2399,7 +2350,7 @@ function renderGame(){
     { const lk=document.querySelector('.chest-lock'); if(lk) lk.classList.add('unlock'); }
     endTurnButton();
   };
-  attachLongPressTooltips('.enemy-action-badge');
+  attachLongPressTooltips('.next-plaque');
   attachLongPressTooltips('.status-tooltip-target');
   attachLongPressTooltips('.route-tooltip-target');
   { const kb=document.getElementById('open-key-btn'); if(kb) kb.onclick = ()=> openInfoModal('Action Key', keyCardHTML()); }
@@ -3006,7 +2957,9 @@ function refreshPathBits(){
   // enemy health bar (damage preview + Lethal/Overkill hint): rebuilt from the card markup, only that node swapped
   const old = document.querySelector('#enc-panel .fo-enemy .fo-hpwrap');
   if(old){ const t = document.createElement('div'); t.innerHTML = renderEncounterCard(S.encounter,'faceoff');
-    const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) morphElement(old, nw.outerHTML); } // Dec 19: in place (replacing restarted its animations)
+    const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) morphElement(old, nw.outerHTML); // Dec 19: in place (replacing restarted its animations)
+    const np = document.querySelector('#enc-panel .fo-next'), nn = t.querySelector('.fo-next'); if(np && nn) morphElement(np, nn.outerHTML); // the plaque counts this path's Block (Dec 22)
+    fitFoeRule(); }
   // the quest sign's live count (Nov 4)
   const sign = document.querySelector('#enc-panel .fo-quests-float');
   if(sign){ const h = questSignHTML(S.encounter); if(h && h.trim()) morphElement(sign, h); } // Dec 19: in place (its lights' flicker restarted every tap)
@@ -3070,7 +3023,7 @@ let actionNoteEl = null;
 function closeActionNote(){ if(actionNoteEl){ actionNoteEl.remove(); actionNoteEl = null; } }
 document.addEventListener('pointerdown', ev=>{ if(actionNoteEl && !(ev.target.closest && ev.target.closest('.action-note'))) closeActionNote(); }, true);
 document.addEventListener('click', ev=>{
-  const chip = ev.target && ev.target.closest ? ev.target.closest('.status-chip[title], .enemy-action-badge[title], .boss-cycle-item[title]') : null;
+  const chip = ev.target && ev.target.closest ? ev.target.closest('.status-chip[title], .next-plaque[title]') : null;
   if(!chip){ if(ev.target.closest && ev.target.closest('.action-note')) closeActionNote(); return; }
   if(actionNoteEl && actionNoteEl._chip === chip){ closeActionNote(); return; }
   closeActionNote(); hideFaceTooltip();
@@ -3080,13 +3033,11 @@ document.addEventListener('click', ev=>{
   const body = i>0 ? t.slice(i+2) : t;
   let when = '';
   const hm = head.match(/^(.*?)\s*\((heavy turn[^)]*)\)$/i); if(hm){ head = hm[1]; when = hm[2]; }
-  const enemySide = chip.closest('.fo-enemy');
-  if(!when && enemySide){ const tl = enemySide.querySelector('.fo-turnlabel'); if(tl) when = tl.textContent.trim(); }
-  if(chip.classList.contains('boss-special') && !when) when = 'Special move';
+  if(chip.dataset.when) when = chip.dataset.when; // the plaque: phase, wind-up, turns to the next heavy one
   const num = (head.match(/(\d+)\s*$/)||[])[1];
   const name = num ? head.replace(/\s*\d+\s*$/,'') : head;
   const icon = chip.querySelector('.icon-svg');
-  const hot = chip.classList.contains('enemy-action-badge') || chip.classList.contains('boss-cycle-item');
+  const hot = chip.classList.contains('next-plaque');
   const bodyTxt = body.replace(/(\w)-(\w)/g, '$1\u2011$2'); // Nov 4: never break a line inside "damage-over-time"
   const n = el(`<div class="action-note${hot?'':' an-status'}" role="dialog"><div class="an-h">${icon?`<span class="an-ic">${icon.outerHTML}</span>`:''}<div><div class="an-t${name.length>11?' an-long':''}">${name}${num?`<b>${num}</b>`:''}</div>${when?`<div class="an-w">${when}</div>`:''}</div></div><div class="an-b">${bodyTxt}</div><i class="an-tail"></i></div>`);
   document.body.appendChild(n); n._chip = chip; actionNoteEl = n;
@@ -3586,16 +3537,20 @@ function fitFoChips(){
 }
 // Dec 20 (Jeremy: the foe-rule plaque belongs under the foe): CSS centres it under the foe's column; a long plaque that
 // would cross the room's right edge on a narrow phone is moved left just enough (34 px margin, clear of the arch's mushrooms). Phone layout only.
+// Dec 22 (Jeremy: mind how the Next Turn plaque looks with the others): the two signs under the foe are fitted as a pair.
+// Both sit centred under it when they fit; when the rule has to move left, the plaque lines up with its right edge.
 function fitFoeRule(){
   try{
-    const p = document.querySelector('#enc-panel .fo-enemy .foe-rule, #enc-panel .foe-rule'); if(!p || document.body.classList.contains('pc')) return;
-    // refit when its size changes (the title font can land after the first fit and widen it); a transform never resizes it
-    if(!p._frObs && window.ResizeObserver){ p._frObs = new ResizeObserver(()=>fitFoeRule()); p._frObs.observe(p); }
-    if(p.style.getPropertyValue('--fr-dx')) p.style.removeProperty('--fr-dx');
-    const band = p.closest('.fo-band') || document.getElementById('app'); if(!band) return;
-    const over = p.getBoundingClientRect().right - (band.getBoundingClientRect().right - 34); // read (Dec 22: 34 px clears the arch's mushrooms, which drew over the plaque's end)
-    const z = p.currentCSSZoom || 1;
-    if(over > 0.5) p.style.setProperty('--fr-dx', (-Math.ceil(over / z)) + 'px');            // write
+    const rule = document.querySelector('#enc-panel .foe-rule'), np = document.querySelector('#enc-panel .next-plaque');
+    if((!rule && !np) || document.body.classList.contains('pc')) return;
+    // refit when a size changes (the title font can land after the first fit and widen it); a transform never resizes it
+    [rule, np].forEach(p=>{ if(p && !p._frObs && window.ResizeObserver){ p._frObs = new ResizeObserver(()=>fitFoeRule()); p._frObs.observe(p); } });
+    const band = (rule||np).closest('.fo-band') || document.getElementById('app'); if(!band) return;
+    const lim = band.getBoundingClientRect().right - (rule ? 34 : 20), z = (rule||np).currentCSSZoom || 1; // Dec 22: 34 px clears the arch's mushrooms, which drew over the plaque's end
+    const at = p=> p ? p.getBoundingClientRect().right - (parseFloat(p.style.getPropertyValue('--fr-dx'))||0)*z : 0; // its right edge, unmoved
+    const a = at(rule), b = at(np);
+    const put = (p, over)=>{ if(!p) return; const v = over > 0.5 ? (-Math.ceil(over / z)) + 'px' : ''; if(p.style.getPropertyValue('--fr-dx') !== v){ if(v) p.style.setProperty('--fr-dx', v); else p.style.removeProperty('--fr-dx'); } };
+    put(rule, a - lim); put(np, b - lim);
   }catch(e){}
 }
 function placeVs(){
@@ -6479,7 +6434,8 @@ function questRowHTML(q, done, live){
   const gm = geometryMirrorInfo(q);
   if(gm) return `<span class="q-cond">${short} <b class="q-count q-tally${gm.used>=gm.cap?' q-full':''}">${Math.min(gm.used,gm.cap)}/${gm.cap}</b></span><span class="q-arrow">→</span><span class="q-reward q-reward-${gm.kind==='hot'?'dot':'hot'}" title="${gm.desc}">${iconSpan(gm.kind==='hot'?'dot':'hot')}</span>`;
   // live count while building a path: the target number becomes "have/need" (only the first number, e.g. "2/3 Maneuvers")
-  if(live && live.have!=null && live.need!=null){ const h = Math.min(live.have, live.need); short = short.replace(String(live.need), `<b class="q-count${live.done?' q-full':''}">${h}/${live.need}</b>`).replace(/(\/\d+<\/b>)\+/, '$1'); }
+  // done: just the goal (Dec 22): the seal says it's met, and "16/16" left no room for it beside the reward
+  if(live && live.have!=null && live.need!=null){ const h = Math.min(live.have, live.need); short = short.replace(String(live.need), `<b class="q-count${live.done?' q-full':''}">${live.done?live.need:h+'/'+live.need}</b>`); if(!live.done) short = short.replace(/(\/\d+<\/b>)\+/, '$1'); }
   // Nov 15 (Jeremy): the round shows nowhere else now, so a round quest still open says which round it is
   // written like the live counts above: "Reach Round 3/5"
   if(!done && S && S.turnNumber!=null) short = short.replace(/^Reach Round (\d+)/, (m,n)=> `Reach Round <b class="q-count">${Math.min(S.turnNumber+1, +n)}/${n}</b>`);
@@ -8091,12 +8047,12 @@ const TITLE_SHAKE = { roll:null };
 })();
 
 const GUIDE_TEXT = {
-  t1: ['<b>This is your Tray.</b> <b style="color:#e8574f">Red</b> dice are actions (Hit, Combo); <b>white</b> dice are Maneuvers that bend your path (Leap, Sidestep, Pivot). Tap the glowing die to start a path.',
+  t1: ['Tap the <b>glowing die</b>.',
        'Now tap the glowing neighbor. Each die you step on hits, blocks or heals, in order.',
        'One more! A <b>Combo</b> hits harder when it touches Hits.',
        'That number is your path\'s damage. Keep going through more dice, or tap <b>Go</b>!'],
   t2roll: 'New turn! <b>Flick the lid</b> open (or double-tap it) to roll your dice. On a phone, you can shake it instead.',
-  t2: 'Your dice re-rolled: <b>build any path</b> and finish the fight! (The monster\'s <b>next move</b> shows under its name, so you can plan for it.)',
+  t2: 'Your dice re-rolled: <b>build any path</b> and finish the fight! (The sign under the monster shows its <b>next move</b>.)',
 };
 function guideNudge(idx){
   const d = document.querySelector(`#tray .die[data-idx="${idx}"]`); if(!d) return;
@@ -8210,6 +8166,7 @@ const TIP_TEXT = {
   combo: n=>`This <b>Combo</b> touches ${n} attacking dice, so it hits harder. The glow grows with every Hit, Combo, Shield, H.O.T. or D.O.T. beside it.`,
   leap: ()=>'A <b>Leap</b> jumps over the next die in a straight line, so a Blank or Minion in the way doesn\'t have to end your path.',
   chain: ()=>'<b>Grow your path!</b> Tap this die, then a <b>neighbor</b> to add it, and keep going. <b>Every</b> die in the path acts, in order, so a longer path hits much harder.',
+  maneuver: n=>`<b>Cream</b> dice are <b>Maneuvers</b>. They do no damage, but they bend your path: this <b>${n}</b> can reach a red die that doesn\'t touch it.`,
   windup: a=>`<b>Big hit next turn!</b> ${a.name} hits for <b>${a.sp}</b>${a.dmg>a.sp ? `, <b>${a.dmg}</b> with its usual attack` : ''}. Put <b>Block</b> faces in this path to soak it, use a <b>Freeze</b> to skip it, or hit hard enough to win first.`,
   heavy: ()=>'A <b>heavy turn</b> is coming: this monster hits harder next turn. Block faces in this path will soak it.',
   minion: ()=>'<b>Minion</b> dice clog your Tray. Every point of damage you deal clears one, and a Leap clears any it jumps over.',
@@ -8252,9 +8209,14 @@ function tipTargets(){
         if(ok) return {k:'chain', el:at(i), arg:null, urgent:true}; } }
     // first in line: it only matters on the turn before the hit lands. Nov 25 (Floor 1 boss study: the Rogue Golemancer's wind-up was the newcomers' wall): the first time a boss's big
     // special is next, name it and its damage, and say how to answer it
-    if(!TIPS_SEEN.has('windup') && e.kit){ try{ const pv = enemyNextTurnPreview(e); if(pv.heavy && pv.special && document.querySelector('#enc-panel .fo-enemy .boss-special')) { const sp = (pv.special.acts||[]).filter(a=>a.type==='dmg').reduce((t,a)=>t+(a.value||0),0) + (typeof zealBonus==='function' ? zealBonus(true) : 0);
-      return {k:'windup', el:'#enc-panel .fo-enemy .boss-special', arg:{name:pv.special.name, sp, dmg:pv.dmg}}; } }catch(err){} }
+    if(!TIPS_SEEN.has('windup') && e.kit){ try{ const pv = enemyNextTurnPreview(e); if(pv.heavy && pv.special && document.querySelector('#enc-panel .fo-enemy .next-plaque')) { const sp = (pv.special.acts||[]).filter(a=>a.type==='dmg').reduce((t,a)=>t+(a.value||0),0) + (typeof zealBonus==='function' ? zealBonus(true) : 0);
+      return {k:'windup', el:'#enc-panel .fo-enemy .next-plaque', arg:{name:pv.special.name, sp, dmg:pv.dmg}}; } }catch(err){} }
     if(e.rule && !TIPS_SEEN.has('rule_'+e.rule) && document.querySelector('#enc-panel .foe-rule')) return {k:'rule_'+e.rule, el:'#enc-panel .foe-rule', arg:null};
+    // Dec 22 (Jeremy: one short first bubble): Maneuvers are explained the first time one can do something a plain step can't
+    if(!TIPS_SEEN.has('maneuver')){ const face = i=>{ const c = S.tray[i]; return c && !c.minion && !c.spent && !c.blank ? getFaceForIdx(i) : null; };
+      for(let i=0;i<16;i++){ const f = face(i); if(!f || !/^(dodge|leap|pivot)$/.test(f.type) || !canSelect(i)) continue;
+        const keep = S.path; S.path = [i]; let ok = false; try{ ok = [...Array(16).keys()].some(j=>{ const g = face(j); return g && /^(hit|combo)$/.test(g.type) && Math.abs((j>>2)-(i>>2)) + Math.abs(j%4-i%4) > 1 && canSelect(j); }); }catch(err){} finally{ S.path = keep; }
+        if(ok) return {k:'maneuver', el:at(i), arg:LABEL[f.type]}; } }
     if(!TIPS_SEEN.has('dot') && (e.curDOT>0 || S.playerDOT>0)){
       const side = e.curDOT>0 ? 'fo-enemy' : 'fo-player', sel = `#enc-panel .${side} .fo-buffs .status-chip[title^="D.O.T."]`;
       if(document.querySelector(sel)) return {k:'dot', el:sel, arg: e.curDOT>0 ? 'the monster' : 'you'}; }
@@ -8266,7 +8228,7 @@ function tipTargets(){
     if(!TIPS_SEEN.has('quest') && e.quests && e.quests.length && !e.questsDone.some(Boolean) && document.querySelector('#enc-panel .fo-quests-float')){
       const qi = e.quests.findIndex(q=>!QUEST_ALL_FIGHT.test(parseQuestSpec(q).cond)); return {k:'quest', el:'#enc-panel .fo-quests-float', arg:e.quests[qi>=0?qi:0]}; }
     if(!TIPS_SEEN.has('minion')){ const i = S.tray.findIndex(c=>c.minion); if(i>=0) return {k:'minion', el:at(i), arg:null}; }
-    if(!TIPS_SEEN.has('heavy')){ try{ if(enemyNextTurnPreview(e).heavy){ if(document.querySelector('#enc-panel .fo-enemy .fo-chips:not(.fo-buffs)')) return {k:'heavy', el:'#enc-panel .fo-enemy .fo-chips:not(.fo-buffs)', arg:null}; } }catch(err){} }
+    if(!TIPS_SEEN.has('heavy')){ try{ if(enemyNextTurnPreview(e).heavy){ if(document.querySelector('#enc-panel .fo-enemy .next-plaque')) return {k:'heavy', el:'#enc-panel .fo-enemy .next-plaque', arg:null}; } }catch(err){} }
     if(!TIPS_SEEN.has('combo')){ for(let i=0;i<16;i++){ const c=S.tray[i]; if(c.minion||c.blank) continue; const f=currentFace(c); if(f.type==='combo'){ const n=attackNeighborsCount(i); if(n>=2) return {k:'combo', el:at(i), arg:n}; } } }
     if(!TIPS_SEEN.has('leap')){ for(let i=0;i<16;i++){ const c=S.tray[i]; if(c.minion||c.blank) continue; if(currentFace(c).type!=='leap') continue;
       const r=Math.floor(i/4), q=i%4; const blocked=[[0,1],[0,-1],[1,0],[-1,0]].some(([dr,dc])=>{ const rr=r+dr, cc=q+dc, r2=r+2*dr, c2=q+2*dc; if(rr<0||rr>3||cc<0||cc>3||r2<0||r2>3||c2<0||c2>3) return false; const mid=S.tray[rr*4+cc]; return mid.minion || currentFace(mid).type==='blank'; });
