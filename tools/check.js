@@ -3,6 +3,7 @@
 // instead of every script launching Chromium and loading the 3.5 MB game separately.
 // usage: node tools/check.js            (all checks; build first with `node build.js`)
 //        node tools/check.js quick      (sim + the fast UI checks, for small changes)
+//        node tools/check.js only a,b   (just these; lets the full list run as parallel parts, Dec 22)
 // Prints one line per check and exits 1 if any failed. tools/bugsearch.js (long) stays separate.
 const path = require('path');
 let pw; try { pw = require('playwright'); } catch (e) { pw = require('/opt/node22/lib/node_modules/playwright'); }
@@ -36,14 +37,17 @@ const ALL = [
   ['morph',      'tools/tests/test_morph.js'],      // camp redraws in place (morphHTML) and always equals a fresh draw (Nov 12)
   ['egg',        'tools/tests/test_egg.js'],        // Additive Inverse Easter egg, echo, loot, save; Skill not on path dice; quest poster; path feats (Nov 25)
   ['counter',    'tools/tests/test_counter.js'],   // the path counter tells the truth: preview = what the dice did = what the foe lost, every class, random relics (Dec 11)
+  ['lethal',     'tools/tests/test_lethal.js'],    // the skull warning = whether the turn really kills you, 3,000 random turns (Dec 22)
+  ['undo',       'tools/tests/test_undo.js'],      // Clear/Reroll/Print/Freeze token/Daily do what they say (Dec 22)
   ['expect',     'tools/tests/test_expect.js'],    // player expectations: Train lands in the Tray, Depth suggestion, Menu on end screens, Thaw, achievement text in view (Dec 7)
   ['reveal',     'tools/tests/test_reveal.js'],    // every tap on records, Codex, settings, camp, fight: what it shows is in view (Dec 7)
   ['pc',         'tools/tests/test_pc.js'],         // PC layout (?pc=1): split fight, hover panel, key letters, off on phones (Nov 13)
 ];
+const ONLY = new Set((process.argv[3] || '').split(',').filter(Boolean));
 const QUICK = new Set(['sim', 'pathrender', 'pathpaint', 'trayfast', 'playback', 'ui', 'scramble']);
 
 (async () => {
-  const which = process.argv[2] === 'quick' ? ALL.filter(([k]) => QUICK.has(k)) : ALL;
+  const which = process.argv[2] === 'quick' ? ALL.filter(([k]) => QUICK.has(k)) : process.argv[2] === 'only' ? ALL.filter(([k]) => ONLY.has(k)) : ALL;
   const real = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   // Every script calls chromium.launch() and browser.close(); hand each its own wrapper around the shared browser.
   // A test is finished when IT closes its browser (sim.js also calls process.exit, which is made a no-op here).

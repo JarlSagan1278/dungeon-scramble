@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.42.234 (Dec 22, 2026)
+Bugs from a full review of the rules code (each one now has a check: `undo` and `lethal` in tools/check.js):
+- **"Lethal next turn" tells the truth.** It missed deadly turns when a foe's Shield soaked your path, when a heal went past full Health, and when the foe was about to add D.O.T. (Scorch, Grazing, R.O.T.: it ticks the same turn). It also warned when you were safe: H.O.T. keeping you up, your path's D.O.T. killing the foe first, or Minions you clear before a Stampede. 21,000 random turns: none missed, none false (the old one was wrong about 1 turn in 40).
+- **Clear after Skill + Swap**: a Minion shaken off by a Skill came back on the wrong die if that die had been swapped, and not at all after closing the game and pressing Continue.
+- **Reroll** on a die left blank by a cleared Minion spent the token and stayed blank; it now shows its new face.
+- **Engineer**: Print copied the face hidden under a printed die instead of the one you see, and Clear erased an earlier turn's print if you had printed over it.
+- **Freeze token**: a second one on the same turn was spent for nothing; the button now reads "Frozen" and waits.
+- **Daily Dungeon**: it used up the die you kept from your last defeat (even in practice); that die now waits for your next own run. After a Daily, normal runs kept rolling from the Daily's fixed dice until the game was closed.
+- **One-path medals** (Light on Your Feet, Flurry of Blows, Chain Reaction) count dice as played, so Skill faces, prints and used Swaps count.
+- **Minion eyes** are yellow again (the dimming of unusable dice had turned them nearly black).
+- `node tools/check.js only a,b` runs just those checks.
+
 ## 1.42.233 (Dec 22, 2026)
 - **The Punished** (Jeremy): a quest, "8 D.O.T.: deal 16+ damage in a single round". Hitting the Asymptote cap now pays D.O.T., which ignores the cap.
 - **Foe rule plaque** (phones): the number inside the rule line no longer carries the title's gap ("max 16  a turn" read off-centre), and the plaque stays 34 px from the room's edge so the arch's mushrooms no longer cover its end.

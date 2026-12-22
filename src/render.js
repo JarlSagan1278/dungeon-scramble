@@ -2196,7 +2196,8 @@ function pathCounterHTML(){
 function tokensRowHTML(){
   const btns = [];
   if(S.nullifyTokens>0) btns.push(`<button id="use-nullify-token" class="token-coin tc-nullify" title="Use a Nullify token">${iconSpan('nullify')}<small>Nullify</small><span class="token-count">${S.nullifyTokens}</span></button>`);
-  if(S.freezeTokens>0) btns.push(`<button id="use-freeze-token" class="token-coin tc-freeze${foeThawing()?' thawing':''}" ${foeThawing()?'disabled ':''}title="${foeThawing()?'Thawing: it was frozen last turn, so a Freeze won\'t work now':'Use a Freeze token'}">${iconSpan('freeze')}<small>Freeze</small><span class="token-count">${S.freezeTokens}</span></button>`);
+  if(S.freezeTokens>0){ const thaw = foeThawing(), set = !thaw && S.freezeNext; // Dec 22: a second Freeze on the same turn was spent on nothing
+    btns.push(`<button id="use-freeze-token" class="token-coin tc-freeze${(thaw||set)?' thawing':''}" ${(thaw||set)?'disabled ':''}title="${thaw?'Thawing: it was frozen last turn, so a Freeze won\'t work now':set?'Already set: it will skip its next action':'Use a Freeze token'}">${iconSpan('freeze')}<small>${set?'Frozen':'Freeze'}</small><span class="token-count">${S.freezeTokens}</span></button>`); }
   if((S.swapTokens||0)>0) btns.push(`<button id="use-swap-token" class="token-coin tc-swap" title="Use a Swap token">${iconSpan('swap')}<small>Swap</small><span class="token-count">${S.swapTokens}</span></button>`);
   if((S.rerollTokens||0)>0) btns.push(`<button id="use-reroll-token" class="token-coin tc-reroll" title="Use a Reroll token">${iconSpan('reroll')}<small>Reroll</small><span class="token-count">${S.rerollTokens}</span></button>`);
   if(S.boostTokenCharges>0) btns.push(`<button id="use-boost-token" class="token-coin tc-boost" title="Use a x${S.boostTokenValue} Boost token" ${S.pendingFreeBoost?'disabled':''}>${iconSpan('boost')}<small>Boost x${S.boostTokenValue}</small><span class="token-count">${S.boostTokenCharges}</span></button>`);
@@ -2216,7 +2217,7 @@ function openTokensModal(){
   };
   const freezeBtn = overlay.querySelector('#use-freeze-token');
   if(freezeBtn) freezeBtn.onclick = ()=>{
-    if(S.transitioning || !S.encounter || S.freezeTokens<=0 || foeThawing()) return;
+    if(S.transitioning || !S.encounter || S.freezeTokens<=0 || S.freezeNext || foeThawing()) return;
     S.freezeTokens--;
     S.freezeNext = true;
     logMsg('sys', 'Freeze token used: the enemy skips its next action.');

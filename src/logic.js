@@ -48,7 +48,7 @@ const RUN_FIELDS = [
   // you
   'health','maxHealth','playerDOT','playerHOT','playerBlock','tray','backPocket','relics','path','classAbilityUsed','freezeNext','_lastBlow','_fightTaken','_fightBlocked',
   'nullifyTokens','freezeTokens','swapTokens','rerollTokens','boostTokenCharges','boostTokenValue','pendingFreeBoost','swapLog','trayAct',
-  'needRoll','_pendingMinions','_reveals','committedTurn','_lw','petIdx','fetchArmed',
+  'needRoll','_pendingMinions','_reveals','_abilityReveal','committedTurn','_lw','petIdx','fetchArmed',
   // choices waiting on you (a shrine choice holds functions: maybeAutosave never saves while one is open)
   'lootChoice','pendingLootDie','relicChoice','shrineChoice','shrineResult','forkChoice','forkPick',
   // camp and route bookkeeping
@@ -62,7 +62,7 @@ const SCREEN_FIELDS = [
   'transitioning','resolveTotal','resolvingIdx','resolvingFx','_advance','_singleDieTurns','_pendingTimeout','_skipAll','_resolvingPath','_hitStreak',
   '_heavyHit','_wardHalf','_downBeat','_foeNullShown','_specialName','lastComboRipple','lastMinionClearIdx','_relicQ',
   // one-shot animations and highlights
-  '_roll','_ghost','_shieldFx','_lastPlayerHealth','_abilityReveal','justConvertedIdx','justRerolledIdx','justScrambled','justSwappedIdx',
+  '_roll','_ghost','_shieldFx','_lastPlayerHealth','justConvertedIdx','justRerolledIdx','justScrambled','justSwappedIdx',
   'newRoomFx','shrineFx','_fuseFx','_forkSeamless','_mascotFloor','_mascotLeft','_enemySoundN','_enemySoundReset','_unlockFx','_forceTier',
   // open panels
   'organizeSelection','_pocketOpen',
@@ -1029,7 +1029,7 @@ function loadGame(){
     if(Array.isArray(data.backPocket)) data.backPocket = data.backPocket.filter(Boolean);
     if(Array.isArray(data.tray)) data.tray.forEach(c=>{ if(c && !c.die) c.die = clone(basic('attack',1)); });
     data.organizeSelection = null;
-    S = data;
+    S = data; if(!S.daily) RNG = Math.random;
     refreshSavedPortrait(S.portrait);
     return true;
   }catch(e){ return false; }
@@ -1049,7 +1049,7 @@ function maybeAutosave(){
 
 // Gameplay randomness goes through RNG (Nov 23, Daily Dungeon): Math.random normally; a Daily run reseeds it per room
 // from the day's key (dailyReseed), so every player meets the same rooms, shrines and loot offers that day.
-let RNG = Math.random;
+let RNG = Math.random, DAILY_STARTING = false;
 function rand(n){ return Math.floor(RNG()*n); }
 function seedRng(str){ let h = 2166136261>>>0; for(let i=0;i<str.length;i++){ h = Math.imul(h ^ str.charCodeAt(i), 16777619)>>>0; }
   let a = h || 1; return ()=>{ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a>>>15, 1 | a); t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t; return ((t ^ t>>>14)>>>0) / 4294967296; }; }
@@ -1065,8 +1065,8 @@ function dailyToday(){
 function dailyResult(key){ return (META.daily && META.daily[key]) || null; }
 function startDaily(practice){ // Nov 23 (Jeremy): after the one scored try, practice runs replay the same dungeon, unscored
   const t = dailyToday(); if(dailyResult(t.key) && !practice) return;
-  RNG = seedRng(t.key + '|start');
-  newGame(t.origin, t.klass, null, '', {});
+  RNG = seedRng(t.key + '|start'); DAILY_STARTING = true;
+  try{ newGame(t.origin, t.klass, null, '', {}); } finally { DAILY_STARTING = false; }
   S.daily = { key: t.key, n: t.n, log: [], practice: !!practice };
   RNG = Math.random;
   saveGame && saveGame();
@@ -1161,6 +1161,7 @@ function getSetupPreviewPortrait(originId){
 }
 
 function newGame(originId, classId, boonDieName, charName, depthMods){
+  if(!DAILY_STARTING) RNG = Math.random; // Dec 22: a Daily's fixed dice stayed on for every later run of the session
   depthMods = depthMods || {};
   const rankHp = (CLASSES.find(c=>c.id===classId)||{}).debug ? 0 : (hasRankGift('hp3')?3:0) + (hasRankGift('hp3b')?3:0); // Guild Rank gifts
   const startHp = Math.max(8, 20 - 4*(depthMods.frail||0)) + rankHp;
@@ -1196,7 +1197,7 @@ function newGame(originId, classId, boonDieName, charName, depthMods){
     // onPlayerDefeated()/saveCarryoverDie()) replaces the "1 extra" Attack
     // die slot -- one-shot, consumed here regardless of whether this run
     // then also ends in defeat with a new choice of its own.
-    carryDie = takeCarryoverDie();
+    carryDie = DAILY_STARTING ? null : takeCarryoverDie(); // Dec 22: the Daily is the same for everyone, so a kept die waits for your next own run
     if(carryDie) dice[dice.length-2] = carryDie;
     // Starting Boon (Setup screen, unlocked via unlockedBoonTiers()): takes
     // the first Maneuver Die I slot (index 7) -- a different slot from the
@@ -1920,7 +1921,7 @@ function trayActTap(idx){
   const a = S.trayAct; if(!a) return false;
   if(idx===a.src || idx===a.first){ cancelTrayAct(); return true; } // tap the armed die again to back out
   if(!trayActTargetOk(idx)) return false;
-  if(a.kind==='print'){ const c = S.tray[idx]; c.forcedFace = Object.assign(clone(a.face), {printed:true}); S.classAbilityUsed = true; S.justConvertedIdx = idx;
+  if(a.kind==='print'){ const c = S.tray[idx]; c.forcedFace = forceOver(c, Object.assign(clone(a.face), {printed:true})); S.classAbilityUsed = true; S.justConvertedIdx = idx;
     teleLog('class_ability', {klass:S.klass.id, turn:S.turnNumber, floor:S.floorIdx+1}); logMsg('sys', `Print: copied ${LABEL[a.face.type]||a.face.type}${a.face.value?' '+a.face.value:''} onto ${c.die.name}.`); }
   else if(a.kind==='swap'){
     if(a.token && a.first==null){ a.first = idx; return true; }
@@ -1934,6 +1935,8 @@ function doTraySwap(i, j, token, skill){
   const A = S.tray[i], B = S.tray[j];
   if(!token && !skill) markTrayActUsed(A); // a Sleight of Hand (Trickster Skill) uses nothing up // the Swap die moves to j and is used up there
   S.tray[i] = B; S.tray[j] = A;
+  // Dec 22: the die a Skill shook free of its Minion moved, so Clear must put the Minion back on that die, not on its old square
+  if(S._abilityReveal===i) S._abilityReveal = j; else if(S._abilityReveal===j) S._abilityReveal = i;
   if(token) S.swapTokens = Math.max(0,(S.swapTokens||0)-1);
   (S.swapLog = S.swapLog||[]).push({i, j, token:!!token, skill:!!skill});
   S.justSwappedIdx = [i, j];
@@ -1960,6 +1963,7 @@ function doTrayReroll(idx, src, token){
   if(!opts.length) opts = nb.filter(k=>k!==c.faceIdx);
   if(!opts.length) opts = nb.length ? nb : all.filter(k=>k!==c.faceIdx);
   c.faceIdx = opts[rand(opts.length)];
+  c.blank = false; // Dec 22: a die blanked by a cleared Minion shows its new face (the Reroll used to be spent on nothing)
   if(token) S.rerollTokens = Math.max(0,(S.rerollTokens||0)-1);
   else if(src!=null && S.tray[src]) markTrayActUsed(S.tray[src]);
   S.justRerolledIdx = idx;
@@ -1975,26 +1979,30 @@ function clearPathAll(){
   S.path=[];
   restoreReveals(0);
   restoreAbilityReveal();
-  S.tray.forEach(c=>{ if(!(c.forcedFace && (c.forcedFace.fromAct || c.forcedFace.kept))) delete c.forcedFace; }); // a used Reroll die keeps its after-use face (rerolls stay); earlier prints stay
+  S.tray.forEach(c=>{ const f = c.forcedFace; if(!f || f.fromAct || f.kept) return; if(f.over) c.forcedFace = f.over; else delete c.forcedFace; }); // a used Reroll die keeps its after-use face (rerolls stay); earlier prints stay
   S.classAbilityUsed = false; S.fetchArmed = false;
   abilityArmed = false;
   undoTraySwaps();
   S.trayAct = null;
 }
 
+// Dec 22: a Skill face laid over a face Clear must keep (an earlier turn's print, a used Reroll's Pivot) remembers it, so
+// Clear brings it back instead of deleting both.
+function forceOver(cell, face){ const f = cell.forcedFace; if(f && (f.fromAct || f.kept)) face.over = f; return face; }
+function plainFace(f){ return f.value!=null ? {type:f.type, value:f.value} : {type:f.type}; }
 function useClassAbility(idx){
   if(S.classAbilityUsed) return;
   // Nov 25 prototypes: two-tap Skills. Print (Engineer): first any die (the face to copy), then a zone die. Sleight of Hand
   // (Trickster): first a zone die, then any die, and they swap. Both go through the tray-action flow (S.trayAct).
   if(S.klass.skill==='fetch'){ S.fetchArmed = true; S.classAbilityUsed = true; teleLog('class_ability', {klass:S.klass.id, turn:S.turnNumber, floor:S.floorIdx+1}); logMsg('sys', 'Fetch! After your path, Pointer brings its die and one beside it.'); fastTrayRender(); return; }
-  if(S.klass.skill==='print'){ const c = S.tray[idx]; if(!c || c.minion || c.spent || S.path.includes(idx)) return; const f = currentFace(c); if(!f || f.type==='blank') return;
-    S.trayAct = {kind:'print', src:idx, token:false, first:null, skill:true, face:clone(f)}; logMsg('sys', 'Print: now tap a die in your zone to copy that face onto it.'); fastTrayRender(); return; }
+  if(S.klass.skill==='print'){ const c = S.tray[idx]; if(!c || c.minion || c.spent || S.path.includes(idx)) return; const f = getFaceForIdx(idx); if(!f || f.type==='blank') return; // Dec 22: the face you see (a printed die copied the face hidden under the print)
+    S.trayAct = {kind:'print', src:idx, token:false, first:null, skill:true, face:plainFace(f)}; logMsg('sys', 'Print: now tap a die in your zone to copy that face onto it.'); fastTrayRender(); return; }
   if(S.klass.skill==='sleight'){ if(!inZone(idx)) return; const c = S.tray[idx]; if(!c || c.minion || c.spent || S.path.includes(idx)) return;
     S.trayAct = {kind:'swap', src:idx, token:false, first:null, skill:true}; logMsg('sys', 'Sleight of Hand: now tap any die to trade places with it.'); fastTrayRender(); return; }
   if(!inZone(idx) || S.path.includes(idx)) return; // Nov 25 (Dylan's notes): a die already in the path keeps its face (converting a Pivot step to Hit kept the diagonal and added the damage)
   const cell = S.tray[idx];
   if(cell.minion){ revealMinionAt(idx); blankReveal(idx); S._abilityReveal = idx; } // the converted die shakes off its Minion
-  cell.forcedFace = clone(S.klass.convertTo);
+  cell.forcedFace = forceOver(cell, clone(S.klass.convertTo));
   S.classAbilityUsed = true;
   teleLog('class_ability', {klass:S.klass.id, turn:S.turnNumber, floor:S.floorIdx+1}); // Oct 12: is the ability used every turn in real play?
   S.justConvertedIdx = idx; // one-shot: a conversion flourish on this tile for the very next render only, see renderDie()/renderGame()
@@ -2373,6 +2381,7 @@ function clearAllMinions(){
 function applyNullify(){
   const e = S.encounter;
   const cleared = [];
+  if(S._abilityReveal!=null){ const c = S.tray[S._abilityReveal]; if(c) c.blank = true; S._abilityReveal = null; } // Dec 22: that Minion is gone for good too; Clear must not bring it back
   if(e.minionsSpawned>0){
     e.minionsSpawned = 0;
     graveTally(S.tray.filter(c=>c.minion).length);
@@ -2570,7 +2579,7 @@ function startTurnTransition(){
   // Nov 25 (play data: tutorial skippers played one-die paths for whole fights): count a one-die turn in the first runs
   // when a neighbor could have been added; the next turn opens with the chain hint (render.js tipTargets, 'chain')
   if(S.path.length===1 && ((META.lifetime && META.lifetime.runsPlayed)||0) < 5){ try{ if([...Array(16).keys()].some(j=> j!==S.path[0] && canSelect(j))) S._singleDieTurns = (S._singleDieTurns||0) + 1; }catch(err){} }
-  { let man = 0, hit = 0, bc = 0; S.path.forEach(i=>{ const c = S.tray[i]; if(!c || c.minion) return; const f = currentFace(c) || {}; // one-path feats (Nov 25 achievements)
+  { let man = 0, hit = 0, bc = 0; S.path.forEach(i=>{ const c = S.tray[i]; if(!c || c.minion) return; const f = getFaceForIdx(i) || {}; // one-path feats (Nov 25 achievements); Dec 22: the face as played (Skill, print, used Swap)
       if(MANEUVER_TYPES.includes(f.type)) man++; else if(f.type==='hit') hit++; else if(f.type==='boost' || f.type==='combo') bc++; });
     S.stats.pathMan = Math.max(S.stats.pathMan||0, man); S.stats.pathHit = Math.max(S.stats.pathHit||0, hit); S.stats.pathBC = Math.max(S.stats.pathBC||0, bc); }
   // Compact tray snapshot so rolls/paths can be replayed offline: one token per cell, "<die code><face>",
@@ -2791,7 +2800,7 @@ function endTurn(){
   if(S.guide && S.guide.stage==='t1') S.guide.stage = 't2';
   S.path = [];
   S.classAbilityUsed = false;
-  S.tray.forEach(c=>{ if(c.forcedFace && c.forcedFace.printed){ c.forcedFace.kept = true; return; } delete c.forcedFace; }); // Engineer (Nov 25): a printed face stays for the rest of the fight
+  S.tray.forEach(c=>{ if(c.forcedFace && c.forcedFace.printed){ c.forcedFace.kept = true; delete c.forcedFace.over; return; } delete c.forcedFace; }); // Engineer (Nov 25): a printed face stays for the rest of the fight
   const pm = S._pendingMinions||0;
   scrambleTray(true);
   placePendingMinions(pm);
@@ -3063,45 +3072,75 @@ function enemyHitTaken(raw, ward){
 }
 // Will Warding Bell halve this enemy's coming heavy turn / boss windup? (once per enemy, as in enemyTakeTurn/bossTakeTurn)
 function wardNext(e, heavyish){ return !!(heavyish && hasRelic('warding_bell') && e && !e._wardUsed); }
-function enemyNextTurnPreview(e){
+function enemyNextTurnPreview(e, minionsLeft){ // minionsLeft: how many will still stand when it acts (default: all on the tray now)
   if(!e) return {dmg:0};
   initEnemyTurnState(e);
-  const mins = S.tray ? S.tray.filter(c=>c.minion).length : 0;
+  const mins = minionsLeft!=null ? minionsLeft : S.tray ? S.tray.filter(c=>c.minion).length : 0;
   // Nov 12: per hit, exactly as dealEncounterDamage lands it (Zeal, then Warding Bell's half, then Gambeson's -1), before Block
   const hitOf = (v, hv, ward) => v>0 ? enemyHitTaken(v + zealBonus(hv), ward) : 0;
   const dmgOf = (acts, hv, ward) => acts.reduce((a,x)=>a + (x.type==='dmg' ? hitOf(x.value + (x.grow ? (e.layers||0) : 0), hv, ward) : x.type==='dmgPerMinion' ? hitOf(x.value*mins, hv, ward) : 0), 0);
   if(e.kit){
     const sp = bossNextSpecial(e), kit = bossKitNow(e);
-    return {special:sp, heavy:!!sp.windup, ward: wardNext(e, sp.windup), dmg: dmgOf(kit.each, false, false) + (S.freezeNext ? 0 : dmgOf(sp.acts, true, wardNext(e, sp.windup)))};
+    return {special:sp, heavy:!!sp.windup, ward: wardNext(e, sp.windup), dmg: dmgOf(kit.each, false, false) + (S.freezeNext ? 0 : dmgOf(sp.acts, true, wardNext(e, sp.windup))),
+      dot: kit.each.concat(S.freezeNext ? [] : sp.acts).reduce((a,x)=> a + (x.type==='dot' ? x.value||0 : 0), 0)}; // dot: added to you this turn (Dec 22)
   }
   if(S.freezeNext) return {heavy:false, dmg:0}; // frozen: the whole turn is skipped (Oct 22)
   const heavy = enemyHeavyNext(e), hs = heavy ? enemyHeavyStat(e) : null;
-  return {heavy, heavyStat: hs, ward: wardNext(e, hs), dmg: hitOf((e.dmg||0) * (hs==='dmg' ? 2 : 1), heavy, wardNext(e, hs))};
+  return {heavy, heavyStat: hs, ward: wardNext(e, hs), dot: (e.dot||0) * (hs==='dot' ? 2 : 1), dmg: hitOf((e.dmg||0) * (hs==='dmg' ? 2 : 1), heavy, wardNext(e, hs))};
 }
 
+// How many Minions the path being built leaves on the tray (applyPathStep's order: landing on one, Nullify, one per damage
+// in tray order, then the one a Leap jumps over).
+function minionsAfterPath(steps){ // {left, cleared}: landing on one uncovers it but isn't a clear
+  let left = S.tray.map((c,i)=> c.minion ? i : -1).filter(i=>i>=0), landed = 0;
+  const all = left.length;
+  steps.forEach(st=>{
+    if(left.includes(st.idx)){ landed++; left = left.filter(i=>i!==st.idx); }
+    if(st.nullify) left = [];
+    const n = Math.ceil((st.dmg||0) - (st.ruleBonus||0)); if(n>0) left = left.slice(n);
+    if(st.leapClearIdx!=null) left = left.filter(i=>i!==st.leapClearIdx);
+  });
+  return {left: left.length, cleared: all - landed - left.length};
+}
 // Lethal warning (Oct 13, Jeremy): would the enemy's coming turn, then your own D.O.T. tick, finish you? Follows the
 // real beat order (your path, the enemy's D.O.T. tick, its action against your Block, then your D.O.T. and H.O.T.)
-// and counts the path you're building (its Block, a kill, Freeze, Nullify). Returns null or the numbers for the tip.
+// and counts the path you're building (its Block, healing, Shield soak, a kill, Freeze, Nullify,
+// Minions cleared), and the D.O.T. the enemy is about to add, which ticks the same turn. check.js 'lethal' plays random
+// turns and fails if the warning is ever missing or wrong (Dec 22). Quest rewards aren't promised. Returns null or the numbers for the tip.
 function playerLethalRisk(){
   const e = S && S.encounter;
   if(!e || e.type==='Shrine' || !(e.curHealth>0) || S.screen!=='game') return null;
-  let block = S.playerBlock||0, dot = S.playerDOT||0, hot = S.playerHOT||0, frozen = !!S.freezeNext, ef = null;
+  let block = S.playerBlock||0, dot = S.playerDOT||0, hot = S.playerHOT||0, frozen = !!S.freezeNext, ef = null, hp = S.health, minsLeft = null;
+  let foeHp = e.curHealth, foeDot = e.curDOT||0;
   if(S.path && S.path.length){ try{ ef = computePathEffects(previewPathIdx()); }catch(err){ ef = null; } }
   if(ef){
-    if(ef.totalDamage >= e.curHealth + (e.curShield||0)) return null; // this path kills it first
-    block += ef.blockGain||0; dot += ef.selfDot||0; hot += ef.hotToPlayer||0;
-    if(ef.nullifyCount) dot = 0;
+    foeHp -= Math.max(0, ef.totalDamage - (e.curShield||0)); // its Shield soaks the path first
+    if(foeHp <= 0) return null; // this path kills it first
+    if(e.rule==='zerosum') foeHp = Math.min(e.maxHealth, foeHp + Math.round((ef.blockGain||0)*2));
+    foeDot += ef.dotToEncounter||0;
+    block += ef.blockGain||0; hot += ef.hotToPlayer||0;
     if(ef.freeze && !foeThawing()) frozen = true;
+    // healing stops at full Health; what the relic or the Medic turns the rest into is Block (healPlayer)
+    const steps = computePathSteps(previewPathIdx());
+    const mins = minionsAfterPath(steps); minsLeft = mins.left; // a Stampede counts only the Minions this path leaves standing
+    if(hasRelic('grave_tally')) block += 2*mins.cleared;
+    // healing stops at full Health; what the relic or the Medic makes of the rest is Block (healPlayer)
+    const heal = n=>{ if(!(n>0)) return; const over = hp + n - S.maxHealth; hp = cap(hp + n, S.maxHealth);
+      if(over>0 && hasRelic('overflow_chalice')) block += over;
+      if(over>1 && S.klass && S.klass.overhealBlock) block += Math.floor(over/2); };
+    steps.forEach(st=>{ heal(st.healGain); if(st.nullify) dot = 0; dot += st.selfDot||0; }); // in order: a Fumble after a Nullify still ticks
+    if(hasRelic('bloodletter')) heal(Math.floor(ef.totalDamage/6));
   }
-  const hpAfterPath = S.health + (ef ? (ef.healGain||0) : 0);
-  const dotTick = (e.curDOT||0) * (e.rule==='exo' ? 2 : 1); // Dec 20: Exothermic ticks twice
-  if(dotTick > 0 && dotTick >= e.curHealth - (ef ? ef.totalDamage : 0)) return null; // its own D.O.T. tick kills it
+  const dotTick = foeDot * (e.rule==='exo' ? 2 : 1); // Dec 20: Exothermic ticks twice
+  if(dotTick > 0 && dotTick >= foeHp) return null; // its own D.O.T. tick kills it
   const was = S.freezeNext; S.freezeNext = frozen;
-  let pv; try{ pv = enemyNextTurnPreview(e); } finally { S.freezeNext = was; }
+  let pv; try{ pv = enemyNextTurnPreview(e, minsLeft); } finally { S.freezeNext = was; }
   const hit = pv.dmg||0; // relics already counted (enemyHitTaken)
-  const taken = Math.max(0, hit - block);
-  if(hpAfterPath - taken <= 0) return {hit, block, dot:0, hot:0, hp:hpAfterPath};
-  if(hpAfterPath - taken - dot + hot <= 0) return {hit, block, dot, hot, hp:hpAfterPath};
+  const left = hp - Math.max(0, hit - block);
+  if(left <= 0) return {hit, block, dot:0, hot:0, hp};
+  dot += pv.dot||0; // a Scorch or Grazing lands before your D.O.T. ticks
+  // runPlayerUpkeep: D.O.T. takes you to 0 at worst, then H.O.T. heals, and only then is a death checked
+  if(Math.max(0, left - dot) + hot <= 0) return {hit, block, dot, hot, hp};
   return null;
 }
 
