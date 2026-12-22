@@ -30,3 +30,4 @@ YouTube text = line + "\n\nFirst two floors free on Google Play: https://play.go
 - Dec 19 evening: IG #1, #2; TikTok #1, #2; YouTube #1 (Dec 24). Everything else waits for slots (both IG and TikTok at 10/10).
 - Dec 20 midday: IG #3 and TikTok #3 (Dec 22), YouTube #2 (Dec 27), with the "First two floors free" wording. #1 IG/TikTok sent earlier today. All three channels at 10/10 again.
 - Dec 21 afternoon: #2 IG/TikTok sent at 11:15 AM. Scheduled IG #4 and TikTok #4 (Dec 23), IG #5 and TikTok #5 (Dec 24), YouTube #3 (Dec 29). All three channels at 10/10 again. Left: IG/TikTok #6-#9, YouTube #4-#9.
+- Dec 22 afternoon: #3 IG/TikTok sent at 11:15 AM. Scheduled IG #6 and TikTok #6 (Dec 25), IG #7 and TikTok #7 (Dec 26), YouTube #4 (Dec 30). All three channels at 10/10 again. Left: IG/TikTok #8-#9, YouTube #5-#9.
