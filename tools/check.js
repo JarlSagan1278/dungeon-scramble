@@ -48,6 +48,7 @@ const QUICK = new Set(['sim', 'pathrender', 'pathpaint', 'trayfast', 'playback',
 
 (async () => {
   const which = process.argv[2] === 'quick' ? ALL.filter(([k]) => QUICK.has(k)) : process.argv[2] === 'only' ? ALL.filter(([k]) => ONLY.has(k)) : ALL;
+  process.argv.length = 2; // some tests read their own arguments (reveal): they must not see these
   const real = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   // Every script calls chromium.launch() and browser.close(); hand each its own wrapper around the shared browser.
   // A test is finished when IT closes its browser (sim.js also calls process.exit, which is made a no-op here).
