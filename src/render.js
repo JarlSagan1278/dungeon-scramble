@@ -7343,7 +7343,7 @@ function victoryStageHTML(){
   </div>`;
 }
 function endScreenHTML(o){
-  const news = [];
+  const news = [], goal = o.outcome==='defeat' ? '' : winGoalHTML(o.outcome);
   if(o.seal) news.push(S.depthResult && S.depthResult.newClassBest ? 'New best depth' : 'Depth seal');
   if(o.relic) news.push('Origin relic');
   const na = (S.newAchievements||[]).length; if(na) news.push(`${na} achievement${na>1?'s':''}`);
@@ -7352,9 +7352,9 @@ function endScreenHTML(o){
   if(S.renownGain && S.renownGain.ranksUp.length) news.unshift('Rank up: '+S.renownGain.ranksUp[S.renownGain.ranksUp.length-1]); else if(S.renownGain && S.renownGain.gain) news.unshift('+'+S.renownGain.gain+' renown');
   news.push('Run Summary');
   // a defeat scene (Nov 15) sits under the title on a phone and atop the details column in PC mode (CSS shows one)
-  return `<div class="panel end-screen${o.stage?' has-stage':''}${o.scene?' has-scene':''}"><h2>${o.title}</h2>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-phone ') : ''}${o.stage || `<p class="end-lede">${o.lede}</p>`}
+  return `<div class="panel end-screen${o.stage?' has-stage':''}${o.scene?' has-scene':''}${goal?' has-goal':''}"><h2>${o.title}</h2>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-phone ') : ''}${o.stage || `<p class="end-lede">${o.lede}</p>`}
     <div class="end-swap">
-      <div class="end-main">${runCardHTML(o.outcome)}${o.note||''}</div>
+      <div class="end-main">${runCardHTML(o.outcome)}${o.note||''}${goal}</div>
       <div class="end-details" hidden>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-pc ') : ''}${renownHTML(typeof pcMode==='function' && pcMode())}${o.seal}${o.relic}${newClassesHTML()}${newAchievementsHTML(S.newAchievements)}${newBoonsHTML()}${summaryStatsHTML()}
         ${BUILD.release ? '' : '<button class="btn-export end-send-btn" onclick="openExportDataModal()">Send Play Data</button>'}</div>
     </div>
@@ -7707,6 +7707,20 @@ function defeatSceneHTML(cls){
   const loot = strewn.map((d,i)=>{ const [x,y,r] = SPOTS[i]; const h = Math.round(Math.min(.5,(LOOT_GEAR_SIZE[d.name]||.3))*100);
     return `<img class="ds-loot" src="${LOOT_ART[d.name]}" alt="" style="left:${x}%;top:${y}%;height:calc(${h}px * var(--dsz));transform:rotate(${r}deg)">`; }).join(''); // sized against the hero (about 100px tall), like worn gear
   return `<div class="defeat-scene ${cls||''}" aria-hidden="true"><div class="ds-room">${card}</div>${loot}<i class="ds-shade"></i></div>`;
+}
+// Dec 23 (Jeremy picked A of three mockups): a win or a demo clear names the next goal too, in the defeat screen's own line,
+// just above Play Again. The nearest thing really left: a signature relic (origins you can pick), then the next Guild
+// Rank, then a locked class; nothing when it's all done.
+function winGoalHTML(outcome){
+  const L = META.lifetime || {}, full = !BUILD.demo && (!BUILD.app || hasFullGame());
+  let goal = '';
+  if(full && outcome==='victory'){
+    const o = ORIGINS.find(x=> isOriginUnlocked(x.id) && !((L.victoriesByOrigin||{})[x.id]>=1) && originRelicFor(x.id));
+    if(o) goal = `Win as a ${o.name} to earn its relic, ${originRelicFor(o.id).name}.`;
+  }
+  if(!goal){ const nx = RANKS[rankNow()+1]; if(nx) goal = `${nx.at - (META.renown||0)} more renown for the ${nx.name} rank: ${nx.short}.`; }
+  if(!goal && full){ const id = Object.keys(CLASS_UNLOCKS).find(k=> !isClassUnlocked(k)), k = id && CLASSES.find(c=>c.id===id); if(k) goal = CLASS_UNLOCKS[id].hint.replace('to unlock.', `to unlock the ${k.name}.`); }
+  return goal ? `<div class="defeat-goal win-goal"><span class="dg-goal"><span class="dg-k">Next goal</span>${goal}</span></div>` : '';
 }
 // Nov 12 (polish roadmap E1): a loss is when players decide whether to go again, so name the nearest goal and how this
 // run measured up. One line each, plain words; nothing when there's nothing honest to say.

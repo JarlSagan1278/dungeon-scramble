@@ -172,5 +172,23 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.leap === 4 && r.pivot === 4 && r.plain === 4 && r.heal === 2, 'a Maneuver passes a Boost on; any other face wastes it', r));
     await p.close();
   }
+  // Next goal on a win (Dec 23, Jeremy picked A): a missing signature relic, then the next rank, then a locked class, then nothing
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const L = META.lifetime, all = {dwarf:1, gnome:1, halfling:1, pixie:1}, g = () => winGoalHTML('victory').replace(/<[^>]+>/g, '');
+      L.victories = 1; META.renown = 100;
+      L.victoriesByOrigin = {dwarf:1}; const relic = g();
+      L.victoriesByOrigin = all; const rank = g();
+      META.renown = 99999; L.runsPlayed = 0; const klass = g();
+      const keep = CLASS_UNLOCKS; Object.keys(keep).forEach(k => { keep[k].ok = () => true; }); const none = g();
+      META.renown = 0; const gifts = RANKS.slice(1).every(x => x.short);
+      newGame('dwarf', 'guard'); S.guide = null; S.floorIdx = FLOORS.length - 1; S.screen = 'victory'; render();
+      const el = document.querySelector('.win-goal'), go = [...document.querySelectorAll('.end-actions button')].pop();
+      return { relic, rank, klass, none, gifts, shown: !!el && el.getBoundingClientRect().bottom <= go.getBoundingClientRect().top + 1 };
+    });
+    out.push(line(/Win as a (Gnome|Halfling|Pixie) to earn its relic/.test(r.relic) && /20 more renown for the Whole rank/.test(r.rank) && /to unlock the /.test(r.klass) && r.none === '' && r.gifts && r.shown, 'a win names the next goal, above Play Again', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

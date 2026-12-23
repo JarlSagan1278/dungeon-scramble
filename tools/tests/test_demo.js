@@ -21,11 +21,12 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
     }
     await new Promise(res => setTimeout(res, 300));
     const out = { demo: BUILD.demo, screen: S.screen, before, after: { runs: META.lifetime.runsPlayed, enc: META.lifetime.totalEncountersDefeated },
-      fits: document.documentElement.scrollHeight <= innerHeight + 1, buyNow: !!document.querySelector('.demo-buy-btn'), playLive: PLAY_LIVE, history: (META.runHistory || []).length || null };
+      fits: document.documentElement.scrollHeight <= innerHeight + 1, buyNow: !!document.querySelector('.demo-buy-btn'), goal: (document.querySelector('.win-goal') || {}).textContent || '', playLive: PLAY_LIVE, history: (META.runHistory || []).length || null };
     preGameScreen = 'title'; S = null; render();
     out.daily = !!document.getElementById('title-daily-btn') || !!document.querySelector('.title-daily-btn');
     return out;
   });
+  ok(/Next goal\d+ more renown for the \w+ rank/.test(r.goal), `a demo clear names the next goal (${r.goal})`);
   ok(r.demo && r.screen === 'demoEnd', `clearing Floor 2 ends the demo (${r.screen})`);
   ok(r.after.runs === r.before.runs + 1, `a demo clear counts as a finished run (runs ${r.before.runs} -> ${r.after.runs})`);
   ok(r.after.enc === r.before.enc + 9, `and adds to the lifetime totals (foes ${r.before.enc} -> ${r.after.enc})`);

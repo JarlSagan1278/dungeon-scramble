@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.238 (Dec 23, 2026)
+- **Next goal after a win** (Jeremy picked A of three mockups): the win and demo-clear screens name what to go for next, in the same line the defeat screen has, just above Play Again: a signature relic you don't have yet (origins you can pick), then the next Guild Rank and its gift, then a class still locked. The Biggest turn board there uses the defeat screen's compact size, so the screens are no taller.
+
 ## 1.42.237 (Dec 23, 2026)
 - **Daily Dungeon**: an origin's signature relic (earned by winning a run with it) stays out of the Daily too, scored and practice, so a new player and a veteran start the same.
 
