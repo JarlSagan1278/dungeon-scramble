@@ -1142,3 +1142,15 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
 - **Train sets are not why loot looks weak:** replacing a Maneuver I instead of an Attack I changes nothing.
 - **Nerfing Attack I is far too big a lever:** Combo 1 alone is worth ~31 points of win rate. With the nerf, Maneuver
   dice are worth ~9 points more than (weak) Attack dice; normally Maneuver and Attack are even (as in Nov 8).
+
+## Play data read, Dec 20-22 (Dec 23, 2026; the Runs sheet plus five full run records, builds 1.42.222-1.42.233)
+- **The 436x653 "newcomers" are almost certainly Google's automatic app testing.** All 7 devices of that size (Nov 24, Nov 28 x2,
+  Dec 21 x2, Dec 22 x2) are Play-app builds with a new ID each time and 0 turns; the four in December arrived 9-25 minutes after an
+  upload finished. Leave them out of newcomer counts. Study A (Dec 2) counted some of them, so its "3 of 8 Play players left at 0 turns" is too high.
+- **The new rules bite at high Depth (one run so far):** Grangerer's Depth 17 win (1.42.229) took 73 turns, sat at 1 Health through three
+  Floor 2 fights, fell to 0 at the Floor 2 boss and was saved by the Back Pocket. Best turn 75 damage (his record under the old rules: 4,210).
+- **Regulars still win at Depth 0** (Nick x2, Jeremy). No new stranger has finished a run on 1.42.216 or later yet.
+- **Speed:** on Nick's phone the typical (median) frame per fight went from 25-42 ms (1.42.229) to 11-17 ms (1.42.232), which fits the relic-chain
+  fix in 1.42.230 (different class and relics, so not a clean test). Grangerer's phone was at 50-58 ms on 1.42.229: check his next run.
+- **After a demo clear:** of 13 strangers who cleared the itch demo (Nov 30 - Dec 17), 7 have no later run on record.
+- Since the share question moved to after fight 2 (1.42.203), anyone who quits before that is invisible.
