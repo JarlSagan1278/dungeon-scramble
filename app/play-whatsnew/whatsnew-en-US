@@ -1,8 +1,7 @@
-- Floors 1 and 2 are now free, not just Floor 1.
-- Every boss now breaks a rule: Golems that hold their master up, a boss weak to a new face each turn, and more.
-- Sidesteps, Leaps and Pivots pass a Boost on to the next die instead of wasting it.
-- Less flashing while you draw a path.
-- Extruzeon's growing attack now stops at +6.
-- Your H.O.T. now stacks up to 9 (was 6).
-- The swap suggester counts blank faces against a die.
+- One Next Turn sign shows what you'll really lose, counting your Block.
+- "Lethal next turn" now catches every deadly turn, and only those.
+- The Daily Dungeon starts everyone equal: no Guild Rank gifts or signature relic.
+- After a win, see what to go for next.
+- Camp tells you why dice can't be combined yet.
+- Fixes for Clear, Reroll, Print and Freeze tokens.
 Thanks for playing! Ideas: contact@dungeonscramble.com
