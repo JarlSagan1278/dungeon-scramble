@@ -236,5 +236,32 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(!bad.length, 'end screens fit with Reduced motion on', bad));
     await p.close();
   }
+  // Dec 23: a Daily's shrine relics and loot are the same for a new player and a veteran (a normal run keeps its gated relics),
+  // and a locked class shows how far along its goal is, agreeing with when it really opens
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const offers = () => { const o = []; for (let k = 0; k < 6; k++) { S.relics = []; dailyReseed('test-' + k); applyEffectForTest(k); o.push(S.relicChoice.options.join()); S.relicChoice = null;
+        dailyReseed('loot-' + k); o.push(pickLootNUnused(FLOORS[k % 3].lootPool, 3).map(d => d.name).join()); } return o; };
+      const cards = FLOORS.flatMap(f => f.shrines).filter(s => s.effect && s.effect.type === 'relicChoice');
+      const applyEffectForTest = (k = 0) => { S.encounter = clone(cards[k % cards.length]); S.screen = 'game'; runShrineEffect(S.encounter, S.encounter.effect); };
+      const as = vet => { META.lifetime.victories = vet ? 9 : 0; DEPTH_BEST.overall = vet ? 9 : 0; META.lootOffers = {}; if (vet) FLOORS.forEach(f => f.lootPool.forEach((d, i) => { META.lootOffers[d.name] = i % 4; })); META.daily = {}; startDaily(true); return offers(); };
+      const fresh = as(false), vet = as(true); META.lifetime.victories = 0; DEPTH_BEST.overall = 0;
+      newGame('dwarf', 'guard'); let gated = 0; for (let i = 0; i < 60; i++) { S.relics = []; applyEffectForTest(i); gated += S.relicChoice.options.filter(id => RELIC_TIER[id]).length; S.relicChoice = null; }
+      return { same: JSON.stringify(fresh) === JSON.stringify(vet), strong: fresh.some(o => o.split(',').some(id => RELIC_TIER[id])), gated, fresh: fresh.slice(0, 2), vet: vet.slice(0, 2) };
+    });
+    out.push(line(r.same && r.strong && r.gated === 0, 'the Daily offers everyone the same shrine relics and loot; normal runs keep strong relics back', r));
+    const c = await p.evaluate(() => {
+      const bad = [], K = CLASS_UNLOCKS, rules = [...FLOOR1_ENEMIES, ...FLOOR2_ENEMIES, ...FLOOR3_ENEMIES, ...FLOOR1_TRAPS, ...FLOOR2_TRAPS, ...FLOOR3_TRAPS].filter(e => e.rule);
+      const set = { medic: n => { META.lifetime.runsPlayed = n; }, trickster: n => { META.daily = Object.fromEntries([...Array(n)].map((_, i) => ['d' + i, {}])); }, ranger: n => { META.renown = n; },
+        alchemist: n => { META.bestiary = Object.fromEntries(rules.slice(0, n).map(e => [e.name, { won: 1 }])); delete META.achievements.rule_breaker; checkAchievements(); }, engineer: n => { DEPTH_BEST.overall = n + 1; }, knuckleduster: n => { META.lifetime.trainings = n; } };
+      for (const id of Object.keys(K)) { set[id](0); const of = K[id].at()[1];
+        for (const n of [0, of - 1, of]) { set[id](n); const [a, b] = K[id].at(); if (a !== n || b !== of || isClassUnlocked(id) !== n >= of) bad.push([id, n, a, b, isClassUnlocked(id)]);
+          if (n < of && !classShowcaseHTML(CLASSES.find(k => k.id === id)).includes('clg-bar')) bad.push([id, 'not shown']); } }
+      return bad;
+    });
+    out.push(line(!c.length, 'a locked class shows its progress, and opens exactly when it is full', c));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

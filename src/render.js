@@ -1303,6 +1303,12 @@ function petMiniHop(){
     t.querySelectorAll('i').forEach(c=>{ c.classList.toggle('pm-near', (c.dataset.n||'').split(' ').includes(String(sp))); c.classList.toggle('pm-fetch', +c.dataset.i===sp || PET_MINI_FETCH[sp]===+c.dataset.i); });
   }, 1600);
 }
+// Dec 23 (Jeremy): how far along a locked class's goal is, under the goal ("7 of 10" and a bar in the class color)
+function classGoalProgressHTML(k){
+  const u = CLASS_UNLOCKS[k.id], [n, of] = u && u.at ? u.at() : [0, 0]; if(!of) return '';
+  const say = u.best ? (n ? `Best: ${u.best} ${n}` : 'Not yet') : `${n} of ${of}${u.unit ? ' '+u.unit : ''}`;
+  return `<b>${say}</b><i class="clg-bar"><i style="width:${Math.min(100, n/of*100).toFixed(0)}%;background:${k.color}"></i></i>`;
+}
 function classShowcaseHTML(k){
   const unlocked = isClassUnlocked(k.id); // a locked class shows its goal where the depth badge sits (it has no wins yet)
   // A little 4x4 tray with this class's zone lit up in the class color.
@@ -1317,7 +1323,7 @@ function classShowcaseHTML(k){
       </div>
       <div class="class-showcase-ability">${k.ability}</div>
     </div>
-    <div class="class-showcase-badge">${unlocked ? classBadgeHTML(k, 48, true) : `<div class="class-lock-goal">${lockSVG(14)}<span>${CLASS_UNLOCKS[k.id].hint.replace(/ to unlock\.$/,'')}</span></div>`}</div>
+    <div class="class-showcase-badge">${unlocked ? classBadgeHTML(k, 48, true) : `<div class="class-lock-goal">${lockSVG(14)}<span>${CLASS_UNLOCKS[k.id].hint.replace(/ to unlock\.$/,'')}</span>${classGoalProgressHTML(k)}</div>`}</div>
   `;
 }
 

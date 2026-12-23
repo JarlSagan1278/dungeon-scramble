@@ -4067,7 +4067,10 @@ body.calm .die .inv-flip, body.calm .die .inv-tint, body.calm .die-sheen.sheen-i
 #class-tab-row .class-tab-btn{ flex:1 1 calc(25% - 6px); height:34px !important; font-size:12px; }
 #class-tab-row .class-tab-btn.class-tab-new{ flex:1 1 calc(33.3% - 6px); } /* Dec 7: six unlockable classes = two rows of 3 */
 .class-lock-goal{ width:74px; display:flex; flex-direction:column; align-items:center; gap:4px; text-align:center; font-size:11px; line-height:1.2; color:var(--parchment-dim); }
-.class-lock-goal svg{ opacity:.85; }
+.class-lock-goal svg{ opacity:.85; margin-bottom:-2px; }
+.class-lock-goal b{ color:#ffd76a; font-size:12px; line-height:1; }
+.clg-bar{ display:block; box-sizing:border-box; width:100%; height:9px; border:2px solid var(--line); border-radius:6px; background:#1a110a; overflow:hidden; }
+.clg-bar i{ display:block; height:100%; }
 /* Nov 25: fit6 (nine classes in two rows): the last tightening step for a 360x722 phone */
 .setup-panel.fit6 #class-tab-row .class-tab-btn{ height:30px !important; }
 .setup-panel.fit6 #class-tab-row{ row-gap:4px; }

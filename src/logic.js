@@ -656,8 +656,7 @@ const ACHIEVEMENTS = [
     check: L => (META.renown||0) >= (RANKS.find(r=>r.name==='Irrational')||{at:1e9}).at},
   // Nov 25: foe rules and the Daily Dungeon
   {id:'rule_breaker', name:'Rule Breaker', desc:'Beat every foe that follows a rule (Null Hypothesis, Odd Permutation, Most Wanted, Zero-Sum Game, Pythagorean Theorem, Asymptote).',
-    check: L => { const B = META.bestiary||{}, all = [...FLOOR1_ENEMIES,...FLOOR2_ENEMIES,...FLOOR3_ENEMIES,...FLOOR1_TRAPS,...FLOOR2_TRAPS,...FLOOR3_TRAPS].filter(e=>e.rule);
-      return all.length>0 && all.every(e=>B[e.name] && B[e.name].won>0); }},
+    check: L => { const [n, of] = ruleFoesBeaten(); return of>0 && n>=of; }},
   {id:'daily_win', name:'Daily Conqueror', desc:'Win a Daily Dungeon on its scored try.',
     check: L => Object.values(META.daily||{}).some(r=>r && r.outcome==='victory')},
   {id:'daily_30', name:'Creature of Habit', desc:'Play the Daily Dungeon 30 days in a row.',
@@ -834,13 +833,19 @@ function awardRenown(outcome){
 // character in other roguelikes). The four starting classes are always open; each new class has its own goal, picked to
 // fill a gap in the rewards: runs played, the Daily, Guild Ranks, the rule-following foes, Depth. ?proto=1 (or
 // localStorage dungeonScrambleProto) opens them all for testing.
+// how many of the foes that follow a rule this player has beaten, and how many there are (Rule Breaker, the Alchemist)
+function ruleFoesBeaten(){
+  const B = META.bestiary||{}, all = [...FLOOR1_ENEMIES,...FLOOR2_ENEMIES,...FLOOR3_ENEMIES,...FLOOR1_TRAPS,...FLOOR2_TRAPS,...FLOOR3_TRAPS].filter(e=>e.rule);
+  return [all.filter(e=>B[e.name] && B[e.name].won>0).length, all.length];
+}
+// at: progress toward the goal [so far, needed], shown on the locked class (Dec 23); unit: a word after the numbers
 const CLASS_UNLOCKS = {
-  medic:     { hint:'Play 10 runs to unlock.', ok:()=> (META.lifetime.runsPlayed||0) >= 10 },
-  trickster: { hint:'Play 5 Daily Dungeons to unlock.', ok:()=> Object.keys(META.daily||{}).length >= 5 },
-  ranger:    { hint:'Reach the Rational Guild Rank to unlock.', ok:()=> (META.renown||0) >= (RANKS.find(r=>r.name==='Rational')||{at:1e9}).at },
-  alchemist: { hint:'Beat every foe that follows a rule (Rule Breaker) to unlock.', ok:()=> !!(META.achievements||{}).rule_breaker },
-  engineer:  { hint:'Win a run at Depth 3 or deeper to unlock.', ok:()=> depthLabel(DEPTH_BEST.overall) >= 3 },
-  knuckleduster: { hint:'Train 15 times at camp to unlock.', ok:()=> (META.lifetime.trainings||0) >= 15 }, // Dec 7, Jeremy
+  medic:     { hint:'Play 10 runs to unlock.', at:()=>[META.lifetime.runsPlayed||0, 10], ok:()=> (META.lifetime.runsPlayed||0) >= 10 },
+  trickster: { hint:'Play 5 Daily Dungeons to unlock.', at:()=>[Object.keys(META.daily||{}).length, 5], ok:()=> Object.keys(META.daily||{}).length >= 5 },
+  ranger:    { hint:'Reach the Rational Guild Rank to unlock.', unit:'renown', at:()=>[META.renown||0, (RANKS.find(r=>r.name==='Rational')||{at:0}).at], ok:()=> (META.renown||0) >= (RANKS.find(r=>r.name==='Rational')||{at:1e9}).at },
+  alchemist: { hint:'Beat every foe that follows a rule (Rule Breaker) to unlock.', at:ruleFoesBeaten, ok:()=> !!(META.achievements||{}).rule_breaker },
+  engineer:  { hint:'Win a run at Depth 3 or deeper to unlock.', best:'Depth', at:()=>[Math.max(0, depthLabel(DEPTH_BEST.overall)), 3], ok:()=> depthLabel(DEPTH_BEST.overall) >= 3 },
+  knuckleduster: { hint:'Train 15 times at camp to unlock.', at:()=>[META.lifetime.trainings||0, 15], ok:()=> (META.lifetime.trainings||0) >= 15 }, // Dec 7, Jeremy
 };
 function isClassUnlocked(id){
   const u = CLASS_UNLOCKS[id]; if(!u) return true;
@@ -3238,7 +3243,7 @@ function runShrineEffect(e, effect){
       render(); return;
     }
     case 'relicChoice': {
-      const pool = RELICS.filter(r=>!r.origin && !hasRelic(r.id) && relicUnlocked(r)); // gated tiers stay out until unlocked
+      const pool = RELICS.filter(r=>!r.origin && !hasRelic(r.id) && (S.daily || relicUnlocked(r))); // gated tiers stay out until unlocked; the Daily offers every relic, so its shrines are the same for everyone (Dec 23)
       const want = (effect.count||3) + (hasRelic('shrine_bell') ? 1 : 0);
       if(hasRelic('shrine_bell') && pool.length) fireRelic('shrine_bell','+1 choice');
       if(!pool.length){

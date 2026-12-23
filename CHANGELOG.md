@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.242 (Dec 23, 2026)
+- **The Daily Dungeon's relic shrines are the same for everyone.** They drew from 17 relics for a new player and 24 for one who had won at depth; now everyone draws from all 24 in the Daily. Normal runs still unlock the strong ones. Loot dice already matched; a check now holds both.
+- **A locked class shows how far along you are** on the character screen: "7 of 10" and a bar in the class color (the Engineer shows your best Depth).
+
 ## 1.42.241 (Dec 23, 2026)
 - **A relic earned by your first win with an origin gets its own card** (Jeremy picked C of three mockups), after any rank-up or new class, like theirs. It only showed behind Details before. These cards now sit above the falling loot.
 - **Reduced motion**: end screens fit small phones again (the win screen ran 28 px past a 360x722 phone). The setting left every size change "animating" for an instant, so the code that shrinks a screen to fit measured it too early; transitions are now fully off.
