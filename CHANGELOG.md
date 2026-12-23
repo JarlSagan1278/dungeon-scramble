@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.237 (Dec 23, 2026)
+- **Daily Dungeon**: an origin's signature relic (earned by winning a run with it) stays out of the Daily too, scored and practice, so a new player and a veteran start the same.
+
 ## 1.42.236 (Dec 23, 2026)
 - **Daily Dungeon**: Guild Rank gifts (tokens, max health, level II dice, Patron's Gift) no longer apply, in the scored try or in practice, so everyone's rank starts equal. You still earn renown from it. Base Camp and the rank list say so.
 

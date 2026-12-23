@@ -1284,8 +1284,8 @@ function newGame(originId, classId, boonDieName, charName, depthMods){
   if(!META.classRuns) META.classRuns = {};
   META.classRuns[klass.id] = (META.classRuns[klass.id]||0) + 1; saveMeta();
   S.coachRun = META.classRuns[klass.id] <= ABILITY_COACH_RUNS;
-  // An Origin that has won a run starts every later run holding its signature relic.
-  { const oc = originRelicFor(origin.id); if(oc && (META.lifetime.victoriesByOrigin[origin.id]||0)>=1) grantRelic(oc.id, {silent:true, via:'origin'}); }
+  // An Origin that has won a run starts every later run holding its signature relic (not the Daily: Jeremy, Dec 23).
+  { const oc = originRelicFor(origin.id); if(oc && !DAILY_STARTING && (META.lifetime.victoriesByOrigin[origin.id]||0)>=1) grantRelic(oc.id, {silent:true, via:'origin'}); }
   teleLog('run_start', {runNo:(META.lifetime.runsPlayed||0)+1, classRunNo:(META.classRuns&&META.classRuns[klass.id])||1, depth:S.depth, depthMods:S.depthMods, skin:(S.portrait&&S.portrait.tone)||'original', relics:S.relics.slice(), origin:origin.name, klass:klass.name, carry:carryDie?carryDie.name:null, boon:boonDieName||null, tray:S.tray.map(c=>c.die.name)});
   logMsg('sys', `A ${origin.name} ${klass.name} descends into the dungeon...`);
   if(carryDie) logMsg('sys', `${carryDie.name} joins your tray, carried over from your last run.`, 'good');
