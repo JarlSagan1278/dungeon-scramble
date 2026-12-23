@@ -53,7 +53,7 @@ const RUN_FIELDS = [
   'lootChoice','pendingLootDie','relicChoice','shrineChoice','shrineResult','forkChoice','forkPick',
   // camp and route bookkeeping
   'campOpen','campChoice','campFireOut','campRested','campHealed','campUpgrades','skipNextRest','segmentShrineUsed','segmentTrapUsed',
-  'usedCards','usedLootNames','_stickerSalt',
+  'usedCards','usedLootNames','newBoonDice','_stickerSalt',
   // records of the run
   'log','stats','tele','_roomStartedAt','classesAtStart','saveVersion',
 ];
@@ -67,7 +67,7 @@ const SCREEN_FIELDS = [
   // open panels
   'organizeSelection','_pocketOpen',
   // end-of-run screens (never autosaved: the save is cleared when a run ends)
-  'gameOverRecorded','carryoverOptions','carryoverChosenName','depthResult','newAchievements','newClasses','newBoonDice','newOriginRelic','personalBests','renownGain','_rankFxDone','_momentsDone',
+  'gameOverRecorded','carryoverOptions','carryoverChosenName','depthResult','newAchievements','newClasses','newOriginRelic','personalBests','renownGain','_rankFxDone','_momentsDone',
 ];
 const RUN_FIELD_SET = new Set(RUN_FIELDS), SCREEN_FIELD_SET = new Set(SCREEN_FIELDS);
 function unclassifiedStateFields(st){ return Object.keys(st||{}).filter(k=>!RUN_FIELD_SET.has(k) && !SCREEN_FIELD_SET.has(k)); }
@@ -1904,12 +1904,12 @@ function markTrayActUsed(c){
   if(!c) return;
   if(TRAYACT_AFTER==='blank'){ c.spent = true; return; }
   c.actUsed = true;
-  if(TRAYACT_AFTER==='pivot') c.forcedFace = {type:'pivot', fromAct:true};
+  if(TRAYACT_AFTER==='pivot'){ const was = c.forcedFace; c.forcedFace = {type:'pivot', fromAct:true}; if(was && was.printed) c.forcedFace.under = was; } // a printed Swap/Reroll comes back next turn (Dec 23)
 }
 function trayActFaceAt(idx){
   if(S.transitioning || S.path.includes(idx)) return null;
-  const c = S.tray[idx]; if(!c || c.minion || c.spent || c.actUsed || c.forcedFace) return null;
-  const t = currentFace(c).type;
+  const c = S.tray[idx]; if(!c || c.minion || c.spent || c.actUsed || (c.forcedFace && !c.forcedFace.printed)) return null;
+  const t = getFaceForIdx(idx).type; // Dec 23: a printed Swap/Reroll works like the face it copies
   return (t==='swap' || t==='reroll') ? t : null;
 }
 function armTrayAct(kind, src, token){
@@ -1960,7 +1960,7 @@ function undoTraySwaps(){
     const r = L.pop();
     const A = S.tray[r.j], B = S.tray[r.i];
     S.tray[r.i] = A; S.tray[r.j] = B;
-    if(r.skill){ /* Sleight of Hand: nothing was used up */ } else if(r.token) S.swapTokens = (S.swapTokens||0)+1; else { delete A.spent; delete A.actUsed; if(A.forcedFace && A.forcedFace.fromAct) delete A.forcedFace; }
+    if(r.skill){ /* Sleight of Hand: nothing was used up */ } else if(r.token) S.swapTokens = (S.swapTokens||0)+1; else { delete A.spent; delete A.actUsed; if(A.forcedFace && A.forcedFace.fromAct){ const u = A.forcedFace.under, back = u && (u.kept ? u : u.over); if(back) A.forcedFace = back; else delete A.forcedFace; } }
   }
 }
 function doTrayReroll(idx, src, token){
@@ -1990,9 +1990,11 @@ function clearPathAll(){
   restoreReveals(0);
   restoreAbilityReveal();
   S.tray.forEach(c=>{ const f = c.forcedFace; if(!f || f.fromAct || f.kept) return; if(f.over) c.forcedFace = f.over; else delete c.forcedFace; }); // a used Reroll die keeps its after-use face (rerolls stay); earlier prints stay
-  S.classAbilityUsed = false; S.fetchArmed = false;
+  S.fetchArmed = false;
   abilityArmed = false;
   undoTraySwaps();
+  // rerolls are final, so a Reroll printed and used this turn keeps the Print spent (or Clear would give endless Rerolls)
+  S.classAbilityUsed = S.tray.some(c=>{ const f = c.forcedFace; return !!(f && f.fromAct && f.under && !f.under.kept); });
   S.trayAct = null;
 }
 
@@ -2072,7 +2074,7 @@ function buildComboRipple(path){
 // its real face. Previews never use this, so a path can't scout covered dice.
 function pathFaceForIdx(idx){
   const cell = S.tray[idx];
-  if(S._resolvingPath && cell.minion && !cell.forcedFace) return petFace(idx, classFace(cell.die.faces[cell.faceIdx]));
+  if(S._resolvingPath && cell.minion) return petFace(idx, classFace(cell.forcedFace || cell.die.faces[cell.faceIdx]));
   return petFace(idx, classFace(getFaceForIdx(idx)));
 }
 // Ranger (Nov 25): the four dice beside Pointer get +1 on any face with a number (not Boost, a multiplier).
@@ -2120,6 +2122,7 @@ function classFace(f){
 }
 function getFaceForIdx(idx){
   const cell = S.tray[idx];
+  if(cell.minion) return {type:'blank'}; // Dec 23: a printed die under a Minion was still playable through it
   if(cell.forcedFace) return cell.forcedFace;
   return currentFace(cell);
 }
@@ -2237,13 +2240,14 @@ function computePathSteps(path){
     // if a Minion happens to be sitting in that gap, leaping over it
     // knocks it out on the spot, a second, more deliberate way to clear
     // Minions alongside just racking up Hits (see clearMinionAt() below).
+    // Dec 23: only a real two-space jump counts; a die Pointer fetched after a final Leap used to clear some Minion elsewhere.
     // The move's TYPE is decided by the die you're leaving, i.e. the
     // previous step in the path (same rule canSelect() uses), so this only
     // applies from the 2nd die on.
     if(i>0 && getFaceForIdx(path[i-1]).type==='leap'){
       const a = trayRC(path[i-1]), b = trayRC(idx);
       const overIdx = trayIdx((a.r+b.r)/2, (a.c+b.c)/2);
-      if(S.tray[overIdx] && S.tray[overIdx].minion) step.leapClearIdx = overIdx;
+      if(adjLeap(a,b) && S.tray[overIdx] && S.tray[overIdx].minion) step.leapClearIdx = overIdx;
     }
     if(S.tray[idx].minion && S._resolvingPath) step.revealIdx = idx; // a maneuver landed on a covered die: uncovered as this step resolves
     switch(f.type){
@@ -2810,7 +2814,8 @@ function endTurn(){
   if(S.guide && S.guide.stage==='t1') S.guide.stage = 't2';
   S.path = [];
   S.classAbilityUsed = false;
-  S.tray.forEach(c=>{ if(c.forcedFace && c.forcedFace.printed){ c.forcedFace.kept = true; delete c.forcedFace.over; return; } delete c.forcedFace; }); // Engineer (Nov 25): a printed face stays for the rest of the fight
+  S.tray.forEach(c=>{ if(c.forcedFace && c.forcedFace.fromAct && c.forcedFace.under) c.forcedFace = c.forcedFace.under;
+    if(c.forcedFace && c.forcedFace.printed){ c.forcedFace.kept = true; delete c.forcedFace.over; return; } delete c.forcedFace; }); // Engineer (Nov 25): a printed face stays for the rest of the fight
   const pm = S._pendingMinions||0;
   scrambleTray(true);
   placePendingMinions(pm);
