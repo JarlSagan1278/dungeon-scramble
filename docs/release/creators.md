@@ -139,6 +139,15 @@ No obligation; if it's not your thing, no reply needed. Happy to send extra code
 
 Dec 15 result: 6 sent (Tutu tech, Joker's Den, Deckbuilders Daily, sl1ppey, Zueljin Plays, BaraForge; codes 4-9), 5 had no email (Stark, Mobile Game Scout, JINBOX, TurnerVision, Incompetent Gamers). Codes 10-24 unused. One follow-up Dec 22 at most.
 
+**Round 3 follow-up** (Dec 22; once, in the same thread, only to the six who got a code Dec 15 and haven't replied; skip the C list; last note to each):
+  > Hi [name], just bumping this once in case it got buried before the holidays. Since I wrote, every boss in Dungeon Scramble got its own rule (one takes half damage while its golems are up, one gets stronger every time it hits you), and the first two floors are free now. The code below still unlocks the full game. If it's not for you, no need to reply. Thanks! Jeremy
+
+Per channel, swap the first sentence if it fits better:
+- Tutu tech: "Hi Tutu, bumping this once in case it got buried before the holidays."
+- Joker's Den: "Hi Joker's Den, bumping this once in case it's useful for your January list."
+- Deckbuilders Daily: "Hi, last note from me on this one, I promise."
+- sl1ppey, Zueljin Plays, BaraForge: the default line.
+
 Order: send A1-A6 and B8-B12 first (11 codes), keep the rest for replies, giveaways and the long shots. One follow-up
 after 7 days at most.
 
