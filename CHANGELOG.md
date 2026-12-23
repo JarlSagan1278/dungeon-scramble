@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.240 (Dec 23, 2026)
+- **A demo build for browser-game sites** (`node build.js --portal`, for CrazyGames): the free Floors 1-2 without store links, itch links, our fullscreen switch or the offline worker, and with the wide layout in small frames. Cover pictures: `tools/media/portal_covers.js`. Submission sheet: `docs/release/crazygames.md`. Nothing changes in the other builds, except the fight's hint line keeps clear of the gear under 960 px.
+
 ## 1.42.239 (Dec 23, 2026)
 - **Camp upgrade rows say why** a combine can't be done ("needs 2 more in Pocket", "2 of 3 owned") instead of only "8 owned". The Train button gives the same number, and it now counts what is still missing (it said 2 when one of the two was already there).
 

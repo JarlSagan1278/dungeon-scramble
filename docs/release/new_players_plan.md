@@ -9,7 +9,7 @@ Jeremy: "figure out how we can gain new players with little input from me." Plan
 - 15 creator emails: no coverage. r/AndroidGaming needs karma Jeremy would have to earn by hand.
 
 ## Order
-1. **CrazyGames (recommended).** A browser-game site with its own players. Its trial ("Basic Launch") needs no SDK and has no ads,
+1. **CrazyGames (recommended; Jeremy said build it Dec 23, see crazygames.md; submissions reopen Jan 10).** A browser-game site with its own players. Its trial ("Basic Launch") needs no SDK and has no ads,
    and ends after at least 7 days live and at least 500 plays: about twice all of itch's views so far. Limits: 50 MB (20 MB for the phone
    home page); our demo is 6.5 MB. The orientation is picked in the form. (docs.crazygames.com, read through search on Dec 23;
    the site itself is blocked from the container.)

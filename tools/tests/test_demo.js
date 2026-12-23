@@ -39,6 +39,7 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
     await p2.addInitScript(() => { try { localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); localStorage.setItem('dungeonScramblePlayLive', '1'); } catch (e) {} });
     await p2.goto('file://' + FILE); await p2.waitForTimeout(600);
     const q = await p2.evaluate(async () => { newGame('dwarf', 'armsmaster'); S.floorIdx = 1; S.screen = 'demoEnd'; render(); await new Promise(res => setTimeout(res, 300));
+      for (let i = 0; i < 20 && document.documentElement.scrollHeight > innerHeight + 1; i++) await new Promise(res => setTimeout(res, 100)); // the card slides up 8 px as it appears (Dec 23: a busy machine measured it mid-slide)
       const a = document.querySelector('.demo-buy-btn'), bx = a && a.getBoundingClientRect();
       return { href: a && a.href, target: a && a.target, inView: !!bx && bx.top >= 0 && bx.bottom <= innerHeight, fits: document.documentElement.scrollHeight <= innerHeight + 1 }; });
     await p2.close();

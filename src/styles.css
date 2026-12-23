@@ -3641,6 +3641,7 @@ body.pc #app:has(> #enc-panel) > .tray-panel{ align-self:stretch; }
 /* the hover caption (Nov 13, Jeremy: too present, too much blank space): a quiet strip as tall as what it says */
 #pc-hover{ position:fixed; z-index:20; box-sizing:border-box; display:flex; align-items:center; background:rgb(51,32,15); border:2px solid #0c0705; border-radius:14px; overflow:hidden; } /* framed like the panels above it (Nov 14) */
 #pc-hover .pch-in{ zoom:var(--pc-zh, 1.4); display:flex; align-items:center; gap:12px; width:100%; padding:6px 12px; box-sizing:border-box; color:var(--parchment); }
+@media (max-width:959px){ body.pc #pc-hover .pch-in{ padding-right:56px; } } /* small game-portal frames: clear of the gear */
 #pc-hover .pch-idle{ align-items:center; }
 #pc-hover .pch-idle .pch-text{ text-align:center; font-size:13px; }
 #pc-hover[hidden]{ display:none; }

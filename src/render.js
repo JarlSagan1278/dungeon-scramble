@@ -4644,7 +4644,7 @@ function openCreditsModal(){
     <p class="credits-big">Dungeon Scramble</p>
     <p>Created by <b>Jeremy and Katlynn Friedman</b>,<br>from the board game they designed together.</p>
     <p class="hint">Typefaces: Metamorphous &copy; Sorkin Type Co; Alegreya &copy; The Alegreya Project Authors. Both used under the SIL Open Font License 1.1.</p>
-    <p class="hint">dungeonscramble.com &middot; contact@dungeonscramble.com</p>
+    <p class="hint">${BUILD.portal ? '<a href="https://dungeonscramble.com" target="_blank" rel="noopener" style="color:inherit">dungeonscramble.com</a>' : 'dungeonscramble.com'} &middot; contact@dungeonscramble.com</p>
     <p class="hint">&copy; 2026 Jeremy and Katlynn Friedman. All rights reserved.</p>
     <p class="hint">Version ${GAME_VERSION}</p>
   </div>`);
@@ -4653,7 +4653,7 @@ function openCreditsModal(){
 // Steam desktop app (Nov 24, steam/): window.DSDesktop (steam/preload.js) runs the real window's fullscreen and Quit.
 function desktopApp(){ return typeof window!=='undefined' && window.DSDesktop ? window.DSDesktop : null; }
 function isFullscreenNow(){ const d = desktopApp(); return d ? !!d.isFullscreen() : !!document.fullscreenElement; }
-function canFullscreen(){ if(desktopApp()) return true; try{ return !!(document.fullscreenEnabled && document.documentElement.requestFullscreen) && !(typeof BUILD!=='undefined' && BUILD.app) && matchMedia('(pointer: fine)').matches; }catch(e){ return false; } }
+function canFullscreen(){ if(desktopApp()) return true; try{ return !!(document.fullscreenEnabled && document.documentElement.requestFullscreen) && !(typeof BUILD!=='undefined' && (BUILD.app || BUILD.portal)) && matchMedia('(pointer: fine)').matches; }catch(e){ return false; } }
 function toggleFullscreen(){ const d = desktopApp(); if(d){ d.toggleFullscreen(); return; } try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); }catch(e){} }
 function openSettingsModal(){
   const inRun = !!S;
@@ -6593,7 +6593,7 @@ function pcWanted(){
     return !navigator.webdriver;
   }catch(e){ return false; }
 }
-function pcFits(){ const W = window.innerWidth, H = window.innerHeight; return W>=960 && W/H>=1.25; }
+function pcFits(){ const W = window.innerWidth, H = window.innerHeight; return W>=(BUILD.portal ? 800 : 960) && W/H>=1.25; } // a game portal's frame can be 821x462 (Dec 23)
 function pcMode(){ return document.body.classList.contains('pc'); }
 // PC layout: a camp that is taller than the window (a big Back Pocket) is scaled down to fit instead of folding the
 // pocket like the phone does. The zoom is set on the panel after each draw (a redraw resets it first).
@@ -7135,7 +7135,7 @@ function rcSvgImg(svg, color){
 // Nov 21 (Jeremy: let players recruit): the card opens with a picture of the moment (the defeat scene: the hero down,
 // gear scattered, the winner wearing the best piece; or the hero with trophies after a win) and closes with the itch
 // link, and the share sheet gets the link too. Drawn with plain canvas images (no DOM capture).
-const SHARE_URL = BUILD.steam ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'; // Dec 3: Steam builds never point to another store
+const SHARE_URL = (BUILD.steam || BUILD.portal) ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'; // Dec 3: Steam builds never point to another store
 async function rcScene(g, X, Y, W, H, outcome){
   const grd = g.createLinearGradient(0, Y, 0, Y+H); grd.addColorStop(0, '#24160d'); grd.addColorStop(.55, '#3b2617'); grd.addColorStop(1, '#4a2f1d');
   g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = grd; g.fillRect(X, Y, W, H);
@@ -7215,7 +7215,7 @@ async function saveRunCard(outcome){
     gems.forEach((im,i)=>{ if(im) g.drawImage(im, rx0+i*(gs+6), ry, gs, gs); });
   }
   g.textAlign = 'center'; g.fillStyle = '#ffd76a'; g.font = 'bold 17px Alegreya, Georgia, serif'; g.fillText('Draw one path. Every step counts.', W/2, H-46);
-  g.fillStyle = '#fff1d6'; g.font = '15px Alegreya, Georgia, serif'; g.fillText(BUILD.steam ? 'dungeonscramble.com' : 'Play free: dungeonscramble.itch.io/dungeon-scramble', W/2, H-24); g.textAlign = 'left';
+  g.fillStyle = '#fff1d6'; g.font = '15px Alegreya, Georgia, serif'; g.fillText(BUILD.steam || BUILD.portal ? 'dungeonscramble.com' : 'Play free: dungeonscramble.itch.io/dungeon-scramble', W/2, H-24); g.textAlign = 'left';
   const blob = await new Promise(res=>cv.toBlob(res, 'image/png'));
   const fname = `dungeon-scramble-${outcome}-${Date.now()}.png`;
   try{

@@ -23,6 +23,7 @@ const ALL = [
   ['scramble',   'tools/tests/test_scramble.js'],   // Scramble flick gate + Depth presets
   ['unlock',     'tools/tests/test_unlock.js'],     // store app: Floor 1 unlock gate (needs node build.js --app)
   ['demo',       'tools/tests/test_demo.js'],       // free demo ending counts as a run, fits, opens the Daily (needs node build.js --demo; Dec 1)
+  ['portal',     'tools/tests/test_portal.js'],     // CrazyGames demo: no store links, fits small frames, runs in a frame (needs node build.js --portal; Dec 23)
   ['quickstart', 'tools/tests/test_quickstart.js'], // first run: straight into the guided fight
   ['forks',      'tools/tests/test_forks.js'],      // forks in the road: two doors, loot per door, save/resume
   ['routegoals', 'tools/tests/test_routegoals.js'], // route-goal Wanted posters: shape checks, sign fit, a real turn (Nov 8)
@@ -69,7 +70,7 @@ const QUICK = new Set(['sim', 'pathrender', 'pathpaint', 'trayfast', 'playback',
   // Dec 12: first make sure each built game loads at all. A script error once made every check wait forever on a page
   // that never started; now it fails here in a few seconds, naming the error.
   {
-    const fs = require('fs'); const builds = ['dist/dungeon_scramble.html', 'dist/app/dungeon_scramble.html', 'dist/demo/dungeon_scramble_demo.html'];
+    const fs = require('fs'); const builds = ['dist/dungeon_scramble.html', 'dist/app/dungeon_scramble.html', 'dist/demo/dungeon_scramble_demo.html', 'dist/portal/dungeon_scramble_demo.html'];
     let broken = 0;
     for (const b of builds) {
       const f = path.join(ROOT, b); if (!fs.existsSync(f)) continue;

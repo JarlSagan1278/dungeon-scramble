@@ -331,7 +331,7 @@ function teleLog(type, data){
 
 // Nov 25 (Jeremy: do Google Play testers' runs reach the play data sheet? yes): which build a run came from, so the sheet
 // can tell the Play app ('app') from the playtest site ('tester'), the itch demo ('demo') and the Steam app ('steam').
-function buildFlavour(){ return BUILD.app ? 'app' : BUILD.steam ? 'steam' : BUILD.demo ? 'demo' : BUILD.release ? 'release' : 'tester'; }
+function buildFlavour(){ return BUILD.app ? 'app' : BUILD.steam ? 'steam' : BUILD.portal ? 'portal' : BUILD.demo ? 'demo' : BUILD.release ? 'release' : 'tester'; }
 function finalizeTelemetry(outcome){
   try{
     if(outcome==='abandoned' && META && META.lifetime && META.lifetime.winStreak){ META.lifetime.winStreak = 0; try{ saveMeta(); }catch(e){} } // giving up ends a streak too
@@ -1092,7 +1092,7 @@ function dailyShareText(res){
   const grid = (res.log||'').split('').map(c=>EM[c]||'').join('');
   const head = res.outcome==='victory' ? `Conquered in ${res.turns} turns` : res.outcome==='demo' ? `Cleared the demo in ${res.turns} turns` : `Fell on Floor ${res.floor}${res.killedBy?` to ${res.killedBy}`:''}`;
   const st = dailyStreak();
-  return `Dungeon Scramble Daily #${res.n}${st>1 ? ` \u{1F525}${st}` : ''}\n${res.who}: ${head}\n${grid}\n${BUILD.steam ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'}`;
+  return `Dungeon Scramble Daily #${res.n}${st>1 ? ` \u{1F525}${st}` : ''}\n${res.who}: ${head}\n${grid}\n${BUILD.steam || BUILD.portal ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'}`;
 }
 function pick(arr){ return arr[rand(arr.length)]; }
 function pickN(arr,n){ const pool=arr.slice(); const out=[]; while(out.length<n && pool.length){ out.push(pool.splice(rand(pool.length),1)[0]); } return out; }
