@@ -3483,6 +3483,12 @@ body:has(#room-callout) .shrine-act{ opacity:0; pointer-events:none; }
 .defeat-goal{ display:flex; flex-direction:column; gap:1px; text-align:center; }
 .dg-goal{ display:block; color:var(--parchment); line-height:1.3; }
 .win-goal{ text-wrap:balance; max-width:330px; margin:6px auto 0; } /* the win and demo-clear screens (Dec 23) */
+/* Dec 23: the demo's ending: two ways to play on, in the goal's place */
+.demo-next{ display:flex; gap:10px; justify-content:center; margin:7px auto 0; width:min(100%,345px); }
+.demo-next button{ flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 6px 6px; font-size:15px; line-height:1.15; color:#fff7e6; }
+.demo-next small{ font-size:11px; font-weight:600; white-space:nowrap; }
+.demo-next .dn-daily{ background:linear-gradient(#34807b,#2c6b67); }
+.demo-next .dn-gnome{ background:linear-gradient(#b8443a,#9c352d); } .demo-next .dn-dwarf{ background:linear-gradient(#a8601f,#8a4c16); } .demo-next .dn-halfling{ background:linear-gradient(#8a6a14,#735709); } .demo-next .dn-pixie{ background:linear-gradient(#8f4aa6,#773a8c); }
 .dg-k{ display:block; font-family:'Metamorphous', serif; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold, #d4af52); }
 .dg-prog{ display:block; font-size:.82em; color:var(--parchment-dim); }
 

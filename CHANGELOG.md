@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.243 (Dec 23, 2026)
+- **The demo's ending gives two ways to play on** (Jeremy picked A of three mockups), where the Next goal line was: today's **Daily Dungeon**, and the **other origin** (Play as a Gnome after a Dwarf run, and the other way round), which opens the character screen with it chosen. Once today's Daily is played, its button is a practice run and says a new one comes tomorrow. Demo and portal builds only.
+
 ## 1.42.242 (Dec 23, 2026)
 - **The Daily Dungeon's relic shrines are the same for everyone.** They drew from 17 relics for a new player and 24 for one who had won at depth; now everyone draws from all 24 in the Daily. Normal runs still unlock the strong ones. Loot dice already matched; a check now holds both.
 - **A locked class shows how far along you are** on the character screen: "7 of 10" and a bar in the class color (the Engineer shows your best Depth).

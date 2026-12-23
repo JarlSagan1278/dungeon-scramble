@@ -112,7 +112,8 @@ document.addEventListener('keydown', (ev)=>{
   document.body.appendChild(d);
   try{ paperTileImg(); }catch(e){} // load the paper tile now, so hero select and the first camp already have their textures
 })();
-render();
+if(againPick==='daily' && !hasSave()){ againPick = ''; resetSetupPortraitPreviews(); startDaily(!!dailyResult(dailyToday().key)); } // the demo ending's Daily button (Dec 23)
+else render();
 setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} }, 4000); // send any runs left over from an offline session
 
 // Nov 20 (Jeremy): no "Tap to begin" splash any more (one less tap before play). The first touch anywhere unlocks

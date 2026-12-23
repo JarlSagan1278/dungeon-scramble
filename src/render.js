@@ -286,7 +286,10 @@ function maybeScreenTransition(key){
 // "always land on the title screen" behavior wanted.
 let preGameScreen = 'title';
 // Play Again / Try Again on an end screen (Dec 6, Nick: the way back to the menu was unclear) goes straight to setup; Menu lands on the title
-try{ if(sessionStorage.getItem('dsAgain')){ sessionStorage.removeItem('dsAgain'); preGameScreen = 'setup'; } }catch(e){}
+// The demo ending's two buttons use the same way back (Dec 23): 'daily' starts today's Daily (main.js, startAgainPick), an origin's id opens setup with it chosen
+let againPick = '';
+try{ againPick = sessionStorage.getItem('dsAgain') || ''; if(againPick){ sessionStorage.removeItem('dsAgain'); if(againPick!=='daily') preGameScreen = 'setup'; } }catch(e){}
+function playAgain(pick){ try{ sessionStorage.setItem('dsAgain', pick); }catch(e){} location.reload(); }
 
 function render(){
   if(typeof relicKeysSync==='function' && RK.el && !(S && S.screen==='game')) relicKeysSync();
@@ -1398,8 +1401,8 @@ function renderSetup(){
   // ring anywhere and wondering what, if anything, is actually chosen --
   // tapping a different Origin or Class still overrides this as normal.
   const defaultClassId = CLASSES.find(k=>!k.debug && isClassUnlocked(k.id)).id;
-  let chosenOrigin='dwarf', chosenClass=defaultClassId, chosenBoonName=null, charName='';
-  let previewedOriginId = 'dwarf', previewedClassId = defaultClassId;
+  let chosenOrigin = ORIGINS.some(o=>o.id===againPick) && isOriginUnlocked(againPick) ? againPick : 'dwarf', chosenClass=defaultClassId, chosenBoonName=null, charName='';
+  let previewedOriginId = chosenOrigin, previewedClassId = defaultClassId;
 
   const nameInput = document.getElementById('char-name-input');
   nameInput.oninput = ()=>{ charName = nameInput.value; };
@@ -7367,7 +7370,7 @@ function endScreenHTML(o){
       <div class="end-details" hidden>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-pc ') : ''}${renownHTML(typeof pcMode==='function' && pcMode())}${o.seal}${o.relic}${newClassesHTML()}${newAchievementsHTML(S.newAchievements)}${newBoonsHTML()}${summaryStatsHTML()}
         ${BUILD.release ? '' : '<button class="btn-export end-send-btn" onclick="openExportDataModal()">Send Play Data</button>'}</div>
     </div>
-    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="try{sessionStorage.setItem('dsAgain','1')}catch(e){} location.reload()" title="Straight to the character screen">${o.again}</button></div>
+    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="playAgain('1')" title="Straight to the character screen">${o.again}</button></div>
     <button id="end-details-btn" class="end-details-btn"><span class="end-details-word">Details</span><small>${(news.length > 4 ? [...news.slice(0, 3), `+${news.length - 3} more`] : news).join(' &middot; ')}</small></button>
     ${shareDataAskHTML()}
   </div>`;
@@ -7725,7 +7728,17 @@ function defeatSceneHTML(cls){
 // Dec 23 (Jeremy picked A of three mockups): a win or a demo clear names the next goal too, in the defeat screen's own line,
 // just above Play Again. The nearest thing really left: a signature relic (origins you can pick), then the next Guild
 // Rank, then a locked class; nothing when it's all done.
+// Dec 23 (Jeremy picked A of three mockups): the demo's ending offers two ways to play on in the goal's place: today's
+// Daily and the other origin. The Daily keeps its one scored try: once it's played, the button is a practice run.
+const ORIGIN_PITCH = { dwarf:'Block, Boost and Pivot', gnome:'D.O.T., Leech and Sidestep', halfling:'Heal, H.O.T. and Nullify', pixie:'Swap, Leap and Freeze' }; // faces of each origin's die (check.js: demo)
+function demoNextHTML(){
+  const t = dailyToday(), done = !!dailyResult(t.key), open = ORIGINS.filter(o=> isOriginUnlocked(o.id)), at = open.findIndex(o=> o.id===S.origin.id);
+  const o = open[(at+1) % open.length];
+  return `<div class="demo-next"><button class="dn-daily" onclick="playAgain('daily')" title="${done ? 'Play today\'s dungeon again for practice' : 'Today\'s dungeon is the same for everyone: one try'}">${done ? `Practice Daily #${t.n}` : `Daily Dungeon #${t.n}`}<small>${done ? 'A new one tomorrow' : 'Same for everyone, one try'}</small></button>${
+    o && o.id!==S.origin.id ? `<button class="dn-origin dn-${o.id}" onclick="playAgain('${o.id}')" title="Choose a class for your ${o.name}">Play as a ${o.name}<small>${ORIGIN_PITCH[o.id]}</small></button>` : ''}</div>`;
+}
 function winGoalHTML(outcome){
+  if(outcome==='demo' && BUILD.demo) return demoNextHTML();
   const L = META.lifetime || {}, full = !BUILD.demo && (!BUILD.app || hasFullGame());
   let goal = '';
   if(full && outcome==='victory'){
