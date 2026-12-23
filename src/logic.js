@@ -815,7 +815,7 @@ function debugUnlockEverything(){
 // ---- Guild Rank (data.js RANKS): helpers ----
 function rankIndexFor(renown){ let k = 0; RANKS.forEach((r,i)=>{ if(renown >= r.at) k = i; }); return k; }
 function rankNow(){ return rankIndexFor(META.renown||0); }
-function hasRankGift(g){ const k = rankNow(); return RANKS.slice(0, k+1).some(r=> r.gift===g); }
+function hasRankGift(g){ if(DAILY_STARTING) return false; /* Dec 23 (Jeremy): no rank gifts in the Daily, practice included */ const k = rankNow(); return RANKS.slice(0, k+1).some(r=> r.gift===g); }
 function renownForRun(outcome){
   const st = S.stats || {}, R = RENOWN;
   const base = R.run + (st.encountersDefeated||0)*R.foe + (st.bossesDefeated||0)*R.boss + (S.floorIdx||0)*R.floor + (outcome==='victory' ? R.win : outcome==='demo' ? R.demo : 0);

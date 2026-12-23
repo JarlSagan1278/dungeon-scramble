@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.236 (Dec 23, 2026)
+- **Daily Dungeon**: Guild Rank gifts (tokens, max health, level II dice, Patron's Gift) no longer apply, in the scored try or in practice, so everyone's rank starts equal. You still earn renown from it. Base Camp and the rank list say so.
+
 ## 1.42.235 (Dec 22, 2026)
 From the clarity review (Jeremy picked mockup A and changes 2, 4 and 5):
 - **Next Turn plaque**: one sign under the foe replaces the two rows of small chips. The big number is what you'll really lose, counting the Block, Freeze and Minions of the path you're building. Red = a wind-up or heavy turn, blue = your Block soaks it all, ice = frozen. Tap it for the split. It lines up with the foe-rule sign below it.
