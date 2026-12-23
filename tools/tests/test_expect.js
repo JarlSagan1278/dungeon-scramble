@@ -212,5 +212,29 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(!r.length, 'a blocked upgrade row says what is missing, the same as Train', r));
     await p.close();
   }
+  // Dec 23: the relic a first win with an origin earns gets its own card (after the rank-up, once; a tap closes it), and with
+  // Reduced motion on the end screens still shrink to fit (the shrink used to be measured before it had applied)
+  {
+    const p = await page(browser);
+    await p.evaluate(() => { localStorage.setItem('dungeonScrambleMomentTest', '1'); window.win = () => { newGame('dwarf', 'guard'); S.guide = null; S.relicChoice = null; S.floorIdx = 2; S.stats.encountersDefeated = 21; S.stats.bossesDefeated = 3; S.screen = 'victory'; render(); };
+      window.cards = async () => { const seen = []; for (let i = 0; i < 4; i++) { await new Promise(r => setTimeout(r, i ? 500 : 1100)); const o = document.querySelector('.moment-overlay'); if (!o) break;
+        const c = o.firstElementChild, b = c.getBoundingClientRect(); seen.push([c.className, c.innerText.replace(/\s+/g, ' '), b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth]); (c.querySelector('.relic-badge') || o).click(); } return seen; }; });
+    const a = await p.evaluate(async () => { win(); const s = await cards(); return { s, left: document.querySelectorAll('.moment-overlay, .modal-overlay').length }; });
+    const b = await p.evaluate(async () => { win(); return await cards(); });
+    const last = a.s[a.s.length - 1] || [];
+    out.push(line(a.s.length === 2 && /mo-rank/.test(a.s[0][0]) && /mo-relic/.test(last[0]) && /Dwarf relic earned/i.test(last[1]) && /Stronger Infill/.test(last[1]) && last[2] && !a.left && !b.some(x => /mo-relic/.test(x[0])),
+      'a first win with an origin shows its relic on a card, once, and a tap closes it', { a, b }));
+    const bad = [];
+    for (const [w, h] of [[395, 769], [360, 722]]) for (const scr of ['victory', 'gameover']) {
+      await p.setViewportSize({ width: w, height: h });
+      const r = await p.evaluate(async scr => { localStorage.removeItem('dungeonScrambleMomentTest'); PREFS.reducedMotion = true; document.body.classList.add('reduced-motion');
+        newGame('dwarf', 'armsmaster'); S.guide = null; S.relicChoice = null; S.floorIdx = 2; S.encounter = drawEncounter('enemy'); Object.assign(S.stats, { turnsTaken: 31, damageDealt: 412, bestTurn: 42, bestTurnFoe: 'Ceramic Golem' });
+        S.stats.bestTurnTray = S.tray.map((c, i) => ({ c: c.die.cat, t: c.die.faces[i % 6].type, v: c.die.faces[i % 6].value || 0 })); S.stats.bestTurnPath = [0, 1, 5, 6].map(i => ({ ...S.stats.bestTurnTray[i], i }));
+        S.screen = scr; render(); await new Promise(r => setTimeout(r, 700)); return [!!document.querySelector('.end-screen'), document.documentElement.scrollHeight, innerHeight]; }, scr);
+      if (!r[0] || r[1] > r[2] + 1) bad.push([w, scr, r]);
+    }
+    out.push(line(!bad.length, 'end screens fit with Reduced motion on', bad));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

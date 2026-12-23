@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.241 (Dec 23, 2026)
+- **A relic earned by your first win with an origin gets its own card** (Jeremy picked C of three mockups), after any rank-up or new class, like theirs. It only showed behind Details before. These cards now sit above the falling loot.
+- **Reduced motion**: end screens fit small phones again (the win screen ran 28 px past a 360x722 phone). The setting left every size change "animating" for an instant, so the code that shrinks a screen to fit measured it too early; transitions are now fully off.
+
 ## 1.42.240 (Dec 23, 2026)
 - **A demo build for browser-game sites** (`node build.js --portal`, for CrazyGames): the free Floors 1-2 without store links, itch links, our fullscreen switch or the offline worker, and with the wide layout in small frames. Cover pictures: `tools/media/portal_covers.js`. Submission sheet: `docs/release/crazygames.md`. Nothing changes in the other builds, except the fight's hint line keeps clear of the gear under 960 px.
 

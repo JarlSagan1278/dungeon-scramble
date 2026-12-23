@@ -7426,6 +7426,12 @@ function endMoments(){
     q.push(`<div class="mo-card mo-class" style="--class-color:${c.color}"><div class="mo-kicker">New class unlocked</div>
       <div class="mo-prop" aria-hidden="true">${CLASS_PROP_SVG[id]||''}</div><div class="mo-name">${c.name}</div>
       <div class="mo-text">${c.ability}</div><div class="mo-sub">Pick it on the character screen.</div></div>`); });
+  // Dec 23 (Jeremy picked C of three mockups): the relic a first win with an origin earns, the one big reward that only
+  // showed behind Details. After the rank-up, so the last card is what the next run starts with.
+  const rel = S.newOriginRelic && relicById(S.newOriginRelic), ro = rel && ORIGINS.find(x=>x.id===rel.origin);
+  if(rel && ro) q.push(`<div class="mo-card mo-class mo-relic" style="--class-color:#ffc83a"><div class="mo-kicker">${ro.name} relic earned</div>
+      ${relicBadgeHTML(rel).replace(/rg-/g, 'rgmo-') /* its own gradient: the same gem in the hidden Details would lend it none */}<div class="mo-name">${rel.name}</div><div class="mo-text">${rel.desc}</div>
+      <div class="mo-sub">Every future ${ro.name} run starts with it, except the Daily.</div></div>`);
   if(!q.length) return;
   const next = ()=>{
     document.querySelectorAll('.moment-overlay').forEach(n=>n.remove());
@@ -7612,7 +7618,6 @@ function renderVictory(){
     if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); // Oct 13: the run-win sting
     if(typeof spawnConfettiRain==='function') spawnConfettiRain();
     spawnLootRain();
-    if(S.newOriginRelic) setTimeout(()=>{ if(typeof playTone==='function') playTone('relicProc'); }, 700);
   }
   app.innerHTML = endScreenHTML({ outcome:'victory', title:'Dungeon Conquered!', lede:'You defeated the Big Boss and cleared all three floors. Well fought, Adventurer.',
     stage:victoryStageHTML(), seal:depthSealHTML(), relic:originRelicEarnedHTML(), again:'Play Again' });
