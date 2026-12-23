@@ -1106,6 +1106,7 @@ function renderTitle(){
   { const rb = document.getElementById('title-rank-btn'); if(rb) rb.onclick = ()=> openRecordsModal('rank'); }
   { const db = document.getElementById('title-daily-btn'); if(db) db.onclick = ()=>{ const t = dailyToday(), r = dailyResult(t.key);
       if(r){ shareText(dailyShareText(r)); return; }
+      if(saved && saved.daily===t.key){ document.getElementById('title-continue-btn').click(); return; } // today's try is already under way: carry on with it (Dec 23)
       dailyStart(false); }; }
   { const pb = document.getElementById('title-daily-practice'); if(pb) pb.onclick = ()=> dailyStart(true); }
   function dailyStart(practice){ const db = null;
@@ -1114,7 +1115,7 @@ function renderTitle(){
       // a saved run would be replaced: ask first, like New Run does
       const overlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
           <h2>${practice ? 'Practice the Daily?' : 'Start the Daily?'}</h2>
-          <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.</p>
+          <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.${saved.daily ? ' It counts as your one try at that Daily.' : ''}</p>
           <div class="small-btn-row" style="justify-content:center;"><button id="daily-cancel">Keep Saved Run</button><button class="danger" id="daily-go">Start the Daily</button></div>
         </div></div>`);
       openModal(overlay);
@@ -1127,7 +1128,7 @@ function renderTitle(){
     if(!saved){ resetSetupPortraitPreviews(); preGameScreen='setup'; render(); return; }
     const overlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
         <h2>Start a New Run?</h2>
-        <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.</p>
+        <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.${saved.daily ? ' It counts as your one try at that Daily.' : ''}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="title-newrun-cancel">Keep Saved Run</button>
           <button class="danger" id="title-newrun-go">Start New Run</button>
@@ -1147,8 +1148,8 @@ function renderTitle(){
 // same as Restart in the gear menu. Loads the save only long enough to log it, then puts S back.
 function abandonSavedRunTelemetry(){
   const prev = S;
-  try{ if(loadGame() && S && S.origin){ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth, from:'title'}); finalizeTelemetry('abandoned'); } }catch(e){}
-  S = prev;
+  try{ if(loadGame() && S && S.origin){ dailyGiveUp(); teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth, from:'title'}); finalizeTelemetry('abandoned'); } }catch(e){}
+  S = prev; dailyReseed('title'); // a saved Daily's fixed dice go with it
 }
 
 // A generic "unknown" figure -- a dark hooded silhouette with two softly
@@ -4743,7 +4744,7 @@ function openSettingsModal(){
     close();
     const confirmOverlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
         <h2>Abandon Run?</h2>
-        <p>Your current run (Floor ${S.floorIdx+1}, ${S.health}/${S.maxHealth} HP) will be lost.</p>
+        <p>Your current run (Floor ${S.floorIdx+1}, ${S.health}/${S.maxHealth} HP) will be lost.${S.daily && !S.daily.practice ? ' It counts as your one try at this Daily.' : ''}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="confirm-restart-cancel">Keep Playing</button>
           <button class="danger" id="confirm-restart-go">Abandon Run</button>
@@ -4751,7 +4752,7 @@ function openSettingsModal(){
       </div></div>`);
     openModal(confirmOverlay);
     confirmOverlay.querySelector('#confirm-restart-cancel').onclick = ()=> closeModal(confirmOverlay);
-    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); location.reload(); }; // play data: a quit point
+    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ dailyGiveUp(); try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); location.reload(); }; // play data: a quit point
     confirmOverlay.onclick = (ev)=>{ if(ev.target===confirmOverlay) closeModal(confirmOverlay); };
   };
   // Reset Progress: wipes lifetime stats, Achievements, the Dice

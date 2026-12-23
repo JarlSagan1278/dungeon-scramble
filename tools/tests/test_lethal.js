@@ -47,7 +47,7 @@ const FILE = path.resolve((require.main === module && process.argv[3]) || path.r
       onPlayerDefeated = () => { died = true; S.screen = 'gameover'; }; onEncounterDefeated = () => {}; endTurn = () => {};
       startTurnTransition(); skipTransition();
       onPlayerDefeated = o1; onEncounterDefeated = o2; endTurn = o3; runEncounterAction = oa;
-      if (say != null && took) { out.hits++; if (Math.min(say, took[0]) !== took[1] && say !== took[1]) out.wrongHit.push(Object.assign({ say, took }, snap)); }
+      if (say != null && took && !(e.curHealth <= 0 && S.relics.includes('spite_thorns'))) { // reflected to death mid-turn: the rest of its turn never lands out.hits++; if (Math.min(say, took[0]) !== took[1] && say !== took[1]) out.wrongHit.push(Object.assign({ say, took }, snap)); }
       out.turns++; if (died) out.died++;
       if (died && !risk) out.missed.push(snap); if (!died && risk && !S.relics.includes('spite_thorns')) out.falseAlarm.push(Object.assign(snap, { risk }));
     }

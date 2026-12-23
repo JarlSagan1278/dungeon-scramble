@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.244 (Dec 23, 2026)
+- **Fixed: a foe killed by its own hit stays dead.** With Equal and Opposite, a Blocked hit could kill the attacker mid-turn; Beaker Breakers and the United Separatists then healed back to 1 Health, and a boss still landed its special move. Its turn now ends there.
+- **Fixed: giving up the Daily uses up its one scored try.** Abandoning it (or starting another run over it) left no result, so it could be restarted until it went well. The Abandon and New Run windows now say so. A given-up Daily doesn't count for the streak or the Trickster. The title's Daily button carries on with today's saved Daily instead of offering to replace it.
+- **Fixed: the Daily's shrines no longer change if you close the game.** After Continue, shrine offers and dice went back to random rolls; they now follow the day's own dice again.
+
 ## 1.42.243 (Dec 23, 2026)
 - **The demo's ending gives two ways to play on** (Jeremy picked A of three mockups), where the Next goal line was: today's **Daily Dungeon**, and the **other origin** (Play as a Gnome after a Dwarf run, and the other way round), which opens the character screen with it chosen. Once today's Daily is played, its button is a practice run and says a new one comes tomorrow. Demo and portal builds only.
 

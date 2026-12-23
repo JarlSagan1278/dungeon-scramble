@@ -841,7 +841,7 @@ function ruleFoesBeaten(){
 // at: progress toward the goal [so far, needed], shown on the locked class (Dec 23); unit: a word after the numbers
 const CLASS_UNLOCKS = {
   medic:     { hint:'Play 10 runs to unlock.', at:()=>[META.lifetime.runsPlayed||0, 10], ok:()=> (META.lifetime.runsPlayed||0) >= 10 },
-  trickster: { hint:'Play 5 Daily Dungeons to unlock.', at:()=>[Object.keys(META.daily||{}).length, 5], ok:()=> Object.keys(META.daily||{}).length >= 5 },
+  trickster: { hint:'Play 5 Daily Dungeons to unlock.', at:()=>[dailiesPlayed().length, 5], ok:()=> dailiesPlayed().length >= 5 },
   ranger:    { hint:'Reach the Rational Guild Rank to unlock.', unit:'renown', at:()=>[META.renown||0, (RANKS.find(r=>r.name==='Rational')||{at:0}).at], ok:()=> (META.renown||0) >= (RANKS.find(r=>r.name==='Rational')||{at:1e9}).at },
   alchemist: { hint:'Beat every foe that follows a rule (Rule Breaker) to unlock.', at:ruleFoesBeaten, ok:()=> !!(META.achievements||{}).rule_breaker },
   engineer:  { hint:'Win a run at Depth 3 or deeper to unlock.', best:'Depth', at:()=>[Math.max(0, depthLabel(DEPTH_BEST.overall)), 3], ok:()=> depthLabel(DEPTH_BEST.overall) >= 3 },
@@ -1010,6 +1010,7 @@ function peekSave(){
     if(!origin || !klass) return null;
     return {
       originName: origin.name, className: klass.name,
+      daily: data.daily && !data.daily.practice ? data.daily.key : null, // a scored Daily try (Dec 23)
       floorIdx: data.floorIdx||0, health: data.health, maxHealth: data.maxHealth,
       turnsTaken: (data.stats&&data.stats.turnsTaken)||0,
     };
@@ -1034,7 +1035,7 @@ function loadGame(){
     if(Array.isArray(data.backPocket)) data.backPocket = data.backPocket.filter(Boolean);
     if(Array.isArray(data.tray)) data.tray.forEach(c=>{ if(c && !c.die) c.die = clone(basic('attack',1)); });
     data.organizeSelection = null;
-    S = data; if(!S.daily) RNG = Math.random;
+    S = data; dailyReseed(`resume-${S.floorIdx}-${S.routeStep}-${S.turnNumber}`); // a Daily picks its fixed dice up again (Dec 23); any other run rolls freely
     refreshSavedPortrait(S.portrait);
     return true;
   }catch(e){ return false; }
@@ -1084,10 +1085,14 @@ function dailyRecord(outcome){
   if(!META.daily[S.daily.key]) META.daily[S.daily.key] = { n: S.daily.n, outcome, floor: S.floorIdx+1, log: (S.daily.log||[]).join(''), who: S.origin.name+' '+S.klass.name, killedBy: S.stats.killedBy||'', turns: S.stats.turnsTaken };
   saveMeta();
 }
+// Dec 23: giving up today's Daily uses up its one scored try (it used to leave no result, so it could be restarted without end)
+function dailyGiveUp(){ dailyRecord('abandoned'); }
+// Dailies played to an end: a given-up one doesn't count for the Trickster unlock or the streak
+function dailiesPlayed(){ return Object.values(META.daily||{}).filter(r=> r && r.outcome!=='abandoned'); }
 // Daily streak (Nov 24): consecutive Dailies played (scored tries), counting back from today, or from yesterday if
 // today's isn't played yet (the streak is still alive until the day ends).
 function dailyStreak(){
-  const played = new Set(Object.values(META.daily||{}).map(r=> r && r.n).filter(Boolean));
+  const played = new Set(dailiesPlayed().map(r=> r.n).filter(Boolean));
   let n = dailyToday().n; if(!played.has(n)) n--;
   let k = 0; while(played.has(n)){ k++; n--; }
   return k;
@@ -1095,7 +1100,7 @@ function dailyStreak(){
 function dailyShareText(res){
   const EM = { W:'\u{1F7E9}', E:'\u{1F7E8}', B:'\u{1F480}', S:'\u{1F7E6}', C:'\u26FA', X:'\u{1F7E5}', '|':'\n' };
   const grid = (res.log||'').split('').map(c=>EM[c]||'').join('');
-  const head = res.outcome==='victory' ? `Conquered in ${res.turns} turns` : res.outcome==='demo' ? `Cleared the demo in ${res.turns} turns` : `Fell on Floor ${res.floor}${res.killedBy?` to ${res.killedBy}`:''}`;
+  const head = res.outcome==='victory' ? `Conquered in ${res.turns} turns` : res.outcome==='demo' ? `Cleared the demo in ${res.turns} turns` : res.outcome==='abandoned' ? `Gave up on Floor ${res.floor}` : `Fell on Floor ${res.floor}${res.killedBy?` to ${res.killedBy}`:''}`;
   const st = dailyStreak();
   return `Dungeon Scramble Daily #${res.n}${st>1 ? ` \u{1F525}${st}` : ''}\n${res.who}: ${head}\n${grid}\n${BUILD.steam || BUILD.portal ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'}`;
 }
@@ -2972,7 +2977,8 @@ function bossTakeTurn(e, frozen){
     if(n>0 && e.curHealth>0){ const was = e.curHealth; e.curHealth = Math.min(e.maxHealth, e.curHealth + n);
       if(e.curHealth>was){ logMsg('sys', `Spore Bloom: ${e.name} heals ${e.curHealth-was} from its Minions.`, 'bad'); teleLog('boss_rule', {rule:'bloom', heal:e.curHealth-was}); if(typeof showFoeRuleCallout==='function') showFoeRuleCallout('Spore Bloom +'+(e.curHealth-was), 'e'); } } }
   const kit = bossKitNow(e);
-  const parts = kit.each.map(a=>applyEnemyAct(e, a));
+  const parts = []; // Dec 23: Equal and Opposite can kill it with its own hit; a dead boss does nothing more
+  for(const a of kit.each){ parts.push(applyEnemyAct(e, a)); if(e.curHealth<=0) return parts.join(' '); }
   const sp = bossNextSpecial(e);
   e.specialIdx = (e.specialIdx||0) + 1;
   if(frozen){ parts.push(`${e.name} is frozen: ${sp.name} is canceled.`); logMsg('sys', `${e.name} is frozen: ${sp.name} is canceled.`); if(typeof showCleverStamp==='function') setTimeout(()=> showCleverStamp('Called it!', 'e'), 120); }
@@ -2980,7 +2986,7 @@ function bossTakeTurn(e, frozen){
     parts.push(`${sp.name}!`);
     S._wardHalf = !!(sp.windup && hasRelic('warding_bell') && !e._wardUsed); if(S._wardHalf) e._wardUsed = true;
     S._heavyHit = true; S._specialName = sp.name;
-    sp.acts.forEach(a=>{ const t = applyEnemyAct(e, a); if(t) parts.push(t); });
+    for(const a of sp.acts){ const t = applyEnemyAct(e, a); if(t) parts.push(t); if(e.curHealth<=0) break; }
     S._wardHalf = false; S._heavyHit = false; S._specialName = null;
   }
   teleLog('boss_move', {name:sp.name, frozen:!!frozen, phase:e.phase||1});
@@ -2991,7 +2997,7 @@ function bossTakeTurn(e, frozen){
     if(typeof screenShake==='function') screenShake('small'); // its sound and look: bossPhaseFx (render.js, Dec 6)
     teleLog('boss_phase', {name:e.name, phase:2});
   }
-  { const t = bossHerald(e); if(t) parts.push(t); }
+  if(e.curHealth>0){ const t = bossHerald(e); if(t) parts.push(t); }
   return parts.join(' ');
 }
 // v1.37.0: a special with a "herald" brings its Minions along with its
@@ -3046,6 +3052,7 @@ function runEncounterAction(){
   S._heavyHit = !!hs;
   if(e.dmg>0) parts.push(dealEncounterDamage(e, e.dmg*x('dmg')));
   S._heavyHit = false;
+  if(e.curHealth<=0){ S._wardHalf = false; return parts.join(' '); } // Dec 23: killed by its own hit (Equal and Opposite); it used to heal itself back to life
   if(e.shield>0){ enemySound('clank'); e.curShield += e.shield*x('shield'); parts.push(`${e.name} gains ${e.shield*x('shield')} shield.`); }
   if(e.heal>0){ enemySound('enemyBell'); e.curHealth = cap(e.curHealth+e.heal, e.maxHealth); parts.push(`${e.name} heals ${e.heal}.`); }
   if(e.hot>0){ enemySound('enemyBell'); addFoeHot(e, e.hot); parts.push(`${e.name} channels ${e.hot} H.O.T.`); }
@@ -3334,6 +3341,7 @@ function continueFromShrine(){
   S.shrineResult = null;
   if((SHRINE_LOOT || (S.encounter && S.encounter.loot)) && S.encounter && !S.encounter._shrineLoot){ // loot:true = this shrine also gives a loot pick (Oct 15)
     S.encounter._shrineLoot = true;
+    if(S.daily) dailyReseed(`loot-${S.floorIdx}-${S.routeStep}`);
     const floor = FLOORS[S.floorIdx];
     const options = pickLootNUnused(floor.lootPool, Math.min(2 + (hasRelic('lucky_coin') ? 1 : 0), floor.lootPool.length));
     S.lootChoice = { options, lootName: floor.lootName, overkill:false, nearMiss:0, fromShrine:true, opened:true, title:S.encounter.name }; // Oct 16: no chest to open at a shrine
@@ -3344,6 +3352,7 @@ function continueFromShrine(){
 }
 
 function applyShrineBoon(e){
+  if(S.daily) dailyReseed(`shrine-${S.floorIdx}-${S.routeStep}`); // Dec 23: the same offers for everyone, also after closing the game at the shrine
   if(depthRank('dues') && e.effect){ const was = S.health; S.health = Math.max(1, S.health-2); if(S.health<was) logMsg('dmg', `Union Dues: the shrine takes ${was-S.health} Health.`, 'bad'); }
   if(!e.effect){
     const t = `${e.name} has no coded effect yet (boon: "${e.boon}"); log-only for now.`;

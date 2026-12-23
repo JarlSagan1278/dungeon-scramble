@@ -31,6 +31,18 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
       [META.renown, META.relicsFound] = was; META.lifetime.victoriesByOrigin = wo; META.daily = {}; }
     { saveCarryoverDie(MAGIC[0]); startDaily(true); ok(!S.tray.some(c => c.die.name === MAGIC[0].name) && !!localStorage.getItem(CARRYOVER_KEY), 'the Daily leaves your kept die for your next own run');
       S.routeStep = 1; advanceRoute(); const during = RNG !== Math.random; newGame('dwarf', 'guard'); ok(during && RNG === Math.random && S.tray.some(c => c.die.name === MAGIC[0].name), 'after a Daily, a normal run rolls freely and gets the kept die'); }
+    // Dec 23: a Daily's one scored try ends when you give it up, and closing the game at a shrine doesn't change its offers
+    { META.daily = {}; startDaily(false); S.screen = 'camp'; saveGame(); const k = dailyToday().key, pk = peekSave().daily; S = null; abandonSavedRunTelemetry(); const free = RNG === Math.random, r = dailyResult(k); clearSave(); S = null; startDaily(false); const again = !!(S && S.daily), earns = dailiesPlayed().length + dailyStreak();
+      startDaily(true); saveGame(); META.daily = {}; abandonSavedRunTelemetry(); ok(pk === k && r && r.outcome === 'abandoned' && free && !again && !earns && !dailyResult(k) && /Gave up on Floor 1/.test(dailyShareText(r)), 'giving up the Daily uses its one scored try and earns nothing; giving up a practice run does not', [pk, r, again]); META.daily = {}; clearSave(); }
+    { const cards = FLOORS.flatMap(f => f.shrines).filter(c => c.effect && c.effect.type === 'relicChoice'), diff = [];
+      cards.forEach((c, i) => { startDaily(true); S.floorIdx = i % 3; S.routeStep = 2; S.encounter = clone(c); S.screen = 'shrine'; saveGame(); applyShrineBoon(S.encounter); const a1 = S.relicChoice.options.join(); loadGame(); applyShrineBoon(S.encounter); if (!S.relicChoice || S.relicChoice.options.join() !== a1) diff.push([c.name, a1, S.relicChoice && S.relicChoice.options.join()]); });
+      ok(cards.length > 0 && !diff.length, `a Daily shrine offers the same relics after closing the game there (${cards.length} shrines)`, diff[0]); clearSave(); S = null; newGame('dwarf', 'guard'); }
+    // Dec 23: Equal and Opposite can kill a foe with its own hit: it stays dead and does nothing more that turn
+    { const bad = [], foes = (fight('guard'), FLOORS).flatMap(f => [...f.enemies, ...f.traps, ...(f.bosses || [])]).concat(BIG_BOSSES).filter(x => x.type !== 'Shrine'); let kills = 0;
+      for (const src of foes) for (let t = 0; t < 6; t++) { const e = S.encounter = clone(src); S.relics = ['spite_thorns']; e.maxHealth = e.health; e.curHealth = 1; e.curDOT = e.curHOT = e.curShield = 0; initEnemyTurnState(e); if (e.kit) e.specialIdx = t; else e.turnsActed = t;
+        S.maxHealth = S.health = 60; S.playerBlock = 99; S.playerDOT = 0; S._pendingMinions = 0; let hits = 0; const o = dealEncounterDamage; dealEncounterDamage = (x, n) => { if (x.curHealth <= 0) hits++; return o(x, n); }; runEncounterAction(); dealEncounterDamage = o;
+        const first = e.kit ? bossKitNow(e).each[0] : null; if (e.curHealth <= 0) kills++; if (hits || (S.playerBlock < 99 && e.curHealth > 0 && !(first && first.type !== 'dmg'))) bad.push([e.name, t, hits, e.curHealth]); }
+      ok(kills > 50 && !bad.length, `a foe killed by its own Blocked hit stays dead and stops there (${kills} checked)`, bad.slice(0, 4)); }
     return out;
   });
   console.log(out.join('\n')); if (errors.length) console.log('FAIL page errors: ' + errors.slice(0, 3).join(' | '));
