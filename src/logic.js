@@ -83,7 +83,12 @@ function serializeState(){
   return { ...rest, saveVersion: SAVE_VERSION, classId: S.klass.id, originId: S.origin.id, usedCards: [...S.usedCards], usedLootNames: [...S.usedLootNames] };
 }
 
+// Set once a backup is restored, progress is reset or a run is abandoned: the page is about to reload, and a turn still
+// playing out behind the menu must not write the old run and progress back over it (Dec 23).
+let SAVES_CLOSED = false;
+function escName(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;'); } // the hero's typed name, on its way into a page
 function saveGame(){
+  if(SAVES_CLOSED) return;
   try{ localStorage.setItem(SAVE_KEY, JSON.stringify(serializeState())); }
   catch(e){ /* storage unavailable/full -- saving is a bonus, fail silently */ }
 }
@@ -605,6 +610,7 @@ function secretHash(t){ let h = 2166136261; for(const c of String(t||'').toUpper
 function redeemSecret(t){ const id = SECRET_CODES[secretHash(t)]; if(!id) return null; if(!META.secrets) META.secrets = {}; const fresh = !META.secrets[id]; META.secrets[id] = META.secrets[id] || Date.now(); saveMeta(); try{ teleLog('secret', {id, fresh}); }catch(e){} return {id, fresh}; }
 function hasSecret(id){ return !!(META.secrets && META.secrets[id]); }
 function saveMeta(){
+  if(SAVES_CLOSED) return;
   try{ localStorage.setItem(META_KEY, JSON.stringify(META)); } catch(e){ /* best-effort, same as prefs/history */ }
 }
 // Bestiary (Oct 13): every monster/trap/boss you've met, beaten, or been beaten by (Codex -> Bestiary).
@@ -771,6 +777,7 @@ function resetAllProgress(){
   try{ localStorage.removeItem(DIE_COPIES_KEY); } catch(e){}
   try{ if(typeof DEPTH_BEST_KEY!=='undefined') localStorage.removeItem(DEPTH_BEST_KEY); } catch(e){} // depth bests too: class badges, dice finishes, depth limit (Oct 14 fix)
   try{ localStorage.setItem('dungeonScrambleSymbolsSeen_v1','[]'); } catch(e){} // relearn symbols after a full reset
+  try{ [HEROES_KEY, SEEN_KEY, LAST_DEPTH_KEY, NEXT_DEPTH_KEY].forEach(k=> localStorage.removeItem(k)); }catch(e){} // Dec 23: the Hall of Heroes and the NEW! tags outlived a reset
   DIE_COPIES = {};
 }
 
@@ -3326,7 +3333,7 @@ function runShrineEffect(e, effect){
     case 'choice': {
       S.shrineChoice = {
         name: e.name,
-        options: effect.options.map(opt=>({ label: opt.label, action: ()=>runShrineEffect(e, opt.effect) }))
+        options: effect.options.map(opt=>({ label: opt.label, action: ()=>{ if(!/^(leave|inverseGaze)$/.test(opt.effect.type)) payUnionDues(); runShrineEffect(e, opt.effect); } }))
       };
       render(); return;
     }
@@ -3356,9 +3363,15 @@ function continueFromShrine(){
   render();
 }
 
+// Union Dues (Depth): a shrine's boon costs 2 Health. At a shrine with options it is paid once you pick one, so walking
+// away with nothing is free, as its text says (Dec 23; it used to charge on the way in).
+function payUnionDues(){
+  if(!depthRank('dues')) return;
+  const was = S.health; S.health = Math.max(1, S.health-2); if(S.health<was) logMsg('dmg', `Union Dues: the shrine takes ${was-S.health} Health.`, 'bad');
+}
 function applyShrineBoon(e){
   if(S.daily) dailyReseed(`shrine-${S.floorIdx}-${S.routeStep}`); // Dec 23: the same offers for everyone, also after closing the game at the shrine
-  if(depthRank('dues') && e.effect){ const was = S.health; S.health = Math.max(1, S.health-2); if(S.health<was) logMsg('dmg', `Union Dues: the shrine takes ${was-S.health} Health.`, 'bad'); }
+  if(e.effect && e.effect.type!=='choice') payUnionDues();
   if(!e.effect){
     const t = `${e.name} has no coded effect yet (boon: "${e.boon}"); log-only for now.`;
     logMsg('sys', t);
@@ -3769,7 +3782,8 @@ function campLeave(){
 // saved run) to paste back on a new phone or after reinstalling. Play-data logs, the upload queue, the device id and the
 // sharing choice stay per device and are not included.
 const BACKUP_SKIP = ['dungeonScrambleTelemetry_v1', 'dungeonScrambleUploadQueue_v1', 'dungeonScrambleUploaded_v1',
-  'dungeonScrambleTelePlayer_v1', 'dungeonScrambleShareData_v1', 'dungeonScrambleUploadConfirm_v2'];
+  'dungeonScrambleTelePlayer_v1', 'dungeonScrambleShareData_v1', 'dungeonScrambleUploadConfirm_v2',
+  'dungeonScrambleFullGame_v1']; // Dec 23: the purchase belongs to the store account (Restore Purchase), so a code neither gives it away nor takes it off
 function exportProgressCode(){
   const keys = {};
   for(let i = 0; i < localStorage.length; i++){

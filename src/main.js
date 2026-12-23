@@ -51,6 +51,7 @@ try{
 const TRAY_KEYS = ['1','2','3','4','q','w','e','r','a','s','d','f','z','x','c','v'];
 document.addEventListener('keydown', (ev)=>{
   if(!S || S.screen!=='game') return;
+  if(ev.ctrlKey || ev.metaKey || ev.altKey) return; // Dec 23: Ctrl+R, Ctrl+C and friends belong to the browser (they tapped a die instead)
   if(document.querySelector('.modal-overlay')) return;
   if(document.activeElement && document.activeElement.tagName==='INPUT') return;
   if(/^Numpad/.test(ev.code||'') && ev.code!=='NumpadEnter') return; // the numpad moves the PC cursor (below), never taps dice by digit
@@ -122,20 +123,25 @@ setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} },
 
 // Android Back button in the store app (Oct 26): close what's on top first, pause a run with the Settings menu (it has
 // Abandon Run), step back from character setup to the title, and only from the title send the app to the background.
+// Dec 23: a window you have to answer (loot, a relic, a shrine's options, which die to replace) has no way back: Back used
+// to throw it away and leave the room with nothing to tap. There, Back opens the Settings menu over it, as in a fight.
+const MUST_ANSWER = ['loot', 'relic-choice', 'shrine-choice', 'swap'];
+function phoneBack(leave){
+  const overlays = document.querySelectorAll('.modal-overlay:not(.modal-closing)');
+  if(overlays.length){ const top = overlays[overlays.length-1], x = top.querySelector('.modal-x-btn');
+    if(x) x.click(); else if(MUST_ANSWER.includes(top.dataset.overlayRole)) openSettingsModal(); else closeModal(top); return; }
+  const pop = document.querySelector('#symbol-intro, #tip-bubble, .coach-overlay');
+  if(pop){ if(pop.id==='tip-bubble' && typeof hideTip==='function') hideTip(); else pop.click(); return; }
+  if(typeof S!=='undefined' && S && ['game','camp','shrine','unlock'].includes(S.screen)){ openSettingsModal(); return; }
+  if((typeof S==='undefined' || !S) && preGameScreen==='setup'){ preGameScreen='title'; render(); return; }
+  leave();
+}
 (function(){
   const cap = typeof window!=='undefined' && window.Capacitor;
   if(!cap || !cap.isNativePlatform || !cap.isNativePlatform()) return;
   const AppPlugin = cap.registerPlugin ? cap.registerPlugin('App') : (cap.Plugins && cap.Plugins.App);
   if(!AppPlugin || !AppPlugin.addListener) return;
-  AppPlugin.addListener('backButton', ()=>{
-    const overlays = document.querySelectorAll('.modal-overlay');
-    if(overlays.length){ const top = overlays[overlays.length-1], x = top.querySelector('.modal-x-btn'); if(x) x.click(); else top.remove(); return; }
-    const pop = document.querySelector('#symbol-intro, #tip-bubble, .coach-overlay');
-    if(pop){ if(pop.id==='tip-bubble' && typeof hideTip==='function') hideTip(); else pop.click(); return; }
-    if(typeof S!=='undefined' && S && ['game','camp','shrine','unlock'].includes(S.screen)){ openSettingsModal(); return; }
-    if((typeof S==='undefined' || !S) && preGameScreen==='setup'){ preGameScreen='title'; render(); return; }
-    if(AppPlugin.minimizeApp) AppPlugin.minimizeApp();
-  });
+  AppPlugin.addListener('backButton', ()=> phoneBack(()=>{ if(AppPlugin.minimizeApp) AppPlugin.minimizeApp(); }));
 })();
 
 // Google Play's rating sheet (Dec 10; store app only): maybeAskRating (logic.js) decides when.
@@ -369,7 +375,7 @@ function pcQuick(id){ if(!pcMode() || pcLayer()) return; const b = document.getE
 function pcGo(){ if(!pcMode() || pcLayer() || !S || S.screen!=='game') return; if(S.needRoll){ try{ scrambleRoll(0, -1); }catch(e){} return; } pcQuick('resolve-btn'); }
 
 document.addEventListener('keydown', ev=>{
-  if(!pcMode()) return;
+  if(!pcMode() || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const inText = document.activeElement && document.activeElement.matches && document.activeElement.matches('input[type="text"], input:not([type]), textarea');
   const k = ev.key;
   if(inText){ if(k==='Escape' || k==='Enter') document.activeElement.blur(); return; }

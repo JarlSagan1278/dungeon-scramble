@@ -2048,7 +2048,7 @@ function renderEncounterCard(e, mode){
         <!--z2--><div class="fo-side fo-player">
           ${relicStripHTML()}<div class="fo-fig ${p.figCls||''}" title="${S.origin.name} ${S.klass.name}">${p.figHTML||''}</div><div class="fo-floor"></div>
           <div class="fo-hpwrap status-tooltip-target" ${p.tip?`title="${p.tip}"`:''} style="position:relative;"><div class="bar ${p.fxCls||''}">${hpFillHTML('player','hp player',p.hpPct)}${shieldBarHTML(S.playerBlock, S.maxHealth, p.hpPct, 'player')}<span class="bar-num">${S.health}${shieldNumHTML(S.playerBlock)}/${S.maxHealth}</span></div>${p.deltaHTML||''}${tickFloatersHTML('player')}</div>
-          <div class="fo-name">${S.charName&&S.charName.trim()?S.charName.trim().replace(/</g,'&lt;')+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
+          <div class="fo-name">${S.charName&&S.charName.trim()?escName(S.charName.trim())+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
           <div class="fo-chips fo-buffs">${hudChips(p.statusHTML)}</div>
         </div><!--/z2-->
         <!--z3--><div class="fo-vs"><span class="fo-vs-txt${(performance.now()-UIFX.vsAt)<3400?' vs-intro':''}" style="animation-delay:-${Math.max(0,Math.round(performance.now()-UIFX.vsAt))}ms">vs</span></div><!--/z3-->
@@ -4752,7 +4752,7 @@ function openSettingsModal(){
       </div></div>`);
     openModal(confirmOverlay);
     confirmOverlay.querySelector('#confirm-restart-cancel').onclick = ()=> closeModal(confirmOverlay);
-    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ dailyGiveUp(); try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); location.reload(); }; // play data: a quit point
+    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ dailyGiveUp(); try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); SAVES_CLOSED = true; location.reload(); }; // play data: a quit point
     confirmOverlay.onclick = (ev)=>{ if(ev.target===confirmOverlay) closeModal(confirmOverlay); };
   };
   // Reset Progress: wipes lifetime stats, Achievements, the Dice
@@ -4764,7 +4764,7 @@ function openSettingsModal(){
     close();
     const confirmOverlay = el(`<div class="modal-overlay"><div class="modal guild-note gn-contract" style="text-align:center;">
         <h2>Reset Progress?</h2>
-        <p>This permanently erases your lifetime stats, Achievements, Dice Compendium discoveries, and Run History. Locked Origins and Starting Boon tiers go back to locked. Sound and motion settings are kept.${inRun ? ' Your current run will also be lost.' : ''}</p>
+        <p>This permanently erases your lifetime stats, Achievements, Dice Compendium discoveries, Hall of Heroes and Run History. Locked Origins and Starting Boon tiers go back to locked. Sound and motion settings are kept.${inRun ? ' Your current run will also be lost.' : ''}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="confirm-reset-cancel">Cancel</button>
           <button class="danger" id="confirm-reset-go">Reset Progress</button>
@@ -4772,7 +4772,7 @@ function openSettingsModal(){
       </div></div>`);
     openModal(confirmOverlay);
     confirmOverlay.querySelector('#confirm-reset-cancel').onclick = ()=> closeModal(confirmOverlay);
-    confirmOverlay.querySelector('#confirm-reset-go').onclick = ()=>{ resetAllProgress(); location.reload(); };
+    confirmOverlay.querySelector('#confirm-reset-go').onclick = ()=>{ resetAllProgress(); SAVES_CLOSED = true; location.reload(); };
     confirmOverlay.onclick = (ev)=>{ if(ev.target===confirmOverlay) closeModal(confirmOverlay); };
   };
   return overlay;
@@ -4844,7 +4844,7 @@ function runHistoryHTML(){
     return `<div class="rh-card ${won||r.outcome==='demo'?'won':'lost'}" style="--c:${color(r.klass)}" title="${r.damageDealt} damage &middot; ${r.overkills} overkill${r.overkills===1?'':'s'}">
         <span class="rh-date">${dateStr}</span>
         <div class="rh-result">${won ? '&#10004; Conquered' : r.outcome==='demo' ? `&#10004; Cleared the demo` : `&#10005; Fell on Floor ${r.floorReached}`}</div>${(!won && r.killedBy) ? `<div class="rh-killer">to ${r.killedBy}</div>` : ''}
-        <div class="rh-who">${r.charName?`${r.charName}<br>`:''}${r.origin}<br>${r.klass}</div>
+        <div class="rh-who">${r.charName?`${escName(r.charName)}<br>`:''}${r.origin}<br>${r.klass}</div>
         <div class="rh-meta">Depth ${r.depth!=null ? depthLabel(r.depth) : 0} &middot; ${r.turnsTaken} turns</div>
       </div>`;
   }).join('');
@@ -4893,7 +4893,7 @@ function hallCardHTML(h){
   const order = {magic:0, gilded:1, alloy:2, origin:3};
   const trophies = (h.dice||[]).filter(d=> d.cat!=='attack' && d.cat!=='maneuver' && !worn.has(d.name)).sort((a,b)=>(order[a.cat]??9)-(order[b.cat]??9));
   const date = new Date(h.date).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
-  const who = (h.name ? h.name.replace(/</g,'&lt;') : `${h.originName} ${h.className}`);
+  const who = (h.name ? escName(h.name) : `${h.originName} ${h.className}`);
   return `<div class="hall-card" style="--rc-class:${color}">
     <div class="vic-stage hall-stage"><div class="vic-rays" aria-hidden="true"></div>
       ${img ? `<div class="vic-hero-wrap">${gearB}<img class="vic-hero" src="${img}" alt="">${gearF}${prop}</div>` : `<div class="vic-hero-wrap">${mysteryFigureHTML('height:70px;width:56px;')}</div>`}
@@ -6209,7 +6209,7 @@ function renderShrineEncounter(){
             <div class="fo-side fo-player">
               <div class="fo-fig" title="${S.origin.name} ${S.klass.name}">${heroFig}</div>
               <div class="fo-hpwrap" style="position:relative;"><div class="bar"><div class="bar-fill hp player" style="width:${hpPct}%"></div></div><span class="bar-num">${S.health}/${S.maxHealth}</span></div>
-              <div class="fo-name">${S.charName&&S.charName.trim()?S.charName.trim().replace(/</g,'&lt;')+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
+              <div class="fo-name">${S.charName&&S.charName.trim()?escName(S.charName.trim())+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
               <div class="fo-chips fo-buffs">${relicStripHTML()}</div>
             </div>
             <div class="fo-vs">&nbsp;</div>
@@ -7124,7 +7124,7 @@ function runCardHTML(outcome){
     <div class="rc-top">
       ${d.portrait ? `<img class="rc-portrait" src="${d.portrait}" alt=""/>` : ''}
       <div class="rc-id">
-        <div class="rc-name">${d.name ? d.name.replace(/</g,'&lt;') : d.who}</div>
+        <div class="rc-name">${d.name ? escName(d.name) : d.who}</div>
         <div class="rc-sub">${d.name ? d.who+' &middot; ' : ''}Depth ${d.depth}</div>
         <div class="rc-outcome">${d.outcome}</div>
       </div>
@@ -7559,7 +7559,7 @@ function wireBackupPanel(root){
   };
   root.querySelector('#restore-btn').onclick = ()=>{
     try{
-      const n = importProgressCode(root.querySelector('#restore-code').value);
+      const n = importProgressCode(root.querySelector('#restore-code').value); SAVES_CLOSED = true;
       status.textContent = `Restored (${n} items). Reloading...`;
       setTimeout(()=>location.reload(), 700);
     }catch(e){ status.textContent = e.message || 'That code did not work.'; }

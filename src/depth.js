@@ -245,7 +245,7 @@ function depthSealHTML(){
     <div class="depth-seal-text">
       <div class="depth-seal-kicker">${r.newClassBest ? 'New best depth' : 'Depth '+depthLabel(r.depth)+' cleared'}</div>
       <div class="depth-seal-title">${depthTitleFor(r.depth)}</div>
-      <div class="depth-seal-who"><b>${S.charName||S.origin.name}</b> &middot; ${S.origin.name} ${S.klass.name}</div>
+      <div class="depth-seal-who"><b>${S.charName ? escName(S.charName) : S.origin.name}</b> &middot; ${S.origin.name} ${S.klass.name}</div>
       <div class="depth-seal-score">Score <b>${r.score.toLocaleString()}</b> &middot; ${S.stats.turnsTaken} turns</div>
       ${newTier}
     </div></div>`;

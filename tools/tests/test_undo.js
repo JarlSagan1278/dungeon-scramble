@@ -54,6 +54,24 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
         S.maxHealth = S.health = 60; S.playerBlock = 99; S.playerDOT = 0; S._pendingMinions = 0; let hits = 0; const o = dealEncounterDamage; dealEncounterDamage = (x, n) => { if (x.curHealth <= 0) hits++; return o(x, n); }; runEncounterAction(); dealEncounterDamage = o;
         const first = e.kit ? bossKitNow(e).each[0] : null; if (e.curHealth <= 0) kills++; if (hits || (S.playerBlock < 99 && e.curHealth > 0 && !(first && first.type !== 'dmg'))) bad.push([e.name, t, hits, e.curHealth]); }
       ok(kills > 50 && !bad.length, `a foe killed by its own Blocked hit stays dead and stops there (${kills} checked)`, bad.slice(0, 4)); }
+    // Dec 23, third hunt: Union Dues, names, shortcuts, the phone's Back button
+    { const all = FLOORS.flatMap(f => f.shrines), at = (n, hp) => { document.querySelectorAll('.modal-overlay').forEach(x => x.remove()); S.relicChoice = S.shrineChoice = S.lootChoice = S.pendingLootDie = S.shrineResult = null; S.encounter = clone(all.find(x => x.name === n)); S.screen = 'shrine'; S.maxHealth = 40; S.health = hp; applyShrineBoon(S.encounter); };
+      const pick = l => chooseShrineOption(S.shrineChoice.options.find(x => x.label === l)); newGame('dwarf', 'guard', null, '', { dues: 1 }); S.guide = null;
+      at('Blood-Drive Treats', 15); pick('Walk away'); const walk = S.health; at('Half-Empty Fountain', 15); const before = S.health; pick('Heal 20'); const heal = S.health; at('Alchemists Stone', 15); const plain = S.health;
+      ok(walk === 15 && before === 15 && heal === 33 && plain === 23, 'Union Dues: 2 Health for a boon, nothing for walking away', [walk, before, heal, plain]);
+      const stuck = []; let left = 0;
+      for (const [n, role] of [['Department Spore', 'relic-choice'], ['Half-Full Fountain', 'shrine-choice'], ['Alchemists Stone', null], ['Enchanted Anvil', 'loot'], ['Scrying Spheroid', 'swap']]) {
+        if (!role) continue; at(n, 15); if (role === 'loot') pick('Forge a new die'); render(); phoneBack(() => left++);
+        if (!document.querySelector(`[data-overlay-role="${role}"]:not(.modal-closing)`) || !document.getElementById('settings-x-btn')) stuck.push(n); }
+      document.querySelectorAll('.modal-overlay').forEach(x => x.remove()); ok(!stuck.length && !left, "the phone's Back keeps a choice you have to answer and opens Settings over it", stuck);
+      S.relicChoice = S.shrineChoice = S.lootChoice = S.pendingLootDie = null; }
+    { fight('guard'); S.screen = 'game'; document.querySelectorAll('.modal-overlay, #room-callout').forEach(x => x.remove()); render(); S.path = []; const e = new KeyboardEvent('keydown', { key: 'r', ctrlKey: true, bubbles: true, cancelable: true }); document.dispatchEvent(e);
+      ok(!e.defaultPrevented && !S.path.length, 'Ctrl+R in a fight is left to the browser', S.path); }
+    { localStorage.setItem(RUN_HISTORY_KEY, JSON.stringify([{ date: 1, charName: '<b>Al', origin: 'Dwarf', klass: 'Guard', outcome: 'defeat', floorReached: 1 }])); ok(runHistoryHTML().includes('&lt;b>Al') && !runHistoryHTML().includes('<b>Al'), 'a hero name with < in it shows as typed in Run History'); }
+    { localStorage.setItem(UNLOCK_KEY, 'yes'); const code = exportProgressCode(), inside = atob(code.slice(4)).includes(UNLOCK_KEY); importProgressCode(code); const kept = localStorage.getItem(UNLOCK_KEY) === 'yes'; localStorage.removeItem(UNLOCK_KEY);
+      const o = JSON.parse(atob(code.slice(4))); o.keys[UNLOCK_KEY] = 'yes'; importProgressCode(btoa(JSON.stringify(o))); ok(!inside && kept && !localStorage.getItem(UNLOCK_KEY), 'a backup code neither carries the purchase nor removes it', [inside, kept]); }
+    { localStorage.setItem(HEROES_KEY, '[{"origin":"dwarf"}]'); saveSeen({ dice: new Set(['Rapier']), relics: new Set() }); resetAllProgress(); SAVES_CLOSED = true; saveGame(); saveMeta();
+      ok(!localStorage.getItem(HEROES_KEY) && !localStorage.getItem(SEEN_KEY) && !hasSave() && !localStorage.getItem(META_KEY), 'Reset Progress clears the Hall of Heroes and NEW! tags, and nothing is written back', Object.keys(localStorage)); SAVES_CLOSED = false; }
     return out;
   });
   console.log(out.join('\n')); if (errors.length) console.log('FAIL page errors: ' + errors.slice(0, 3).join(' | '));

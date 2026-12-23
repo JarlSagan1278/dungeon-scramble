@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.42.245 (Dec 23, 2026)
+- **Fixed, Play app: the Back button could leave a run stuck.** On a loot, relic, shrine or replace-a-die window, Back threw the window away and left nothing to tap until the game was closed. It now opens Settings over the window, as it does in a fight.
+- **Fixed: backup codes leave the purchase alone.** A code made on a phone with the Full Dungeon unlocked it on any other, and restoring an older code took the purchase off. It belongs to the store account now (Restore Purchase).
+- **Fixed: Union Dues charges only for a boon.** It took 2 Health on entering a shrine with options, even if you then walked away.
+- **Fixed: Ctrl+R, Ctrl+C and other browser shortcuts work in a fight.** They tapped a die instead.
+- **Fixed: Reset Progress also clears the Hall of Heroes** and the Codex's NEW! tags; its window says so.
+- **Fixed: a turn still playing out can't write the old run back** after restoring a backup, resetting progress or abandoning a run.
+- **Fixed: a hero name with < in it** shows as typed in Run History and on the depth seal.
+
 ## 1.42.244 (Dec 23, 2026)
 - **Fixed: a foe killed by its own hit stays dead.** With Equal and Opposite, a Blocked hit could kill the attacker mid-turn; Beaker Breakers and the United Separatists then healed back to 1 Health, and a boss still landed its special move. Its turn now ends there.
 - **Fixed: giving up the Daily uses up its one scored try.** Abandoning it (or starting another run over it) left no result, so it could be restarted until it went well. The Abandon and New Run windows now say so. A given-up Daily doesn't count for the streak or the Trickster. The title's Daily button carries on with today's saved Daily instead of offering to replace it.

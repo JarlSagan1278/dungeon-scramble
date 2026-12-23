@@ -35,3 +35,4 @@ The depth system and its modifiers, dice finishes, and the balance philosophy be
 - Dec 19, 2026: the study bot values healing loot like players do by default (heal 2, H.O.T. 2.2, leech 3; was 1 / 1.1 / 2.1). The run-choice replay showed this habit explains most of the human edge (Depth 7 bot win 42% -> 71%). Old weights: faceW {heal:1, hot:1.1, leech:2.1}. Bot numbers from before Dec 19 read ~30 points low at Depth 7.
 
 - Dec 21, 2026: Winged Boots buffed: Nullify -> Block 2 (buff study: even -> +9 win rate). Greataxe, Blunderbuss, Acid Potion and the "weak" relics stay as they are (no real weakness at 3x runs); Attack Die I stays (Combo 1 is worth ~31 points). (1.42.223)
+- **Dec 23, 2026 (bug search, Claude):** Union Dues now does what its text says ("Receiving a shrine's boon costs 2 Health"): at a shrine with options it is paid on picking one, and walking away is free (1.42.245).
