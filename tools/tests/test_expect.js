@@ -190,5 +190,27 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(/Win as a (Gnome|Halfling|Pixie) to earn its relic/.test(r.relic) && /20 more renown for the Whole rank/.test(r.rank) && /to unlock the /.test(r.klass) && r.none === '' && r.gifts && r.shown, 'a win names the next goal, above Play Again', r));
     await p.close();
   }
+  // Camp rows (Dec 23): a combine that can't be done says why in its row, with the same number as the Train button, and adding
+  // that many dice of any kind really makes it possible
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const bad = [], A = () => clone(basic('attack', 1)), M = () => clone(basic('maneuver', 1)), L = () => clone(ALLOY[1]);
+      newGame('dwarf', 'guard'); S.guide = null;
+      const text = () => ({ train: document.querySelector('#train-btn small').textContent, row: document.querySelector('#upgrade-attack-1 .upg-own').textContent, off: document.getElementById('upgrade-attack-1').disabled });
+      for (const mk of [[], [L], [M], [A], [A, L], [L, L]]) {
+        S.backPocket = mk.map(f => f()); S.screen = 'camp'; S.routeStep = 4; S.campUpgrades = {}; S.campFireOut = false; S.campChoice = null; render();
+        const n = pocketShort('attack', 1), t = text();
+        if ((n > 0) === canUpgrade('attack', 1) || t.off !== n > 0) bad.push(['possible', mk.length, n, t]);
+        if (n && !t.row.includes(`needs ${n} more in Pocket`)) bad.push(['row', n, t]);
+        if (!campFusionsReady() && !t.train.includes(`Needs ${Math.min(n, pocketShort('maneuver', 1))} more`)) bad.push(['train', n, t]);
+        for (let i = 0; i < n; i++) { if (canUpgrade('attack', 1)) bad.push(['too many', n]); S.backPocket.push(L()); }
+        if (!canUpgrade('attack', 1)) bad.push(['still blocked', n]);
+      }
+      return bad;
+    });
+    out.push(line(!r.length, 'a blocked upgrade row says what is missing, the same as Train', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

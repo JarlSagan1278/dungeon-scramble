@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.239 (Dec 23, 2026)
+- **Camp upgrade rows say why** a combine can't be done ("needs 2 more in Pocket", "2 of 3 owned") instead of only "8 owned". The Train button gives the same number, and it now counts what is still missing (it said 2 when one of the two was already there).
+
 ## 1.42.238 (Dec 23, 2026)
 - **Next goal after a win** (Jeremy picked A of three mockups): the win and demo-clear screens name what to go for next, in the same line the defeat screen has, just above Play Again: a signature relic you don't have yet (origins you can pick), then the next Guild Rank and its gift, then a class still locked. The Biggest turn board there uses the defeat screen's compact size, so the screens are no taller.
 

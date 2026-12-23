@@ -6502,15 +6502,18 @@ function applyPocketCollapse(){
 function campFusionsReady(){ let n = 0; ['attack','maneuver'].forEach(cat=>{ if(!S.campUpgrades[cat]) [1,2].forEach(lv=>{ if(canUpgrade(cat,lv)) n++; }); }); return n; }
 // Oct 17: when nothing can be combined, say the real reason. A combine needs 3 matching dice AND a spare Back Pocket die
 // for every Tray slot it empties beyond the first (canUpgrade, logic.js), so 3 matching Tray dice need 2 spare Pocket dice.
+// Dec 23: how many more dice (any kind) the Pocket needs before this combine works; the Train button and the row below
+// both read it, so they always give the same number. 0 = not the reason (too few matching dice, or it can be done).
+function pocketShort(cat, lv){
+  const bp = S.backPocket.filter(d=>d.cat===cat && d.level===lv).length, tr = S.tray.filter(c=>c.die.cat===cat && c.die.level===lv).length;
+  if(bp + tr < UPGRADE_COST) return 0;
+  const used = Math.min(bp, UPGRADE_COST);
+  return Math.max(0, UPGRADE_COST - used - 1 - (S.backPocket.length - used));
+}
 function trainBlockedText(){
   let need = 0;
-  ['attack','maneuver'].forEach(cat=>{ if(S.campUpgrades[cat]) return; [1,2].forEach(lv=>{
-    const bp = S.backPocket.filter(d=>d.cat===cat && d.level===lv).length, tr = S.tray.filter(c=>c.die.cat===cat && c.die.level===lv).length;
-    if(bp + tr < UPGRADE_COST) return;
-    const fillers = Math.max(0, UPGRADE_COST - Math.min(bp, UPGRADE_COST) - 1);
-    if(fillers && (!need || fillers < need)) need = fillers;
-  }); });
-  return need ? `Needs ${need} spare ${need===1?'die':'dice'} in your Pocket` : 'No sets of 3 yet';
+  ['attack','maneuver'].forEach(cat=>{ if(S.campUpgrades[cat]) return; [1,2].forEach(lv=>{ const n = pocketShort(cat, lv); if(n && (!need || n < need)) need = n; }); });
+  return need ? `Needs ${need} more ${need===1?'die':'dice'} in your Pocket` : 'No sets of 3 yet';
 }
 function campfireChoiceHTML(){
   if(S.campFireOut) return `<div class="campfire-choice out"><div class="cf-label">The campfire is out ${infoDot('Goldman&#39;s Rube Machine took all night: no Rest or upgrades at this Camp.')}</div></div>`;
@@ -6863,10 +6866,10 @@ function renderCamp(){
       const eligible = canUpgrade(cat, level) && !S.campUpgrades[cat] && fireOk;
       const locked = eligible && trainLocked; // Oct 16 (Jeremy): pick Train at the top first
       const disabled = !eligible; // a locked one keeps its glow and normal look; its tap is refused in the handler (Oct 16, Jeremy)
-      const needsBackfill = count>=3 && !canUpgrade(cat,level);
-      const upgradeTitle = needsBackfill ? 'Needs more spare dice to backfill' : `Combine 3 ${label} ${ROMAN[level]} into 1 ${label} ${ROMAN[level+1]}`;
+      const short = pocketShort(cat, level), blocked = short ? `needs ${short} more in Pocket` : count<UPGRADE_COST ? `${count} of ${UPGRADE_COST} owned` : '';
+      const upgradeTitle = short ? `Needs ${short} more ${short===1?'die':'dice'} in your Back Pocket to fill the empty Tray spots` : `Combine 3 ${label} ${ROMAN[level]} into 1 ${label} ${ROMAN[level+1]}`;
       upgradeRows.push(`<div class="upgrade-row upg-${cat}">
-          <button class="upgrade-btn${(eligible && !baseCamp)?' upgrade-ready':''}${locked?' upgrade-locked':''}" id="upgrade-${cat}-${level}" ${disabled?'disabled':''}${locked?' aria-disabled="true"':''} title="${locked?'Choose Train at the campfire first':upgradeTitle}"><span class="upg-lbl upg-dice">${upgDie(level)}${upgDie(level)}${upgDie(level)}<span class="upg-arrow">&rarr;</span>${upgDie(level+1, true)}<span class="upg-own">${S.campUpgrades[cat] ? `${label} &middot; done this camp` : `${label} &middot; ${count} owned`}</span></span></button>
+          <button class="upgrade-btn${(eligible && !baseCamp)?' upgrade-ready':''}${locked?' upgrade-locked':''}" id="upgrade-${cat}-${level}" ${disabled?'disabled':''}${locked?' aria-disabled="true"':''} title="${locked?'Choose Train at the campfire first':upgradeTitle}"><span class="upg-lbl upg-dice">${upgDie(level)}${upgDie(level)}${upgDie(level)}<span class="upg-arrow">&rarr;</span>${upgDie(level+1, true)}<span class="upg-own">${S.campUpgrades[cat] ? `${label} &middot; done this camp` : blocked ? `${label}<small>${blocked}</small>` : `${label} &middot; ${count} owned`}</span></span></button>
           <button id="preview-${cat}-${level}" class="upgrade-preview-btn" title="Preview the resulting die's faces">?</button>
         </div>`);
     });
