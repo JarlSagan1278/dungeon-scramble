@@ -172,5 +172,96 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(r.leap === 4 && r.pivot === 4 && r.plain === 4 && r.heal === 2, 'a Maneuver passes a Boost on; any other face wastes it', r));
     await p.close();
   }
+  // Next goal on a win (Dec 23, Jeremy picked A): a missing signature relic, then the next rank, then a locked class, then nothing
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const L = META.lifetime, all = {dwarf:1, gnome:1, halfling:1, pixie:1}, g = () => winGoalHTML('victory').replace(/<[^>]+>/g, '');
+      L.victories = 1; META.renown = 100;
+      L.victoriesByOrigin = {dwarf:1}; const relic = g();
+      L.victoriesByOrigin = all; const rank = g();
+      META.renown = 99999; L.runsPlayed = 0; const klass = g();
+      const keep = CLASS_UNLOCKS; Object.keys(keep).forEach(k => { keep[k].ok = () => true; }); const none = g();
+      META.renown = 0; const gifts = RANKS.slice(1).every(x => x.short);
+      newGame('dwarf', 'guard'); S.guide = null; S.floorIdx = FLOORS.length - 1; S.screen = 'victory'; render();
+      const el = document.querySelector('.win-goal'), go = [...document.querySelectorAll('.end-actions button')].pop();
+      return { relic, rank, klass, none, gifts, shown: !!el && el.getBoundingClientRect().bottom <= go.getBoundingClientRect().top + 1 };
+    });
+    out.push(line(/Win as a (Gnome|Halfling|Pixie) to earn its relic/.test(r.relic) && /20 more renown for the Whole rank/.test(r.rank) && /to unlock the /.test(r.klass) && r.none === '' && r.gifts && r.shown, 'a win names the next goal, above Play Again', r));
+    await p.close();
+  }
+  // Camp rows (Dec 23): a combine that can't be done says why in its row, with the same number as the Train button, and adding
+  // that many dice of any kind really makes it possible
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const bad = [], A = () => clone(basic('attack', 1)), M = () => clone(basic('maneuver', 1)), L = () => clone(ALLOY[1]);
+      newGame('dwarf', 'guard'); S.guide = null;
+      const text = () => ({ train: document.querySelector('#train-btn small').textContent, row: document.querySelector('#upgrade-attack-1 .upg-own').textContent, off: document.getElementById('upgrade-attack-1').disabled });
+      for (const mk of [[], [L], [M], [A], [A, L], [L, L]]) {
+        S.backPocket = mk.map(f => f()); S.screen = 'camp'; S.routeStep = 4; S.campUpgrades = {}; S.campFireOut = false; S.campChoice = null; render();
+        const n = pocketShort('attack', 1), t = text();
+        if ((n > 0) === canUpgrade('attack', 1) || t.off !== n > 0) bad.push(['possible', mk.length, n, t]);
+        if (n && !t.row.includes(`needs ${n} more in Pocket`)) bad.push(['row', n, t]);
+        if (!campFusionsReady() && !t.train.includes(`Needs ${Math.min(n, pocketShort('maneuver', 1))} more`)) bad.push(['train', n, t]);
+        for (let i = 0; i < n; i++) { if (canUpgrade('attack', 1)) bad.push(['too many', n]); S.backPocket.push(L()); }
+        if (!canUpgrade('attack', 1)) bad.push(['still blocked', n]);
+      }
+      return bad;
+    });
+    out.push(line(!r.length, 'a blocked upgrade row says what is missing, the same as Train', r));
+    await p.close();
+  }
+  // Dec 23: the relic a first win with an origin earns gets its own card (after the rank-up, once; a tap closes it), and with
+  // Reduced motion on the end screens still shrink to fit (the shrink used to be measured before it had applied)
+  {
+    const p = await page(browser);
+    await p.evaluate(() => { localStorage.setItem('dungeonScrambleMomentTest', '1'); window.win = () => { newGame('dwarf', 'guard'); S.guide = null; S.relicChoice = null; S.floorIdx = 2; S.stats.encountersDefeated = 21; S.stats.bossesDefeated = 3; S.screen = 'victory'; render(); };
+      window.cards = async () => { const seen = []; for (let i = 0; i < 4; i++) { await new Promise(r => setTimeout(r, i ? 500 : 1100)); const o = document.querySelector('.moment-overlay'); if (!o) break;
+        const c = o.firstElementChild, b = c.getBoundingClientRect(); seen.push([c.className, c.innerText.replace(/\s+/g, ' '), b.top >= 0 && b.bottom <= innerHeight && b.left >= 0 && b.right <= innerWidth]); (c.querySelector('.relic-badge') || o).click(); } return seen; }; });
+    const a = await p.evaluate(async () => { win(); const s = await cards(); return { s, left: document.querySelectorAll('.moment-overlay, .modal-overlay').length }; });
+    const b = await p.evaluate(async () => { win(); return await cards(); });
+    const last = a.s[a.s.length - 1] || [];
+    out.push(line(a.s.length === 2 && /mo-rank/.test(a.s[0][0]) && /mo-relic/.test(last[0]) && /Dwarf relic earned/i.test(last[1]) && /Stronger Infill/.test(last[1]) && last[2] && !a.left && !b.some(x => /mo-relic/.test(x[0])),
+      'a first win with an origin shows its relic on a card, once, and a tap closes it', { a, b }));
+    const bad = [];
+    for (const [w, h] of [[395, 769], [360, 722]]) for (const scr of ['victory', 'gameover']) {
+      await p.setViewportSize({ width: w, height: h });
+      const r = await p.evaluate(async scr => { localStorage.removeItem('dungeonScrambleMomentTest'); PREFS.reducedMotion = true; document.body.classList.add('reduced-motion');
+        newGame('dwarf', 'armsmaster'); S.guide = null; S.relicChoice = null; S.floorIdx = 2; S.encounter = drawEncounter('enemy'); Object.assign(S.stats, { turnsTaken: 31, damageDealt: 412, bestTurn: 42, bestTurnFoe: 'Ceramic Golem' });
+        S.stats.bestTurnTray = S.tray.map((c, i) => ({ c: c.die.cat, t: c.die.faces[i % 6].type, v: c.die.faces[i % 6].value || 0 })); S.stats.bestTurnPath = [0, 1, 5, 6].map(i => ({ ...S.stats.bestTurnTray[i], i }));
+        S.screen = scr; render(); await new Promise(r => setTimeout(r, 700)); return [!!document.querySelector('.end-screen'), document.documentElement.scrollHeight, innerHeight]; }, scr);
+      if (!r[0] || r[1] > r[2] + 1) bad.push([w, scr, r]);
+    }
+    out.push(line(!bad.length, 'end screens fit with Reduced motion on', bad));
+    await p.close();
+  }
+  // Dec 23: a Daily's shrine relics and loot are the same for a new player and a veteran (a normal run keeps its gated relics),
+  // and a locked class shows how far along its goal is, agreeing with when it really opens
+  {
+    const p = await page(browser);
+    const r = await p.evaluate(() => {
+      const offers = () => { const o = []; for (let k = 0; k < 6; k++) { S.relics = []; dailyReseed('test-' + k); applyEffectForTest(k); o.push(S.relicChoice.options.join()); S.relicChoice = null;
+        dailyReseed('loot-' + k); o.push(pickLootNUnused(FLOORS[k % 3].lootPool, 3).map(d => d.name).join()); } return o; };
+      const cards = FLOORS.flatMap(f => f.shrines).filter(s => s.effect && s.effect.type === 'relicChoice');
+      const applyEffectForTest = (k = 0) => { S.encounter = clone(cards[k % cards.length]); S.screen = 'game'; runShrineEffect(S.encounter, S.encounter.effect); };
+      const as = vet => { META.lifetime.victories = vet ? 9 : 0; DEPTH_BEST.overall = vet ? 9 : 0; META.lootOffers = {}; if (vet) FLOORS.forEach(f => f.lootPool.forEach((d, i) => { META.lootOffers[d.name] = i % 4; })); META.daily = {}; startDaily(true); return offers(); };
+      const fresh = as(false), vet = as(true); META.lifetime.victories = 0; DEPTH_BEST.overall = 0;
+      newGame('dwarf', 'guard'); let gated = 0; for (let i = 0; i < 60; i++) { S.relics = []; applyEffectForTest(i); gated += S.relicChoice.options.filter(id => RELIC_TIER[id]).length; S.relicChoice = null; }
+      return { same: JSON.stringify(fresh) === JSON.stringify(vet), strong: fresh.some(o => o.split(',').some(id => RELIC_TIER[id])), gated, fresh: fresh.slice(0, 2), vet: vet.slice(0, 2) };
+    });
+    out.push(line(r.same && r.strong && r.gated === 0, 'the Daily offers everyone the same shrine relics and loot; normal runs keep strong relics back', r));
+    const c = await p.evaluate(() => {
+      const bad = [], K = CLASS_UNLOCKS, rules = [...FLOOR1_ENEMIES, ...FLOOR2_ENEMIES, ...FLOOR3_ENEMIES, ...FLOOR1_TRAPS, ...FLOOR2_TRAPS, ...FLOOR3_TRAPS].filter(e => e.rule);
+      const set = { medic: n => { META.lifetime.runsPlayed = n; }, trickster: n => { META.daily = Object.fromEntries([...Array(n)].map((_, i) => ['d' + i, {}])); }, ranger: n => { META.renown = n; },
+        alchemist: n => { META.bestiary = Object.fromEntries(rules.slice(0, n).map(e => [e.name, { won: 1 }])); delete META.achievements.rule_breaker; checkAchievements(); }, engineer: n => { DEPTH_BEST.overall = n + 1; }, knuckleduster: n => { META.lifetime.trainings = n; } };
+      for (const id of Object.keys(K)) { set[id](0); const of = K[id].at()[1];
+        for (const n of [0, of - 1, of]) { set[id](n); const [a, b] = K[id].at(); if (a !== n || b !== of || isClassUnlocked(id) !== n >= of) bad.push([id, n, a, b, isClassUnlocked(id)]);
+          if (n < of && !classShowcaseHTML(CLASSES.find(k => k.id === id)).includes('clg-bar')) bad.push([id, 'not shown']); } }
+      return bad;
+    });
+    out.push(line(!c.length, 'a locked class shows its progress, and opens exactly when it is full', c));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

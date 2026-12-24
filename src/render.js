@@ -286,7 +286,10 @@ function maybeScreenTransition(key){
 // "always land on the title screen" behavior wanted.
 let preGameScreen = 'title';
 // Play Again / Try Again on an end screen (Dec 6, Nick: the way back to the menu was unclear) goes straight to setup; Menu lands on the title
-try{ if(sessionStorage.getItem('dsAgain')){ sessionStorage.removeItem('dsAgain'); preGameScreen = 'setup'; } }catch(e){}
+// The demo ending's two buttons use the same way back (Dec 23): 'daily' starts today's Daily (main.js, startAgainPick), an origin's id opens setup with it chosen
+let againPick = '';
+try{ againPick = sessionStorage.getItem('dsAgain') || ''; if(againPick){ sessionStorage.removeItem('dsAgain'); if(againPick!=='daily') preGameScreen = 'setup'; } }catch(e){}
+function playAgain(pick){ try{ sessionStorage.setItem('dsAgain', pick); }catch(e){} location.reload(); }
 
 function render(){
   if(typeof relicKeysSync==='function' && RK.el && !(S && S.screen==='game')) relicKeysSync();
@@ -501,7 +504,7 @@ function lungeFigure(side, dmg){
       el.animate([{translate:'0 0', scale:'1 1'},{translate:'3px 0', scale:'1.015 .99', offset:.4},{translate:'0 0', scale:'1 1'}], {duration:260, easing:'ease-out'});
     } else if(side==='enemyWind'){
       el.animate([{translate:'0 0', scale:'1 1'},{translate:'9px 1px', scale:'1.05 .95'}], {duration:200, easing:'ease-out', fill:'forwards'});
-      document.querySelectorAll('#enc-panel .fo-enemy .fo-chips .enemy-action-badge').forEach(c=>{
+      document.querySelectorAll('#enc-panel .fo-enemy .next-plaque').forEach(c=>{
         if(c.animate) c.animate([{scale:'1'},{scale:'1.2', offset:0.5},{scale:'1'}], {duration:300, easing:'ease-out'});
       });
     } else if(side==='enemyStrike'){
@@ -748,7 +751,7 @@ function syncRoomFloor(card){
         const side = card.querySelector(sel); const fig = side && side.querySelector('.fo-fig'); if(!fig) return;
         const art = fig.querySelector('img,svg,.fo-img') || fig, r = art.getBoundingClientRect();
         let B = r.bottom + 30;
-        side.querySelectorAll('.fo-name, .fo-chips, .fo-chips *, .fo-turnlabel').forEach(e=>{ B = Math.max(B, e.getBoundingClientRect().bottom); });
+        side.querySelectorAll('.fo-name, .fo-chips, .fo-chips *').forEach(e=>{ B = Math.max(B, e.getBoundingClientRect().bottom); });
         shadows.push({cx:(r.left + r.width/2 - cr.left)/sc, fb:(r.bottom - cr.top)/sc, H:(B - r.bottom)/sc + 16});
       });
     }
@@ -1103,6 +1106,7 @@ function renderTitle(){
   { const rb = document.getElementById('title-rank-btn'); if(rb) rb.onclick = ()=> openRecordsModal('rank'); }
   { const db = document.getElementById('title-daily-btn'); if(db) db.onclick = ()=>{ const t = dailyToday(), r = dailyResult(t.key);
       if(r){ shareText(dailyShareText(r)); return; }
+      if(saved && saved.daily===t.key){ document.getElementById('title-continue-btn').click(); return; } // today's try is already under way: carry on with it (Dec 23)
       dailyStart(false); }; }
   { const pb = document.getElementById('title-daily-practice'); if(pb) pb.onclick = ()=> dailyStart(true); }
   function dailyStart(practice){ const db = null;
@@ -1111,7 +1115,7 @@ function renderTitle(){
       // a saved run would be replaced: ask first, like New Run does
       const overlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
           <h2>${practice ? 'Practice the Daily?' : 'Start the Daily?'}</h2>
-          <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.</p>
+          <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.${saved.daily ? ' It counts as your one try at that Daily.' : ''}</p>
           <div class="small-btn-row" style="justify-content:center;"><button id="daily-cancel">Keep Saved Run</button><button class="danger" id="daily-go">Start the Daily</button></div>
         </div></div>`);
       openModal(overlay);
@@ -1124,7 +1128,7 @@ function renderTitle(){
     if(!saved){ resetSetupPortraitPreviews(); preGameScreen='setup'; render(); return; }
     const overlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
         <h2>Start a New Run?</h2>
-        <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.</p>
+        <p>Your saved run (${saved.originName} ${saved.className}, Floor ${saved.floorIdx+1}) will be lost.${saved.daily ? ' It counts as your one try at that Daily.' : ''}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="title-newrun-cancel">Keep Saved Run</button>
           <button class="danger" id="title-newrun-go">Start New Run</button>
@@ -1144,8 +1148,8 @@ function renderTitle(){
 // same as Restart in the gear menu. Loads the save only long enough to log it, then puts S back.
 function abandonSavedRunTelemetry(){
   const prev = S;
-  try{ if(loadGame() && S && S.origin){ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth, from:'title'}); finalizeTelemetry('abandoned'); } }catch(e){}
-  S = prev;
+  try{ if(loadGame() && S && S.origin){ dailyGiveUp(); teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth, from:'title'}); finalizeTelemetry('abandoned'); } }catch(e){}
+  S = prev; dailyReseed('title'); // a saved Daily's fixed dice go with it
 }
 
 // A generic "unknown" figure -- a dark hooded silhouette with two softly
@@ -1303,6 +1307,12 @@ function petMiniHop(){
     t.querySelectorAll('i').forEach(c=>{ c.classList.toggle('pm-near', (c.dataset.n||'').split(' ').includes(String(sp))); c.classList.toggle('pm-fetch', +c.dataset.i===sp || PET_MINI_FETCH[sp]===+c.dataset.i); });
   }, 1600);
 }
+// Dec 23 (Jeremy): how far along a locked class's goal is, under the goal ("7 of 10" and a bar in the class color)
+function classGoalProgressHTML(k){
+  const u = CLASS_UNLOCKS[k.id], [n, of] = u && u.at ? u.at() : [0, 0]; if(!of) return '';
+  const say = u.best ? (n ? `Best: ${u.best} ${n}` : 'Not yet') : `${n} of ${of}${u.unit ? ' '+u.unit : ''}`;
+  return `<b>${say}</b><i class="clg-bar"><i style="width:${Math.min(100, n/of*100).toFixed(0)}%;background:${k.color}"></i></i>`;
+}
 function classShowcaseHTML(k){
   const unlocked = isClassUnlocked(k.id); // a locked class shows its goal where the depth badge sits (it has no wins yet)
   // A little 4x4 tray with this class's zone lit up in the class color.
@@ -1317,7 +1327,7 @@ function classShowcaseHTML(k){
       </div>
       <div class="class-showcase-ability">${k.ability}</div>
     </div>
-    <div class="class-showcase-badge">${unlocked ? classBadgeHTML(k, 48, true) : `<div class="class-lock-goal">${lockSVG(14)}<span>${CLASS_UNLOCKS[k.id].hint.replace(/ to unlock\.$/,'')}</span></div>`}</div>
+    <div class="class-showcase-badge">${unlocked ? classBadgeHTML(k, 48, true) : `<div class="class-lock-goal">${lockSVG(14)}<span>${CLASS_UNLOCKS[k.id].hint.replace(/ to unlock\.$/,'')}</span>${classGoalProgressHTML(k)}</div>`}</div>
   `;
 }
 
@@ -1392,8 +1402,8 @@ function renderSetup(){
   // ring anywhere and wondering what, if anything, is actually chosen --
   // tapping a different Origin or Class still overrides this as normal.
   const defaultClassId = CLASSES.find(k=>!k.debug && isClassUnlocked(k.id)).id;
-  let chosenOrigin='dwarf', chosenClass=defaultClassId, chosenBoonName=null, charName='';
-  let previewedOriginId = 'dwarf', previewedClassId = defaultClassId;
+  let chosenOrigin = ORIGINS.some(o=>o.id===againPick) && isOriginUnlocked(againPick) ? againPick : 'dwarf', chosenClass=defaultClassId, chosenBoonName=null, charName='';
+  let previewedOriginId = chosenOrigin, previewedClassId = defaultClassId;
 
   const nameInput = document.getElementById('char-name-input');
   nameInput.oninput = ()=>{ charName = nameInput.value; };
@@ -1919,10 +1929,52 @@ const ENCOUNTER_NO_FLIP = new Set(['Grafted Grifter','Whence Wolf','Roudy Rinott
 // reward badges. Monsters always stand in front of the paper, so the paper moves instead (measured at 395x769).
 // Nov 8: re-swept with the taller route-goal signs (screenshot each reward badge with and without the monster)
 const QUEST_PAPER_NUDGE = {'The Strike/Break-er':[-36,-14],'Self-Replicating Forge':[-25,-18],'Bio-Mutant Escape':[-31,-17],'Extractnid Matriarch':[-23,-6],
-  'Anti-Euclidean Space':[-22,-12],'Extruzeon, Co-consul of Waste':[-12,-6],'Myceleus, Co-consul of Rot':[-10,-4],'Ergot Eruption':[-7,0],
+  'Anti-Euclidean Space':[-22,-12],'Extruzeon, Co-consul of Waste':[-15,-10],'Myceleus, Co-consul of Rot':[-19,-10],'Toadtaur Wizard, Assistant to the Co-consul':[-7,-9],'Rusty Golem':[-6,0],'Ergot Eruption':[-7,0],
   'Unventilated Workshop':[-6,0],'Leper Con-Trap':[-5,0],'Ditched Heist':[-5,0],'Grafted Grifter':[-15,-14],'The Warcart':[-9,0],'Roudy Rinotter':[-15,0]};
 function questPaperStyle(e){ const n = QUEST_PAPER_NUDGE[e && e.name]; return n ? ` style="--qdx:${n[0]}px;--qdy:${n[1]}px"` : ''; }
 let foPlayer = null; // the hero's half of the face-off band, set each renderGame()
+// The Next Turn plaque (Dec 22, Jeremy picked mockup A): one sign for everything the foe does next. The big number is what
+// you'll really lose to its hit, counting the Block, Freeze and Minions of the path being built (pathOutlook, the same sums
+// as the lethal warning). Red = a wind-up or heavy turn, blue = your Block soaks it all, ice = frozen. The split, the
+// Freeze answer and the phase are in the note a tap opens.
+function nextTurnPlaqueHTML(e){
+  const o = pathOutlook(); if(!o) return '';
+  const pv = o.pv, boss = !!e.kit, frozen = o.frozen, sp = boss ? pv.special : null, hot = !!pv.heavy && !frozen;
+  const KEY = {minion:'minion', shield:'block', heal:'heal', hot:'hot', dot:'dot'};
+  const say = (t,v)=> t==='dmg' ? `${v} damage` : t==='minion' ? `${v} Minion${v===1?'':'s'} on your Tray` : t==='shield' ? `gains ${v} Shield` : t==='heal' ? `heals ${v}` : t==='hot' ? `gains H.O.T. ${v}` : t==='dot' ? `gives you D.O.T. ${v}` : t==='dropShield' ? 'drops its Shield' : '';
+  const sum = {}, add = (t,v)=>{ if(KEY[t] && v) sum[t] = (sum[t]||0) + v; };
+  const note = [];
+  const nMin = o.minsLeft!=null ? o.minsLeft : S.tray.filter(c=>c.minion).length;
+  if(boss){
+    const each = bossKitNow(e).each, line = (acts, hv)=> acts.map(a=>{
+      if(a.type==='dmgPerMinion') return `${a.value} damage per Minion on your Tray (${nMin} now: ${nMin ? enemyHitTaken(a.value*nMin + zealBonus(hv), hv && pv.ward) : 0})`;
+      if(a.type!=='dmg') return say(a.type, a.value);
+      return say('dmg', enemyHitTaken(a.value + (a.grow ? (e.layers||0) : 0) + zealBonus(hv), hv && pv.ward)) + (a.grow ? ` (grows by ${a.grow} every turn, up to +${LAYER_CAP})` : ''); }).filter(Boolean).join(', ');
+    each.forEach(a=> add(a.type, a.value)); if(!frozen) sp.acts.forEach(a=> add(a.type, a.value));
+    note.push(`Every turn: ${line(each, false)}.`);
+    note.push(`${sp.name}: ${line(sp.acts, true) || 'does nothing'}${frozen ? ' (canceled by Freeze)' : ''}.`);
+    if(!frozen && sp.acts.length) note.push('A Freeze cancels only the special.');
+  } else if(!frozen){
+    ['minion','shield','heal','hot','dot'].forEach(k=> add(k, (e[k]||0) * (pv.heavyStat===k ? 2 : 1)));
+    const all = [pv.dmg ? say('dmg', pv.dmg) : ''].concat(Object.keys(sum).map(k=> say(k, sum[k]))).filter(Boolean).join(', ');
+    if(!all) return '';
+    note.push(`This turn: ${all}.`);
+    const n = HEAVY_EVERY[e.tier];
+    if(pv.heavy) note.push('Heavy turn: one of them is doubled. A Freeze skips it.'); else if(n) note.push(`Every ${n===2?'2nd':n+'rd'} turn is a heavy turn that doubles one of them.`);
+  } else note.push('Frozen: it skips its next turn.');
+  const gross = pv.dmg||0, net = Math.max(0, gross - o.block), cut = gross - net, safe = gross>0 && net===0;
+  if(cut) note.push(net ? `Your Block soaks ${cut}, so you take ${net}.` : 'Your Block soaks the whole hit.');
+  const relics = [pv.ward && !frozen ? 'Bisection Method halves it' : '', gross && hasRelic('gambeson') ? 'Minus-One Mantra: -1 a hit' : ''].filter(Boolean); if(relics.length) note.push(`Counted in: ${relics.join(', ')}.`);
+  if(e.thaw) note.push("It was frozen last turn, so a Freeze won't work on this one.");
+  const chip = (k,v)=> `<span>${iconSpanSolid(KEY[k])}${v}</span>`, ks = Object.keys(sum);
+  const lead = gross ? `${iconSpanSolid(safe ? 'block' : 'hit')}<s${cut ? '' : ' hidden'}>${gross}</s><b>${net}</b>` : frozen && !boss ? iconSpanSolid('freeze') : ks.length ? `${iconSpanSolid(KEY[ks[0]])}<b>${sum[ks[0]]}</b>` : `${iconSpanSolid('hit')}<b>0</b>`;
+  const rest = (gross ? ks : ks.slice(1)).map(k=> chip(k, sum[k])).join('') + (e.thaw ? `<span class="np-thaw">${iconSpanSolid('freeze')}</span>` : '');
+  const n = HEAVY_EVERY[e.tier], to = n ? n - ((e.turnsActed||0) % n) : 0;
+  const head = boss ? sp.name : frozen ? 'Frozen' : pv.heavy ? 'Heavy turn' : 'Next turn';
+  const under = rest || (frozen && !boss ? 'skips a turn' : cut ? 'after Block' : !boss && !pv.heavy && n ? `heavy in ${to}` : gross ? 'damage' : ({minion:'Minions',shield:'Shield',heal:'healing',hot:'H.O.T.',dot:'D.O.T.'})[ks[0]] || '');
+  const when = [boss && e.phase===2 ? 'Phase 2' : '', hot ? (boss ? 'Wind-up!' : 'Heavy turn!') : !boss && n && !frozen ? `Heavy in ${to}` : 'Next turn'].filter(Boolean).join(' \u00b7 ');
+  return `<div class="next-plaque${frozen ? ' np-ice' : safe ? ' np-safe' : hot ? ' np-heavy' : ''}${o.foeDead ? ' np-beaten' : ''}" title="${head}${gross ? ' '+net : ''}: ${note.join(' ')}" data-when="${when}"><span class="np-n">${lead}</span><span class="np-side"><span class="np-t${boss && frozen ? ' np-off' : ''}">${head}</span><span class="np-x">${under}</span></span></div>`;
+}
 function renderEncounterCard(e, mode){
   const curHealthClamped = Math.max(0,e.curHealth);
   const hpPct = e.maxHealth? curHealthClamped/e.maxHealth*100 : 0;
@@ -1964,14 +2016,6 @@ function renderEncounterCard(e, mode){
   if(e.curHOT) statusTipLines.push(`H.O.T. ${e.curHOT}: ${STATUS_DESC.hot}`);
   if(e.curShield) statusTipLines.push(`Shield ${e.curShield}: ${STATUS_DESC.shield}`);
   const statusTip = statusTipLines.join('\n');
-  let quests = '';
-  if(e.quests && e.quests.length){
-    quests = '<div class="quest-list">' + e.quests.map((q,i)=>`
-      <div class="quest ${e.questsDone[i]?'complete':''}">
-        <span class="quest-mark">${e.questsDone[i]?'✔':'○'}</span>
-        <span>${q}</span>
-      </div>`).join('') + '</div>';
-  }
   // A brand-new room gets a one-shot entrance flourish (see advanceRoute()
   // in logic.js) so stepping into it actually registers, instead of the
   // card just silently having different stats than a moment ago.
@@ -1979,64 +2023,9 @@ function renderEncounterCard(e, mode){
   if(S.newRoomFx && S.newRoomFx.boss && !PREFS.reducedMotion && /Boss/.test(e.type)) BOSS_DROP_PENDING = true;
   const doorDustHTML = S.newRoomFx ? '<div class="door-dust">'+[0,1,2,3,4,5,6].map(i=>`<i style="--dx:${(i-3)*17}px;--dy:${-10-((i*7)%5)*5}px;--d:${i*28}ms"></i>`).join('')+'</div>' : '';
   const isBoss = e.type==='Boss' || e.type==='Big Boss';
-  // Regular (non-boss) encounters don't cycle through one action at a time
-  // like bosses do -- every listed effect fires every turn, all at once.
-  // So rather than a plain gray stats line, give them the same icon-badge
-  // treatment as the boss cycle row (all badges "active", since none of
-  // them are held back for a future turn) -- easier to read at a glance,
-  // and visually consistent between boss and regular encounter cards.
-  const nextTurn = enemyNextTurnPreview(e);
-  // Nov 12: hit numbers are what you'll take before Block, so relics that cut hits show in them (tooltip says which)
-  const relicHitNote = ward => { const r = [ward?'Warding Bell halves it':'', hasRelic('gambeson')?'Gambeson -1':''].filter(Boolean); return r.length ? ` (${r.join(', ')})` : ''; };
-  // Thaw (Dec 7): frozen last turn, so Freeze won't work on its next one
-  const thawChip = e.thaw ? `<span class="boss-cycle-item next enemy-action-badge thaw-chip" title="Thawing: it was frozen last turn, so a Freeze won't stop its next turn">${iconSpanSolid('freeze')}</span>` : '';
-  const regularActionsRow = (!isBoss) ? (()=>{
-    // v1.35.0: elite/deadly enemies telegraph a heavy turn (one stat doubled).
-    const hs = nextTurn.heavy ? nextTurn.heavyStat : null;
-    const items = [];
-    if(e.dmg) items.push({type:'hit', stat:'dmg', label:'Hit', val:e.dmg});
-    if(e.minion) items.push({type:'minion', stat:'minion', label:'Minion', val:e.minion});
-    if(e.shield) items.push({type:'block', stat:'shield', label:'Shield', val:e.shield});
-    if(e.heal) items.push({type:'heal', stat:'heal', label:'Heal', val:e.heal});
-    if(e.hot) items.push({type:'hot', stat:'hot', label:'H.O.T.', val:e.hot});
-    if(e.dot) items.push({type:'dot', stat:'dot', label:'D.O.T.', val:e.dot});
-    if(!items.length) return '';
-    // Oct 14 (Jeremy): icon + a readable number, no word (the number squeezed inside the icon was illegible); names are for boss specials only.
-    const relicNote = relicHitNote(nextTurn.ward);
-    const chips = items.map(it=>{ const v0 = (it.stat===hs ? it.val*2 : it.val) + (it.stat==='dmg' ? zealBonus(!!hs) : 0); const v = it.stat==='dmg' ? enemyHitTaken(v0, nextTurn.ward) : v0; return `<span class="boss-cycle-item next enemy-action-badge${it.stat===hs?' heavy':''}" title="${it.label} ${v}${it.stat===hs?' (heavy turn: doubled)':''}${it.stat==='dmg'&&v!==v0?relicNote:''}: ${enemyActionTooltip(it.type, v)}">${iconSpanSolid(it.type)}<b class="enc-n">${v}</b></span>`; }).join('');
-    return `<div class="boss-cycle-row"><span class="hint" style="margin:0;">Each turn:</span>${chips}${thawChip}</div>`;
-  })() : '';
   const art = e.inverse ? ((S.portrait && !S.portrait.placeholder) ? S.portrait.img : null) : ART_WRONG.has(e.name) ? null : MONSTER_ART[e.name]; // the Easter egg wears your own portrait
-  // v1.35.0: a boss's base attack (every turn) plus its next special, named.
-  const bossCycle = (isBoss && e.kit) ? (()=>{
-    const iconKey = {dmg:'hit', dmgPerMinion:'hit', minion:'minion', shield:'block', heal:'heal', hot:'hot', dot:'dot'};
-    // Damage-per-Minion moves show the total for the Minions on your Tray now (literature review, Oct 14): the tiny
-    // minion mark says it scales; the tooltip has the per-Minion number. Zeal adds once, as in enemyNextTurnPreview.
-    const minsNow = S.tray ? S.tray.filter(c=>c.minion).length : 0;
-    const wardSp = !!nextTurn.ward, relicNote = relicHitNote(wardSp);
-    const perMinTotal = (a, hv) => { const t = a.value*minsNow; return t>0 ? enemyHitTaken(t + zealBonus(hv), hv && wardSp) : 0; };
-    const perMinNum = (a, hv) => `<b class="enc-n">${perMinTotal(a, hv)}</b><small class="enc-per">${iconSpan('minion')}</small>`;
-    const actText = a => a.type==='dmgPerMinion' ? `${a.value} per Minion on your Tray (${minsNow} now: ${perMinTotal(a, !!a._hv)} damage)` : a.type==='dropShield' ? 'drops its Shield' : enemyActionTooltip(iconKey[a.type], a.value);
-    const chip = (a0, extraCls, label) => {
-      const a = a0.type==='dmg' ? {...a0, value:enemyHitTaken(a0.value + (a0.grow ? (e.layers||0) : 0) + zealBonus(false), false)} : a0; // Zeal (and Extruzeon's layers) show in the warning
-      const ik = iconKey[a.type]; if(!ik) return '';
-      const num = a.type==='dmgPerMinion' ? perMinNum(a, false) : `<b class="enc-n">${a.value}</b>`;
-      return `<span class="boss-cycle-item next enemy-action-badge ${extraCls}${a.grow?' grows':''}" title="${label ? label+': ' : ((LABEL[ik]||'') ? LABEL[ik]+' '+a.value+': ' : '')}${actText(a)}${a.grow?` (Layer by Layer: grows by ${a.grow} every turn, up to +${LAYER_CAP})`:''}">${iconSpanSolid(ik)}${num}${label?' '+label:''}</span>`;
-    };
-    const kit = bossKitNow(e), sp = nextTurn.special;
-    const base = kit.each.map(a=>chip(a,'','')).join('');
-    const frozen = !!S.freezeNext;
-    const spMain0 = sp.acts.find(a=>iconKey[a.type]) || sp.acts[0] || {type:'none', value:0}; // Limp (torn-off graft) has no acts
-    const spMain = spMain0.type==='dmg' ? {...spMain0, value:enemyHitTaken(spMain0.value + zealBonus(true), wardSp)} : spMain0;
-    const spTip = `${sp.name}: ${sp.herald?`(brought ${sp.herald.value} Minions with its warning) `:''}${sp.acts.length ? sp.acts.map(a=>actText({...a,_hv:true})).join(', ') : 'does nothing'}${frozen?' (canceled by Freeze)':''}${relicNote}`;
-    const spNum = !spMain.value ? '' : spMain.type==='dmgPerMinion' ? perMinNum(spMain, true) : `<b class="enc-n">${spMain.value}</b>`;
-    const special = `<span class="boss-cycle-item next enemy-action-badge boss-special${sp.windup&&!frozen?' heavy':''}${frozen?' frozen':''}" title="${spTip}">${iconKey[spMain.type]?iconSpanSolid(iconKey[spMain.type]):''}${spNum} ${sp.name}</span>`;
-    return `<div class="boss-cycle-row${kit.each.length>1?' crowded':''}"><span class="hint" style="margin:0;">Next turn:</span>${base}${special}${thawChip}</div>`;
-  })() : '';
-  if(mode==='faceoff'){
     // The doorway face-off: your hero on the left, the monster (mirrored to face you) on the
     // right, each with their own health bar underneath. See decorateArch() for the stone frame.
-    const chipsOnly = (isBoss ? bossCycle : regularActionsRow).replace(/<span class="hint"[^>]*>[^<]*<\/span>/,'');
     const tierWord = (e.tier==='elite'||e.tier==='deadly') ? (e.tier==='elite'?'Elite':'Deadly') : '';
     const typeWord = isBoss ? (e.type + '') : [tierWord, e.type!=='Enemy'?e.type:''].filter(Boolean).join(' ');
     const typeTag = typeWord ? `<small class="fo-type${isBoss?' fo-type-inline':''}${e.tier==='deadly'?' fo-type-deadly':''}">${typeWord}</small>` : '';
@@ -2059,7 +2048,7 @@ function renderEncounterCard(e, mode){
         <!--z2--><div class="fo-side fo-player">
           ${relicStripHTML()}<div class="fo-fig ${p.figCls||''}" title="${S.origin.name} ${S.klass.name}">${p.figHTML||''}</div><div class="fo-floor"></div>
           <div class="fo-hpwrap status-tooltip-target" ${p.tip?`title="${p.tip}"`:''} style="position:relative;"><div class="bar ${p.fxCls||''}">${hpFillHTML('player','hp player',p.hpPct)}${shieldBarHTML(S.playerBlock, S.maxHealth, p.hpPct, 'player')}<span class="bar-num">${S.health}${shieldNumHTML(S.playerBlock)}/${S.maxHealth}</span></div>${p.deltaHTML||''}${tickFloatersHTML('player')}</div>
-          <div class="fo-name">${S.charName&&S.charName.trim()?S.charName.trim().replace(/</g,'&lt;')+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
+          <div class="fo-name">${S.charName&&S.charName.trim()?escName(S.charName.trim())+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
           <div class="fo-chips fo-buffs">${hudChips(p.statusHTML)}</div>
         </div><!--/z2-->
         <!--z3--><div class="fo-vs"><span class="fo-vs-txt${(performance.now()-UIFX.vsAt)<3400?' vs-intro':''}" style="animation-delay:-${Math.max(0,Math.round(performance.now()-UIFX.vsAt))}ms">vs</span></div><!--/z3-->
@@ -2072,39 +2061,11 @@ function renderEncounterCard(e, mode){
             </div>`}${fx.deltaHTML}${tickFloatersHTML('enemy')}<div class="kill-hint fo-hint ${killHint?'kill-hint-'+killHint.state:''}" ${killHint?`data-hint="${killHint.state}"`:''}>${killHint?killHint.text:'&nbsp;'}</div></div>
           <div class="fo-name${e.name.length>34?' fo-name-long':''}" ${e.flavor?`title="${e.flavor.replace(/"/g,'&quot;')}"`:''}>${typeTag}${nbHyphen(e.name)}</div>
           <div class="fo-chips fo-buffs">${hudChips(statuses)}</div>
-          ${chipsOnly?`<div class="fo-turnlabel${nextTurn.heavy?' heavy':''}" title="${isBoss?'Every turn the boss makes its base attack plus the special shown (Freeze cancels the special).':(HEAVY_EVERY[e.tier]?'The enemy does all of these every turn. Every '+HEAVY_EVERY[e.tier]+(HEAVY_EVERY[e.tier]===2?'nd':'rd')+' turn is a heavy turn that doubles one of them (Freeze cancels it).':'The enemy does all of these every turn.')}">${isBoss?(e.phase===2?(nextTurn.heavy?'Phase 2 &middot; Wind-up!':'Phase 2'):(nextTurn.heavy?'Wind-up next!':'Next turn')):(nextTurn.heavy?'Heavy turn next!':(HEAVY_EVERY[e.tier]?'Heavy in '+(HEAVY_EVERY[e.tier]-((e.turnsActed||0)%HEAVY_EVERY[e.tier])):'Every turn'))}</div>`:''}
-          <div class="fo-chips">${chipsOnly}</div>
+          <div class="fo-chips fo-next">${nextTurnPlaqueHTML(e)}</div>
           ${foeRulePlaqueHTML(e)}
         </div><!--/z4-->
       </div>
       ${e.flavor?`<div class="fo-flavor">${e.flavor}</div>`:''}
-    </div>`;
-  }
-  return `
-    <div class="enc-card ${roomEnterCls}">
-      <div class="enc-header">
-        <h3 class="enc-name-txt">${nbHyphen(e.name)}</h3>
-        <span class="enc-type">${e.type}</span>
-      </div>
-      <div class="enc-card-body">
-        <div class="enc-top-row">
-          <div class="enc-portrait ${fx.cls==='flash-damage'?'dmg-flash':fx.cls==='flash-heal'?'heal-flash':''}">
-            ${art?`<img class="enc-art" src="${art}" alt="${e.name}"/>`
-              : (e.type!=='Shrine' ? `<div class="enc-art-wrap">${mysteryFigureHTML('width:70%; aspect-ratio:1/1;')}</div>` : '')}
-          </div>
-          <div class="enc-vitals">
-            <div class="bar-row status-tooltip-target" ${statusTip?`title="${statusTip}"`:''} style="position:relative;"><span>${iconSpan('heal')}</span><div class="bar ${fx.cls} ${killHint?'bar-'+killHint.state:''}">
-                <div class="bar-fill hp" style="width:${hpPct}%"></div>
-                ${dmgPreviewWidthPct>0?`<div class="bar-fill dmg-preview" style="left:${dmgPreviewLeftPct}%; width:${dmgPreviewWidthPct}%;" title="Projected damage from your current path"></div>`:''}
-              </div><span>${curHealthClamped.toFixed(0)}/${e.maxHealth}</span>${fx.deltaHTML}</div>
-            ${killHint?`<div class="kill-hint kill-hint-${killHint.state}" data-hint="${killHint.state}">${killHint.text}</div>`:''}
-            ${isBoss ? bossCycle : regularActionsRow}
-            <div class="statuses">${statuses}</div>
-            ${quests}
-            ${e.flavor?`<div class="enc-flavor">${e.flavor}</div>`:''}
-          </div>
-        </div>
-      </div>
     </div>`;
 }
 
@@ -2196,7 +2157,8 @@ function pathCounterHTML(){
 function tokensRowHTML(){
   const btns = [];
   if(S.nullifyTokens>0) btns.push(`<button id="use-nullify-token" class="token-coin tc-nullify" title="Use a Nullify token">${iconSpan('nullify')}<small>Nullify</small><span class="token-count">${S.nullifyTokens}</span></button>`);
-  if(S.freezeTokens>0) btns.push(`<button id="use-freeze-token" class="token-coin tc-freeze${foeThawing()?' thawing':''}" ${foeThawing()?'disabled ':''}title="${foeThawing()?'Thawing: it was frozen last turn, so a Freeze won\'t work now':'Use a Freeze token'}">${iconSpan('freeze')}<small>Freeze</small><span class="token-count">${S.freezeTokens}</span></button>`);
+  if(S.freezeTokens>0){ const thaw = foeThawing(), set = !thaw && S.freezeNext; // Dec 22: a second Freeze on the same turn was spent on nothing
+    btns.push(`<button id="use-freeze-token" class="token-coin tc-freeze${(thaw||set)?' thawing':''}" ${(thaw||set)?'disabled ':''}title="${thaw?'Thawing: it was frozen last turn, so a Freeze won\'t work now':set?'Already set: it will skip its next action':'Use a Freeze token'}">${iconSpan('freeze')}<small>${set?'Frozen':'Freeze'}</small><span class="token-count">${S.freezeTokens}</span></button>`); }
   if((S.swapTokens||0)>0) btns.push(`<button id="use-swap-token" class="token-coin tc-swap" title="Use a Swap token">${iconSpan('swap')}<small>Swap</small><span class="token-count">${S.swapTokens}</span></button>`);
   if((S.rerollTokens||0)>0) btns.push(`<button id="use-reroll-token" class="token-coin tc-reroll" title="Use a Reroll token">${iconSpan('reroll')}<small>Reroll</small><span class="token-count">${S.rerollTokens}</span></button>`);
   if(S.boostTokenCharges>0) btns.push(`<button id="use-boost-token" class="token-coin tc-boost" title="Use a x${S.boostTokenValue} Boost token" ${S.pendingFreeBoost?'disabled':''}>${iconSpan('boost')}<small>Boost x${S.boostTokenValue}</small><span class="token-count">${S.boostTokenCharges}</span></button>`);
@@ -2216,7 +2178,7 @@ function openTokensModal(){
   };
   const freezeBtn = overlay.querySelector('#use-freeze-token');
   if(freezeBtn) freezeBtn.onclick = ()=>{
-    if(S.transitioning || !S.encounter || S.freezeTokens<=0 || foeThawing()) return;
+    if(S.transitioning || !S.encounter || S.freezeTokens<=0 || S.freezeNext || foeThawing()) return;
     S.freezeTokens--;
     S.freezeNext = true;
     logMsg('sys', 'Freeze token used: the enemy skips its next action.');
@@ -2398,7 +2360,7 @@ function renderGame(){
     { const lk=document.querySelector('.chest-lock'); if(lk) lk.classList.add('unlock'); }
     endTurnButton();
   };
-  attachLongPressTooltips('.enemy-action-badge');
+  attachLongPressTooltips('.next-plaque');
   attachLongPressTooltips('.status-tooltip-target');
   attachLongPressTooltips('.route-tooltip-target');
   { const kb=document.getElementById('open-key-btn'); if(kb) kb.onclick = ()=> openInfoModal('Action Key', keyCardHTML()); }
@@ -3005,7 +2967,9 @@ function refreshPathBits(){
   // enemy health bar (damage preview + Lethal/Overkill hint): rebuilt from the card markup, only that node swapped
   const old = document.querySelector('#enc-panel .fo-enemy .fo-hpwrap');
   if(old){ const t = document.createElement('div'); t.innerHTML = renderEncounterCard(S.encounter,'faceoff');
-    const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) morphElement(old, nw.outerHTML); } // Dec 19: in place (replacing restarted its animations)
+    const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) morphElement(old, nw.outerHTML); // Dec 19: in place (replacing restarted its animations)
+    const np = document.querySelector('#enc-panel .fo-next'), nn = t.querySelector('.fo-next'); if(np && nn) morphElement(np, nn.outerHTML); // the plaque counts this path's Block (Dec 22)
+    fitFoeRule(); }
   // the quest sign's live count (Nov 4)
   const sign = document.querySelector('#enc-panel .fo-quests-float');
   if(sign){ const h = questSignHTML(S.encounter); if(h && h.trim()) morphElement(sign, h); } // Dec 19: in place (its lights' flicker restarted every tap)
@@ -3069,7 +3033,7 @@ let actionNoteEl = null;
 function closeActionNote(){ if(actionNoteEl){ actionNoteEl.remove(); actionNoteEl = null; } }
 document.addEventListener('pointerdown', ev=>{ if(actionNoteEl && !(ev.target.closest && ev.target.closest('.action-note'))) closeActionNote(); }, true);
 document.addEventListener('click', ev=>{
-  const chip = ev.target && ev.target.closest ? ev.target.closest('.status-chip[title], .enemy-action-badge[title], .boss-cycle-item[title]') : null;
+  const chip = ev.target && ev.target.closest ? ev.target.closest('.status-chip[title], .next-plaque[title]') : null;
   if(!chip){ if(ev.target.closest && ev.target.closest('.action-note')) closeActionNote(); return; }
   if(actionNoteEl && actionNoteEl._chip === chip){ closeActionNote(); return; }
   closeActionNote(); hideFaceTooltip();
@@ -3079,13 +3043,11 @@ document.addEventListener('click', ev=>{
   const body = i>0 ? t.slice(i+2) : t;
   let when = '';
   const hm = head.match(/^(.*?)\s*\((heavy turn[^)]*)\)$/i); if(hm){ head = hm[1]; when = hm[2]; }
-  const enemySide = chip.closest('.fo-enemy');
-  if(!when && enemySide){ const tl = enemySide.querySelector('.fo-turnlabel'); if(tl) when = tl.textContent.trim(); }
-  if(chip.classList.contains('boss-special') && !when) when = 'Special move';
+  if(chip.dataset.when) when = chip.dataset.when; // the plaque: phase, wind-up, turns to the next heavy one
   const num = (head.match(/(\d+)\s*$/)||[])[1];
   const name = num ? head.replace(/\s*\d+\s*$/,'') : head;
   const icon = chip.querySelector('.icon-svg');
-  const hot = chip.classList.contains('enemy-action-badge') || chip.classList.contains('boss-cycle-item');
+  const hot = chip.classList.contains('next-plaque');
   const bodyTxt = body.replace(/(\w)-(\w)/g, '$1\u2011$2'); // Nov 4: never break a line inside "damage-over-time"
   const n = el(`<div class="action-note${hot?'':' an-status'}" role="dialog"><div class="an-h">${icon?`<span class="an-ic">${icon.outerHTML}</span>`:''}<div><div class="an-t${name.length>11?' an-long':''}">${name}${num?`<b>${num}</b>`:''}</div>${when?`<div class="an-w">${when}</div>`:''}</div></div><div class="an-b">${bodyTxt}</div><i class="an-tail"></i></div>`);
   document.body.appendChild(n); n._chip = chip; actionNoteEl = n;
@@ -3585,16 +3547,20 @@ function fitFoChips(){
 }
 // Dec 20 (Jeremy: the foe-rule plaque belongs under the foe): CSS centres it under the foe's column; a long plaque that
 // would cross the room's right edge on a narrow phone is moved left just enough (34 px margin, clear of the arch's mushrooms). Phone layout only.
+// Dec 22 (Jeremy: mind how the Next Turn plaque looks with the others): the two signs under the foe are fitted as a pair.
+// Both sit centred under it when they fit; when the rule has to move left, the plaque lines up with its right edge.
 function fitFoeRule(){
   try{
-    const p = document.querySelector('#enc-panel .fo-enemy .foe-rule, #enc-panel .foe-rule'); if(!p || document.body.classList.contains('pc')) return;
-    // refit when its size changes (the title font can land after the first fit and widen it); a transform never resizes it
-    if(!p._frObs && window.ResizeObserver){ p._frObs = new ResizeObserver(()=>fitFoeRule()); p._frObs.observe(p); }
-    if(p.style.getPropertyValue('--fr-dx')) p.style.removeProperty('--fr-dx');
-    const band = p.closest('.fo-band') || document.getElementById('app'); if(!band) return;
-    const over = p.getBoundingClientRect().right - (band.getBoundingClientRect().right - 34); // read (Dec 22: 34 px clears the arch's mushrooms, which drew over the plaque's end)
-    const z = p.currentCSSZoom || 1;
-    if(over > 0.5) p.style.setProperty('--fr-dx', (-Math.ceil(over / z)) + 'px');            // write
+    const rule = document.querySelector('#enc-panel .foe-rule'), np = document.querySelector('#enc-panel .next-plaque');
+    if((!rule && !np) || document.body.classList.contains('pc')) return;
+    // refit when a size changes (the title font can land after the first fit and widen it); a transform never resizes it
+    [rule, np].forEach(p=>{ if(p && !p._frObs && window.ResizeObserver){ p._frObs = new ResizeObserver(()=>fitFoeRule()); p._frObs.observe(p); } });
+    const band = (rule||np).closest('.fo-band') || document.getElementById('app'); if(!band) return;
+    const lim = band.getBoundingClientRect().right - (rule ? 34 : 20), z = (rule||np).currentCSSZoom || 1; // Dec 22: 34 px clears the arch's mushrooms, which drew over the plaque's end
+    const at = p=> p ? p.getBoundingClientRect().right - (parseFloat(p.style.getPropertyValue('--fr-dx'))||0)*z : 0; // its right edge, unmoved
+    const a = at(rule), b = at(np);
+    const put = (p, over)=>{ if(!p) return; const v = over > 0.5 ? (-Math.ceil(over / z)) + 'px' : ''; if(p.style.getPropertyValue('--fr-dx') !== v){ if(v) p.style.setProperty('--fr-dx', v); else p.style.removeProperty('--fr-dx'); } };
+    put(rule, a - lim); put(np, b - lim);
   }catch(e){}
 }
 function placeVs(){
@@ -4688,7 +4654,7 @@ function openCreditsModal(){
     <p class="credits-big">Dungeon Scramble</p>
     <p>Created by <b>Jeremy and Katlynn Friedman</b>,<br>from the board game they designed together.</p>
     <p class="hint">Typefaces: Metamorphous &copy; Sorkin Type Co; Alegreya &copy; The Alegreya Project Authors. Both used under the SIL Open Font License 1.1.</p>
-    <p class="hint">dungeonscramble.com &middot; contact@dungeonscramble.com</p>
+    <p class="hint">${BUILD.portal ? '<a href="https://dungeonscramble.com" target="_blank" rel="noopener" style="color:inherit">dungeonscramble.com</a>' : 'dungeonscramble.com'} &middot; contact@dungeonscramble.com</p>
     <p class="hint">&copy; 2026 Jeremy and Katlynn Friedman. All rights reserved.</p>
     <p class="hint">Version ${GAME_VERSION}</p>
   </div>`);
@@ -4697,7 +4663,7 @@ function openCreditsModal(){
 // Steam desktop app (Nov 24, steam/): window.DSDesktop (steam/preload.js) runs the real window's fullscreen and Quit.
 function desktopApp(){ return typeof window!=='undefined' && window.DSDesktop ? window.DSDesktop : null; }
 function isFullscreenNow(){ const d = desktopApp(); return d ? !!d.isFullscreen() : !!document.fullscreenElement; }
-function canFullscreen(){ if(desktopApp()) return true; try{ return !!(document.fullscreenEnabled && document.documentElement.requestFullscreen) && !(typeof BUILD!=='undefined' && BUILD.app) && matchMedia('(pointer: fine)').matches; }catch(e){ return false; } }
+function canFullscreen(){ if(desktopApp()) return true; try{ return !!(document.fullscreenEnabled && document.documentElement.requestFullscreen) && !(typeof BUILD!=='undefined' && (BUILD.app || BUILD.portal)) && matchMedia('(pointer: fine)').matches; }catch(e){ return false; } }
 function toggleFullscreen(){ const d = desktopApp(); if(d){ d.toggleFullscreen(); return; } try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{}); }catch(e){} }
 function openSettingsModal(){
   const inRun = !!S;
@@ -4778,7 +4744,7 @@ function openSettingsModal(){
     close();
     const confirmOverlay = el(`<div class="modal-overlay"><div class="modal guild-note" style="text-align:center;">
         <h2>Abandon Run?</h2>
-        <p>Your current run (Floor ${S.floorIdx+1}, ${S.health}/${S.maxHealth} HP) will be lost.</p>
+        <p>Your current run (Floor ${S.floorIdx+1}, ${S.health}/${S.maxHealth} HP) will be lost.${S.daily && !S.daily.practice ? ' It counts as your one try at this Daily.' : ''}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="confirm-restart-cancel">Keep Playing</button>
           <button class="danger" id="confirm-restart-go">Abandon Run</button>
@@ -4786,7 +4752,7 @@ function openSettingsModal(){
       </div></div>`);
     openModal(confirmOverlay);
     confirmOverlay.querySelector('#confirm-restart-cancel').onclick = ()=> closeModal(confirmOverlay);
-    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); location.reload(); }; // play data: a quit point
+    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ dailyGiveUp(); try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); SAVES_CLOSED = true; location.reload(); }; // play data: a quit point
     confirmOverlay.onclick = (ev)=>{ if(ev.target===confirmOverlay) closeModal(confirmOverlay); };
   };
   // Reset Progress: wipes lifetime stats, Achievements, the Dice
@@ -4798,7 +4764,7 @@ function openSettingsModal(){
     close();
     const confirmOverlay = el(`<div class="modal-overlay"><div class="modal guild-note gn-contract" style="text-align:center;">
         <h2>Reset Progress?</h2>
-        <p>This permanently erases your lifetime stats, Achievements, Dice Compendium discoveries, and Run History. Locked Origins and Starting Boon tiers go back to locked. Sound and motion settings are kept.${inRun ? ' Your current run will also be lost.' : ''}</p>
+        <p>This permanently erases your lifetime stats, Achievements, Dice Compendium discoveries, Hall of Heroes and Run History. Locked Origins and Starting Boon tiers go back to locked. Sound and motion settings are kept.${inRun ? ' Your current run will also be lost.' : ''}</p>
         <div class="small-btn-row" style="justify-content:center;">
           <button id="confirm-reset-cancel">Cancel</button>
           <button class="danger" id="confirm-reset-go">Reset Progress</button>
@@ -4806,7 +4772,7 @@ function openSettingsModal(){
       </div></div>`);
     openModal(confirmOverlay);
     confirmOverlay.querySelector('#confirm-reset-cancel').onclick = ()=> closeModal(confirmOverlay);
-    confirmOverlay.querySelector('#confirm-reset-go').onclick = ()=>{ resetAllProgress(); location.reload(); };
+    confirmOverlay.querySelector('#confirm-reset-go').onclick = ()=>{ resetAllProgress(); SAVES_CLOSED = true; location.reload(); };
     confirmOverlay.onclick = (ev)=>{ if(ev.target===confirmOverlay) closeModal(confirmOverlay); };
   };
   return overlay;
@@ -4878,7 +4844,7 @@ function runHistoryHTML(){
     return `<div class="rh-card ${won||r.outcome==='demo'?'won':'lost'}" style="--c:${color(r.klass)}" title="${r.damageDealt} damage &middot; ${r.overkills} overkill${r.overkills===1?'':'s'}">
         <span class="rh-date">${dateStr}</span>
         <div class="rh-result">${won ? '&#10004; Conquered' : r.outcome==='demo' ? `&#10004; Cleared the demo` : `&#10005; Fell on Floor ${r.floorReached}`}</div>${(!won && r.killedBy) ? `<div class="rh-killer">to ${r.killedBy}</div>` : ''}
-        <div class="rh-who">${r.charName?`${r.charName}<br>`:''}${r.origin}<br>${r.klass}</div>
+        <div class="rh-who">${r.charName?`${escName(r.charName)}<br>`:''}${r.origin}<br>${r.klass}</div>
         <div class="rh-meta">Depth ${r.depth!=null ? depthLabel(r.depth) : 0} &middot; ${r.turnsTaken} turns</div>
       </div>`;
   }).join('');
@@ -4927,7 +4893,7 @@ function hallCardHTML(h){
   const order = {magic:0, gilded:1, alloy:2, origin:3};
   const trophies = (h.dice||[]).filter(d=> d.cat!=='attack' && d.cat!=='maneuver' && !worn.has(d.name)).sort((a,b)=>(order[a.cat]??9)-(order[b.cat]??9));
   const date = new Date(h.date).toLocaleDateString(undefined, { month:'short', day:'numeric', year:'numeric' });
-  const who = (h.name ? h.name.replace(/</g,'&lt;') : `${h.originName} ${h.className}`);
+  const who = (h.name ? escName(h.name) : `${h.originName} ${h.className}`);
   return `<div class="hall-card" style="--rc-class:${color}">
     <div class="vic-stage hall-stage"><div class="vic-rays" aria-hidden="true"></div>
       ${img ? `<div class="vic-hero-wrap">${gearB}<img class="vic-hero" src="${img}" alt="">${gearF}${prop}</div>` : `<div class="vic-hero-wrap">${mysteryFigureHTML('height:70px;width:56px;')}</div>`}
@@ -6243,7 +6209,7 @@ function renderShrineEncounter(){
             <div class="fo-side fo-player">
               <div class="fo-fig" title="${S.origin.name} ${S.klass.name}">${heroFig}</div>
               <div class="fo-hpwrap" style="position:relative;"><div class="bar"><div class="bar-fill hp player" style="width:${hpPct}%"></div></div><span class="bar-num">${S.health}/${S.maxHealth}</span></div>
-              <div class="fo-name">${S.charName&&S.charName.trim()?S.charName.trim().replace(/</g,'&lt;')+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
+              <div class="fo-name">${S.charName&&S.charName.trim()?escName(S.charName.trim())+', '+S.origin.name+' '+S.klass.name:S.origin.name+' '+S.klass.name}</div>
               <div class="fo-chips fo-buffs">${relicStripHTML()}</div>
             </div>
             <div class="fo-vs">&nbsp;</div>
@@ -6478,7 +6444,8 @@ function questRowHTML(q, done, live){
   const gm = geometryMirrorInfo(q);
   if(gm) return `<span class="q-cond">${short} <b class="q-count q-tally${gm.used>=gm.cap?' q-full':''}">${Math.min(gm.used,gm.cap)}/${gm.cap}</b></span><span class="q-arrow">→</span><span class="q-reward q-reward-${gm.kind==='hot'?'dot':'hot'}" title="${gm.desc}">${iconSpan(gm.kind==='hot'?'dot':'hot')}</span>`;
   // live count while building a path: the target number becomes "have/need" (only the first number, e.g. "2/3 Maneuvers")
-  if(live && live.have!=null && live.need!=null){ const h = Math.min(live.have, live.need); short = short.replace(String(live.need), `<b class="q-count${live.done?' q-full':''}">${h}/${live.need}</b>`).replace(/(\/\d+<\/b>)\+/, '$1'); }
+  // done: just the goal (Dec 22): the seal says it's met, and "16/16" left no room for it beside the reward
+  if(live && live.have!=null && live.need!=null){ const h = Math.min(live.have, live.need); short = short.replace(String(live.need), `<b class="q-count${live.done?' q-full':''}">${live.done?live.need:h+'/'+live.need}</b>`); if(!live.done) short = short.replace(/(\/\d+<\/b>)\+/, '$1'); }
   // Nov 15 (Jeremy): the round shows nowhere else now, so a round quest still open says which round it is
   // written like the live counts above: "Reach Round 3/5"
   if(!done && S && S.turnNumber!=null) short = short.replace(/^Reach Round (\d+)/, (m,n)=> `Reach Round <b class="q-count">${Math.min(S.turnNumber+1, +n)}/${n}</b>`);
@@ -6545,15 +6512,18 @@ function applyPocketCollapse(){
 function campFusionsReady(){ let n = 0; ['attack','maneuver'].forEach(cat=>{ if(!S.campUpgrades[cat]) [1,2].forEach(lv=>{ if(canUpgrade(cat,lv)) n++; }); }); return n; }
 // Oct 17: when nothing can be combined, say the real reason. A combine needs 3 matching dice AND a spare Back Pocket die
 // for every Tray slot it empties beyond the first (canUpgrade, logic.js), so 3 matching Tray dice need 2 spare Pocket dice.
+// Dec 23: how many more dice (any kind) the Pocket needs before this combine works; the Train button and the row below
+// both read it, so they always give the same number. 0 = not the reason (too few matching dice, or it can be done).
+function pocketShort(cat, lv){
+  const bp = S.backPocket.filter(d=>d.cat===cat && d.level===lv).length, tr = S.tray.filter(c=>c.die.cat===cat && c.die.level===lv).length;
+  if(bp + tr < UPGRADE_COST) return 0;
+  const used = Math.min(bp, UPGRADE_COST);
+  return Math.max(0, UPGRADE_COST - used - 1 - (S.backPocket.length - used));
+}
 function trainBlockedText(){
   let need = 0;
-  ['attack','maneuver'].forEach(cat=>{ if(S.campUpgrades[cat]) return; [1,2].forEach(lv=>{
-    const bp = S.backPocket.filter(d=>d.cat===cat && d.level===lv).length, tr = S.tray.filter(c=>c.die.cat===cat && c.die.level===lv).length;
-    if(bp + tr < UPGRADE_COST) return;
-    const fillers = Math.max(0, UPGRADE_COST - Math.min(bp, UPGRADE_COST) - 1);
-    if(fillers && (!need || fillers < need)) need = fillers;
-  }); });
-  return need ? `Needs ${need} spare ${need===1?'die':'dice'} in your Pocket` : 'No sets of 3 yet';
+  ['attack','maneuver'].forEach(cat=>{ if(S.campUpgrades[cat]) return; [1,2].forEach(lv=>{ const n = pocketShort(cat, lv); if(n && (!need || n < need)) need = n; }); });
+  return need ? `Needs ${need} more ${need===1?'die':'dice'} in your Pocket` : 'No sets of 3 yet';
 }
 function campfireChoiceHTML(){
   if(S.campFireOut) return `<div class="campfire-choice out"><div class="cf-label">The campfire is out ${infoDot('Goldman&#39;s Rube Machine took all night: no Rest or upgrades at this Camp.')}</div></div>`;
@@ -6633,7 +6603,7 @@ function pcWanted(){
     return !navigator.webdriver;
   }catch(e){ return false; }
 }
-function pcFits(){ const W = window.innerWidth, H = window.innerHeight; return W>=960 && W/H>=1.25; }
+function pcFits(){ const W = window.innerWidth, H = window.innerHeight; return W>=(BUILD.portal ? 800 : 960) && W/H>=1.25; } // a game portal's frame can be 821x462 (Dec 23)
 function pcMode(){ return document.body.classList.contains('pc'); }
 // PC layout: a camp that is taller than the window (a big Back Pocket) is scaled down to fit instead of folding the
 // pocket like the phone does. The zoom is set on the panel after each draw (a redraw resets it first).
@@ -6906,10 +6876,10 @@ function renderCamp(){
       const eligible = canUpgrade(cat, level) && !S.campUpgrades[cat] && fireOk;
       const locked = eligible && trainLocked; // Oct 16 (Jeremy): pick Train at the top first
       const disabled = !eligible; // a locked one keeps its glow and normal look; its tap is refused in the handler (Oct 16, Jeremy)
-      const needsBackfill = count>=3 && !canUpgrade(cat,level);
-      const upgradeTitle = needsBackfill ? 'Needs more spare dice to backfill' : `Combine 3 ${label} ${ROMAN[level]} into 1 ${label} ${ROMAN[level+1]}`;
+      const short = pocketShort(cat, level), blocked = short ? `needs ${short} more in Pocket` : count<UPGRADE_COST ? `${count} of ${UPGRADE_COST} owned` : '';
+      const upgradeTitle = short ? `Needs ${short} more ${short===1?'die':'dice'} in your Back Pocket to fill the empty Tray spots` : `Combine 3 ${label} ${ROMAN[level]} into 1 ${label} ${ROMAN[level+1]}`;
       upgradeRows.push(`<div class="upgrade-row upg-${cat}">
-          <button class="upgrade-btn${(eligible && !baseCamp)?' upgrade-ready':''}${locked?' upgrade-locked':''}" id="upgrade-${cat}-${level}" ${disabled?'disabled':''}${locked?' aria-disabled="true"':''} title="${locked?'Choose Train at the campfire first':upgradeTitle}"><span class="upg-lbl upg-dice">${upgDie(level)}${upgDie(level)}${upgDie(level)}<span class="upg-arrow">&rarr;</span>${upgDie(level+1, true)}<span class="upg-own">${S.campUpgrades[cat] ? `${label} &middot; done this camp` : `${label} &middot; ${count} owned`}</span></span></button>
+          <button class="upgrade-btn${(eligible && !baseCamp)?' upgrade-ready':''}${locked?' upgrade-locked':''}" id="upgrade-${cat}-${level}" ${disabled?'disabled':''}${locked?' aria-disabled="true"':''} title="${locked?'Choose Train at the campfire first':upgradeTitle}"><span class="upg-lbl upg-dice">${upgDie(level)}${upgDie(level)}${upgDie(level)}<span class="upg-arrow">&rarr;</span>${upgDie(level+1, true)}<span class="upg-own">${S.campUpgrades[cat] ? `${label} &middot; done this camp` : blocked ? `${label}<small>${blocked}</small>` : `${label} &middot; ${count} owned`}</span></span></button>
           <button id="preview-${cat}-${level}" class="upgrade-preview-btn" title="Preview the resulting die's faces">?</button>
         </div>`);
     });
@@ -6918,7 +6888,7 @@ function renderCamp(){
     <div class="panel ${baseCamp?'base-camp':''}">
       ${renderRoute()}
       <h2 style="margin-bottom:6px;">${baseCamp?'Base Camp':'Camp'} ${infoDot(baseCamp?'Your adventure begins here. Upgrade or organize your dice if you like.':'Prepare before pressing onward. The campfire gives you one choice: Rest or Train.')}</h2>
-      ${baseCamp && S.daily ? `<p class="hint" style="margin:0 0 6px; color:#9fe3dc;">Daily Dungeon #${S.daily.n}${S.daily.practice ? ' (practice: your shared result stays)' : ': the same dungeon for everyone today. One try.'}</p>` : ''}
+      ${baseCamp && S.daily ? `<p class="hint" style="margin:0 0 6px; color:#9fe3dc;">Daily Dungeon #${S.daily.n}${S.daily.practice ? ' (practice: your shared result stays)' : ': the same dungeon for everyone today. One try.'}${rankNow()>0 || (META.lifetime.victoriesByOrigin[S.origin.id]||0)>0 ? ' No Guild Rank gifts or signature relic here.' : ''}</p>` : ''}
       ${baseCamp && !S.daily ? (rankGiftLine() ? `<p class="hint rank-gift-line" style="margin:0 0 6px;">${rankGiftLine()}</p>` : '<p class="hint" style="margin:0 0 6px;">Nothing here is required. Set out whenever you&#39;re ready.</p>') : ''}
 
       <div class="camp-section camp-status-card">
@@ -7154,7 +7124,7 @@ function runCardHTML(outcome){
     <div class="rc-top">
       ${d.portrait ? `<img class="rc-portrait" src="${d.portrait}" alt=""/>` : ''}
       <div class="rc-id">
-        <div class="rc-name">${d.name ? d.name.replace(/</g,'&lt;') : d.who}</div>
+        <div class="rc-name">${d.name ? escName(d.name) : d.who}</div>
         <div class="rc-sub">${d.name ? d.who+' &middot; ' : ''}Depth ${d.depth}</div>
         <div class="rc-outcome">${d.outcome}</div>
       </div>
@@ -7175,7 +7145,7 @@ function rcSvgImg(svg, color){
 // Nov 21 (Jeremy: let players recruit): the card opens with a picture of the moment (the defeat scene: the hero down,
 // gear scattered, the winner wearing the best piece; or the hero with trophies after a win) and closes with the itch
 // link, and the share sheet gets the link too. Drawn with plain canvas images (no DOM capture).
-const SHARE_URL = BUILD.steam ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'; // Dec 3: Steam builds never point to another store
+const SHARE_URL = (BUILD.steam || BUILD.portal) ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'; // Dec 3: Steam builds never point to another store
 async function rcScene(g, X, Y, W, H, outcome){
   const grd = g.createLinearGradient(0, Y, 0, Y+H); grd.addColorStop(0, '#24160d'); grd.addColorStop(.55, '#3b2617'); grd.addColorStop(1, '#4a2f1d');
   g.save(); g.beginPath(); g.rect(X, Y, W, H); g.clip(); g.fillStyle = grd; g.fillRect(X, Y, W, H);
@@ -7255,7 +7225,7 @@ async function saveRunCard(outcome){
     gems.forEach((im,i)=>{ if(im) g.drawImage(im, rx0+i*(gs+6), ry, gs, gs); });
   }
   g.textAlign = 'center'; g.fillStyle = '#ffd76a'; g.font = 'bold 17px Alegreya, Georgia, serif'; g.fillText('Draw one path. Every step counts.', W/2, H-46);
-  g.fillStyle = '#fff1d6'; g.font = '15px Alegreya, Georgia, serif'; g.fillText(BUILD.steam ? 'dungeonscramble.com' : 'Play free: dungeonscramble.itch.io/dungeon-scramble', W/2, H-24); g.textAlign = 'left';
+  g.fillStyle = '#fff1d6'; g.font = '15px Alegreya, Georgia, serif'; g.fillText(BUILD.steam || BUILD.portal ? 'dungeonscramble.com' : 'Play free: dungeonscramble.itch.io/dungeon-scramble', W/2, H-24); g.textAlign = 'left';
   const blob = await new Promise(res=>cv.toBlob(res, 'image/png'));
   const fname = `dungeon-scramble-${outcome}-${Date.now()}.png`;
   try{
@@ -7386,7 +7356,7 @@ function victoryStageHTML(){
   </div>`;
 }
 function endScreenHTML(o){
-  const news = [];
+  const news = [], goal = o.outcome==='defeat' ? '' : winGoalHTML(o.outcome);
   if(o.seal) news.push(S.depthResult && S.depthResult.newClassBest ? 'New best depth' : 'Depth seal');
   if(o.relic) news.push('Origin relic');
   const na = (S.newAchievements||[]).length; if(na) news.push(`${na} achievement${na>1?'s':''}`);
@@ -7395,13 +7365,13 @@ function endScreenHTML(o){
   if(S.renownGain && S.renownGain.ranksUp.length) news.unshift('Rank up: '+S.renownGain.ranksUp[S.renownGain.ranksUp.length-1]); else if(S.renownGain && S.renownGain.gain) news.unshift('+'+S.renownGain.gain+' renown');
   news.push('Run Summary');
   // a defeat scene (Nov 15) sits under the title on a phone and atop the details column in PC mode (CSS shows one)
-  return `<div class="panel end-screen${o.stage?' has-stage':''}${o.scene?' has-scene':''}"><h2>${o.title}</h2>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-phone ') : ''}${o.stage || `<p class="end-lede">${o.lede}</p>`}
+  return `<div class="panel end-screen${o.stage?' has-stage':''}${o.scene?' has-scene':''}${goal?' has-goal':''}"><h2>${o.title}</h2>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-phone ') : ''}${o.stage || `<p class="end-lede">${o.lede}</p>`}
     <div class="end-swap">
-      <div class="end-main">${runCardHTML(o.outcome)}${o.note||''}</div>
+      <div class="end-main">${runCardHTML(o.outcome)}${o.note||''}${goal}</div>
       <div class="end-details" hidden>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-pc ') : ''}${renownHTML(typeof pcMode==='function' && pcMode())}${o.seal}${o.relic}${newClassesHTML()}${newAchievementsHTML(S.newAchievements)}${newBoonsHTML()}${summaryStatsHTML()}
         ${BUILD.release ? '' : '<button class="btn-export end-send-btn" onclick="openExportDataModal()">Send Play Data</button>'}</div>
     </div>
-    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="try{sessionStorage.setItem('dsAgain','1')}catch(e){} location.reload()" title="Straight to the character screen">${o.again}</button></div>
+    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="playAgain('1')" title="Straight to the character screen">${o.again}</button></div>
     <button id="end-details-btn" class="end-details-btn"><span class="end-details-word">Details</span><small>${(news.length > 4 ? [...news.slice(0, 3), `+${news.length - 3} more`] : news).join(' &middot; ')}</small></button>
     ${shareDataAskHTML()}
   </div>`;
@@ -7466,6 +7436,12 @@ function endMoments(){
     q.push(`<div class="mo-card mo-class" style="--class-color:${c.color}"><div class="mo-kicker">New class unlocked</div>
       <div class="mo-prop" aria-hidden="true">${CLASS_PROP_SVG[id]||''}</div><div class="mo-name">${c.name}</div>
       <div class="mo-text">${c.ability}</div><div class="mo-sub">Pick it on the character screen.</div></div>`); });
+  // Dec 23 (Jeremy picked C of three mockups): the relic a first win with an origin earns, the one big reward that only
+  // showed behind Details. After the rank-up, so the last card is what the next run starts with.
+  const rel = S.newOriginRelic && relicById(S.newOriginRelic), ro = rel && ORIGINS.find(x=>x.id===rel.origin);
+  if(rel && ro) q.push(`<div class="mo-card mo-class mo-relic" style="--class-color:#ffc83a"><div class="mo-kicker">${ro.name} relic earned</div>
+      ${relicBadgeHTML(rel).replace(/rg-/g, 'rgmo-') /* its own gradient: the same gem in the hidden Details would lend it none */}<div class="mo-name">${rel.name}</div><div class="mo-text">${rel.desc}</div>
+      <div class="mo-sub">Every future ${ro.name} run starts with it, except the Daily.</div></div>`);
   if(!q.length) return;
   const next = ()=>{
     document.querySelectorAll('.moment-overlay').forEach(n=>n.remove());
@@ -7496,7 +7472,7 @@ function rankGiftLine(){
 }
 function rankLadderHTML(){
   const k = rankNow(), have = META.renown||0;
-  return `<div class="rank-ladder"><p class="hint" style="margin:0 0 8px;">Every run earns renown, win or lose: foes and bosses beaten, floors reached, a win, all multiplied by your Depth. Each rank adds a gift to every future run.</p>`
+  return `<div class="rank-ladder"><p class="hint" style="margin:0 0 8px;">Every run earns renown, win or lose: foes and bosses beaten, floors reached, a win, all multiplied by your Depth. Each rank adds a gift to every future run, except the Daily Dungeon.</p>`
     + RANKS.map((r,i)=>`<div class="rank-row ${i<=k?'got':''} ${i===k?'now':''}">${rankBadgeHTML(i)}<div><b>${r.name}</b> <small>${r.at} renown</small><span>${r.text||'Where every adventurer starts.'}</span></div></div>`).join('')
     + `<p class="hint" style="margin:8px 0 0;">You have ${have} renown.</p></div>`;
 }
@@ -7583,7 +7559,7 @@ function wireBackupPanel(root){
   };
   root.querySelector('#restore-btn').onclick = ()=>{
     try{
-      const n = importProgressCode(root.querySelector('#restore-code').value);
+      const n = importProgressCode(root.querySelector('#restore-code').value); SAVES_CLOSED = true;
       status.textContent = `Restored (${n} items). Reloading...`;
       setTimeout(()=>location.reload(), 700);
     }catch(e){ status.textContent = e.message || 'That code did not work.'; }
@@ -7652,7 +7628,6 @@ function renderVictory(){
     if(typeof musicSting==='function') musicSting('win'); else playTone('grandVictory'); // Oct 13: the run-win sting
     if(typeof spawnConfettiRain==='function') spawnConfettiRain();
     spawnLootRain();
-    if(S.newOriginRelic) setTimeout(()=>{ if(typeof playTone==='function') playTone('relicProc'); }, 700);
   }
   app.innerHTML = endScreenHTML({ outcome:'victory', title:'Dungeon Conquered!', lede:'You defeated the Big Boss and cleared all three floors. Well fought, Adventurer.',
     stage:victoryStageHTML(), seal:depthSealHTML(), relic:originRelicEarnedHTML(), again:'Play Again' });
@@ -7750,6 +7725,30 @@ function defeatSceneHTML(cls){
   const loot = strewn.map((d,i)=>{ const [x,y,r] = SPOTS[i]; const h = Math.round(Math.min(.5,(LOOT_GEAR_SIZE[d.name]||.3))*100);
     return `<img class="ds-loot" src="${LOOT_ART[d.name]}" alt="" style="left:${x}%;top:${y}%;height:calc(${h}px * var(--dsz));transform:rotate(${r}deg)">`; }).join(''); // sized against the hero (about 100px tall), like worn gear
   return `<div class="defeat-scene ${cls||''}" aria-hidden="true"><div class="ds-room">${card}</div>${loot}<i class="ds-shade"></i></div>`;
+}
+// Dec 23 (Jeremy picked A of three mockups): a win or a demo clear names the next goal too, in the defeat screen's own line,
+// just above Play Again. The nearest thing really left: a signature relic (origins you can pick), then the next Guild
+// Rank, then a locked class; nothing when it's all done.
+// Dec 23 (Jeremy picked A of three mockups): the demo's ending offers two ways to play on in the goal's place: today's
+// Daily and the other origin. The Daily keeps its one scored try: once it's played, the button is a practice run.
+const ORIGIN_PITCH = { dwarf:'Block, Boost and Pivot', gnome:'D.O.T., Leech and Sidestep', halfling:'Heal, H.O.T. and Nullify', pixie:'Swap, Leap and Freeze' }; // faces of each origin's die (check.js: demo)
+function demoNextHTML(){
+  const t = dailyToday(), done = !!dailyResult(t.key), open = ORIGINS.filter(o=> isOriginUnlocked(o.id)), at = open.findIndex(o=> o.id===S.origin.id);
+  const o = open[(at+1) % open.length];
+  return `<div class="demo-next"><button class="dn-daily" onclick="playAgain('daily')" title="${done ? 'Play today\'s dungeon again for practice' : 'Today\'s dungeon is the same for everyone: one try'}">${done ? `Practice Daily #${t.n}` : `Daily Dungeon #${t.n}`}<small>${done ? 'A new one tomorrow' : 'Same for everyone, one try'}</small></button>${
+    o && o.id!==S.origin.id ? `<button class="dn-origin dn-${o.id}" onclick="playAgain('${o.id}')" title="Choose a class for your ${o.name}">Play as a ${o.name}<small>${ORIGIN_PITCH[o.id]}</small></button>` : ''}</div>`;
+}
+function winGoalHTML(outcome){
+  if(outcome==='demo' && BUILD.demo) return demoNextHTML();
+  const L = META.lifetime || {}, full = !BUILD.demo && (!BUILD.app || hasFullGame());
+  let goal = '';
+  if(full && outcome==='victory'){
+    const o = ORIGINS.find(x=> isOriginUnlocked(x.id) && !((L.victoriesByOrigin||{})[x.id]>=1) && originRelicFor(x.id));
+    if(o) goal = `Win as a ${o.name} to earn its relic, ${originRelicFor(o.id).name}.`;
+  }
+  if(!goal){ const nx = RANKS[rankNow()+1]; if(nx) goal = `${nx.at - (META.renown||0)} more renown for the ${nx.name} rank: ${nx.short}.`; }
+  if(!goal && full){ const id = Object.keys(CLASS_UNLOCKS).find(k=> !isClassUnlocked(k)), k = id && CLASSES.find(c=>c.id===id); if(k) goal = CLASS_UNLOCKS[id].hint.replace('to unlock.', `to unlock the ${k.name}.`); }
+  return goal ? `<div class="defeat-goal win-goal"><span class="dg-goal"><span class="dg-k">Next goal</span>${goal}</span></div>` : '';
 }
 // Nov 12 (polish roadmap E1): a loss is when players decide whether to go again, so name the nearest goal and how this
 // run measured up. One line each, plain words; nothing when there's nothing honest to say.
@@ -8090,12 +8089,12 @@ const TITLE_SHAKE = { roll:null };
 })();
 
 const GUIDE_TEXT = {
-  t1: ['<b>This is your Tray.</b> <b style="color:#e8574f">Red</b> dice are actions (Hit, Combo); <b>white</b> dice are Maneuvers that bend your path (Leap, Sidestep, Pivot). Tap the glowing die to start a path.',
+  t1: ['Tap the <b>glowing die</b>.',
        'Now tap the glowing neighbor. Each die you step on hits, blocks or heals, in order.',
        'One more! A <b>Combo</b> hits harder when it touches Hits.',
        'That number is your path\'s damage. Keep going through more dice, or tap <b>Go</b>!'],
   t2roll: 'New turn! <b>Flick the lid</b> open (or double-tap it) to roll your dice. On a phone, you can shake it instead.',
-  t2: 'Your dice re-rolled: <b>build any path</b> and finish the fight! (The monster\'s <b>next move</b> shows under its name, so you can plan for it.)',
+  t2: 'Your dice re-rolled: <b>build any path</b> and finish the fight! (The sign under the monster shows its <b>next move</b>.)',
 };
 function guideNudge(idx){
   const d = document.querySelector(`#tray .die[data-idx="${idx}"]`); if(!d) return;
@@ -8209,6 +8208,7 @@ const TIP_TEXT = {
   combo: n=>`This <b>Combo</b> touches ${n} attacking dice, so it hits harder. The glow grows with every Hit, Combo, Shield, H.O.T. or D.O.T. beside it.`,
   leap: ()=>'A <b>Leap</b> jumps over the next die in a straight line, so a Blank or Minion in the way doesn\'t have to end your path.',
   chain: ()=>'<b>Grow your path!</b> Tap this die, then a <b>neighbor</b> to add it, and keep going. <b>Every</b> die in the path acts, in order, so a longer path hits much harder.',
+  maneuver: n=>`<b>Cream</b> dice are <b>Maneuvers</b>. They do no damage, but they bend your path: this <b>${n}</b> can reach a red die that doesn\'t touch it.`,
   windup: a=>`<b>Big hit next turn!</b> ${a.name} hits for <b>${a.sp}</b>${a.dmg>a.sp ? `, <b>${a.dmg}</b> with its usual attack` : ''}. Put <b>Block</b> faces in this path to soak it, use a <b>Freeze</b> to skip it, or hit hard enough to win first.`,
   heavy: ()=>'A <b>heavy turn</b> is coming: this monster hits harder next turn. Block faces in this path will soak it.',
   minion: ()=>'<b>Minion</b> dice clog your Tray. Every point of damage you deal clears one, and a Leap clears any it jumps over.',
@@ -8251,9 +8251,14 @@ function tipTargets(){
         if(ok) return {k:'chain', el:at(i), arg:null, urgent:true}; } }
     // first in line: it only matters on the turn before the hit lands. Nov 25 (Floor 1 boss study: the Rogue Golemancer's wind-up was the newcomers' wall): the first time a boss's big
     // special is next, name it and its damage, and say how to answer it
-    if(!TIPS_SEEN.has('windup') && e.kit){ try{ const pv = enemyNextTurnPreview(e); if(pv.heavy && pv.special && document.querySelector('#enc-panel .fo-enemy .boss-special')) { const sp = (pv.special.acts||[]).filter(a=>a.type==='dmg').reduce((t,a)=>t+(a.value||0),0) + (typeof zealBonus==='function' ? zealBonus(true) : 0);
-      return {k:'windup', el:'#enc-panel .fo-enemy .boss-special', arg:{name:pv.special.name, sp, dmg:pv.dmg}}; } }catch(err){} }
+    if(!TIPS_SEEN.has('windup') && e.kit){ try{ const pv = enemyNextTurnPreview(e); if(pv.heavy && pv.special && document.querySelector('#enc-panel .fo-enemy .next-plaque')) { const sp = (pv.special.acts||[]).filter(a=>a.type==='dmg').reduce((t,a)=>t+(a.value||0),0) + (typeof zealBonus==='function' ? zealBonus(true) : 0);
+      return {k:'windup', el:'#enc-panel .fo-enemy .next-plaque', arg:{name:pv.special.name, sp, dmg:pv.dmg}}; } }catch(err){} }
     if(e.rule && !TIPS_SEEN.has('rule_'+e.rule) && document.querySelector('#enc-panel .foe-rule')) return {k:'rule_'+e.rule, el:'#enc-panel .foe-rule', arg:null};
+    // Dec 22 (Jeremy: one short first bubble): Maneuvers are explained the first time one can do something a plain step can't
+    if(!TIPS_SEEN.has('maneuver')){ const face = i=>{ const c = S.tray[i]; return c && !c.minion && !c.spent && !c.blank ? getFaceForIdx(i) : null; };
+      for(let i=0;i<16;i++){ const f = face(i); if(!f || !/^(dodge|leap|pivot)$/.test(f.type) || !canSelect(i)) continue;
+        const keep = S.path; S.path = [i]; let ok = false; try{ ok = [...Array(16).keys()].some(j=>{ const g = face(j); return g && /^(hit|combo)$/.test(g.type) && Math.abs((j>>2)-(i>>2)) + Math.abs(j%4-i%4) > 1 && canSelect(j); }); }catch(err){} finally{ S.path = keep; }
+        if(ok) return {k:'maneuver', el:at(i), arg:LABEL[f.type]}; } }
     if(!TIPS_SEEN.has('dot') && (e.curDOT>0 || S.playerDOT>0)){
       const side = e.curDOT>0 ? 'fo-enemy' : 'fo-player', sel = `#enc-panel .${side} .fo-buffs .status-chip[title^="D.O.T."]`;
       if(document.querySelector(sel)) return {k:'dot', el:sel, arg: e.curDOT>0 ? 'the monster' : 'you'}; }
@@ -8265,7 +8270,7 @@ function tipTargets(){
     if(!TIPS_SEEN.has('quest') && e.quests && e.quests.length && !e.questsDone.some(Boolean) && document.querySelector('#enc-panel .fo-quests-float')){
       const qi = e.quests.findIndex(q=>!QUEST_ALL_FIGHT.test(parseQuestSpec(q).cond)); return {k:'quest', el:'#enc-panel .fo-quests-float', arg:e.quests[qi>=0?qi:0]}; }
     if(!TIPS_SEEN.has('minion')){ const i = S.tray.findIndex(c=>c.minion); if(i>=0) return {k:'minion', el:at(i), arg:null}; }
-    if(!TIPS_SEEN.has('heavy')){ try{ if(enemyNextTurnPreview(e).heavy){ if(document.querySelector('#enc-panel .fo-enemy .fo-chips:not(.fo-buffs)')) return {k:'heavy', el:'#enc-panel .fo-enemy .fo-chips:not(.fo-buffs)', arg:null}; } }catch(err){} }
+    if(!TIPS_SEEN.has('heavy')){ try{ if(enemyNextTurnPreview(e).heavy){ if(document.querySelector('#enc-panel .fo-enemy .next-plaque')) return {k:'heavy', el:'#enc-panel .fo-enemy .next-plaque', arg:null}; } }catch(err){} }
     if(!TIPS_SEEN.has('combo')){ for(let i=0;i<16;i++){ const c=S.tray[i]; if(c.minion||c.blank) continue; const f=currentFace(c); if(f.type==='combo'){ const n=attackNeighborsCount(i); if(n>=2) return {k:'combo', el:at(i), arg:n}; } } }
     if(!TIPS_SEEN.has('leap')){ for(let i=0;i<16;i++){ const c=S.tray[i]; if(c.minion||c.blank) continue; if(currentFace(c).type!=='leap') continue;
       const r=Math.floor(i/4), q=i%4; const blocked=[[0,1],[0,-1],[1,0],[-1,0]].some(([dr,dc])=>{ const rr=r+dr, cc=q+dc, r2=r+2*dr, c2=q+2*dc; if(rr<0||rr>3||cc<0||cc>3||r2<0||r2>3||c2<0||c2>3) return false; const mid=S.tray[rr*4+cc]; return mid.minion || currentFace(mid).type==='blank'; });

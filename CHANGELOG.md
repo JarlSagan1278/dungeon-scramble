@@ -1,5 +1,68 @@
 # Changelog
 
+## 1.42.245 (Dec 23, 2026)
+- **Fixed, Play app: the Back button could leave a run stuck.** On a loot, relic, shrine or replace-a-die window, Back threw the window away and left nothing to tap until the game was closed. It now opens Settings over the window, as it does in a fight.
+- **Fixed: backup codes leave the purchase alone.** A code made on a phone with the Full Dungeon unlocked it on any other, and restoring an older code took the purchase off. It belongs to the store account now (Restore Purchase).
+- **Fixed: Union Dues charges only for a boon.** It took 2 Health on entering a shrine with options, even if you then walked away.
+- **Fixed: Ctrl+R, Ctrl+C and other browser shortcuts work in a fight.** They tapped a die instead.
+- **Fixed: Reset Progress also clears the Hall of Heroes** and the Codex's NEW! tags; its window says so.
+- **Fixed: a turn still playing out can't write the old run back** after restoring a backup, resetting progress or abandoning a run.
+- **Fixed: a hero name with < in it** shows as typed in Run History and on the depth seal.
+
+## 1.42.244 (Dec 23, 2026)
+- **Fixed: a foe killed by its own hit stays dead.** With Equal and Opposite, a Blocked hit could kill the attacker mid-turn; Beaker Breakers and the United Separatists then healed back to 1 Health, and a boss still landed its special move. Its turn now ends there.
+- **Fixed: giving up the Daily uses up its one scored try.** Abandoning it (or starting another run over it) left no result, so it could be restarted until it went well. The Abandon and New Run windows now say so. A given-up Daily doesn't count for the streak or the Trickster. The title's Daily button carries on with today's saved Daily instead of offering to replace it.
+- **Fixed: the Daily's shrines no longer change if you close the game.** After Continue, shrine offers and dice went back to random rolls; they now follow the day's own dice again.
+- **Fixed, Engineer: a printed Swap or Reroll works.** The copy did nothing; now it works like the face it copies, once a turn, and is back the next turn. A printed Reroll is final like any other: Clear returns neither it nor the Print.
+- **Fixed, Engineer: a Minion covers a printed die.** It could still be played, and fed Combos, through the Minion. The print is back once the Minion is gone.
+- **Fixed, Ranger: Fetch after a final Leap** no longer clears a Minion somewhere else on the tray.
+- **Fixed: a new Starting Boon is still announced** on the end screen after closing the game mid-run.
+
+## 1.42.243 (Dec 23, 2026)
+- **The demo's ending gives two ways to play on** (Jeremy picked A of three mockups), where the Next goal line was: today's **Daily Dungeon**, and the **other origin** (Play as a Gnome after a Dwarf run, and the other way round), which opens the character screen with it chosen. Once today's Daily is played, its button is a practice run and says a new one comes tomorrow. Demo and portal builds only.
+
+## 1.42.242 (Dec 23, 2026)
+- **The Daily Dungeon's relic shrines are the same for everyone.** They drew from 17 relics for a new player and 24 for one who had won at depth; now everyone draws from all 24 in the Daily. Normal runs still unlock the strong ones. Loot dice already matched; a check now holds both.
+- **A locked class shows how far along you are** on the character screen: "7 of 10" and a bar in the class color (the Engineer shows your best Depth).
+
+## 1.42.241 (Dec 23, 2026)
+- **A relic earned by your first win with an origin gets its own card** (Jeremy picked C of three mockups), after any rank-up or new class, like theirs. It only showed behind Details before. These cards now sit above the falling loot.
+- **Reduced motion**: end screens fit small phones again (the win screen ran 28 px past a 360x722 phone). The setting left every size change "animating" for an instant, so the code that shrinks a screen to fit measured it too early; transitions are now fully off.
+
+## 1.42.240 (Dec 23, 2026)
+- **A demo build for browser-game sites** (`node build.js --portal`, for CrazyGames): the free Floors 1-2 without store links, itch links, our fullscreen switch or the offline worker, and with the wide layout in small frames. Cover pictures: `tools/media/portal_covers.js`. Submission sheet: `docs/release/crazygames.md`. Nothing changes in the other builds, except the fight's hint line keeps clear of the gear under 960 px.
+
+## 1.42.239 (Dec 23, 2026)
+- **Camp upgrade rows say why** a combine can't be done ("needs 2 more in Pocket", "2 of 3 owned") instead of only "8 owned". The Train button gives the same number, and it now counts what is still missing (it said 2 when one of the two was already there).
+
+## 1.42.238 (Dec 23, 2026)
+- **Next goal after a win** (Jeremy picked A of three mockups): the win and demo-clear screens name what to go for next, in the same line the defeat screen has, just above Play Again: a signature relic you don't have yet (origins you can pick), then the next Guild Rank and its gift, then a class still locked. The Biggest turn board there uses the defeat screen's compact size, so the screens are no taller.
+
+## 1.42.237 (Dec 23, 2026)
+- **Daily Dungeon**: an origin's signature relic (earned by winning a run with it) stays out of the Daily too, scored and practice, so a new player and a veteran start the same.
+
+## 1.42.236 (Dec 23, 2026)
+- **Daily Dungeon**: Guild Rank gifts (tokens, max health, level II dice, Patron's Gift) no longer apply, in the scored try or in practice, so everyone's rank starts equal. You still earn renown from it. Base Camp and the rank list say so.
+
+## 1.42.235 (Dec 22, 2026)
+From the clarity review (Jeremy picked mockup A and changes 2, 4 and 5):
+- **Next Turn plaque**: one sign under the foe replaces the two rows of small chips. The big number is what you'll really lose, counting the Block, Freeze and Minions of the path you're building. Red = a wind-up or heavy turn, blue = your Block soaks it all, ice = frozen. Tap it for the split. It lines up with the foe-rule sign below it.
+- **Wanted posters**: goals and rewards are 11 px, on slightly wider paper, and the Floor 3 bosses no longer cover the rewards. A path that finishes a goal lights the poster up (the old glow never showed).
+- **Tutorial**: the first bubble is just "Tap the glowing die." and no longer covers your hero's name and Health. Maneuvers are explained the first time one can reach a die a plain step can't.
+- **Master Tactician** now says what it checks: a win with each starting Class.
+
+## 1.42.234 (Dec 22, 2026)
+Bugs from a full review of the rules code (each one now has a check: `undo` and `lethal` in tools/check.js):
+- **"Lethal next turn" tells the truth.** It missed deadly turns when a foe's Shield soaked your path, when a heal went past full Health, and when the foe was about to add D.O.T. (Scorch, Grazing, R.O.T.: it ticks the same turn). It also warned when you were safe: H.O.T. keeping you up, your path's D.O.T. killing the foe first, or Minions you clear before a Stampede. 21,000 random turns: none missed, none false (the old one was wrong about 1 turn in 40).
+- **Clear after Skill + Swap**: a Minion shaken off by a Skill came back on the wrong die if that die had been swapped, and not at all after closing the game and pressing Continue.
+- **Reroll** on a die left blank by a cleared Minion spent the token and stayed blank; it now shows its new face.
+- **Engineer**: Print copied the face hidden under a printed die instead of the one you see, and Clear erased an earlier turn's print if you had printed over it.
+- **Freeze token**: a second one on the same turn was spent for nothing; the button now reads "Frozen" and waits.
+- **Daily Dungeon**: it used up the die you kept from your last defeat (even in practice); that die now waits for your next own run. After a Daily, normal runs kept rolling from the Daily's fixed dice until the game was closed.
+- **One-path medals** (Light on Your Feet, Flurry of Blows, Chain Reaction) count dice as played, so Skill faces, prints and used Swaps count.
+- **Minion eyes** are yellow again (the dimming of unusable dice had turned them nearly black).
+- `node tools/check.js only a,b` runs just those checks.
+
 ## 1.42.233 (Dec 22, 2026)
 - **The Punished** (Jeremy): a quest, "8 D.O.T.: deal 16+ damage in a single round". Hitting the Asymptote cap now pays D.O.T., which ignores the cap.
 - **Foe rule plaque** (phones): the number inside the rule line no longer carries the title's gap ("max 16  a turn" read off-centre), and the plaque stays 34 px from the room's edge so the arch's mushrooms no longer cover its end.

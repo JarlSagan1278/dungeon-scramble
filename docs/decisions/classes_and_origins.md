@@ -46,3 +46,4 @@ Class zones, Skills and passives; origin balance and origin dice. Jeremy's decis
 - **Dec 11, 2026 (Jeremy):** "Fetch should not need to click Skill and happen automatically." The Ranger's Fetch! now runs after every path by itself; the Ranger has no Skill button. The Fetch animation shows only when Pointer brings a die (no "Nothing to fetch" every turn).
 
 - **Dec 13, 2026:** Goblins and Ents origin pack: no drafting yet. They go into the lore bible first, at a later time; the focus now is the release (Jeremy).
+- **Dec 23, 2026 (bug search, Claude; Jeremy can overrule):** the Engineer's Print copies Swap and Reroll faces in full (1.42.244): the copy can be used once a turn for the rest of the fight (after use it is a Pivot until the turn ends, like any used Swap/Reroll), since the card says "copy any die's face". Before, the copy did nothing. A Minion covers a printed die like any other.

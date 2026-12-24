@@ -9,7 +9,7 @@ docs/release/media/steam/achievements/ (API_NAME.png earned, API_NAME_locked.png
 | FIRST_BLOOD | First Blood | Defeat your first encounter. | - | no |
 | FIRST_VICTORY | Dungeon Conqueror | Win a run. | - | no |
 | ALL_ORIGINS | Jack of All Trades | Win a run with every Origin. | - | no |
-| ALL_CLASSES | Master Tactician | Win a run with every Class. | - | no |
+| ALL_CLASSES | Master Tactician | Win a run with each starting Class: Guard, Armsmaster, Dungeoneer and Arcanist. | - | no |
 | FLOOR_3 | Into the Deep | Reach Floor 3 in a single run. | - | no |
 | OVERKILL_10 | Overkill Enthusiast | Land 10 Overkills, lifetime. | bronze | no |
 | SHRINES_25 | Shrine Seeker | Visit 25 Shrines, lifetime. | bronze | no |

@@ -5,16 +5,16 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.233';
+const GAME_VERSION = '1.42.245';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.dungeonscramble.game';
 const PLAY_LIVE = true; // Dec 12: live on Google Play
-function playLinkOn(){ if(typeof BUILD!=='undefined' && (BUILD.steam || BUILD.app)) return false; if(PLAY_LIVE) return true; try{ return localStorage.getItem('dungeonScramblePlayLive')==='1'; }catch(e){ return false; } }
+function playLinkOn(){ if(typeof BUILD!=='undefined' && (BUILD.steam || BUILD.app || BUILD.portal)) return false; /* portals allow no app-store links in the game */ if(PLAY_LIVE) return true; try{ return localStorage.getItem('dungeonScramblePlayLive')==='1'; }catch(e){ return false; } }
 // Build flags (Oct 21, release prep). build.js replaces this line: `node build.js` = tester build (both false),
 // `--release` = store/public build (no Debug unlock), `--demo` = free Floor-1-only build (also release).
-var BUILD = { demo:false, release:false, app:false, steam:false };
+var BUILD = { demo:false, release:false, app:false, steam:false, portal:false };
 
 function face(str){
   if(str==null) return {type:'blank'};
@@ -315,20 +315,20 @@ function relicUnlocked(r){
 // ---- Guild Rank (Nov 23, prototype for Jeremy): renown earned by EVERY run, won or lost, raises a permanent rank named
 // after the number systems, and each rank adds a starting gift to every future run. Depth multiplies renown, so
 // climbing Depth climbs the ranks faster. Gifts: reroll/swap = tokens at the start; hp = max health; patron = pick 1 of
-// N found relics at Base Camp; atk2/man2 = one starting basic die starts at level II; cosmetic = a trim on the origin die.
+// N found relics at Base Camp (short: the gift as the end screens' Next goal line names it); atk2/man2 = one starting basic die starts at level II; cosmetic = a trim on the origin die.
 const RANKS = [
   {name:'Natural',     at:0,    sym:'\u2115'},
-  {name:'Whole',       at:120,  sym:'W', gift:'reroll', text:'Start every run with 1 Reroll token.'},
-  {name:'Integer',     at:300,  sym:'\u2124', gift:'hp3',    text:'Start every run with +3 max health.'},
-  {name:'Rational',    at:550,  sym:'\u211A', gift:'swap',   text:'Start every run with 1 Swap token. The Ranger (and Pointer) join the guild.'},
-  {name:'Irrational',  at:850,  sym:'\u03C0', gift:'patron', text:"Patron's Gift: at Base Camp, pick 1 of 3 relics you've found."},
-  {name:'Real',        at:1250, sym:'\u211D', gift:'atk2',   text:'One starting Attack die begins at level II.'},
-  {name:'Imaginary',   at:1750, sym:'i',      gift:'man2',   text:'One starting Maneuver die begins at level II.'},
-  {name:'Complex',     at:2400, sym:'\u2102', gift:'patron4',text:"Patron's Gift offers 4 relics."},
-  {name:'Quaternion',  at:3200, sym:'\u210D', gift:'hp3b',   text:'+3 more max health.'},
-  {name:'Octonion',    at:4200, sym:'\U0001D546', gift:'trim', text:'A gilded trim on your origin die.'},
-  {name:'Transfinite', at:5400, sym:'\u2135', gift:'title',  text:'The title "Transfinite" on your run card.'},
-  {name:'Infinite',    at:7000, sym:'\u221E', gift:'title2', text:'The title "Infinite" and a crown on your class badge.'},
+  {name:'Whole',       at:120,  sym:'W', gift:'reroll', short:"a Reroll token each run", text:'Start every run with 1 Reroll token.'},
+  {name:'Integer',     at:300,  sym:'\u2124', gift:'hp3',    short:"+3 max health", text:'Start every run with +3 max health.'},
+  {name:'Rational',    at:550,  sym:'\u211A', gift:'swap',   short:"a Swap token each run, and the Ranger", text:'Start every run with 1 Swap token. The Ranger (and Pointer) join the guild.'},
+  {name:'Irrational',  at:850,  sym:'\u03C0', gift:'patron', short:"a relic pick at Base Camp", text:"Patron's Gift: at Base Camp, pick 1 of 3 relics you've found."},
+  {name:'Real',        at:1250, sym:'\u211D', gift:'atk2',   short:"a level II Attack die", text:'One starting Attack die begins at level II.'},
+  {name:'Imaginary',   at:1750, sym:'i',      gift:'man2',   short:"a level II Maneuver die", text:'One starting Maneuver die begins at level II.'},
+  {name:'Complex',     at:2400, sym:'\u2102', gift:'patron4',short:"a 4th choice in Patron's Gift", text:"Patron's Gift offers 4 relics."},
+  {name:'Quaternion',  at:3200, sym:'\u210D', gift:'hp3b',   short:"+3 more max health", text:'+3 more max health.'},
+  {name:'Octonion',    at:4200, sym:'\U0001D546', gift:'trim', short:"a gilded origin die", text:'A gilded trim on your origin die.'},
+  {name:'Transfinite', at:5400, sym:'\u2135', gift:'title',  short:"a title on your run card", text:'The title "Transfinite" on your run card.'},
+  {name:'Infinite',    at:7000, sym:'\u221E', gift:'title2', short:"a crown on your class badge", text:'The title "Infinite" and a crown on your class badge.'},
 ];
 const RENOWN = { run:10, foe:8, boss:40, floor:20, win:150, demo:60, depthMul:0.15 }; // run: every finished run earns at least this
 function originRelicFor(originId){ return RELICS.find(r=>r.origin===originId); }

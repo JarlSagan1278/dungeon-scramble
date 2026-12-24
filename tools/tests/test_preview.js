@@ -25,7 +25,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
         S.health = S.maxHealth = 500; S.playerBlock = 0; S.playerDOT = 0; S.playerHOT = 0; S._pendingMinions = [];
         const pv = enemyNextTurnPreview(e);
         let chip = null;
-        if (kind === 'deadly') { render(); const b = document.querySelector('#enc-panel .enemy-action-badge .enc-n'); chip = b ? +b.textContent : null; }
+        if (kind === 'deadly') { render(); const b = document.querySelector('#enc-panel .next-plaque .np-n b'); chip = b ? +b.textContent : null; }
         runEncounterAction();
         const lost = 500 - S.health;
         if (lost !== pv.dmg || (chip != null && chip !== pv.dmg)) bad.push(`turn ${t + 1}: shown ${pv.dmg}${chip != null ? '/chip ' + chip : ''}, took ${lost}`);
