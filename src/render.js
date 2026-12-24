@@ -4311,7 +4311,12 @@ function takeFrameStats(){
   const f = FRAME_LOG; FRAME_LOG = [];
   if(f.length < 10) return null;
   const s = f.slice().sort((a,b)=>a-b), q = p=> Math.round(s[Math.min(s.length-1, Math.floor(s.length*p))]);
-  return { n:f.length, med:q(.5), p95:q(.95), worst:Math.round(s[s.length-1]), over50:f.filter(x=>x>50).length, over100:f.filter(x=>x>100).length, slow:SLOW_DEVICE?1:0 };
+  const out = { n:f.length, med:q(.5), p95:q(.95), worst:Math.round(s[s.length-1]), over50:f.filter(x=>x>50).length, over100:f.filter(x=>x>100).length, slow:SLOW_DEVICE?1:0 };
+  // Dec 24 (frame data: a phone that started smooth got slower through the run and was never switched, since the check
+  // below only judges the first few rolls): each fight's frames are judged again when it ends. Slow on average, or more
+  // than 1 frame in 20 freezing past 100 ms, turns the lighter effects on (Nick's smooth phone: 1-3%; the slowing one: up to 18%).
+  if(!SLOW_DEVICE && out.n >= 60 && (out.med > 28 || out.over100 > out.n*0.05)){ SLOW_DEVICE = true; try{ teleLog('slow_device', {median:out.med, fight:1, over100:out.over100, n:out.n}); }catch(e){} }
+  return out;
 }
 (function(){
   if(typeof window==='undefined' || !window.requestAnimationFrame) return;
@@ -7961,7 +7966,7 @@ function startCubeRoll(){
   const layer = document.createElement('div'); layer.className = 'roll-layer'; layer.setAttribute('data-morph-keep', ''); layer.setAttribute('aria-hidden', 'true');
   tray.appendChild(layer);
   const z = tray.currentCSSZoom || 1, tr = tray.getBoundingClientRect(), low = juiceLow();
-  let settled = 0, live = 0; const clicks = { wood:0, lastWood:-1e9, n:0 }; // landing clicks (cubeLandClick)
+  let settled = 0, live = 0, flat = 0; const clicks = { wood:0, lastWood:-1e9, n:0 }; // landing clicks (cubeLandClick)
   dice.forEach(el=>{
     const idx = parseInt(el.dataset.idx), cell = S.tray[idx]; if(!cell) return;
     const row = Math.floor(idx/4), col = idx%4;
@@ -7969,6 +7974,15 @@ function startCubeRoll(){
     const delay = fromEdge*45 + Math.random()*25, T = 105 + Math.random()*35; // Nov 14 (Jeremy: chill out, end a little faster): tighter wave, quicker turns
     const r = Math.random() < 0.4 ? (Math.random()<0.5 ? [v[1], v[0]] : [-v[1], -v[0]]) : v; // the way it turns
     const ax = r[0] ? 'rotateY' : 'rotateX', turn = r[0] ? (r[0]<0 ? -90 : 90) : (r[1]<0 ? 90 : -90);
+    // Dec 24 (slow-phone fix: real phones at ~17 fps; at that speed a cube roll ran ~110 ms a frame, a flat drop ~50, like
+    // the idle screen): on a phone judged slow, each die drops in flat from the flick's side on its own face, with its click
+    if(SLOW_DEVICE){
+      el.animate([{ transform:`translate(${-v[0]*10}px, ${-v[1]*10}px) scale(.92)`, opacity:0 }, { transform:`translate(${v[0]*2}px, ${v[1]*2}px)`, opacity:1, offset:.7 }, { transform:'none', opacity:1 }], { delay, duration:230, easing:'ease-out', fill:'backwards' });
+      settled = Math.max(settled, delay + 260);
+      setTimeout(()=>{ if(gen===startCubeRoll.gen && el.isConnected) cubeLandClick(cell, clicks); }, delay + 160);
+      flat = Math.max(flat, delay + 260);
+      if(el.classList.contains('glint-strong')) el.style.setProperty('--glint-delay', Math.round(delay + 240)+'ms');
+      return; }
     const turns = low ? 2 : (Math.random() < 0.25 ? 3 : 2);
     const seq = (turns===3 ? [1,3,5,0] : [2,4,0]).map(k=> cubeRollFace(cell, idx, (cell.faceIdx + k) % 6)); // lands on its own face
     const dr = el.getBoundingClientRect(), w = dr.width/z, h = dr.height/z, hz = h/2;
@@ -8012,6 +8026,7 @@ function startCubeRoll(){
     }, delay);
     if(el.classList.contains('glint-strong')) el.style.setProperty('--glint-delay', Math.round(delay + turns*T + 200)+'ms');
   });
+  if(flat && !live) setTimeout(()=>{ if(gen===startCubeRoll.gen) layer.remove(); }, flat); // no cubes: the layer only marks the roll as playing
   return Math.round(settled);
 }
 function scrambleHint(){

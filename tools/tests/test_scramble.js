@@ -41,6 +41,18 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     const mats = clickLog.map(c => c[0]), woods = mats.filter(m => m === 'wood').length, firstAt = clickLog.length ? clickLog[0][1] - rollAt : 0;
     ok(mats.filter(m => m === 'magic').length === 1 && !mats.includes('gilded') && woods >= 1 && woods <= 4 && firstAt > 150, `a click per landing in its own material, wood thinned, a Minion's die not given away (${mats.join(',')}; first at ${Math.round(firstAt)} ms)`);
     ok(midCubes > 0 && !document.querySelector('#tray .roll-layer') && [...document.querySelectorAll('#tray > .die')].every(d => d.getAnimations().every(a => a.constructor !== Animation || a.playState !== 'running')), `the dice roll as 3D cubes and settle with nothing left over (${midCubes} cubes mid-roll)`);
+    // Dec 24 (slow-phone fix): a phone judged slow gets a flat drop (no cubes), clicks still land, the layer clears
+    { clickLog.length = 0; playMaterialClack = (c, t, mat) => clickLog.push(mat); getAudioCtx = () => ({ currentTime: 0 }); PREFS.sound = true;
+      SLOW_DEVICE = true; const ms = startCubeRoll(); await new Promise(r => setTimeout(r, 60));
+      const cubes = document.querySelectorAll('#tray > .roll-layer .roll-cube').length, layered = !!document.querySelector('#tray > .roll-layer');
+      await new Promise(r => setTimeout(r, ms + 200));
+      ok(cubes === 0 && layered && ms > 0 && ms < 700 && clickLog.length >= 1 && !document.querySelector('#tray .roll-layer') && [...document.querySelectorAll('#tray > .die')].every(d => getComputedStyle(d).opacity === '1'), `on a slow phone the dice drop in flat with their clicks and settle (${cubes} cubes, ${ms} ms, ${clickLog.length} clicks)`);
+      SLOW_DEVICE = false; playMaterialClack = realClack; getAudioCtx = realCtx; PREFS.sound = realSound; }
+    // ... and a fight with bad frames turns slow mode on when it ends; a smooth one leaves it off
+    { const keep = FRAME_LOG; FRAME_LOG = Array.from({ length: 200 }, (_, i) => i % 25 === 0 ? 120 : 16); takeFrameStats(); const smooth = SLOW_DEVICE;
+      FRAME_LOG = Array.from({ length: 200 }, (_, i) => i % 10 === 0 ? 140 : 17); takeFrameStats(); const choppy = SLOW_DEVICE;
+      ok(!smooth && choppy, `each fight's frames are judged at its end (4% long frames: ${smooth ? 'slow' : 'fast'}, 10%: ${choppy ? 'slow' : 'fast'})`);
+      SLOW_DEVICE = false; FRAME_LOG = keep; }
     endTurn();
     ok(S.needRoll === true, 'the next turn waits again');
     PREFS.flickRoll = false; endTurn(); ok(!S.needRoll, 'with the setting off the dice roll by themselves'); PREFS.flickRoll = true;

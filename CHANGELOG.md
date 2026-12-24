@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.247 (Dec 24, 2026)
+- **Slow phones** (Jeremy: build the fix, from the real-phone frame timing): the game now checks how smoothly each fight ran when it ends, not only the first few rolls, so a phone that slows down later in a run (one tester's went from smooth to ~18% frozen frames) still gets the gentler effects. On a phone judged slow, the dice drop in flat from the flick's side instead of tumbling as 3D cubes: at budget-phone speed that halves the roll's frame time (about 110 ms to 50 ms a frame, freezes over 100 ms almost gone). Fast phones and the Gentler effects setting look the same as before. check.js scramble covers both.
+
 ## 1.42.246 (Dec 24, 2026)
 - **First boss heads-up** (Jeremy, from the weekly players read: new players' first runs end at the Floor 1 boss): until you have beaten a boss, the boss door carries a note: "Every boss has its own rule. Read the purple plaque under it before your first path." In a fight, a foe's rule tip now comes before the Big Hit warning, and the Big Hit warning can still show in the same fight.
 

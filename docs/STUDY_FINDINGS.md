@@ -505,9 +505,13 @@ Each fight files how its turn playback and dice rolls ran (median frame, 95th pe
   p95 ~160 ms by the third fight, median 25-33 and p95 170-200 ms on Floor 2, up to 18% of frames over 100 ms. The
   slow-phone switch never turned on: it only judges the first few rolls and had already called the phone fast.
 - **Kat's S10:** no frame data yet; her latest records are on 1.42.222 (frame timing starts at 1.42.228).
-- Fix ideas (not decided): re-judge the slow-phone switch after every fight from that fight's frames, so a phone that
-  heats up or slows later still gets the gentler effects; and profile turn playback at Grangerer's speed (CPU slowed
-  ~6x in Chromium) to find what costs the most per frame.
+- **Built in 1.42.247:** the slow-phone switch is judged again at every fight's end (median over 28 ms or >5% of
+  frames over 100 ms). Profiled at Grangerer-like speed (Chromium CPU slowed 12x, 394x759): the **dice roll** was the
+  worst part (3D cubes, 3-4 rebuilt die faces per die, 32 fading shade layers: median ~110 ms a frame, 15-25 frames over
+  100 ms a roll, even with gentler effects). A flat drop on slow phones: median ~50 ms (the idle screen's level), 0-1
+  frames over 100 ms. Turn playback: median ~50 ms, spikes from the redraws; the layout reads (placeVs, fitFoeRule,
+  fitFoChips) only take the blame for layout that happens anyway (stubbing them changed nothing), and dropping every
+  :has() rule made no measurable difference. Headless throttled timing is noisy run to run: trust only 2x effects.
 
 ## Real first runs: how new players start (Nov 25, 2026; run records of 7 newcomers since Nov 13)
 - **The guided first fight works when followed:** four newcomers played it through (3-9 dice paths from the first
