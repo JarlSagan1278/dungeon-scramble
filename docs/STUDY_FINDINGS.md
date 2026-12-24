@@ -478,6 +478,37 @@ rate, from its 7-damage wind-up (Golem Lemma) landing while Summoned Golems clog
 with all three. Options (not decided): teach the wind-up the first time (a lesson bubble: "Block it or Freeze it"),
 Golem Lemma 7 -> 6, or Summon Golems 2 -> 1 at Depth 0.
 
+## Floor 1 bosses for newcomers, again (Dec 24, 2026, build 1.42.246)
+Same setup as Nov 25 (each Floor 1 boss forced, 4 classes x 2 origins x 30 runs per boss and profile, random doors;
+novice = few paths looked at, no Skill, Swaps or tokens, random loot). tools/balance bg_f1boss.py / agg_f1boss.py (git history).
+
+| Boss | Novice: died at the boss | Novice: health lost there | Regular: died | Regular: health lost |
+|---|---|---|---|---|
+| Rogue Golemancer | **0.8%** (was 8.8%) | 27% of max (was 38%) | 0% | 16% |
+| Grosteque Grafter | 0% (was 5.4%) | 19% | 0% | 11% |
+| Heating Elemental | 0% (was 2.9%) | 24% | 0% | 13% |
+
+Novices reach the boss with ~62% health (regular ~71%) and need ~4 turns. The newcomer wall from November is gone: the
+wind-up tip, the boss rule-breakers and the Dec changes (Maneuvers pass a Boost, last Boost counts, swap suggester) all
+landed since. No boss needs a change. This week's real newcomers agree: none died at a Floor 1 boss (STUDY_FINDINGS
+Weekly players, Dec 24, corrected).
+
+## Real phone frame timing (Dec 24, 2026; 'frames' events since 1.42.228)
+Each fight files how its turn playback and dice rolls ran (median frame, 95th percentile, frames over 100 ms).
+- **Nick's phone** (Play app 1.42.232, 411x822): smooth. Median 11-17 ms, p95 42-67 ms, 1-3% of frames over 100 ms;
+  worst in Big Boss fights (p95 67, ~30 hitches a fight). In one run the slow-phone switch turned on mid-run at the
+  Golemancer from a burst of hitches (median still 11).
+- **Grangerer's phone** (Play app 1.42.229, 394x759): **about 17 fps everywhere**. Median 58 ms from the first fight to
+  the last, p95 200-325 ms, worst 400-760 ms; a quarter of all frames over 100 ms in Floor 3. The gentler effects were
+  on the whole run and did not help. This matches his flicker/redraw complaint (Dec 14). Phone model unknown.
+- **p-8rn0** (itch demo in a phone browser, 360x780): starts fine (median 17, p95 33) and **gets worse during the run**:
+  p95 ~160 ms by the third fight, median 25-33 and p95 170-200 ms on Floor 2, up to 18% of frames over 100 ms. The
+  slow-phone switch never turned on: it only judges the first few rolls and had already called the phone fast.
+- **Kat's S10:** no frame data yet; her latest records are on 1.42.222 (frame timing starts at 1.42.228).
+- Fix ideas (not decided): re-judge the slow-phone switch after every fight from that fight's frames, so a phone that
+  heats up or slows later still gets the gentler effects; and profile turn playback at Grangerer's speed (CPU slowed
+  ~6x in Chromium) to find what costs the most per frame.
+
 ## Real first runs: how new players start (Nov 25, 2026; run records of 7 newcomers since Nov 13)
 - **The guided first fight works when followed:** four newcomers played it through (3-9 dice paths from the first
   turn; the Filement Bunny down in 1-2 turns, no health lost or 2).
@@ -499,7 +530,7 @@ Golem Lemma 7 -> 6, or Summon Golems 2 -> 1 at Depth 0.
 - **Dec 13, 2026 (play-data read, records since Dec 12):** itch API: 241 views all time (+18 since Dec 10). Six records, two from new strangers, both itch demo 1.42.206 on Dec 12, 13:30-15:03 UTC (US morning, the day of the Sharing Saturday comment and the Play launch): **p-uoix** (phone 411x865) and **p-15z3** (desktop 1920x1080) each cleared the demo on their first run as Dwarf Armsmaster (32-34 min, Skill used 16 and 32 times, both said yes to the share question after fight 2); p-15z3 needed a Back Pocket save on Floor 2 (Ditched Heist). Returning: **p-8rn0** (360x780, run 6) cleared the demo again as Gnome Ranger in 13 min and pressed Fetch **0 times in 33 turns** (1.42.206, before automatic Fetch), slow-device mode again (median frame 184 ms). p-8ycq sent nothing new. The rest is Kat (a depth 2 Floor 3 defeat on 1.42.188, a new run on 1.42.206) and Nick. **No records at all after Dec 12 15:03 UTC**, so nothing yet from Play launch players (the Play build asks the same share question; installs come from Play Console).
 - **Dec 14, 2026:** Dylan's device is confirmed as **p-ymq0yc74cp82** (the record carries his name; 360x699, Play app). On 1.42.210 he won a depth 6 run as Halfling Ranger in 42 minutes, and **automatic Fetch fired 45 times in 81 turns** (vs 1 press in 37 turns for p-8ycq before 1.42.208). He reports flicker on every animation on this older phone (Reduce Motion fixes most of it); the record has no slow_device event, so it is a drawing glitch, not slowness (TODO 0e).
 - **Dec 17, 2026:** itch API: 254 views all time (+31 since Dec 10, +13 since Dec 13). Shared runs from non-testers, Dec 10-17: 30 runs from 7 players. Strangers: p-8ycq (7 runs Dec 10-11), p-8rn0 (3), p-uoix and p-15z3 (1 each, demo clears, Dec 12), and one new one, **p-fna11vq479hl** (itch demo 1.42.213, 395x769, Dec 17 03:33-03:52 UTC): run 1 died to the Rogue Golemancer on Floor 1 after 6.5 min; came straight back and **cleared the demo on run 2** (Gnome Armsmaster, 17 min, Elite doors twice, Train at both camps, Goldman's Rube Machine for 2 relics, beat the Necrorancher at 1 HP after a Back Pocket save). Grangerer (p-6d4e, promo code): 13 runs Dec 13-16; lost the first 6 demo runs on Floor 1 (Heating Elemental 3x, Grosteque Grafter, Rogue Golemancer), then **won 7 full runs in a row** after the code (depth up to 9, Knuckleduster, Engineer). Dylan: 4 wins (Play app). **No unknown Play-app device has sent a record yet**, although Play Console counts ~30 acquisitions: Play players either stop before fight 2 (where the share question appears) or say no. Strangers all time are well past 10; the funnel was read by hand on Dec 3 (study A), so funnel.py was not re-run.
-- **Dec 24, 2026:** itch API: 269 views all time (+15 since Dec 17). Shared runs from non-testers, Dec 17-24: 10 runs from 6 players. Grangerer (p-6d4e): 4 more wins (depth 11 to 17, now on 1.42.229). Returning: p-8rn0 (run 7, Gnome Alchemist, 1.42.232, mid-Floor 2 at the Rusty Golem after 12 min) and p-lihz (back after 3 weeks, run 6 on 1.42.245, sent at the first Camp). New strangers, all early quits on Floor 1: **p-qkw3** (475x661, 1.42.210 then 1.42.212): lost to the Grosteque Grafter (the Floor 1 boss) after 9 min, came back Dec 20 and stopped in the first fight; **p-dink** (650x1085, Play app 1.42.229): 8 min, stopped at the Leper Con-Trap; **p-4tw9** (384x748, 1.42.233): 3 min, stopped at the Unbound Automa. Four 0-minute runs on 436x653 (Dec 21-22, minutes after each Play upload) are Google's pre-launch test devices, not players (same size as the Nov 24 and Nov 28 ones). The Floor 1 boss is still where a first run tends to end (the Grafter here; the Golemancer and Heating Elemental before).
+- **Dec 24, 2026:** itch API: 269 views all time (+15 since Dec 17). Shared runs from non-testers, Dec 17-24: 10 runs from 6 players. Grangerer (p-6d4e): 4 more wins (depth 11 to 17, now on 1.42.229). Returning: p-8rn0 (run 7, Gnome Alchemist, 1.42.232, mid-Floor 2 at the Rusty Golem after 12 min) and p-lihz (back after 3 weeks, run 6 on 1.42.245, sent at the first Camp). New strangers (corrected the same day from the full records): **p-qkw3** (475x661, Play app 1.42.210) **beat** the Grosteque Grafter on their first run (9 min, 7 boss turns, 16/20 health left) and stopped at the unlock screen (Floor 1 was the free part then); they came back Dec 20 on 1.42.212 and stopped after 2 turns of the first fight; **p-dink** (650x1085, itch demo 1.42.229): won 5 fights in 8 min and left right after the Leper Con-Trap with 8/20 health, the boss next; **p-4tw9** (384x748, Play app 1.42.233): won 3 fights cleanly (4-9 dice paths) and left on the 3-choice loot window after the first Elite, about 5 minutes after its last tap. Four 0-minute runs on 436x653 (Dec 21-22, minutes after each Play upload) are Google's pre-launch test devices, not players (same size as the Nov 24 and Nov 28 ones). None of this week's three died: one was stopped by the old Floor 1 paywall, two left mid-Floor 1 while winning.
 
 ## Outside look: what a new player may chafe against (Nov 27, 2026, build 1.42.173)
 A fresh phone (390x844, nothing saved, the real flick and guided fight) played from the title through the first fight,
