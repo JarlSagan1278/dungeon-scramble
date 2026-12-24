@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.246 (Dec 24, 2026)
+- **First boss heads-up** (Jeremy, from the weekly players read: new players' first runs end at the Floor 1 boss): until you have beaten a boss, the boss door carries a note: "Every boss has its own rule. Read the purple plaque under it before your first path." In a fight, a foe's rule tip now comes before the Big Hit warning, and the Big Hit warning can still show in the same fight.
+
 ## 1.42.245 (Dec 23, 2026)
 - **Fixed, Play app: the Back button could leave a run stuck.** On a loot, relic, shrine or replace-a-die window, Back threw the window away and left nothing to tap until the game was closed. It now opens Settings over the window, as it does in a fight.
 - **Fixed: backup codes leave the purchase alone.** A code made on a phone with the Full Dungeon unlocked it on any other, and restoring an older code took the purchase off. It belongs to the store account now (Restore Purchase).

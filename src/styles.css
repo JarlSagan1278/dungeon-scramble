@@ -2363,6 +2363,8 @@ button.end-details-btn:hover:not(:disabled){ background:#5a3e28; }
 .rc-sign{ align-self:start; margin-top:88px; display:flex; flex-direction:column; align-items:center; z-index:2; }
 .rc-sign .rc-plaque{ position:relative; top:auto; left:auto; transform:rotate(-1.5deg); }
 .rc-sign .rc-kind{ position:relative; top:auto; left:auto; transform:none; margin-top:-2px; }
+/* Dec 24: the first-boss note under the ribbon (a pinned paper slip: an in-world object, so parchment) */
+.rc-sign .rc-hint{ margin-top:8px; max-width:210px; padding:5px 10px 6px; background:#f1e2bf; color:#2a1c10; border:2px solid var(--line); border-radius:6px; box-shadow:0 3px 0 var(--line); transform:rotate(1deg); font:600 13px/1.2 var(--font-ui); text-align:center; }
 
 /* the Minion count chip shows a tiny minion die (dark, two eyes, like on the tray) instead of "Min" */
 .chip-minion{ display:inline-flex; align-items:center; justify-content:center; gap:3px; width:15px; height:15px; border-radius:4px; background:#2a1d13; border:1.5px solid var(--line); vertical-align:-3px; margin-right:3px; box-sizing:border-box; }

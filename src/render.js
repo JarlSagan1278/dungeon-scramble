@@ -3675,10 +3675,13 @@ function showRoomCallout(fx, onDismiss){
   const runStart = !!(S && S.screen==='game' && S.floorIdx===0 && !(S.stats && (S.stats.encountersDefeated || S.stats.shrinesVisited)) && !S.turnNumber
     && S.tele && showRoomCallout._runStart !== S.tele.runId);
   if(runStart){ showRoomCallout._runStart = S.tele.runId; showFloorCard(1, FLOORS[0].name || ''); }
+  // Dec 24 (Jeremy, weekly players: new players' first runs end at the Floor 1 boss): until a player has beaten a boss,
+  // the boss door says that bosses play by a rule and where to read it
+  const bossHint = !!(fx.boss && e && e.rule && FOE_RULES[e.rule] && !(META.lifetime.victories>0) && (META.lifetime.bestFloorReached||0) < 2 && !(S.stats && S.stats.bossesDefeated>0));
   const node = el(`<div id="room-callout" class="${fx.boss?'rc-boss':''}${seamless?' rc-seamless':''}">
       <div class="rc-door ${kindCls}">
         <div class="rc-arch"><div class="rc-leaf"><i class="rc-band b1"></i><i class="rc-band b2"></i>${fx.boss?'<i class="rc-plate p1"></i><i class="rc-plate p2"></i>':''}${fx.boss ? '<svg class="rc-ring rc-skull" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 4c-9 0-15 6-15 14 0 5 2 8 5 10v6h20v-6c3-2 5-5 5-10 0-8-6-14-15-14z" fill="#d9cfc0" stroke="#120b07" stroke-width="3"/><circle cx="14" cy="19" r="4" fill="#120b07"/><circle cx="26" cy="19" r="4" fill="#120b07"/><path d="M18 27l2-4 2 4z" fill="#120b07"/><path d="M15 34v-4M20 34v-4M25 34v-4" stroke="#120b07" stroke-width="2"/><path d="M20 36c-8 0-11 5-11 9 0 4 3 6 11 6s11-2 11-6c0-4-3-9-11-9" fill="none" stroke="#120b07" stroke-width="6"/><path d="M20 36c-8 0-11 5-11 9 0 4 3 6 11 6s11-2 11-6c0-4-3-9-11-9" fill="none" stroke="#8d98a2" stroke-width="2.6"/></svg>' : '<svg class="rc-ring" viewBox="0 0 30 46" aria-hidden="true"><rect x="7" y="2" width="16" height="42" rx="5" fill="#5a646d" stroke="#120b07" stroke-width="2.5"/><circle cx="15" cy="7" r="1.4" fill="#120b07"/><circle cx="15" cy="39" r="1.4" fill="#120b07"/><circle cx="15" cy="17" r="8.5" fill="#d6b25a" stroke="#120b07" stroke-width="2.5"/><circle cx="12.5" cy="14.5" r="2.6" fill="#fff1b8"/><path d="M15 26.5a2.6 2.6 0 0 1 1.3 4.9l1 4.6h-4.6l1-4.6a2.6 2.6 0 0 1 1.3-4.9z" fill="#120b07"/></svg>'}</div></div>
-        <div class="rc-sign"><div class="rc-plaque"><span>${fx.name}</span></div><div class="rc-kind">${kind}</div></div>
+        <div class="rc-sign"><div class="rc-plaque"><span>${fx.name}</span></div><div class="rc-kind">${kind}</div>${bossHint ? '<div class="rc-hint">Every boss has its own rule. Read the purple plaque under it before your first path.</div>' : ''}</div>
       </div>
     </div>`);
   const scrim = el(`<div id="room-callout-scrim"></div>`);
@@ -8249,11 +8252,12 @@ function tipTargets(){
       for(let i=0;i<16;i++){ const c = S.tray[i]; if(!c || c.minion || c.spent || c.blank) continue; const f = currentFace(c); if(!f || !/^(hit|combo)$/.test(f.type)) continue;
         if(!canSelect(i)) continue; const keep = S.path; S.path = [i]; let ok = false; try{ ok = [...Array(16).keys()].some(j=> j!==i && canSelect(j)); }catch(err){} S.path = keep;
         if(ok) return {k:'chain', el:at(i), arg:null, urgent:true}; } }
+    // Dec 24: a foe's rule comes first (a boss's rule is its whole fight); the wind-up below may still follow in the same room
+    if(e.rule && !TIPS_SEEN.has('rule_'+e.rule) && document.querySelector('#enc-panel .foe-rule')) return {k:'rule_'+e.rule, el:'#enc-panel .foe-rule', arg:null};
     // first in line: it only matters on the turn before the hit lands. Nov 25 (Floor 1 boss study: the Rogue Golemancer's wind-up was the newcomers' wall): the first time a boss's big
     // special is next, name it and its damage, and say how to answer it
     if(!TIPS_SEEN.has('windup') && e.kit){ try{ const pv = enemyNextTurnPreview(e); if(pv.heavy && pv.special && document.querySelector('#enc-panel .fo-enemy .next-plaque')) { const sp = (pv.special.acts||[]).filter(a=>a.type==='dmg').reduce((t,a)=>t+(a.value||0),0) + (typeof zealBonus==='function' ? zealBonus(true) : 0);
-      return {k:'windup', el:'#enc-panel .fo-enemy .next-plaque', arg:{name:pv.special.name, sp, dmg:pv.dmg}}; } }catch(err){} }
-    if(e.rule && !TIPS_SEEN.has('rule_'+e.rule) && document.querySelector('#enc-panel .foe-rule')) return {k:'rule_'+e.rule, el:'#enc-panel .foe-rule', arg:null};
+      return {k:'windup', el:'#enc-panel .fo-enemy .next-plaque', arg:{name:pv.special.name, sp, dmg:pv.dmg}, urgent:true}; } }catch(err){} }
     // Dec 22 (Jeremy: one short first bubble): Maneuvers are explained the first time one can do something a plain step can't
     if(!TIPS_SEEN.has('maneuver')){ const face = i=>{ const c = S.tray[i]; return c && !c.minion && !c.spent && !c.blank ? getFaceForIdx(i) : null; };
       for(let i=0;i<16;i++){ const f = face(i); if(!f || !/^(dodge|leap|pivot)$/.test(f.type) || !canSelect(i)) continue;
