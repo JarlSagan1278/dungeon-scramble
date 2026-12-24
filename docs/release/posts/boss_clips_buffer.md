@@ -32,3 +32,4 @@ YouTube text = line + "\n\nFirst two floors free on Google Play: https://play.go
 - Dec 21 afternoon: #2 IG/TikTok sent at 11:15 AM. Scheduled IG #4 and TikTok #4 (Dec 23), IG #5 and TikTok #5 (Dec 24), YouTube #3 (Dec 29). All three channels at 10/10 again. Left: IG/TikTok #6-#9, YouTube #4-#9.
 - Dec 22 afternoon: #3 IG/TikTok sent at 11:15 AM. Scheduled IG #6 and TikTok #6 (Dec 25), IG #7 and TikTok #7 (Dec 26), YouTube #4 (Dec 30). All three channels at 10/10 again. Left: IG/TikTok #8-#9, YouTube #5-#9.
 - Dec 23 (run late, 6:18 PM PT): #4 IG/TikTok sent at 11:15 AM. Scheduled IG #8 and TikTok #8 (Dec 27), IG #9 and TikTok #9 (Dec 28), YouTube #5 (Dec 31). IG and TikTok are done (all nine scheduled). Left: YouTube #6-#9 (Jan 2-5).
+- Dec 24 afternoon: YouTube #1 sent. Scheduled YouTube #6 (Jan 2) and #7 (Jan 3). YouTube at 10/10 again. Left: YouTube #8-#9 (Jan 4-5).
