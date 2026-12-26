@@ -362,7 +362,7 @@ function finalizeTelemetry(outcome){
 // Apps Script web app that files it in Jeremy's "Dungeon Scramble Play Data" Sheet (tools/playdata/apps_script.gs).
 // Off until PLAYDATA_URL is set. Same record as Export Play Data: no names, only the random per-device id.
 // Runs wait in a queue (localStorage) and are retried on the next launch when the phone is offline.
-const PLAYDATA_URL = 'https://script.google.com/macros/s/AKfycbws5ueTvJMc1mg7L2wANbdWtYDJDHIXiSwl90iqsJZ7KzEEhOwzV-UYOMe6nVjnYKwa/exec';
+const PLAYDATA_URL = BUILD.playables ? '' : 'https://script.google.com/macros/s/AKfycbws5ueTvJMc1mg7L2wANbdWtYDJDHIXiSwl90iqsJZ7KzEEhOwzV-UYOMe6nVjnYKwa/exec'; // Dec 26: YouTube Playables allows no calls to outside servers, so that build neither asks nor sends
 const SHARE_KEY = 'dungeonScrambleShareData_v1';      // 'yes' | 'no' | missing (not asked yet)
 const UPLOAD_QUEUE_KEY = 'dungeonScrambleUploadQueue_v1';
 const UPLOADED_KEY = 'dungeonScrambleUploaded_v1';

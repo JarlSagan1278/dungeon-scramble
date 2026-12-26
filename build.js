@@ -13,10 +13,11 @@ const SRC = path.join(__dirname, 'src');
 // --release = public/store build in dist/release/ (no Debug unlock); --demo = free Floors 1-2 build in dist/demo/ (Nov 8: was Floor 1 only).
 const APP = process.argv.includes('--app'); // Oct 26: the store app (release + Floor 1 free, one purchase unlocks the rest) in dist/app/
 const STEAM = process.argv.includes('--steam'); // Nov 24: the Steam desktop build (release, full game, desktop wrapper in steam/) in dist/steam/
-const PORTAL = process.argv.includes('--portal'); // Dec 23: the free demo for browser-game portals (CrazyGames): no store or itch links, no fullscreen button of our own, no manifest or service worker; in dist/portal/
+const PLAYABLES = process.argv.includes('--playables'); // Dec 26: YouTube Playables through Playgama's Bridge SDK: the portal demo, plus YouTube's save, pause and mute, no outside calls or links; in dist/playables/
+const PORTAL = PLAYABLES || process.argv.includes('--portal'); // Dec 23: the free demo for browser-game portals (CrazyGames): no store or itch links, no fullscreen button of our own, no manifest or service worker; in dist/portal/
 const DEMO = PORTAL || process.argv.includes('--demo');
 const RELEASE = DEMO || APP || STEAM || process.argv.includes('--release');
-const DIST_DIR = path.join(__dirname, 'dist', PORTAL ? 'portal' : STEAM && DEMO ? 'steam_demo' : DEMO ? 'demo' : APP ? 'app' : STEAM ? 'steam' : RELEASE ? 'release' : ''); // Dec 3: --steam --demo = the Steam demo (Floors 1-2 in the desktop app) in dist/steam_demo/
+const DIST_DIR = path.join(__dirname, 'dist', PLAYABLES ? 'playables' : PORTAL ? 'portal' : STEAM && DEMO ? 'steam_demo' : DEMO ? 'demo' : APP ? 'app' : STEAM ? 'steam' : RELEASE ? 'release' : ''); // Dec 3: --steam --demo = the Steam demo (Floors 1-2 in the desktop app) in dist/steam_demo/
 const OUT = path.join(DIST_DIR, DEMO ? 'dungeon_scramble_demo.html' : 'dungeon_scramble.html');
 
 function read(name) {
@@ -27,8 +28,8 @@ const head = read('_head.html').replace('<title>Dungeon Scramble</title>', DEMO 
 // Comments are for us, not the player: strip them from the shipped CSS (no string in styles.css contains "/*").
 const styles = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\n[ \t]*(?=\n)/g, '').replace(/\n{2,}/g, '\n');
 const body = read('_body.html');
-let data = read('data.js').replace('var BUILD = { demo:false, release:false, app:false, steam:false, portal:false };', `var BUILD = { demo:${DEMO}, release:${RELEASE}, app:${APP}, steam:${STEAM}, portal:${PORTAL} };`);
-if (RELEASE && !/var BUILD = \{ demo:(true|false), release:true, app:(true|false), steam:(true|false), portal:(true|false) \}/.test(data)) throw new Error('build flags line not found in data.js');
+let data = read('data.js').replace('var BUILD = { demo:false, release:false, app:false, steam:false, portal:false, playables:false };', `var BUILD = { demo:${DEMO}, release:${RELEASE}, app:${APP}, steam:${STEAM}, portal:${PORTAL}, playables:${PLAYABLES} };`);
+if (RELEASE && !/var BUILD = \{ demo:(true|false), release:true, app:(true|false), steam:(true|false), portal:(true|false), playables:(true|false) \}/.test(data)) throw new Error('build flags line not found in data.js');
 // LOGO_IMG is only used by the rulebook (tools/gen.js reads src/assets.js itself), so the game builds leave it out.
 // Nov 12: the pictures are files in src/art/; assets.js holds "art:<path>" references that inlineArt() turns back into data: URLs.
 // Portals forbid app-store links and promoting other platforms: the addresses are not even in that file (Dec 23).
@@ -72,7 +73,7 @@ if (DEMO) {
   }
   console.log(`Demo: removed ${DEMO_STRIPPED.length} Floor 3 encounters (${dropped} pictures).`);
 }
-const logic = noStores(read('logic.js'));
+const logic = noStores(read('logic.js')).replace(PLAYABLES ? /'https:\/\/script\.google\.com\/[^']*'/ : /^\b$/, "''"); // Dec 26: the Playables file doesn't even carry the play-data address
 const depth = read('depth.js');
 const render = noStores(read('render.js'));
 const music = read('music.js');
@@ -140,6 +141,7 @@ const webScriptParts = [data, webAssets, logic, depth, render, music, main].join
 const webBase = html.replace(scriptParts, () => webScriptParts);
 const webHtml = (STEAM || PORTAL) ? webBase : webBase.replace('</head>', PWA_HEAD).replace('</body>', PWA_REG); // the Steam app loads files from disk: no manifest or service worker
 fs.writeFileSync(path.join(WEB, 'index.html'), webHtml, 'utf8');
+if (PLAYABLES) { require('./tools/playables/web.js')(WEB, webHtml, webScriptParts, logic); process.exit(0); } // Dec 26: index.html loads YouTube's save first, then game.js
 if (PORTAL) { console.log(`Built ${WEB}/ (portal demo: index.html + art/)`); process.exit(0); } // a portal page has its own icon and hosting
 const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png'];
 ICONS.forEach(f => fs.copyFileSync(path.join(SRC, 'pwa', f), path.join(WEB, f)));

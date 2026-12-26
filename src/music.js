@@ -117,6 +117,7 @@ const DRUM_LEVEL = 0.6;
 let MUSIC_V2 = (()=>{ try{ return localStorage.getItem('dungeonScrambleMusicV2')!=='0'; }catch(e){ return true; } })();
 const Music = { layers:{}, holdUntil:0, on:false, kind:null, floor:0, origin:0, bpm:130, blockBeats:32, barBeats:4, gain:null, timer:null, mode:null, drums:false, drumsFrom:Infinity, groups:{} };
 function musicCtx(){ // music plays even with sound effects off, so it doesn't go through getAudioCtx()'s Sound check
+  if(PLATFORM_QUIET) return null;
   if(!audioCtx){ const C = window.AudioContext || window.webkitAudioContext; if(!C) return null; try{ audioCtx = new C(); }catch(e){ return null; } }
   if(audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
   return audioCtx;
@@ -385,7 +386,7 @@ function musicSting(kind){
 // Which music fits right now (called on every render): camp lullaby at camp; in the dungeon, action for a live
 // Boss fight, the action bass under the downtime melody (mid) for Elite / Deadly fights (Oct 31 / Nov 1), else downtime.
 function musicWanted(){
-  if(PREFS.music===false || document.hidden) return null;
+  if(PREFS.music===false || document.hidden || PLATFORM_QUIET) return null;
   if(typeof S==='undefined' || !S || !S.screen || S.screen==='gameover' || S.screen==='victory') return {kind:'theme', mode:'theme', drums:false}; // title, setup and the end screens
   if(S.screen==='camp') return {kind:'camp', mode:'camp', drums:false};
   if(S.screen==='shrine') return {kind:'shrine', mode:'shrine', drums:false};

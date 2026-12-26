@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.248 (Dec 26, 2026)
+- **YouTube Playables build** (Jeremy: "Build both"): `node build.js --playables` makes the free demo for YouTube through Playgama's Bridge SDK. Progress saves to YouTube, sound stops while YouTube pauses or mutes the game, and it makes no outside calls or links (no play-data question, share card or backup code there). Other builds are unchanged.
+- **Play listing test:** a new first screenshot (a Floor 1 boss and its rule) and a new short description, to test against the current listing in Play Console.
+
 ## 1.42.247 (Dec 24, 2026)
 - **Slow phones** (Jeremy: build the fix, from the real-phone frame timing): the game now checks how smoothly each fight ran when it ends, not only the first few rolls, so a phone that slows down later in a run (one tester's went from smooth to ~18% frozen frames) still gets the gentler effects. On a phone judged slow, the dice drop in flat from the flick's side instead of tumbling as 3D cubes: at budget-phone speed that halves the roll's frame time (about 110 ms to 50 ms a frame, freezes over 100 ms almost gone). Fast phones and the Gentler effects setting look the same as before. check.js scramble covers both.
 

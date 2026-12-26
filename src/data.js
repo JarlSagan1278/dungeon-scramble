@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.247';
+const GAME_VERSION = '1.42.248';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -14,7 +14,8 @@ const PLAY_LIVE = true; // Dec 12: live on Google Play
 function playLinkOn(){ if(typeof BUILD!=='undefined' && (BUILD.steam || BUILD.app || BUILD.portal)) return false; /* portals allow no app-store links in the game */ if(PLAY_LIVE) return true; try{ return localStorage.getItem('dungeonScramblePlayLive')==='1'; }catch(e){ return false; } }
 // Build flags (Oct 21, release prep). build.js replaces this line: `node build.js` = tester build (both false),
 // `--release` = store/public build (no Debug unlock), `--demo` = free Floor-1-only build (also release).
-var BUILD = { demo:false, release:false, app:false, steam:false, portal:false };
+var BUILD = { demo:false, release:false, app:false, steam:false, portal:false, playables:false };
+var PLATFORM_QUIET = false; // Dec 26: YouTube Playables (BUILD.playables) turns this on while YouTube pauses the game or mutes it; no sound or music then
 
 function face(str){
   if(str==null) return {type:'blank'};

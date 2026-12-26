@@ -1,0 +1,71 @@
+// YouTube Playables build (Dec 26), called by `node build.js --playables` once dist/playables/web/ holds the portal demo's
+// index.html and art/. It splits the game script out into game.js and gives index.html a small boot script that:
+//   1. starts Playgama's Bridge SDK (vendor/playgama-bridge.js; on YouTube it drives YouTube's own SDK, ytgame),
+//   2. copies the YouTube cloud save into localStorage BEFORE the game reads it (the game itself only knows localStorage),
+//   3. loads game.js, then tells YouTube the game is ready,
+//   4. sends every change to a saved key back to YouTube (a second after a change; Bridge batches to one write per 5 s; at once on pause),
+//   5. silences sound and music while YouTube pauses or mutes the game (PLATFORM_QUIET, data.js).
+// Saved keys = every dungeonScramble* key except BACKUP_SKIP (logic.js): the same keys as Settings > Back Up Progress.
+const fs = require('fs');
+const path = require('path');
+
+module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc) {
+  const m = logicSrc.match(/const BACKUP_SKIP = (\[[^\]]*\])/);
+  if (!m) throw new Error('playables: BACKUP_SKIP not found in logic.js');
+  const SKIP = JSON.parse(m[1].replace(/'/g, '"').replace(/\s+/g, ' '));
+  const inline = '<script>\n' + webScriptParts + '\n</script>';
+  if (webHtml.split(inline).length !== 2) throw new Error('playables: game script not found once in index.html');
+  fs.writeFileSync(path.join(WEB, 'game.js'), webScriptParts, 'utf8');
+  fs.copyFileSync(path.join(__dirname, 'vendor', 'playgama-bridge.js'), path.join(WEB, 'playgama-bridge.js'));
+  fs.writeFileSync(path.join(WEB, 'playgama-bridge-config.json'), JSON.stringify({
+    sendAnalyticsEvents: false, disableLoadingLogo: true, showLoadingText: false, game: { adaptToSafeArea: false }
+  }, null, 2), 'utf8');
+  const boot = `<script>
+(function(){
+  var SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
+  function synced(k){ return !!k && k.indexOf('dungeonScramble')===0 && SKIP.indexOf(k)<0; }
+  function snapshot(){ var o = {}; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(synced(k)) o[k] = localStorage.getItem(k); } return o; }
+  function saveNow(flush){ clearTimeout(timer); timer = 0; if(!ready) return; try{ var b = window.bridge, s = JSON.stringify(snapshot());
+    if(s!==last){ last = s; b.storage.set(KEY, s).catch(function(){ last = ''; }); }
+    if(flush) b.storage.flush(); }catch(e){} } // Bridge sends what it holds to YouTube at most every 5 s, and at once on flush()
+  function saveSoon(){ if(ready && !timer) timer = setTimeout(saveNow, 1000); } // a second after the first change, even while the player keeps tapping
+  var P = Storage.prototype, set = P.setItem, rem = P.removeItem, clr = P.clear;
+  P.setItem = function(k, v){ set.call(this, k, v); if(this===window.localStorage && synced(String(k))) saveSoon(); };
+  P.removeItem = function(k){ rem.call(this, k); if(this===window.localStorage && synced(String(k))) saveSoon(); };
+  P.clear = function(){ clr.call(this); if(this===window.localStorage) saveSoon(); };
+  function applyQuiet(){ try{ var b = window.bridge, q = !b.platform.isAudioEnabled || b.platform.isPaused; if(q===window.PLATFORM_QUIET) return; window.PLATFORM_QUIET = q;
+    if(q){ if(typeof musicStop==='function') musicStop(true); if(typeof audioCtx!=='undefined' && audioCtx && audioCtx.state==='running') audioCtx.suspend().catch(function(){}); }
+    else { if(typeof audioCtx!=='undefined' && audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(function(){}); if(typeof musicUpdate==='function') musicUpdate(); } }catch(e){} }
+  function start(){ if(started) return; started = true;
+    var s = document.createElement('script'); s.src = 'game.js';
+    s.onload = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet();
+      try{ var b = window.bridge, E = b.EVENT_NAME;
+        b.on(E.AUDIO_STATE_CHANGED, applyQuiet);
+        b.on(E.PAUSE_STATE_CHANGED, function(){ applyQuiet(); if(b.platform.isPaused) saveNow(true); });
+        requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.platform.sendMessage('game_ready').catch(function(){}); }); });
+      }catch(e){} };
+    document.body.appendChild(s); }
+  document.addEventListener('visibilitychange', function(){ if(document.hidden) saveNow(true); });
+  setTimeout(start, 12000); // the SDK never answered: play anyway on this device's own storage (no cloud save this time)
+  function boot(){
+    window.bridge.initialize().then(function(){ return window.bridge.storage.get(KEY, false); }).then(function(v){
+      var o = null; if(typeof v==='string' && v){ try{ o = JSON.parse(v); }catch(e){} } else if(v && typeof v==='object') o = v;
+      if(o && !started){ // the cloud save wins: it is the newest record of this player's progress
+        var drop = []; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(synced(k) && !(k in o)) drop.push(k); }
+        drop.forEach(function(k){ rem.call(localStorage, k); });
+        Object.keys(o).forEach(function(k){ if(synced(k) && typeof o[k]==='string') set.call(localStorage, k, o[k]); });
+        last = JSON.stringify(snapshot()); }
+    }).catch(function(){}).then(start); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>`;
+  // YouTube's own SDK must load before anything else, and only on YouTube (Bridge spots it by the host it serves games from)
+  const ytsdk = `<script>if(/usercontent[.]goog$/.test(location.hostname)) document.write('<script src="https://www.youtube.com/game_api/v1"><\\/script>');</script>
+<script src="playgama-bridge.js"></script>`;
+  const html = webHtml.replace(inline, () => boot).replace(/<head>\n?/, h => h + ytsdk + '\n');
+  if (!html.includes('playgama-bridge.js') || html.includes(webScriptParts.slice(0, 2000))) throw new Error('playables: index.html not rewritten');
+  fs.writeFileSync(path.join(WEB, 'index.html'), html, 'utf8');
+  const files = []; (function walk(d){ fs.readdirSync(d).forEach(f => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else files.push(p); }); })(WEB);
+  const bytes = files.reduce((n, p) => n + fs.statSync(p).size, 0);
+  console.log(`Built ${WEB}/ (YouTube Playables: index.html + game.js + playgama-bridge.js + art/; ${files.length} files, ${(bytes / 1048576).toFixed(1)} MB)`);
+};

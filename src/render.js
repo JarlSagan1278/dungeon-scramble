@@ -1105,7 +1105,7 @@ function renderTitle(){
   requestAnimationFrame(()=>{ mountTitleLight(); mountTitleDice(); }); // the torchlight and the logo's dice (Dec 6)
   { const rb = document.getElementById('title-rank-btn'); if(rb) rb.onclick = ()=> openRecordsModal('rank'); }
   { const db = document.getElementById('title-daily-btn'); if(db) db.onclick = ()=>{ const t = dailyToday(), r = dailyResult(t.key);
-      if(r){ shareText(dailyShareText(r)); return; }
+      if(r){ if(BUILD.playables){ showToast('Come back tomorrow for the next Daily Dungeon'); return; } shareText(dailyShareText(r)); return; }
       if(saved && saved.daily===t.key){ document.getElementById('title-continue-btn').click(); return; } // today's try is already under way: carry on with it (Dec 23)
       dailyStart(false); }; }
   { const pb = document.getElementById('title-daily-practice'); if(pb) pb.onclick = ()=> dailyStart(true); }
@@ -2789,7 +2789,7 @@ function mountCodexCubes(root){
   });
 }
 function bevelOn(){ try{ return !(/[?&]bevel=0/.test(location.search) || localStorage.getItem('dungeonScrambleBevel')==='0'); }catch(e){ return true; } } // Dec 5: on for everyone (Jeremy); ?bevel=0 turns it off
-try{ if(typeof document!=='undefined') document.addEventListener('DOMContentLoaded', ()=>{ if(bevelOn()) document.body.classList.add('bevel3d'); }); }catch(e){}
+try{ if(typeof document!=='undefined'){ const bv = ()=>{ if(bevelOn()) document.body.classList.add('bevel3d'); }; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', bv); else bv(); } }catch(e){} // Dec 26: Playables adds the game script after the page has loaded
 
 function bindTrayDice(){
   syncReachLayer(); requestAnimationFrame(syncReachLayer); // now, and again once the frame's layout settles (Nov 27: the fuzzer once caught the rings missing)
@@ -3733,7 +3733,7 @@ function sfxOut(ctx){
   return sfxBus;
 }
 function getAudioCtx(){
-  if(!PREFS.sound) return null;
+  if(!PREFS.sound || PLATFORM_QUIET) return null;
   if(!audioCtx){
     const Ctor = window.AudioContext || window.webkitAudioContext;
     if(!Ctor) return null;
@@ -4662,7 +4662,7 @@ function openCreditsModal(){
     <p class="credits-big">Dungeon Scramble</p>
     <p>Created by <b>Jeremy and Katlynn Friedman</b>,<br>from the board game they designed together.</p>
     <p class="hint">Typefaces: Metamorphous &copy; Sorkin Type Co; Alegreya &copy; The Alegreya Project Authors. Both used under the SIL Open Font License 1.1.</p>
-    <p class="hint">${BUILD.portal ? '<a href="https://dungeonscramble.com" target="_blank" rel="noopener" style="color:inherit">dungeonscramble.com</a>' : 'dungeonscramble.com'} &middot; contact@dungeonscramble.com</p>
+    <p class="hint">${BUILD.portal && !BUILD.playables ? '<a href="https://dungeonscramble.com" target="_blank" rel="noopener" style="color:inherit">dungeonscramble.com</a>' : 'dungeonscramble.com'} &middot; contact@dungeonscramble.com</p>
     <p class="hint">&copy; 2026 Jeremy and Katlynn Friedman. All rights reserved.</p>
     <p class="hint">Version ${GAME_VERSION}</p>
   </div>`);
@@ -4702,7 +4702,7 @@ function openSettingsModal(){
         ${inRun ? settingsTileHTML('settings-menu-btn', 'btn-mainmenu', 'Main Menu', 'menu', 'Back to the title screen. Your run is saved: Continue Saved Game picks it up.') : ''}
       </div>
       <div class="settings-danger-row">
-        <button id="settings-backup-btn" class="settings-backup-btn">Back up progress</button>
+        ${BUILD.playables ? '' : '<button id="settings-backup-btn" class="settings-backup-btn">Back up progress</button>'}
         ${BUILD.app ? '<button id="settings-unlock-btn" class="btn-records">Full Dungeon</button>' : ''}
         ${inRun ? '<button id="settings-restart-btn" class="danger">Abandon Run</button>' : ''}
         <button id="settings-reset-progress-btn" class="danger-outline">Reset Progress</button>
@@ -4717,7 +4717,7 @@ function openSettingsModal(){
   const logBtn = overlay.querySelector('#settings-log-btn');
   if(logBtn) logBtn.onclick = ()=>{ close(); openInfoModal('Log', logViewHTML()); const j = document.getElementById('log-journal'); if(j) j.scrollTop = j.scrollHeight; };
   overlay.querySelector('#settings-how-to-play-btn').onclick = ()=>{ close(); openTutorialModal(0); };
-  overlay.querySelector('#settings-backup-btn').onclick = ()=>{ close(); const o = openInfoModal('Back Up Progress', backupPanelHTML()); wireBackupPanel(o.querySelector('#info-modal-body')); }; // Nov 27: moved here from Records
+  { const bb = overlay.querySelector('#settings-backup-btn'); if(bb) bb.onclick = ()=>{ close(); const o = openInfoModal('Back Up Progress', backupPanelHTML()); wireBackupPanel(o.querySelector('#info-modal-body')); }; } // Playables: YouTube keeps the save, and the code needs the clipboard // Nov 27: moved here from Records
   { const ub = overlay.querySelector('#settings-unlock-btn'); if(ub) ub.onclick = ()=>{ close(); openUnlockPanel(); }; } // Dec 9 (Jeremy): buy, restore and check the store from Settings
   overlay.querySelector('#settings-codex-btn').onclick = ()=>{ close(); openCodexModal(); };
   overlay.querySelector('#settings-records-btn').onclick = ()=>{ close(); openRecordsModal(); };
@@ -7379,7 +7379,7 @@ function endScreenHTML(o){
       <div class="end-details" hidden>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-pc ') : ''}${renownHTML(typeof pcMode==='function' && pcMode())}${o.seal}${o.relic}${newClassesHTML()}${newAchievementsHTML(S.newAchievements)}${newBoonsHTML()}${summaryStatsHTML()}
         ${BUILD.release ? '' : '<button class="btn-export end-send-btn" onclick="openExportDataModal()">Send Play Data</button>'}</div>
     </div>
-    <div class="end-actions"><button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button><button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="playAgain('1')" title="Straight to the character screen">${o.again}</button></div>
+    <div class="end-actions">${BUILD.playables ? '' : `<button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button>`}<button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="playAgain('1')" title="Straight to the character screen">${o.again}</button></div>
     <button id="end-details-btn" class="end-details-btn"><span class="end-details-word">Details</span><small>${(news.length > 4 ? [...news.slice(0, 3), `+${news.length - 3} more`] : news).join(' &middot; ')}</small></button>
     ${shareDataAskHTML()}
   </div>`;
