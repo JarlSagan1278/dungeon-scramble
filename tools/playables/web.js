@@ -23,12 +23,13 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   const boot = `<script>
 (function(){
   var SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
+  var ST = window.setTimeout.bind(window); // the game later makes setTimeout skip a finished run's timers (data.js); saves must not be skipped
   function synced(k){ return !!k && k.indexOf('dungeonScramble')===0 && SKIP.indexOf(k)<0; }
   function snapshot(){ var o = {}; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(synced(k)) o[k] = localStorage.getItem(k); } return o; }
   function saveNow(flush){ clearTimeout(timer); timer = 0; if(!ready) return; try{ var b = window.bridge, s = JSON.stringify(snapshot());
     if(s!==last){ last = s; b.storage.set(KEY, s).catch(function(){ last = ''; }); }
     if(flush) b.storage.flush(); }catch(e){} } // Bridge sends what it holds to YouTube at most every 5 s, and at once on flush()
-  function saveSoon(){ if(ready && !timer) timer = setTimeout(saveNow, 1000); } // a second after the first change, even while the player keeps tapping
+  function saveSoon(){ if(ready && !timer) timer = ST(saveNow, 1000); } // a second after the first change, even while the player keeps tapping
   var P = Storage.prototype, set = P.setItem, rem = P.removeItem, clr = P.clear;
   P.setItem = function(k, v){ set.call(this, k, v); if(this===window.localStorage && synced(String(k))) saveSoon(); };
   P.removeItem = function(k){ rem.call(this, k); if(this===window.localStorage && synced(String(k))) saveSoon(); };
@@ -41,12 +42,13 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
     s.onload = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet();
       try{ var b = window.bridge, E = b.EVENT_NAME;
         b.on(E.AUDIO_STATE_CHANGED, applyQuiet);
+        setInterval(function(){ try{ b.storage.flush(); }catch(e){} }, 15000); // Bridge's own 5 s timer can be skipped with a finished run's timers
         b.on(E.PAUSE_STATE_CHANGED, function(){ applyQuiet(); if(b.platform.isPaused) saveNow(true); });
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.platform.sendMessage('game_ready').catch(function(){}); }); });
       }catch(e){} };
     document.body.appendChild(s); }
   document.addEventListener('visibilitychange', function(){ if(document.hidden) saveNow(true); });
-  setTimeout(start, 12000); // the SDK never answered: play anyway on this device's own storage (no cloud save this time)
+  ST(start, 12000); // the SDK never answered: play anyway on this device's own storage (no cloud save this time)
   function boot(){
     window.bridge.initialize().then(function(){ return window.bridge.storage.get(KEY, false); }).then(function(v){
       var o = null; if(typeof v==='string' && v){ try{ o = JSON.parse(v); }catch(e){} } else if(v && typeof v==='object') o = v;

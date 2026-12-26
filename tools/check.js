@@ -25,6 +25,7 @@ const ALL = [
   ['demo',       'tools/tests/test_demo.js'],       // free demo ending counts as a run, fits, opens the Daily (needs node build.js --demo; Dec 1)
   ['portal',     'tools/tests/test_portal.js'],     // CrazyGames demo: no store links, fits small frames, runs in a frame (needs node build.js --portal; Dec 23)
   ['playables',  'tools/tests/test_playables.js'],  // YouTube Playables: Bridge start, YouTube save both ways, quiet on pause/mute, no outside calls or links (needs node build.js --playables; Dec 26)
+  ['menu',       'tools/tests/test_menu.js'],       // Menu, Main Menu, Abandon, Play Again and Daily go back without a reload; the page matches a fresh load (Dec 26)
   ['quickstart', 'tools/tests/test_quickstart.js'], // first run: straight into the guided fight
   ['forks',      'tools/tests/test_forks.js'],      // forks in the road: two doors, loot per door, save/resume
   ['routegoals', 'tools/tests/test_routegoals.js'], // route-goal Wanted posters: shape checks, sign fit, a real turn (Nov 8)

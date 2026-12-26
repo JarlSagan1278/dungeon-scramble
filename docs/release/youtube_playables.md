@@ -25,8 +25,7 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
 - Whether a game with **no ads** is accepted (Bridge supports ads; we call none).
 - Whether the demo's end ("Floor 3 and the Big Bosses wait in the full game") is fine with no link.
 - **AI-assisted art.** If asked, answer yes: some art began as AI images and was repainted by hand.
-- The Menu button reloads the page (`location.reload()`); if their review flags it, Claude can make it go back to the title
-  without a reload.
+- (Dec 26, 1.42.249: Menu and Play Again no longer reload the page.)
 
 ## Steps for Jeremy
 1. Make an account at developer.playgama.com.

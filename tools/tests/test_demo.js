@@ -37,7 +37,8 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
       document.querySelectorAll('.moment-overlay, .modal-overlay').forEach(x => x.remove());
       const b = [...document.querySelectorAll('.demo-next button')], w = b.map(x => x.getBoundingClientRect());
       return { text: b.map(x => x.innerText.replace(/\n+/g, ' / ')), fits: w.every(x => x.top >= 0 && x.bottom <= innerHeight) && b.every(x => [x, ...x.children].every(k => k.scrollWidth <= k.clientWidth + 1)) && document.documentElement.scrollHeight <= innerHeight + 1, n: dailyToday().n }; }, who);
-    const tap = async sel => { await Promise.all([p.waitForNavigation(), p.click(sel)]); await p.waitForTimeout(700); return p.evaluate(() => ({ daily: !!S && S.daily && { practice: S.daily.practice, n: S.daily.n }, start: !!document.getElementById('start-btn'), origin: (document.querySelector('.class-tab-btn[class*=origin-tab-].selected') || {}).textContent || '' })); };
+    const tap = async sel => { await p.click(sel); await p.waitForTimeout(700); // Dec 26: no page reload any more (backToTitle)
+      return p.evaluate(() => ({ daily: !!S && S.daily && { practice: S.daily.practice, n: S.daily.n }, start: !!document.getElementById('start-btn'), origin: (document.querySelector('.class-tab-btn[class*=origin-tab-].selected') || {}).textContent || '' })); };
     const a = await end('dwarf'), g = await tap('.dn-origin');
     ok(a.fits && a.text[0].startsWith(`Daily Dungeon #${a.n}`) && a.text[1].startsWith('Play as a Gnome') && g.start && g.origin === 'Gnome', `a Dwarf's demo clear offers the Daily and a Gnome; the Gnome button opens the character screen as one ${JSON.stringify([a, g])}`);
     const st = await p.evaluate(() => { document.getElementById('start-btn').click(); return S && S.origin.id; });

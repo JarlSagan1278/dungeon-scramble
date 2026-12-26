@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.248';
+const GAME_VERSION = '1.42.249';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -16,6 +16,20 @@ function playLinkOn(){ if(typeof BUILD!=='undefined' && (BUILD.steam || BUILD.ap
 // `--release` = store/public build (no Debug unlock), `--demo` = free Floor-1-only build (also release).
 var BUILD = { demo:false, release:false, app:false, steam:false, portal:false, playables:false };
 var PLATFORM_QUIET = false; // Dec 26: YouTube Playables (BUILD.playables) turns this on while YouTube pauses the game or mutes it; no sound or music then
+// Timers belong to the run that started them (Dec 26, backToTitle): a reload used to drop everything a run had still
+// waiting; now a setTimeout started while a run is on (S) is skipped if, when it comes due, that run is gone (title, or
+// a newer run). Timers started on the title are never touched. Loops that must outlive a run use setTimeoutRaw.
+var setTimeoutRaw = (typeof window!=='undefined' && window.setTimeout) ? window.setTimeout.bind(window) : (typeof setTimeout!=='undefined' ? setTimeout : null);
+(function(){
+  if(typeof window==='undefined' || !window.setTimeout || window.setTimeout.__dsRun) return;
+  const raw = window.setTimeout;
+  const wrapped = function(fn, ms, ...args){
+    let run = null; try{ run = S; }catch(e){}
+    if(!run || typeof fn!=='function') return raw.call(window, fn, ms, ...args);
+    return raw.call(window, function(){ let now = null; try{ now = S; }catch(e){} if(now!==run) return; return fn.apply(this, args); }, ms);
+  };
+  wrapped.__dsRun = true; window.setTimeout = wrapped;
+})();
 
 function face(str){
   if(str==null) return {type:'blank'};

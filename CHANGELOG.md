@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.249 (Dec 26, 2026)
+- **Menu without a reload** (Jeremy): Menu on the end screens, Settings > Main Menu, Abandon Run, Play Again and the demo ending's buttons now go back on the same page instead of reloading it, so the title comes back at once (a reload was slow on weak phones, and game sites may flag it). Anything a run left waiting is dropped with it.
+
 ## 1.42.248 (Dec 26, 2026)
 - **YouTube Playables build** (Jeremy: "Build both"): `node build.js --playables` makes the free demo for YouTube through Playgama's Bridge SDK. Progress saves to YouTube, sound stops while YouTube pauses or mutes the game, and it makes no outside calls or links (no play-data question, share card or backup code there). Other builds are unchanged.
 - **Play listing test:** a new first screenshot (a Floor 1 boss and its rule) and a new short description, to test against the current listing in Play Console.

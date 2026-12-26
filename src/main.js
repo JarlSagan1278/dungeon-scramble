@@ -115,6 +115,7 @@ document.addEventListener('keydown', (ev)=>{
 })();
 if(againPick==='daily' && !hasSave()){ againPick = ''; resetSetupPortraitPreviews(); startDaily(!!dailyResult(dailyToday().key)); } // the demo ending's Daily button (Dec 23)
 else render();
+BODY_BASE = new Set(document.body.children); // what a fresh page has; backToTitle() clears the rest (Dec 26)
 setTimeout(()=>{ try{ resendUnconfirmedRuns(); flushRunUploads(); }catch(e){} }, 4000); // send any runs left over from an offline session
 
 // Nov 20 (Jeremy): no "Tap to begin" splash any more (one less tap before play). The first touch anywhere unlocks
@@ -433,7 +434,7 @@ window.addEventListener('keydown', ev=>{
 // looping room dressing pauses (styles.css "Calm"); the next touch, key, wheel, mouse move or gamepad wakes it.
 (function(){
   if(typeof document==='undefined') return; let t = 0;
-  const wake = ()=>{ if(document.body && document.body.classList.contains('calm')) document.body.classList.remove('calm'); clearTimeout(t); t = setTimeout(()=>{ if(document.body) document.body.classList.add('calm'); }, 20000); };
+  const wake = ()=>{ if(document.body && document.body.classList.contains('calm')) document.body.classList.remove('calm'); clearTimeout(t); t = setTimeoutRaw(()=>{ if(document.body) document.body.classList.add('calm'); }, 20000); };
   ['pointerdown','pointermove','keydown','wheel','touchstart','gamepadconnected'].forEach(ev=> window.addEventListener(ev, wake, {passive:true, capture:true}));
   window.__calmWake = wake; wake();
 })();

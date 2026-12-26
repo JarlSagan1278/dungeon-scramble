@@ -289,7 +289,34 @@ let preGameScreen = 'title';
 // The demo ending's two buttons use the same way back (Dec 23): 'daily' starts today's Daily (main.js, startAgainPick), an origin's id opens setup with it chosen
 let againPick = '';
 try{ againPick = sessionStorage.getItem('dsAgain') || ''; if(againPick){ sessionStorage.removeItem('dsAgain'); if(againPick!=='daily') preGameScreen = 'setup'; } }catch(e){}
-function playAgain(pick){ try{ sessionStorage.setItem('dsAgain', pick); }catch(e){} location.reload(); }
+function playAgain(pick){ backToTitle(pick); }
+// Back to the title without reloading the page (Dec 26, Jeremy: "Menu without reload"; a reload is slow on weak phones and
+// game portals may flag it). Everything a run leaves behind is reset here: S, the per-run screen state below, the
+// layers fights put on <body> (anything not there at startup, BODY_BASE in main.js) and the run's body classes. What
+// was still pending when Menu was tapped (Dec 26 timer census): music fades, the idle timer and cleanups that check
+// their element is still on the page, so nothing from the old run can reach the next one. pick: '' = title, 'daily' =
+// today's Daily, an origin id = setup with it chosen (Play Again / Try Again, the demo ending).
+let BODY_BASE = null;
+function backToTitle(pick){
+  pick = pick || '';
+  try{ if(typeof startCubeRoll==='function') startCubeRoll.gen = (startCubeRoll.gen||0) + 1; }catch(e){} // a roll still landing stops
+  S = null; SAVES_CLOSED = false; RNG = Math.random; DAILY_STARTING = false; SHRINE_LOOT = false;
+  clearTimeout(clearConfirmTimeout); clearConfirmArmed = false; abilityArmed = false; debugArmed = false; lowHealthAlerted = false;
+  trailLastPath = []; BOSS_DROP_PENDING = false; chestLockFxAt = -1e9; foPlayer = null; pcfLastTier = 0; pcfLastVal = 0; khLast = '';
+  reachGeo = null; HEADLINE_Q = []; GUIDE_TOAST_PENDING = false; _tip = null; LESSON_ROOM = null; cubeRollDir = null; _finishStyleTier = -1;
+  if(petMiniTimer){ clearInterval(petMiniTimer); petMiniTimer = null; }
+  try{ if(ROOM_RO) ROOM_RO.disconnect(); cancelAnimationFrame(ROOM_RAF); }catch(e){} ROOM_RAF = 0; ROOM_WATCHED = null;
+  try{ cancelAnimationFrame(RK.raf); }catch(e){} Object.assign(RK, { el:null, ids:'', charms:[], raf:0, label:null }); RK_SWIPE = null;
+  faceTooltipEl = null; actionNoteEl = null; lastScreenKey = null;
+  if(BODY_BASE) [...document.body.children].forEach(n=>{ if(!BODY_BASE.has(n) && n.id!=='pc-hover') n.remove(); });
+  ['cog-arch','hit-stop','hs-dock','is-resolving','run-walkin'].forEach(c=> document.body.classList.remove(c));
+  preGameScreen = pick && pick!=='daily' ? 'setup' : 'title'; againPick = pick;
+  try{ resetSetupPortraitPreviews(); }catch(e){}
+  try{ window.scrollTo(0, 0); }catch(e){}
+  if(pick==='daily' && !hasSave()){ againPick = ''; startDaily(!!dailyResult(dailyToday().key)); } else render();
+  try{ musicUpdate(); }catch(e){}
+  setTimeout(()=>{ try{ flushRunUploads(); }catch(e){} }, 1500); // as at startup: send a finished run's play data
+}
 
 function render(){
   if(typeof relicKeysSync==='function' && RK.el && !(S && S.screen==='game')) relicKeysSync();
@@ -4324,7 +4351,7 @@ function takeFrameStats(){
   const loop = t=>{
     const busy = typeof S!=='undefined' && S && (S.transitioning || document.querySelector('#tray > .roll-layer'));
     if(busy && last && !document.hidden){ const dt = t - last; if(dt > 4 && dt < 1000){ if(FRAME_LOG.length < 4000) FRAME_LOG.push(dt); if(dt < 250) f.push(dt); } }
-    if(!busy){ last = 0; setTimeout(()=>requestAnimationFrame(loop), 400); return; } // idle: check again in a moment, no frame loop (Nov 25)
+    if(!busy){ last = 0; setTimeoutRaw(()=>requestAnimationFrame(loop), 400); return; } // idle: check again in a moment, no frame loop (Nov 25)
     last = t;
     if(!judged && f.length >= 90){ const sorted = f.slice().sort((a,b)=>a-b), m = sorted[45], long = f.filter(x=>x>50).length; f = []; checks++;
       // slow on average, or one frame in ten freezing
@@ -4744,7 +4771,7 @@ function openSettingsModal(){
   const menuBtn = overlay.querySelector('#settings-menu-btn');
   if(menuBtn) menuBtn.onclick = ()=>{
     menuBtn.disabled = true;
-    const go = ()=>{ if(S && S.transitioning){ setTimeout(go, 150); return; } try{ maybeAutosave(); }catch(e){} location.reload(); };
+    const go = ()=>{ if(S && S.transitioning){ setTimeout(go, 150); return; } try{ maybeAutosave(); }catch(e){} closeModal(overlay); backToTitle(); };
     go();
   };
   const restartBtn = overlay.querySelector('#settings-restart-btn');
@@ -4760,7 +4787,7 @@ function openSettingsModal(){
       </div></div>`);
     openModal(confirmOverlay);
     confirmOverlay.querySelector('#confirm-restart-cancel').onclick = ()=> closeModal(confirmOverlay);
-    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ dailyGiveUp(); try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); SAVES_CLOSED = true; location.reload(); }; // play data: a quit point
+    confirmOverlay.querySelector('#confirm-restart-go').onclick = ()=>{ dailyGiveUp(); try{ teleLog('run_abandon', {hp:S.health, maxHp:S.maxHealth}); finalizeTelemetry('abandoned'); }catch(e){} clearSave(); backToTitle(); }; // play data: a quit point
     confirmOverlay.onclick = (ev)=>{ if(ev.target===confirmOverlay) closeModal(confirmOverlay); };
   };
   // Reset Progress: wipes lifetime stats, Achievements, the Dice
@@ -7379,7 +7406,7 @@ function endScreenHTML(o){
       <div class="end-details" hidden>${o.scene ? o.scene.replace('defeat-scene ','defeat-scene ds-pc ') : ''}${renownHTML(typeof pcMode==='function' && pcMode())}${o.seal}${o.relic}${newClassesHTML()}${newAchievementsHTML(S.newAchievements)}${newBoonsHTML()}${summaryStatsHTML()}
         ${BUILD.release ? '' : '<button class="btn-export end-send-btn" onclick="openExportDataModal()">Send Play Data</button>'}</div>
     </div>
-    <div class="end-actions">${BUILD.playables ? '' : `<button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button>`}<button id="end-menu-btn" class="end-menu-btn" onclick="location.reload()" title="Back to the title screen">Menu</button><button class="primary" onclick="playAgain('1')" title="Straight to the character screen">${o.again}</button></div>
+    <div class="end-actions">${BUILD.playables ? '' : `<button id="save-run-card-btn">${rcCanShare() ? 'Share Card' : 'Save Card'}</button>`}<button id="end-menu-btn" class="end-menu-btn" onclick="backToTitle()" title="Back to the title screen">Menu</button><button class="primary" onclick="playAgain('1')" title="Straight to the character screen">${o.again}</button></div>
     <button id="end-details-btn" class="end-details-btn"><span class="end-details-word">Details</span><small>${(news.length > 4 ? [...news.slice(0, 3), `+${news.length - 3} more`] : news).join(' &middot; ')}</small></button>
     ${shareDataAskHTML()}
   </div>`;
