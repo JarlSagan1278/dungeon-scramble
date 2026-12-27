@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.253 (Dec 27, 2026)
+- **Shared results link to dungeonscramble.com/play** (was the itch demo): a friend on an Android phone lands on Google Play, anyone else on the free browser demo. Covers the share text, the Daily result and the share card picture. Steam and the portal build still say dungeonscramble.com. The website gets the /play page (tools/site.js), and itch's referrer list shows these visits apart.
+
 ## 1.42.252 (Dec 27, 2026)
 - **Smoother on slow phones.** A fight no longer re-measures the scene, the path line and the chest on every step of a turn when nothing moved. On a phone slowed 6x, freezes over a tenth of a second during a turn dropped by about a third, and the worst frame went from 250 to under 190 ms.
 - The fighters' idle sway no longer restarts on every redraw.

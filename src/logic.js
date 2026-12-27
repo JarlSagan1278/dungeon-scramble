@@ -1117,7 +1117,7 @@ function dailyShareText(res){
   const grid = (res.log||'').split('').map(c=>EM[c]||'').join('');
   const head = res.outcome==='victory' ? `Conquered in ${res.turns} turns` : res.outcome==='demo' ? `Cleared the demo in ${res.turns} turns` : res.outcome==='abandoned' ? `Gave up on Floor ${res.floor}` : `Fell on Floor ${res.floor}${res.killedBy?` to ${res.killedBy}`:''}`;
   const st = dailyStreak();
-  return `Dungeon Scramble Daily #${res.n}${st>1 ? ` \u{1F525}${st}` : ''}\n${res.who}: ${head}\n${grid}\n${BUILD.steam || BUILD.portal ? 'https://dungeonscramble.com' : 'https://dungeonscramble.itch.io/dungeon-scramble'}`;
+  return `Dungeon Scramble Daily #${res.n}${st>1 ? ` \u{1F525}${st}` : ''}\n${res.who}: ${head}\n${grid}\n${SHARE_URL}`;
 }
 function pick(arr){ return arr[rand(arr.length)]; }
 function pickN(arr,n){ const pool=arr.slice(); const out=[]; while(out.length<n && pool.length){ out.push(pool.splice(rand(pool.length),1)[0]); } return out; }
