@@ -23,6 +23,23 @@ const scrub = h => h.replace(/<!--[\s\S]*?-->\n?/g, '').replace(/ ?<span class="
 const pressLive = PLAY_LIVE ? press.replace(/<span class="ph">\[GOOGLE PLAY LINK\]<\/span>/, `<a href="${PLAY_URL}">Google Play</a>`) : press;
 fs.writeFileSync(path.join(OUT, 'press', 'index.html'), scrub(pressLive));
 const MEDIA = path.join(R, 'docs/release/site_media');
+// Dec 27: link previews. Shared results link to /play, so a pasted link in Discord, iMessage, Reddit or a text shows the
+// picture (site_media/og_card.jpg, cut from the Steam main capsule) and a line instead of a bare address. Crawlers don't
+// run scripts, so the short-link pages carry the tags too.
+const SITE = 'https://dungeonscramble.com';
+const DESC = PLAY_LIVE
+  ? 'A turn-based dice roguelike: roll 16 dice into a 4x4 tray and draw one path. Each die you step on hits, blocks or heals, in order. Out now on Google Play, free demo in the browser.'
+  : 'A turn-based dice roguelike: roll 16 dice into a 4x4 tray and draw one path. Each die you step on hits, blocks or heals, in order. Free demo in the browser.';
+const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const ogTags = (url, title) => `<meta name="description" content="${esc(DESC)}"><link rel="canonical" href="${url}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Dungeon Scramble"><meta property="og:url" content="${url}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(DESC)}">
+<meta property="og:image" content="${SITE}/press/media/og_card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dungeon Scramble: the four heroes in front of the dungeon">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/press/media/og_card.jpg">`;
+fs.writeFileSync(path.join(OUT, 'press', 'index.html'), scrub(pressLive).replace('</head>', ogTags(SITE + '/press/', 'Dungeon Scramble press kit') + '\n</head>'));
+fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/press/', '/privacy/'].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 let n = 0;
 if (fs.existsSync(MEDIA)) {
   fs.mkdirSync(path.join(OUT, 'press', 'media'));
@@ -33,7 +50,7 @@ const missing = [...new Set((press.match(/media\/[A-Za-z0-9_.-]+/g) || []).map(m
 if (missing.length) { console.error('Press kit links missing media: ' + missing.join(', ')); process.exit(1); }
 // Home page: the press kit's look (same <head>, Metamorphous included), a short pitch and the links.
 const head = press.slice(0, press.indexOf('</head>')).replace(/<title>[^<]*<\/title>/, '<title>Dungeon Scramble</title>')
-  + '<meta name="description" content="A roguelike dungeon crawler: roll a 4x4 tray of dice and trace one path through it to attack, block and heal. Coming to iPhone and Android.">'
+  + ogTags(SITE + '/', 'Dungeon Scramble: a dice roguelike')
   + '<style>.links{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:26px 0}.links a{background:var(--gold);color:var(--line);text-decoration:none;padding:10px 18px;border-radius:12px;font-weight:bold;box-shadow:0 4px 0 var(--line)}.lead{max-width:640px;margin:0 auto;text-align:center}</style></head>';
 const home = `<!doctype html>\n${head.replace(/^<!doctype html>\s*/i, '')}<body><div class="wrap">
 <h1>Dungeon Scramble</h1>
@@ -56,7 +73,7 @@ for (const k of SHORT) {
   const pick = PLAY_LIVE ? `/Android/i.test(navigator.userAgent) ? ${JSON.stringify(PLAY_URL)} : ${JSON.stringify(ITCH)}` : JSON.stringify(ITCH);
   fs.writeFileSync(path.join(OUT, k, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="unsafe-url"><meta name="robots" content="noindex">
-<title>Dungeon Scramble</title><noscript><meta http-equiv="refresh" content="0; url=${ITCH}"></noscript>
+<title>Dungeon Scramble</title>${ogTags(SITE + '/', 'Dungeon Scramble: a dice roguelike')}<noscript><meta http-equiv="refresh" content="0; url=${ITCH}"></noscript>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1a110b;color:#f3e3c3;font:18px Georgia,serif}a{color:#ffd166}</style>
 </head><body><p>Opening Dungeon Scramble... <a id="go" href="${ITCH}">tap here</a> if nothing happens.</p>
 <script>var u=${pick};document.getElementById('go').href=u;location.replace(u);</script></body></html>
