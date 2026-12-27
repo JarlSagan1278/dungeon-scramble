@@ -4,7 +4,10 @@
 //   2. copies the YouTube cloud save into localStorage BEFORE the game reads it (the game itself only knows localStorage),
 //   3. loads game.js, then tells YouTube the game is ready,
 //   4. sends every change to a saved key back to YouTube (a second after a change; Bridge batches to one write per 5 s; at once on pause),
-//   5. silences sound and music while YouTube pauses or mutes the game (PLATFORM_QUIET, data.js).
+//   5. silences sound and music while YouTube pauses or mutes the game (PLATFORM_QUIET, data.js),
+//   6. (Dec 27, Jeremy) gives the game window.DSPlatform: betweenRuns(done) shows an ad when an end screen is left (not in
+//      the first 2 minutes of a visit, then at most one per 3 minutes; done() runs when it ends, fails or isn't due), and
+//      dailyScore(points) posts a scored Daily try to YouTube's leaderboard (Bridge leaderboard 'daily', the main one).
 // Saved keys = every dungeonScramble* key except BACKUP_SKIP (logic.js): the same keys as Settings > Back Up Progress.
 const fs = require('fs');
 const path = require('path');
@@ -18,7 +21,9 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   fs.writeFileSync(path.join(WEB, 'game.js'), webScriptParts, 'utf8');
   fs.copyFileSync(path.join(__dirname, 'vendor', 'playgama-bridge.js'), path.join(WEB, 'playgama-bridge.js'));
   fs.writeFileSync(path.join(WEB, 'playgama-bridge-config.json'), JSON.stringify({
-    sendAnalyticsEvents: false, disableLoadingLogo: true, showLoadingText: false, game: { adaptToSafeArea: false }
+    sendAnalyticsEvents: false, disableLoadingLogo: true, showLoadingText: false, game: { adaptToSafeArea: false },
+    advertisement: { useAdvertisementErrorPopup: false, minimumDelayBetweenInterstitial: 0 }, // the 3-minute gap is kept by DSPlatform below, on the game's clock
+    leaderboards: [{ id: 'daily', isMain: true }]
   }, null, 2), 'utf8');
   const boot = `<script>
 (function(){
@@ -34,9 +39,21 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   P.setItem = function(k, v){ set.call(this, k, v); if(this===window.localStorage && synced(String(k))) saveSoon(); };
   P.removeItem = function(k){ rem.call(this, k); if(this===window.localStorage && synced(String(k))) saveSoon(); };
   P.clear = function(){ clr.call(this); if(this===window.localStorage) saveSoon(); };
-  function applyQuiet(){ try{ var b = window.bridge, q = !b.platform.isAudioEnabled || b.platform.isPaused; if(q===window.PLATFORM_QUIET) return; window.PLATFORM_QUIET = q;
+  var AD_FIRST = 120000, AD_GAP = 180000, bootAt = Date.now(), lastAd = 0, inAd = false;
+  function applyQuiet(){ try{ var b = window.bridge, q = inAd || !b.platform.isAudioEnabled || b.platform.isPaused; if(q===window.PLATFORM_QUIET) return; window.PLATFORM_QUIET = q;
     if(q){ if(typeof musicStop==='function') musicStop(true); if(typeof audioCtx!=='undefined' && audioCtx && audioCtx.state==='running') audioCtx.suspend().catch(function(){}); }
     else { if(typeof audioCtx!=='undefined' && audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(function(){}); if(typeof musicUpdate==='function') musicUpdate(); } }catch(e){} }
+  window.DSPlatform = {
+    betweenRuns: function(done){
+      var b = window.bridge, fin = false, t1 = 0, t2 = 0, now = Date.now();
+      function end(){ if(fin) return; fin = true; clearTimeout(t1); clearTimeout(t2); try{ b.off(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, onState); }catch(e){} if(inAd){ inAd = false; applyQuiet(); } done(); }
+      function onState(s){ if(s==='opened' || s==='loading'){ clearTimeout(t1); if(s==='opened'){ inAd = true; lastAd = Date.now(); applyQuiet(); } } else if(s==='closed' || s==='failed') end(); }
+      try{ if(!ready || !b.advertisement.isInterstitialSupported || now - bootAt < AD_FIRST || (lastAd && now - lastAd < AD_GAP)) return done();
+        b.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, onState);
+        t1 = ST(end, 2500); t2 = ST(end, 75000); // nothing started: go on; an ad that never reports its end: go on anyway
+        lastAd = now; b.advertisement.showInterstitial('between_runs'); }catch(e){ end(); } },
+    dailyScore: function(points){ try{ var b = window.bridge; if(ready && b.leaderboards && b.leaderboards.type!=='not_available') b.leaderboards.setScore('daily', Math.round(points)).catch(function(){}); }catch(e){} }
+  };
   function start(){ if(started) return; started = true;
     var s = document.createElement('script'); s.src = 'game.js';
     s.onload = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet();

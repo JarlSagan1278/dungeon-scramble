@@ -297,8 +297,21 @@ function playAgain(pick){ backToTitle(pick); }
 // their element is still on the page, so nothing from the old run can reach the next one. pick: '' = title, 'daily' =
 // today's Daily, an origin id = setup with it chosen (Play Again / Try Again, the demo ending).
 let BODY_BASE = null;
+// Between-run ads (Dec 27, Jeremy, YouTube Playables only): leaving an end screen first asks the platform (window.DSPlatform,
+// set by tools/playables/web.js) for a break; it calls back once the ad is over, failed or was not due. Other builds have no
+// DSPlatform and go straight on. Only end screens: Main Menu or Abandon in the middle of a run never shows an ad.
+let BETWEEN_RUNS_BUSY = false;
 function backToTitle(pick){
-  pick = pick || '';
+  const P = typeof window!=='undefined' && window.DSPlatform;
+  if(P && typeof P.betweenRuns==='function' && S && /^(gameover|victory|demoEnd|unlock)$/.test(S.screen)){
+    if(BETWEEN_RUNS_BUSY) return; BETWEEN_RUNS_BUSY = true; let done = false;
+    const go = ()=>{ if(done) return; done = true; BETWEEN_RUNS_BUSY = false; backToTitleNow(pick); };
+    try{ P.betweenRuns(go); }catch(e){ go(); }
+    return; }
+  backToTitleNow(pick);
+}
+function backToTitleNow(pick){
+  pick = pick || ''; RUN_GEN++; // timers the run left waiting are skipped (data.js)
   try{ if(typeof startCubeRoll==='function') startCubeRoll.gen = (startCubeRoll.gen||0) + 1; }catch(e){} // a roll still landing stops
   S = null; SAVES_CLOSED = false; RNG = Math.random; DAILY_STARTING = false; SHRINE_LOOT = false;
   clearTimeout(clearConfirmTimeout); clearConfirmArmed = false; abilityArmed = false; debugArmed = false; lowHealthAlerted = false;

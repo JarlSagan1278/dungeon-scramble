@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.250 (Dec 27, 2026)
+- **YouTube build: between-run ads and a Daily leaderboard** (Jeremy). Leaving an end screen (Menu, Play Again, the demo ending's buttons) can show one ad: never in the first 2 minutes of a visit, at most one every 3 minutes, never mid-run, and the game is silent while it plays. A failed or missing ad just goes on. A scored Daily try posts its points to YouTube's leaderboard (1,000 per fight won, 5,000 for reaching the end, plus a bonus for fewer turns). Other builds have neither.
+
 ## 1.42.249 (Dec 26, 2026)
 - **Menu without a reload** (Jeremy): Menu on the end screens, Settings > Main Menu, Abandon Run, Play Again and the demo ending's buttons now go back on the same page instead of reloading it, so the title comes back at once (a reload was slow on weak phones, and game sites may flag it). Anything a run left waiting is dropped with it.
 

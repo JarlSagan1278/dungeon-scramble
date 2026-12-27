@@ -39,23 +39,23 @@ const PAGE = () => ({
     }
     ok(ends === 4 && same === 4, `Menu after ${ends} finished runs: the same page, back on a title like a fresh load (${same}/4)`);
     // Settings > Main Menu mid-run: saved, title offers Continue, Continue picks it up
-    await p.evaluate(() => newGame('dwarf', 'guard')); await play(12);
-    const mid = await p.evaluate(async () => { const before = S.screen === 'game' && S.floorIdx; openSettingsModal(); await new Promise(r => setTimeout(r, 300));
-      document.getElementById('settings-menu-btn').click(); await new Promise(r => setTimeout(r, 900));
-      const cont = document.getElementById('title-continue-btn'); const t = { s: S, cont: !!cont }; if (cont) cont.click(); await new Promise(r => setTimeout(r, 900));
-      return { atTitle: t.s === null, cont: t.cont, back: !!S && S.screen === 'game', started: window.__started }; });
+    await p.evaluate(() => { newGame('dwarf', 'guard'); S.guide = null; render(); }); await p.waitForTimeout(900);
+    const mid = await p.evaluate(async () => { const before = S.screen === 'game' && S.floorIdx; openSettingsModal(); await new Promise(r => setTimeoutRaw(r, 300));
+      document.getElementById('settings-menu-btn').click(); await new Promise(r => setTimeoutRaw(r, 900));
+      const cont = document.getElementById('title-continue-btn'); const t = { s: S, cont: !!cont }; if (cont) cont.click(); await new Promise(r => setTimeoutRaw(r, 900));
+      return { atTitle: t.s === null, cont: t.cont, back: !!S && S.origin.id === 'dwarf' && S.klass.id === 'guard' && !/gameover|victory/.test(S.screen), started: window.__started }; });
     ok(mid.atTitle && mid.cont && mid.back && mid.started, `Settings > Main Menu keeps the run: Continue resumes it ${JSON.stringify(mid)}`);
     // Abandon Run: no save left, title without Continue
-    const ab = await p.evaluate(async () => { openSettingsModal(); await new Promise(r => setTimeout(r, 300)); document.getElementById('settings-restart-btn').click();
-      await new Promise(r => setTimeout(r, 300)); document.getElementById('confirm-restart-go').click(); await new Promise(r => setTimeout(r, 900));
+    const ab = await p.evaluate(async () => { openSettingsModal(); await new Promise(r => setTimeoutRaw(r, 300)); document.getElementById('settings-restart-btn').click();
+      await new Promise(r => setTimeoutRaw(r, 300)); document.getElementById('confirm-restart-go').click(); await new Promise(r => setTimeoutRaw(r, 900));
       return { s: S, save: hasSave(), cont: !!document.getElementById('title-continue-btn'), started: window.__started }; });
     ok(ab.s === null && !ab.save && !ab.cont && ab.started, `Abandon Run lands on the title with no saved run ${JSON.stringify(ab)}`);
     // Play Again with an origin opens setup with it chosen; Enter the Dungeon starts that origin
-    const pa = await p.evaluate(async () => { playAgain('gnome'); await new Promise(r => setTimeout(r, 700)); const st = !!document.getElementById('start-btn');
-      document.getElementById('start-btn').click(); await new Promise(r => setTimeout(r, 700)); return { st, origin: S && S.origin.id, started: window.__started }; });
+    const pa = await p.evaluate(async () => { playAgain('gnome'); await new Promise(r => setTimeoutRaw(r, 700)); const st = !!document.getElementById('start-btn');
+      document.getElementById('start-btn').click(); await new Promise(r => setTimeoutRaw(r, 700)); return { st, origin: S && S.origin.id, started: window.__started }; });
     ok(pa.st && pa.origin === 'gnome' && pa.started, `Play Again opens setup with the origin chosen ${JSON.stringify(pa)}`);
     const last = await play(4000); await toEndMenu();
-    const d = await p.evaluate(async () => { backToTitle(); await new Promise(r => setTimeout(r, 300)); playAgain('daily'); await new Promise(r => setTimeout(r, 900));
+    const d = await p.evaluate(async () => { backToTitle(); await new Promise(r => setTimeoutRaw(r, 300)); playAgain('daily'); await new Promise(r => setTimeoutRaw(r, 900));
       return { daily: !!(S && S.daily), started: window.__started }; });
     ok(last !== 'mid' && d.daily && d.started, `the next run plays to its end, then the Daily button starts the Daily ${JSON.stringify([last, d])}`);
     ok(!bad.length, `no errors through ${4 + 3} runs on one page ${JSON.stringify(bad.slice(0, 3))}`);

@@ -15,6 +15,14 @@ publishes HTML5 games there (and to other sites) from one upload; their SDK, Bri
     link in Credits, no Share/Save Card button, no backup code (it needs the clipboard), the finished Daily button
     doesn't share.
   - YouTube's SDK (`https://www.youtube.com/game_api/v1`) is loaded only on YouTube's own game host.
+  - **Between-run ads (Dec 27, 1.42.250):** leaving an end screen asks Bridge for one interstitial (`window.DSPlatform.betweenRuns`,
+    hook in render.js `backToTitle`). Not in the first 2 minutes of a visit, then at most one per 3 minutes; never mid-run
+    (Main Menu or Abandon during a run show none); quiet while it plays; a failed ad, or one that never starts within 2.5 s,
+    goes straight on. Bridge's own error pop-up is off. No rewarded ads and no banners (YouTube has none).
+  - **Daily leaderboard (Dec 27):** a scored Daily try (not practice, not given up) posts `dailyPoints` (logic.js: 1,000 per
+    fight won, 5,000 for reaching the end, plus 999 minus turns for runs that reach it) to Bridge leaderboard `daily`,
+    YouTube's one native leaderboard (`ytgame.engagement.sendScore`). YouTube's board is per game, not per day: as far as
+    the SDK shows, it ranks each player's scores across all days, so it reads as "best Daily score", not today's.
 - Bridge SDK 2.5.3 is vendored in tools/playables/vendor (npm @playgama/bridge, LGPL v3, unmodified).
 - check.js `playables` plays it with a stand-in for YouTube's SDK: start, ready signal, save both ways, quiet, no outside
   requests, and a run saved mid-fight continuing on a fresh device.
@@ -22,7 +30,7 @@ publishes HTML5 games there (and to other sites) from one upload; their SDK, Bri
 ## What I could not check
 Google's Playables pages and Playgama's wiki are blocked from the container, so these come from the SDK's own code and
 Playgama's site as search shows it. Read them in the Playgama developer cabinet before submitting:
-- Whether a game with **no ads** is accepted (Bridge supports ads; we call none).
+- Playgama's ad rules (the build shows between-run interstitials only; see above) and whether they want rewarded ads too.
 - Whether the demo's end ("Floor 3 and the Big Bosses wait in the full game") is fine with no link.
 - **AI-assisted art.** If asked, answer yes: some art began as AI images and was repainted by hand.
 - (Dec 26, 1.42.249: Menu and Play Again no longer reload the page.)

@@ -1089,8 +1089,16 @@ function dailyMark(ch){ if(S && S.daily){ (S.daily.log = S.daily.log || []).push
 function dailyRecord(outcome){
   if(!S || !S.daily || S.daily.practice) return;
   if(!META.daily) META.daily = {};
-  if(!META.daily[S.daily.key]) META.daily[S.daily.key] = { n: S.daily.n, outcome, floor: S.floorIdx+1, log: (S.daily.log||[]).join(''), who: S.origin.name+' '+S.klass.name, killedBy: S.stats.killedBy||'', turns: S.stats.turnsTaken };
+  if(!META.daily[S.daily.key]){ META.daily[S.daily.key] = { n: S.daily.n, outcome, floor: S.floorIdx+1, log: (S.daily.log||[]).join(''), who: S.origin.name+' '+S.klass.name, killedBy: S.stats.killedBy||'', turns: S.stats.turnsTaken };
+    const P = typeof window!=='undefined' && window.DSPlatform; // Dec 27: the YouTube build posts the scored try to YouTube's leaderboard
+    if(P && typeof P.dailyScore==='function' && outcome!=='abandoned'){ try{ P.dailyScore(dailyPoints(META.daily[S.daily.key]), S.daily.n); }catch(e){} } }
   saveMeta();
+}
+// One number for a Daily result (Dec 27, for leaderboards): 1,000 per fight won, 5,000 for reaching the end (the demo's
+// end or the full game's win), then fewer turns score higher among runs that reached the end.
+function dailyPoints(res){
+  const won = ((res.log||'').match(/[WEB]/g)||[]).length, end = res.outcome==='victory' || res.outcome==='demo';
+  return won*1000 + (end ? 5000 + Math.max(0, 999 - (res.turns||0)) : 0);
 }
 // Dec 23: giving up today's Daily uses up its one scored try (it used to leave no result, so it could be restarted without end)
 function dailyGiveUp(){ dailyRecord('abandoned'); }
@@ -1231,6 +1239,7 @@ function newGame(originId, classId, boonDieName, charName, depthMods){
     shuffled = pickN(dice, dice.length);
   }
 
+  RUN_GEN++; // the last run's timers end with it (data.js)
   S = {
     classesAtStart: unlockedNewClassIds(), // Dec 7: a class can unlock mid-run (Knuckleduster: Trainings), so the end screen compares with the run's start
     screen:'game',
