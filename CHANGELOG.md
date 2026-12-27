@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.252 (Dec 27, 2026)
+- **Smoother on slow phones.** A fight no longer re-measures the scene, the path line and the chest on every step of a turn when nothing moved. On a phone slowed 6x, freezes over a tenth of a second during a turn dropped by about a third, and the worst frame went from 250 to under 190 ms.
+- The fighters' idle sway no longer restarts on every redraw.
+- The path line now moves back onto the dice when the tray stops shaking (it used to stay a few px off until the next tap).
+
 ## 1.42.251 (Dec 27, 2026)
 - **A set first game** (Jeremy). A device's first run now has a fixed Floor 1: Filament Bunny (the guided fight), Wooden Golem, a door between the Healthy Hearth shrine and Unbound Automa, camp, Viscous Orb, a door between Feral Pet Rock and Amanitabomination, then the Grosteque Grafter. Later runs are random as before.
 - **No healing foe in a run's first fight.** United Separatists and Beaker Breakers can still turn up later. Two new players stalled on United Separatists: its heal undid their one-die turns.
