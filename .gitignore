@@ -38,3 +38,4 @@ research_notes/
 reports/
 docs/art_sheets/
 tools/audit_out/
+tools/perf/out_*.json
