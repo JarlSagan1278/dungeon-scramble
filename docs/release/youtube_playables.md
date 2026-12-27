@@ -44,3 +44,4 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
 
 ## Status
 - Dec 27, 2026: Playgama checked Dungeon Scramble and put it in the New section on playgama.com: https://playgama.com/game/op7ydukdybnd4x (the old link leads there too). Live, check passed. It stays live 30 days, plus 30 with each update or boost. To get into the full catalog it still has to meet its target numbers (see Playgama's email).
+- Dec 27, 2026: Jeremy uploaded 1.42.252 as an update (adds 30 days).
