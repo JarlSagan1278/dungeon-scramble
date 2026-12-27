@@ -207,3 +207,4 @@ Visual direction, textures, layout rules, monster footing, onboarding (splash, g
 - **Dec 23, 2026 (Jeremy: "do 1-3"):** a locked class on the character screen shows progress toward its goal, a count and a bar in the class color (1.42.242).
 
 - **Dec 24, 2026 (Jeremy: "Build the fix", after the real-phone frame read):** slow-phone mode is judged again at the end of every fight (median frame over 28 ms, or more than 5% of frames over 100 ms), not only during the first rolls. A phone in slow mode gets a flat dice drop (each die slides in from the flick's side on its own face, with its landing click) instead of the 3D cube roll; fast phones and the Gentler effects setting keep the cube roll.
+- **Dec 27, 2026 (Jeremy):** doors wait for a tap (Grangerer's feedback), with no "tap to enter" sign. This corrects the Dec 19 line above: the doors were not opening by themselves then either; only the sign was removed. Don't bring back auto-open.

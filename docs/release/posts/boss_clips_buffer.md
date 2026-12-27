@@ -37,3 +37,4 @@ YouTube text = line + "\n\nFirst two floors free on Google Play: https://play.go
 - Dec 23 (run late, 6:18 PM PT): #4 IG/TikTok sent at 11:15 AM. Scheduled IG #8 and TikTok #8 (Dec 27), IG #9 and TikTok #9 (Dec 28), YouTube #5 (Dec 31). IG and TikTok are done (all nine scheduled). Left: YouTube #6-#9 (Jan 2-5).
 - Dec 24 afternoon: YouTube #1 sent. Scheduled YouTube #6 (Jan 2) and #7 (Jan 3). YouTube at 10/10 again. Left: YouTube #8-#9 (Jan 4-5).
 - Dec 25 evening PT: YouTube #1 (Golemancer) had failed on Dec 24 (daily limit, see the rule above). Moved all YouTube boss clips to clear days: #1 Dec 30, #2 Dec 31, #3 Jan 3, #4 Jan 4, #5 Jan 5, #6 Jan 6, #7 Jan 7. YouTube at 10/10. Left: YouTube #8 (Jan 8) and #9 (Jan 9).
+- Dec 27: YouTube #8 scheduled Jan 8 (11:15 AM PT). Left: YouTube #9 (Jan 9) once a slot opens.
