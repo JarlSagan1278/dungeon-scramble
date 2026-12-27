@@ -52,3 +52,4 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
 - In the game form: "I agree that Playgama may distribute my game on any partner platform" and "I want to exclude specific platforms". Exclude Crazy Games (we submit there ourselves on Jan 10) and Google Play (our own app).
 - Partner list in the console: Yandex, VK, OK.ru, VK Play, Crazy Games, Game Distribution, GamePix, Lagged, Y8, MSN, GameSnacks, Facebook, Discord, Telegram mini apps, YouTube, TikTok, Reddit, Huawei, Xiaomi, Samsung, JioGames, Amazon Appstore, Microsoft Store, Google Play, and others.
 - Every developer gets one free boost: on the game's page, Use free boost. It needs all three covers (square, portrait, landscape) and runs ads made from them on Playgama, which brings real players toward the targets.
+- Dec 27, 2026: Jeremy started the free boost.
