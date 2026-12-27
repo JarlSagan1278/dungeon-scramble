@@ -41,3 +41,6 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
    portrait is required for YouTube).
 3. Pick YouTube Playables (and any other sites you like; the same build runs on Playgama's own site).
 4. Paste the description from crazygames.md ("Text to paste"). Submit, and send Claude any review notes.
+
+## Status
+- Dec 27, 2026: Playgama checked Dungeon Scramble and put it in the New section on playgama.com: https://playgama.com/game/op7ydukdybnd4x (the old link leads there too). Live, check passed. It stays live 30 days, plus 30 with each update or boost. To get into the full catalog it still has to meet its target numbers (see Playgama's email).

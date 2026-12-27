@@ -124,3 +124,7 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - Of the 4 real new players, 2 stalled on United Separatists in their first fight of run 2: one-die paths did 1 damage and its heal undid it.
 - Jeremy: build all three fixes (short-path hint, no healer first fight, report without test devices), and "a device's first game should probably be curated, at least to the first floor". The set Floor 1 is FIRST_GAME in data.js; the boss is the Grosteque Grafter because the Rogue Golemancer's Load-Bearing rule was the newcomers' wall.
 
+
+## 2026-12-27: 1.42.252 live
+- Jeremy approved Main and Play for 1.42.252 (with 1.42.251's set first game and short-path hint): smoother turns on slow phones.
+- Playgama: the game is live in the New section on playgama.com (link in docs/release/youtube_playables.md); 30 days, +30 with each update or boost.
