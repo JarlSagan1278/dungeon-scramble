@@ -2965,7 +2965,7 @@ function renderPathStrip(){
     // spread out as far as the path total allows and overlap more as the path grows, with no measuring mid-render
     // (measuring here forced an extra layout on every redraw).
     const ta = S.trayAct;
-    if(ta){ document.getElementById('path-strip').innerHTML = `<span class="trayact-hint">${iconSpan(ta.kind)} ${ta.kind==='swap' ? (ta.token ? (ta.first==null ? 'Tap the first die to swap' : 'Tap the second die') : 'Tap a die to trade places') : 'Tap a die to reroll'}</span>`; }
+    if(ta){ document.getElementById('path-strip').innerHTML = `<span class="trayact-hint">${iconSpan(ta.kind)} ${ta.kind==='swap' ? (ta.token ? (ta.first==null ? 'Tap the first die to swap' : 'Tap the second die') : 'Tap a die to trade places') : ta.kind==='print' ? 'Now tap a die in your zone' : 'Tap a die to reroll'}</span>`; } // Dec 27: Print said "reroll"
     else morphHTML(document.getElementById('path-strip'), S.path.map((idx,k)=>{ // coins already laid stay put (Nov 12)
       const f = classFace(getFaceForIdx(idx));
       const tip = `${k+1}. ${LABEL[f.type]}${(f.value && !ICON_VALUE_SLOT.has(f.type))?(' '+f.value):''}`;

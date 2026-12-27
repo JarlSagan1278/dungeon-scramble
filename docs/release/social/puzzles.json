@@ -682,5 +682,119 @@
    "Attack Die II",
    "Buckler"
   ]
+ },
+ {
+  "dmg": 16,
+  "second": 14,
+  "paths": 3983,
+  "path": [
+   3,
+   2,
+   6,
+   9,
+   8,
+   12,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "block",
+    2
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "block",
+    2
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "blank",
+    null
+   ],
+   [
+    5,
+    "block",
+    2
+   ],
+   [
+    6,
+    "pivot",
+    null
+   ],
+   [
+    7,
+    "blank",
+    null
+   ],
+   [
+    8,
+    "hit",
+    2
+   ],
+   [
+    9,
+    "combo",
+    2
+   ],
+   [
+    10,
+    "block",
+    2
+   ],
+   [
+    11,
+    "block",
+    2
+   ],
+   [
+    12,
+    "pivot",
+    null
+   ],
+   [
+    13,
+    "hit",
+    2
+   ],
+   [
+    14,
+    "pivot",
+    null
+   ],
+   [
+    15,
+    "blank",
+    null
+   ]
+  ],
+  "dice": [
+   "Dwarven Doohickie",
+   "Humor-inverter",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Leeching Lance",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Greathammer",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Attack Die II"
+  ]
  }
 ]

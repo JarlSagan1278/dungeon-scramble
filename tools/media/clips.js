@@ -72,6 +72,26 @@ const CLIPS = {
   lesson6: { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, camp: true, hook: 'Lesson 6: the Camp',
     endText: 'Rest or Train.<br>Your call.', endSub: 'Dungeon Scramble · Floor 1 free on Google Play' },
   daily: { daily: true, hook: 'A new dungeon every day', endText: 'Same dungeon for everyone.<br>One try a day.' },
+  // Dec 27: class clips. Buffer showed viewers leave after ~1.8 s, so these open on the dice (lidOpen, the default now)
+  // with the class's payoff in the hook. skillActs: tap the Skill button, then these dice in order, each with a caption.
+  knuckle: { origin: 'Dwarf', klass: 'Knuckleduster', floorIdx: 0, hook: 'His last punch grows with every plain die',
+    plan: [[12, 'hit', 2, 'Attack Die II'], [13, 'hit', 2, 'Attack Die II'], [14, 'hit', 2, 'Attack Die II'], [15, 'hit', 2, 'Attack Die II'], [11, 'hit', 2, 'Attack Die II'], [7, 'hit', 2, 'Attack Die II']],
+    path: [12, 13, 14, 15, 11, 7], caps: { 0: 'The Knuckleduster likes plain dice', 2: 'Every plain die past the second...', 5: '...adds +1 to the last punch' },
+    preGo: '6 plain dice: last hit +4. Go!', exactKill: true, endText: 'Plain dice<br>still hit hard.' },
+  trickster: { origin: 'Pixie', klass: 'Trickster', floorIdx: 0, hook: 'That Boost is stuck in the corner...',
+    plan: [[0, 'boost', null], [12, 'hit', 2, 'Attack Die II'], [13, 'hit', 1, 'Attack Die I'], [14, 'hit', 3, 'Attack Die III'], [15, 'hit', 2, 'Attack Die II']],
+    skillActs: [[0, 'The Trickster grabs a corner die...'], [13, '...and trades it with any die!']],
+    path: [12, 13, 14, 15], caps: { 2: 'Boost doubles the Hit 3' }, preGo: '2 + 6 + 2 = 10. Go!', exactKill: true, endText: 'Corner dice go<br>where you need them.' },
+  engineer: { origin: 'Dwarf', klass: 'Engineer', floorIdx: 0, hook: 'The Engineer copies a die for the whole fight',
+    plan: [[6, 'hit', 3, 'Attack Die III'], [12, 'hit', 1, 'Attack Die I'], [13, 'boost', null], [14, 'hit', 3, 'Attack Die III'], [15, 'hit', 2, 'Attack Die II']],
+    skillActs: [[6, 'The Engineer picks a face to copy...'], [12, '...and prints it on the left column']],
+    path: [12, 13, 14, 15], caps: { 0: 'Hit 1 is now a Hit 3' }, preGo: '3 + 6 + 2 = 11. Go!', exactKill: true, endText: 'The copy stays<br>until the fight ends.' },
+  alchemist: { origin: 'Gnome', klass: 'Alchemist', floorIdx: 0, hook: 'The Alchemist turns a weak die into poison',
+    pre: () => { S.health = 20; S.maxHealth = 20; },
+    plan: [[12, 'hit', 2, 'Attack Die II'], [13, 'hit', 2, 'Attack Die II'], [9, 'hit', 1, 'Attack Die I'], [10, 'hit', 2, 'Attack Die II']], hp: 30,
+    skillActs: [[9, 'The Alchemist taps a center die...']], afterSkill: '...and it turns to poison (D.O.T. 3)',
+    path: [12, 13, 9, 10], preGo: 'Poison hurts it every turn. Go!', waitFor: 'nextturn', afterCap: 'Still ticking next turn',
+    endText: 'Poison hurts it<br>every turn.' },
 };
 // Puzzle Friday (Dec 12): tools/media/puzzle_find.js writes docs/release/social/puzzles.json; each becomes puzzle1, puzzle2, ...
 try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/release/social/puzzles.json'), 'utf8')).forEach((z, k) => {
@@ -88,7 +108,7 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
     await p.addInitScript(() => { try { localStorage.setItem('dungeonScrambleRollTest', '1'); localStorage.setItem('dungeonScramblePC', '0'); localStorage.setItem('dungeonScrambleTutorialSeen_v1', '1'); } catch (e) {}
       document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#symbol-intro{display:none!important}'; document.head.appendChild(s); }); });
     await p.goto('file:///home/user/dungeon-scramble/dist/release/dungeon_scramble.html'); await L.sleep(1500);
-    await L.seedMeta(p); await p.evaluate(() => { META.renown = 600; META.lifetime.runsPlayed = 12; saveMeta(); PREFS.fastTurns = false; render(); });
+    await L.seedMeta(p); await p.evaluate(() => { window.isClassUnlocked = () => true; /* Dec 27: class clips */ META.renown = 600; META.lifetime.runsPlayed = 12; saveMeta(); PREFS.fastTurns = false; render(); });
     if (!C.daily) {
       await L.startRun(p, C.origin, C.klass);
       for (let k = 0; k < 20; k++) {
@@ -112,6 +132,11 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       window.__cap = (t) => { let c = document.getElementById('howto-cap'); if (c) c.remove(); if (!t) return; c = document.createElement('div'); c.id = 'howto-cap'; c.textContent = t; document.body.appendChild(c); };
       window.__end = (html) => { const d = document.createElement('div'); d.id = 'howto-end'; d.innerHTML = html; document.body.appendChild(d); }; }, CSS);
     await L.sleep(800);
+    const lidFirst = !C.camp && !C.daily && C.lidOpen !== false; // Dec 27: viewers leave in ~1.8 s; open the lid off camera
+    if (lidFirst) { const lid = await p.locator('#chest-lid').boundingBox();
+      if (lid) { const x = lid.x + lid.width / 2, y = lid.y + lid.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let k = 1; k <= 6; k++) { await p.mouse.move(x + k * 3, y - k * 22); await L.sleep(12); } await p.mouse.up(); }
+      else await p.evaluate(() => { if (S.needRoll) scrambleRoll(0, -1); });
+      await L.sleep(1900); }
     const frames = [], ev = []; const cdp = await ctx.newCDPSession(p);
     cdp.on('Page.screencastFrame', async f => { const i = frames.length; fs.writeFileSync(`${DIR}/f${String(i).padStart(4, '0')}.jpg`, Buffer.from(f.data, 'base64')); frames.push(f.metadata.timestamp); try { await cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }); } catch (e) {} });
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1, maxWidth: 790, maxHeight: 1538 });
@@ -135,13 +160,17 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
       const share = await p.evaluate(() => dailyShareText({ n: (dailyToday() || {}).n || 1, outcome: 'victory', turns: 41, who: 'Dwarf Armsmaster', log: 'WWSWEC|WWBWSWEC|WSWEB' }));
       mark('share card'); await p.evaluate(({ h, s }) => window.__end(`<b>${h}</b><span>Share your result:</span><pre>${s.replace(/</g, '&lt;')}</pre>`), { h: C.endText, s: share }); await L.sleep(3200);
     } else {
-      const lid = await p.locator('#chest-lid').boundingBox();
-      if (lid) { const x = lid.x + lid.width / 2, y = lid.y + lid.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let k = 1; k <= 6; k++) { await p.mouse.move(x + k * 3, y - k * 22); await L.sleep(12); } await p.mouse.up(); }
-      mark('roll'); await L.sleep(1100); await cap('');
+      if (!lidFirst) { const lid = await p.locator('#chest-lid').boundingBox();
+        if (lid) { const x = lid.x + lid.width / 2, y = lid.y + lid.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let k = 1; k <= 6; k++) { await p.mouse.move(x + k * 3, y - k * 22); await L.sleep(12); } await p.mouse.up(); }
+        mark('roll'); await L.sleep(1100); } else await L.sleep(500);
+      await cap('');
       if (C.rollCap) { await cap(C.rollCap); mark('rollCap'); await L.sleep(1700); }
       if (C.puzzle) { await cap(C.puzzle[0]); mark('puzzle'); await L.sleep(2600); for (const n of C.puzzle.slice(1)) { await cap(n); await L.sleep(700); } await cap(''); }
       for (const [i, t] of (C.acts || [])) { await cap(t); mark('act' + i); await L.sleep(900); await L.tapDie(p, i); await L.sleep(1100); }
       if (C.skillFirst) { await p.click('#ability-btn', { force: true }).catch(() => {}); mark('skill'); await L.sleep(700); }
+      if (C.skillActs) { await p.click('#ability-btn', { force: true }); mark('skill'); await L.sleep(450);
+        for (const [i, t] of C.skillActs) { await cap(t); mark('skill' + i); await L.sleep(1000); await L.tapDie(p, i); await L.sleep(1100); }
+        if (C.afterSkill) { await cap(C.afterSkill); await L.sleep(1500); } await cap(''); }
       for (const [k, i] of C.path.entries()) { if (C.caps && C.caps[k]) { await cap(C.caps[k]); mark('cap' + k); await L.sleep(900); } await L.tapDie(p, i); await L.sleep(C.caps ? 750 : 520); }
       mark('path drawn');
       if (C.exactKill) await p.evaluate(() => { const full = (S.fetchArmed || (S.klass && S.klass.pet)) ? S.path.concat(petFetchSteps(S.path)) : S.path; const d = computePathEffects(full).totalDamage; S.encounter.maxHealth = Math.max(S.encounter.maxHealth, d); S.encounter.curHealth = d; render(); });
