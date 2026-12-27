@@ -316,7 +316,7 @@ function backToTitleNow(pick){
   S = null; SAVES_CLOSED = false; RNG = Math.random; DAILY_STARTING = false; SHRINE_LOOT = false;
   clearTimeout(clearConfirmTimeout); clearConfirmArmed = false; abilityArmed = false; debugArmed = false; lowHealthAlerted = false;
   trailLastPath = []; BOSS_DROP_PENDING = false; chestLockFxAt = -1e9; foPlayer = null; pcfLastTier = 0; pcfLastVal = 0; khLast = '';
-  reachGeo = null; HEADLINE_Q = []; GUIDE_TOAST_PENDING = false; _tip = null; LESSON_ROOM = null; cubeRollDir = null; _finishStyleTier = -1;
+  reachGeo = null; HEADLINE_Q = []; GUIDE_TOAST_PENDING = false; _tip = null; LESSON_ROOM = null; FIT_SIGS = {}; FIT_LAST = {}; FACEOFF_FIT_DUE = true; cubeRollDir = null; _finishStyleTier = -1;
   if(petMiniTimer){ clearInterval(petMiniTimer); petMiniTimer = null; }
   try{ if(ROOM_RO) ROOM_RO.disconnect(); cancelAnimationFrame(ROOM_RAF); }catch(e){} ROOM_RAF = 0; ROOM_WATCHED = null;
   try{ cancelAnimationFrame(RK.raf); }catch(e){} Object.assign(RK, { el:null, ids:'', charms:[], raf:0, label:null }); RK_SWIPE = null;
@@ -359,6 +359,7 @@ function render(){
   if(S.screen==='shrine'){ clearPathTrail(); renderShrineEncounter(); syncChestArt(); decorateArch(); maybeAutosave(); maybeScreenTransition('shrine'); syncForkCallout(); return; }
   placeVs._inRender = true;
   try{ renderGame(); } finally { placeVs._inRender = false; }
+  const fitDue = FACEOFF_FIT_DUE; FACEOFF_FIT_DUE = true;
   bossPhaseFx();
   relicKeysSync();
   pcFitFight();
@@ -366,13 +367,12 @@ function render(){
   // forced is still clean, the arch decoration measures before it writes, and the VS mark's position is applied last.
   // Nov 27: the chest art is measured with the other reads and drawn after the arch (drawing it first dirtied the layout,
   // so the next measurement forced a second full layout, ~10% of a fight redraw). A chip shift is only a transform.
-  fitFoChips();
-  fitFoeRule();
+  if(fitDue){ fitFoChips(); fitFoeRule(); }
   const chestM = measureChestArt();
-  decorateArch();
+  if(fitDue) decorateArch(); else { const card = document.querySelector('#enc-panel .fo-arch'); if(card) archEveryRedraw(card); }
   syncChestArt(chestM);
   flushVs();
-  lockQuestSign();
+  if(fitDue) lockQuestSign();
   maybeAutosave();
   maybeScreenTransition('game');
   syncForkCallout();
@@ -506,9 +506,16 @@ function syncIdleBreath(){
     figs.forEach((el,i)=>{
       const seedStr = ((S.encounter&&S.encounter.name)||'')+(S.routeStep||0)+(el.closest('.fo-enemy')?'e':'p'); let hsh=0; for(let c=0;c<seedStr.length;c++) hsh=(hsh*31+seedStr.charCodeAt(c))>>>0;
       const period = Math.round(11000 + (hsh%7000));
-      el.classList.add('idle-breath', el.closest('.fo-enemy')?'idle-e':'idle-p');
+      const side = el.closest('.fo-enemy')?'idle-e':'idle-p';
+      // Dec 27 (slow-phone profile): a figure that already sways at this period is left alone, and the in-place redraw is
+      // told to keep its sway (morphKeep): the markup has neither, so each redraw used to wipe the class and timing, then
+      // rewrite every attribute (src included) and restart the loop, on all three figures at every beat of a turn.
+      if(el.classList.contains('idle-breath') && el.classList.contains(side) && el.style.animationDuration===period+'ms' && el._morphKeep) return;
+      el.classList.add('idle-breath', side);
       el.style.animationDuration = period+'ms';
       el.style.animationDelay = '-'+Math.round(performance.now() % period)+'ms';
+      el._morphKeep = t=>{ if(t.nodeType!==1 || t.tagName!==el.tagName) return; t.classList.add('idle-breath', side);
+        t.style.animationDuration = el.style.animationDuration; t.style.animationDelay = el.style.animationDelay; };
     });
   }catch(err){}
   if(!glintTick._on){ glintTick._on = true; setInterval(glintTick, 200); }
@@ -848,6 +855,37 @@ function watchRoomFloor(card){
   }catch(e){}
 }
 const ROOM_TINTS = [null, ['rgba(255,170,90,.10)','rgba(0,0,0,0)'], ['rgba(70,120,110,.28)','rgba(0,0,0,.18)'], ['rgba(80,60,150,.36)','rgba(0,0,0,.38)']];
+// The part of decorateArch that measures nothing (Dec 27): put the cached arch drawing back if a redraw dropped it, the
+// floor's tints, the resolving flag and the figures' idle loops. It runs on every fight redraw, also when the face-off
+// fingerprint (faceoffFitDue) says nothing moved and decorateArch itself is skipped.
+function archEveryRedraw(card){
+  try{
+  if(decorateArch._c){
+    card.querySelectorAll('.fo-frame').forEach(n=>{ if(n!==decorateArch._c.img && n!==decorateArch._c.vimg) n.remove(); }); // after measuring (Nov 4)
+    // Dec 14 (flicker on Android): the arch is a big drawn image; moving it out and back in on every redraw made older
+    // phones paint it again each time. Left where it is when it already is in place (in-place redraws keep the card).
+    if(card.lastElementChild !== decorateArch._c.img) card.appendChild(decorateArch._c.img);
+    // the vines layer goes first in the card (after the room tint), so the quest paper and the monster (same layer, later) paint over it
+    if(decorateArch._c.vimg && decorateArch._c.vimg.parentNode !== card) card.insertBefore(decorateArch._c.vimg, card.firstChild);
+    else if(!decorateArch._c.vimg) card.querySelectorAll('.fo-vines').forEach(n=>n.remove());
+  }
+    // Oct 29 (Jeremy picked D1): the room's color and light change with depth -- warm torchlight on Floor 1, cool and damp
+    // on Floor 2, deep violet with darker edges on Floor 3. Under everything else in the card, so figures and text are untouched.
+    const T = ROOM_TINTS[Math.min(3,(S.floorIdx||0)+1)];
+    { // Dec 14: rebuilt only when the floor or Depth changed (in-place redraws keep the card; re-adding them repainted the room)
+      // Nov 24: Depth closes in on the room: a crimson vignette that grows with the Depth you see (none at Depth 0)
+      const dd = Math.min(1, depthLabel(currentDepth())/12);
+      const html = (dd>0 ? `<div class="room-tint room-depth" style="--dd:${dd.toFixed(2)}"></div>` : '') + (T ? `<div class="room-tint" style="background:${T[0]};mix-blend-mode:multiply"></div><div class="room-tint" style="background:radial-gradient(ellipse at 50% 45%, transparent 45%, ${T[1]} 100%)"></div>` : '');
+      if(card.dataset.tints !== html || (html && !(card.firstElementChild && card.firstElementChild.classList.contains('room-tint')))){
+        card.querySelectorAll(':scope > .room-tint').forEach(n=>n.remove());
+        if(html) card.insertAdjacentHTML('afterbegin', html);
+        card.dataset.tints = html;
+      }
+    }
+    try{ document.body.classList.toggle('is-resolving', !!S.transitioning); }catch(e){}
+    syncIdleBreath(); syncMascotHop(); rollHpNumbers();
+  }catch(err){}
+}
 function decorateArch(){
   try{
     const card = document.querySelector('#enc-panel .fo-arch');
@@ -891,30 +929,10 @@ function decorateArch(){
       }
       decorateArch._c = { key, img, vimg };
     }
-    card.querySelectorAll('.fo-frame').forEach(n=>{ if(n!==decorateArch._c.img && n!==decorateArch._c.vimg) n.remove(); }); // after measuring (Nov 4)
-    // Dec 14 (flicker on Android): the arch is a big drawn image; moving it out and back in on every redraw made older
-    // phones paint it again each time. Left where it is when it already is in place (in-place redraws keep the card).
-    if(card.lastElementChild !== decorateArch._c.img) card.appendChild(decorateArch._c.img);
-    // the vines layer goes first in the card (after the room tint), so the quest paper and the monster (same layer, later) paint over it
-    if(decorateArch._c.vimg && decorateArch._c.vimg.parentNode !== card) card.insertBefore(decorateArch._c.vimg, card.firstChild);
-    else if(!decorateArch._c.vimg) card.querySelectorAll('.fo-vines').forEach(n=>n.remove());
-    // Oct 29 (Jeremy picked D1): the room's color and light change with depth -- warm torchlight on Floor 1, cool and damp
-    // on Floor 2, deep violet with darker edges on Floor 3. Under everything else in the card, so figures and text are untouched.
-    const T = ROOM_TINTS[lvl];
-    { // Dec 14: rebuilt only when the floor or Depth changed (in-place redraws keep the card; re-adding them repainted the room)
-      // Nov 24: Depth closes in on the room: a crimson vignette that grows with the Depth you see (none at Depth 0)
-      const dd = Math.min(1, depthLabel(currentDepth())/12);
-      const html = (dd>0 ? `<div class="room-tint room-depth" style="--dd:${dd.toFixed(2)}"></div>` : '') + (T ? `<div class="room-tint" style="background:${T[0]};mix-blend-mode:multiply"></div><div class="room-tint" style="background:radial-gradient(ellipse at 50% 45%, transparent 45%, ${T[1]} 100%)"></div>` : '');
-      if(card.dataset.tints !== html || (html && !(card.firstElementChild && card.firstElementChild.classList.contains('room-tint')))){
-        card.querySelectorAll(':scope > .room-tint').forEach(n=>n.remove());
-        if(html) card.insertAdjacentHTML('afterbegin', html);
-        card.dataset.tints = html;
-      }
-    }
-    try{ document.body.classList.toggle('is-resolving', !!S.transitioning); }catch(e){}
-    syncIdleBreath(); syncMascotHop(); rollHpNumbers();
+    archEveryRedraw(card);
     // Headroom above the monster (offset sizes again), so big monsters grow upward only until the arch would hide them.
     if(efTop != null) card.style.setProperty('--head', Math.max(0, Math.round(efTop - 16)) + 'px');
+    FIT_LAST.head = card.style.getPropertyValue('--head');
     // The settings cog tucks into the empty corner beside the arch's right shoulder.
     document.body.classList.add('cog-arch');
     document.body.style.setProperty('--cog-top', Math.max(2, Math.round(r.top + sy - 10))+'px');
@@ -2427,7 +2445,8 @@ function renderGame(){
     if(skipBtn) skipBtn.onclick = skipTransition;
   }
 
-  placeVs();
+  FACEOFF_FIT_DUE = faceoffFitDue('render');
+  if(FACEOFF_FIT_DUE) placeVs(); else faceoffReapply('vcrh');
   syncLethalWarning();
   maybeAbilityCoach();
   updatePathTrail();
@@ -3010,7 +3029,7 @@ function refreshPathBits(){
   if(old){ const t = document.createElement('div'); t.innerHTML = renderEncounterCard(S.encounter,'faceoff');
     const nw = t.querySelector('.fo-enemy .fo-hpwrap'); if(nw) morphElement(old, nw.outerHTML); // Dec 19: in place (replacing restarted its animations)
     const np = document.querySelector('#enc-panel .fo-next'), nn = t.querySelector('.fo-next'); if(np && nn) morphElement(np, nn.outerHTML); // the plaque counts this path's Block (Dec 22)
-    fitFoeRule(); }
+    if(faceoffFitDue('tap')) fitFoeRule(); else faceoffReapply('r'); }
   // the quest sign's live count (Nov 4)
   const sign = document.querySelector('#enc-panel .fo-quests-float');
   if(sign){ const h = questSignHTML(S.encounter); if(h && h.trim()) morphElement(sign, h); } // Dec 19: in place (its lights' flicker restarted every tap)
@@ -3584,6 +3603,7 @@ function fitFoChips(){
     rows.forEach(c=>{ if(c.style.transform) c.style.transform = ''; });
     const dxs = rows.map(c=> c.getBoundingClientRect().right - c.parentElement.getBoundingClientRect().right); // reads
     rows.forEach((c,i)=>{ if(dxs[i] > 1) c.style.transform = `translateX(${-Math.ceil(dxs[i])}px)`; });     // writes
+    FIT_LAST.chips = rows.map(c=>c.style.transform||'');
   }catch(e){}
 }
 // Dec 20 (Jeremy: the foe-rule plaque belongs under the foe): CSS centres it under the foe's column; a long plaque that
@@ -3602,7 +3622,53 @@ function fitFoeRule(){
     const a = at(rule), b = at(np);
     const put = (p, over)=>{ if(!p) return; const v = over > 0.5 ? (-Math.ceil(over / z)) + 'px' : ''; if(p.style.getPropertyValue('--fr-dx') !== v){ if(v) p.style.setProperty('--fr-dx', v); else p.style.removeProperty('--fr-dx'); } };
     put(rule, a - lim); put(np, b - lim);
+    FIT_LAST.rule = rule ? rule.style.getPropertyValue('--fr-dx') : ''; FIT_LAST.np = np ? np.style.getPropertyValue('--fr-dx') : '';
   }catch(e){}
+}
+// Dec 27 (slow-phone profile, CPU x6: the face-off fitters below measured and rewrote the panel on every redraw, every
+// playback beat and every die tap; turning them off took a quarter off the main thread's work and most playback freezes
+// over 100 ms): they run only when the face-off could have moved. The fingerprint is the viewport, the body's classes and
+// zooms, which elements are there (a new element gets a new number) and the panel's text with every number counted by
+// its digits (a health of 9 or 7 lays out the same). A skipped fit puts its last results back (faceoffReapply). A picture
+// or font that loads later clears every fingerprint, so the next redraw measures again.
+let FACEOFF_FIT_DUE = true, FIT_SIGS = {}, FIT_NODE_N = 0, FIT_LAST = {};
+// An in-place redraw writes each element's style back from the markup, which drops what the fitters set, so a skipped
+// fit puts its last results back (writes only, no measuring).
+function faceoffReapply(parts){
+  try{
+    const p = document.getElementById('enc-panel'); if(!p) return;
+    const prop = (el, k, v)=>{ if(!el) return; if((el.style.getPropertyValue(k)||'') !== (v||'')){ if(v) el.style.setProperty(k, v); else el.style.removeProperty(k); } };
+    if(/v/.test(parts)){ const t = p.querySelector('.fo-arch .fo-vs .fo-vs-txt'); if(t && FIT_LAST.vs != null && t.style.top !== FIT_LAST.vs) t.style.top = FIT_LAST.vs; }
+    if(/c/.test(parts) && FIT_LAST.chips){ [...document.querySelectorAll('.fo-chips')].filter(c=>c.parentElement && c.children.length).forEach((c,i)=>{ const v = FIT_LAST.chips[i]||''; if((c.style.transform||'') !== v) c.style.transform = v; }); }
+    if(/r/.test(parts)){ prop(p.querySelector('.foe-rule'), '--fr-dx', FIT_LAST.rule); prop(p.querySelector('.next-plaque'), '--fr-dx', FIT_LAST.np); }
+    if(/h/.test(parts)) prop(p.querySelector('.fo-arch'), '--head', FIT_LAST.head);
+  }catch(e){}
+}
+function faceoffFitSig(){
+  const p = document.getElementById('enc-panel'); if(!p) return '';
+  const id = el=> el ? (el._fitN || (el._fitN = ++FIT_NODE_N)) : 0;
+  const ids = ['.fo-arch','.fo-vs-txt','.foe-rule','.next-plaque','.fo-quests-float','.fo-player .fo-hpwrap','.fo-enemy .fo-hpwrap','.fo-player .fo-fig','.fo-enemy .fo-fig']
+    .map(q=>id(p.querySelector(q))).join(',') + ';' + [...p.querySelectorAll('.fo-chips')].map(c=>id(c)+':'+c.childElementCount).join(',');
+  const b = document.body;
+  // left out: the floating damage and tick numbers (placed over the scene, they move nothing), the resolving flag and
+  // the cog's own class (decorateArch sets it), which come and go on every beat of a turn
+  let txt = p.textContent; p.querySelectorAll('.delta-float, .tick-float').forEach(n=>{ const t = n.textContent; if(t) txt = txt.replace(t, ''); });
+  const cls = b.className.replace(/\b(is-resolving|cog-arch)\b/g, '').replace(/\s+/g, ' ').trim();
+  return [innerWidth, innerHeight, cls, b.getAttribute('style')||'', p.className, ids, txt.replace(/\d+/g, m=>'0'.repeat(m.length))].join('|');
+}
+// A fit changes the layout itself (the quest sign locks its size after the arch was measured, a chip row shifts), so a
+// new fingerprint is fitted twice: on the redraw where it first shows and on the next one, as every redraw used to be.
+// Only from the third redraw with the same fingerprint are the fitters skipped.
+function faceoffFitDue(who){
+  try{ const sig = faceoffFitSig(); const o = FIT_SIGS[who];
+    if(sig && o && o.sig===sig){ if(o.n >= 2) return false; o.n++; return true; }
+    FIT_SIGS[who] = {sig, n:1}; }catch(e){}
+  return true;
+}
+if(typeof document!=='undefined'){
+  const later = ()=>{ FIT_SIGS = {}; }; // the next redraw measures again (as every redraw did before), never mid-tap
+  document.addEventListener('load', ev=>{ const t = ev.target; if(t && t.tagName==='IMG' && t.closest && t.closest('#enc-panel')) later(); }, true);
+  try{ if(document.fonts) document.fonts.addEventListener('loadingdone', later); }catch(e){}
 }
 function placeVs(){
   try{
@@ -3617,7 +3683,7 @@ function placeVs(){
     if(!placeVs._inRender) flushVs();
   }catch(e){}
 }
-function flushVs(){ const q = placeVs._pending; placeVs._pending = null; if(q && q.t.isConnected) q.t.style.top = q.top; }
+function flushVs(){ const q = placeVs._pending; placeVs._pending = null; if(q && q.t.isConnected){ q.t.style.top = q.top; FIT_LAST.vs = q.top; } }
 window.addEventListener('resize', ()=> placeVs());
 // Names never break at their hyphen ("Co-/consul"): keep each hyphenated word on one line (Oct 28, release review).
 function nbHyphen(t){ return String(t).replace(/[^\s]*-[^\s]*/g, w=>`<span style="white-space:nowrap">${w}</span>`); }
@@ -6892,6 +6958,9 @@ function morphSameKind(f, t){
 }
 function morphNode(f, t){
   if(f.nodeType!==1){ if(f.nodeValue!==t.nodeValue) f.nodeValue = t.nodeValue; return; }
+  // a live element whose script-set parts the markup doesn't carry (the figures' idle sway) puts them on the incoming
+  // copy first, so the two compare equal and nothing is rewritten (Dec 27)
+  if(f._morphKeep){ try{ f._morphKeep(t); }catch(e){} }
   if(f.isEqualNode(t)) return;
   const ta = [...t.attributes], fa = [...f.attributes];
   if(ta.length===fa.length && ta.every((at,i)=>at.name===fa[i].name)){
