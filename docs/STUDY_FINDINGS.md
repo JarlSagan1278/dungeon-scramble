@@ -1199,3 +1199,10 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
 - Second pass (commit 8a8d630): the path line keeps each die's centre and the chest art keeps its reading until something actually moves (ResizeObserver, window, body classes, the tray's shake ending). New check `trail` holds the line on the dice. It also fixes an old slip: a path tapped while the tray still shook stayed a few px off the dice until the next tap.
 - Measure the web build (dist/web, art as files, what the apps and the tester site run), not the single file: there every redraw also re-reads the pictures written into the markup, which hides the gains.
 - Web build, old vs both passes, per turn of playback: freezes >100 ms 2.4 -> 1.6-1.7, >50 ms 7.9 -> 5.2-6.0, worst frame 250 -> 167-183 ms, average frame 24.9 -> 22.0-22.5 ms. Main-thread time per turn about the same (9 s at 6x): the work left is the browser's style and layer passes after each beat's page changes (an idle fight runs only 9 animations on 40 layers).
+
+## Social clip watch time (Dec 27, 2026; Buffer post metrics, Dec 12-27)
+- TikTok gives every post about the same first test group (76-121 views, median ~97) and none has been pushed past it. Instagram 18-131, YouTube Shorts down to 3-15 since Dec 19.
+- Average watch time on TikTok is 1.35-3.6 s on every clip, whatever its length (8 s boss clips or 18 s lessons). Likes 0-3, almost no comments or shares.
+- Cause found: every clip from tools/media/boss_clips.js and clip.js opens on the closed chest lid (bottom half of the screen is a brown box) for 1.0-1.7 s, and the puzzle clips for 1.65 s. The dice appear right when viewers leave.
+- Fix: `python3 tools/media/trim_lid.py OUT clip.mp4 ...` cuts each clip where the lid has cleared. All queued posts were swapped to trimmed copies on Dec 27. Run it on every new clip before upload.
+- To watch: average watch time and views on the trimmed posts (from Dec 28 on IG/TikTok, Dec 30 on YouTube) against the ~1.8 s / ~97 views baseline above.
