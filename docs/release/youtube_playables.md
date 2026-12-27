@@ -45,3 +45,10 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
 ## Status
 - Dec 27, 2026: Playgama checked Dungeon Scramble and put it in the New section on playgama.com: https://playgama.com/game/op7ydukdybnd4x (the old link leads there too). Live, check passed. It stays live 30 days, plus 30 with each update or boost. To get into the full catalog it still has to meet its target numbers (see Playgama's email).
 - Dec 27, 2026: Jeremy uploaded 1.42.252 as an update (adds 30 days).
+
+## Playgama distribution (read from the developer console's own text, Dec 27)
+- Distribution starts only once the game is in the main Playgama catalog: Playgama publishes on playgama.com first, then on the partner sites that fit, and adds more if early results are strong. It never publishes where the game is already live.
+- To get into the catalog the game must meet its qualification targets within 30 days (they depend on the game's category: average play time over the last 200 qualifying plays, D1 retention, interstitial/rewarded ads per play; checked overnight). Each update or boost adds 30 days; a game that meets them stays with no time limit.
+- In the game form: "I agree that Playgama may distribute my game on any partner platform" and "I want to exclude specific platforms". Exclude Crazy Games (we submit there ourselves on Jan 10) and Google Play (our own app).
+- Partner list in the console: Yandex, VK, OK.ru, VK Play, Crazy Games, Game Distribution, GamePix, Lagged, Y8, MSN, GameSnacks, Facebook, Discord, Telegram mini apps, YouTube, TikTok, Reddit, Huawei, Xiaomi, Samsung, JioGames, Amazon Appstore, Microsoft Store, Google Play, and others.
+- Every developer gets one free boost: on the game's page, Use free boost. It needs all three covers (square, portrait, landscape) and runs ads made from them on Playgama, which brings real players toward the targets.
