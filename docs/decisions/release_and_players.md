@@ -128,3 +128,5 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 ## 2026-12-27: 1.42.252 live
 - Jeremy approved Main and Play for 1.42.252 (with 1.42.251's set first game and short-path hint): smoother turns on slow phones.
 - Playgama: the game is live in the New section on playgama.com (link in docs/release/youtube_playables.md); 30 days, +30 with each update or boost.
+
+- **Dec 27, 2026 (Jeremy: "Main and Play"):** 1.42.253 live. Shared results and the Daily link to dungeonscramble.com/play (Android to Google Play, everything else to the free demo).
