@@ -2395,6 +2395,7 @@ function renderGame(){
     if(S.needRoll){ askMotionPermission(); scrambleHint(); return; } // Go waits for the chest to open
     // read the live path: path taps redraw with renderPathOnly(), which doesn't rebuild this handler (Oct 12 fix)
     if(S.transitioning || (S.path.length===0 && anyMoveAvailable())) return;
+    if(tipsWanted() && showShortPathNudge()) return; // Dec 27: once per fight, a 1-2 die path while a long one is open
     getAudioCtx(); // warm up/unlock audio inside this user gesture; later queued tones (from setTimeout-driven transition steps) then play fine
     chestLockFxAt = performance.now();
     { const lk=document.querySelector('.chest-lock'); if(lk) lk.classList.add('unlock'); }
@@ -8265,6 +8266,9 @@ function markTipSeen(k){ TIPS_SEEN.add(k); try{ localStorage.setItem(TIPS_KEY, J
 const TIP_TEXT = {
   combo: n=>`This <b>Combo</b> touches ${n} attacking dice, so it hits harder. The glow grows with every Hit, Combo, Shield, H.O.T. or D.O.T. beside it.`,
   leap: ()=>'A <b>Leap</b> jumps over the next die in a straight line, so a Blank or Minion in the way doesn\'t have to end your path.',
+  shortpath: how=> how==='extend'
+    ? '<b>Short path!</b> Every die in a path acts, so a longer one hits much harder. Add a <b>neighbor</b> to this die and keep going, or tap <b>Go</b> again to send it.'
+    : '<b>Short path!</b> This one can\'t grow, but a longer path is open on your Tray. Tap <b>Clear</b> to start over, or <b>Go</b> again to send it.',
   chain: ()=>'<b>Grow your path!</b> Tap this die, then a <b>neighbor</b> to add it, and keep going. <b>Every</b> die in the path acts, in order, so a longer path hits much harder.',
   maneuver: n=>`<b>Cream</b> dice are <b>Maneuvers</b>. They do no damage, but they bend your path: this <b>${n}</b> can reach a red die that doesn\'t touch it.`,
   windup: a=>`<b>Big hit next turn!</b> ${a.name} hits for <b>${a.sp}</b>${a.dmg>a.sp ? `, <b>${a.dmg}</b> with its usual attack` : ''}. Put <b>Block</b> faces in this path to soak it, use a <b>Freeze</b> to skip it, or hit hard enough to win first.`,
@@ -8341,6 +8345,23 @@ function tipTargets(){
       if(hp>0 && d>=hp && d<=hp+thr){ const more=Math.floor(hp+thr)+1-d; if(more<=6) return {k:'overkill', el:'#enc-panel .fo-enemy .fo-hpwrap', arg:more}; } }catch(err){}
   }
   return null;
+}
+// Dec 27 (play data: new players sent one-die paths for whole fights): the first Go of a fight on a 1-2 die path, while a
+// 4-die path is open, shows this instead of playing the turn; Go again sends it. Rides the tip bubble (updateTips moves it,
+// and hides it when the path changes or after 9 s).
+function showShortPathNudge(){
+  const how = shortPathNudge(); if(!how) return false;
+  S.encounter.nudged = true; teleLog('nudge_short', {len:S.path.length, how});
+  hideTip();
+  const el = how==='extend' ? `#tray .die[data-idx="${S.path[S.path.length-1]}"]` : '#clear-path-btn';
+  if(!document.querySelector(el)) return false;
+  _tip = {k:'shortpath', pathLen:S.path.length, at:performance.now(), el};
+  const b = document.createElement('div'); b.id='tip-bubble'; b.className='guide-bubble tip-bubble';
+  b.innerHTML = `<div class="guide-text">${TIP_TEXT.shortpath(how)}</div>`; b.onclick = hideTip; document.body.appendChild(b);
+  const r = document.createElement('div'); r.id='tip-ring'; r.className='guide-ring'; document.body.appendChild(r);
+  try{ playTone('uiTick'); }catch(e){}
+  updateTips();
+  return true;
 }
 function hideTip(){ const b=document.getElementById('tip-bubble'), r=document.getElementById('tip-ring'); if(b) b.remove(); if(r) r.remove(); _tip=null; }
 function updateTips(){

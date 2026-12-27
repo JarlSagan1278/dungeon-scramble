@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.251 (Dec 27, 2026)
+- **A set first game** (Jeremy). A device's first run now has a fixed Floor 1: Filament Bunny (the guided fight), Wooden Golem, a door between the Healthy Hearth shrine and Unbound Automa, camp, Viscous Orb, a door between Feral Pet Rock and Amanitabomination, then the Grosteque Grafter. Later runs are random as before.
+- **No healing foe in a run's first fight.** United Separatists and Beaker Breakers can still turn up later. Two new players stalled on United Separatists: its heal undid their one-die turns.
+- **Short-path hint.** Tapping Go on a 1- or 2-die path while a 4-die path is open now stops once per fight and says longer paths hit harder; Go again sends it. It stops coming back once a player has sent 5 long paths on that device. New check `firstgame`.
+
 ## 1.42.250 (Dec 27, 2026)
 - **YouTube build: between-run ads and a Daily leaderboard** (Jeremy). Leaving an end screen (Menu, Play Again, the demo ending's buttons) can show one ad: never in the first 2 minutes of a visit, at most one every 3 minutes, never mid-run, and the game is silent while it plays. A failed or missing ad just goes on. A scored Daily try posts its points to YouTube's leaderboard (1,000 per fight won, 5,000 for reaching the end, plus a bonus for fewer turns). Other builds have neither.
 

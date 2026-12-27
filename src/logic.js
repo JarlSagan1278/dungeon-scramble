@@ -1424,6 +1424,10 @@ function shrineSlotChance(){
 // segment. A deadly card occasionally takes an elite room on Floors 2-3.
 // No repeats within a run until a tier's pool runs dry, then the nearest
 // tier fills in.
+// Dec 27 (Jeremy, from play data: two new players stalled on United Separatists, whose heal undid their one-die turns):
+// a device's first game has a set Floor 1 (FIRST_GAME, data.js), and no run opens on a foe that heals.
+function firstGame(){ return !!(S && S.guide && S.floorIdx===0 && !S.daily); }
+function firstGameCard(step){ const n = FIRST_GAME.rooms[step]; return n ? findRoomCard(n) : null; }
 function drawRoomCard(floor){
   const isVeryFirstEncounter = S.floorIdx===0 && S.routeStep===1;
   let tier = S._forceTier || roomTierForStep(S.routeStep);
@@ -1436,7 +1440,7 @@ function drawRoomCard(floor){
     const sh = floor.shrines.filter(unused);
     return pick(sh.length ? sh : floor.shrines);
   }
-  const fights = floor.enemies.concat(isVeryFirstEncounter || S.segmentTrapUsed ? [] : floor.traps);
+  const fights = floor.enemies.filter(c=> !(isVeryFirstEncounter && c.heal)).concat(isVeryFirstEncounter || S.segmentTrapUsed ? [] : floor.traps);
   if(tier==='elite'){
     const deadly = fights.filter(c=>encounterTier(c)==='deadly' && unused(c) && (!c.dreadOnly || depthRank('dread'))); // v1.39.0: dreadOnly cards appear only with the Dread modifier
     // Daily Dungeon (Nov 25, Jeremy picked B after the 60-day check: the hardest days paired a weak set-up with a Deadly room):
@@ -1467,12 +1471,14 @@ function drawEncounter(kind){
   const floor = FLOORS[S.floorIdx];
   let e;
   if(kind==='boss'){
-    e = clone(pickUnused(S.floorIdx===2 ? BIG_BOSSES : floor.bosses));
+    const fb = firstGame() ? floor.bosses.find(b=>b.name===FIRST_GAME.boss) : null;
+    e = clone(fb || pickUnused(S.floorIdx===2 ? BIG_BOSSES : floor.bosses));
   } else {
     // Guided first fight: the very first room of a device's first run is always the gentle Filament Bunny.
     const guideFoe = (S.guide && S.guide.stage==='pending' && S.floorIdx===0) ? FLOOR1_ENEMIES.find(x=>x.name==='Filament Bunny') : null;
     const forkCard = (!guideFoe && S.forkPick) ? findRoomCard(S.forkPick.name) : null;
-    e = clone(guideFoe || forkCard || drawRoomCard(floor));
+    const setCard = (!guideFoe && !forkCard && firstGame()) ? firstGameCard(S.routeStep) : null;
+    e = clone(guideFoe || forkCard || setCard || drawRoomCard(floor));
     if(S.inverseFloor===S.floorIdx && !S.inverseMet && !guideFoe && e.type==='Enemy'){ e = makeInverseEncounter(); S.inverseMet = true; } // Nov 25 Easter egg
     if(forkCard && /^(elite|deadly)$/.test(encounterTier(e))) e.forkBonus = FORK_ELITE_BONUS; // chose the harder door: +1 loot choice
     S.forkPick = null;
@@ -1525,6 +1531,8 @@ function forkHere(){
 // Both doors are drawn now (nothing is marked used until a door is picked); only their kinds are shown.
 function buildForkChoice(){
   const floor = FLOORS[S.floorIdx];
+  const set = firstGame() && FIRST_GAME.forks[S.routeStep];
+  if(set){ const doors = set.map(n=>findRoomCard(n)).filter(Boolean); if(doors.length===2) return {step:S.routeStep, doors:doors.map(c=>({name:c.name, kind:roomKindOf(c)}))}; }
   const hard = drawRoomCard(floor);
   let easy = null;
   // one Trap per stretch: if the hard door is a trap, the other door can't be one too
@@ -1831,6 +1839,28 @@ function canSelect(idx){
     allowed = adjDiag(a,b);
   }
   return allowed;
+}
+
+// Short-path nudge (Dec 27): a Go on a 1-2 die path while a 4-die path is open stops once per fight with a hint,
+// until the player has sent LONG_PATHS_LEARNED long paths on this device.
+const LONG_PATHS_KEY = 'dungeonScrambleLongPaths', LONG_PATHS_LEARNED = 5;
+function noteLongPath(){ try{ const n = +(localStorage.getItem(LONG_PATHS_KEY)||0); if(n < LONG_PATHS_LEARNED) localStorage.setItem(LONG_PATHS_KEY, String(n+1)); }catch(e){} }
+function longPathOpen(n){
+  const keep = S.path;
+  const grow = p=>{ if(p.length>=n) return true; for(let j=0;j<16;j++){ S.path = p; if(canSelect(j) && grow(p.concat(j))) return true; } return false; };
+  try{
+    if(grow(keep.slice())) return 'extend';
+    for(let i=0;i<16;i++){ S.path = []; if(canSelect(i) && grow([i])) return 'fresh'; }
+  }catch(e){} finally{ S.path = keep; }
+  return null;
+}
+function shortPathNudge(){
+  const e = S.encounter;
+  if(!e || e.nudged || !S.path.length || S.path.length>2 || (S.guide && S.guide.stage!=='done') || e.type==='Shrine') return null;
+  try{ if(+(localStorage.getItem(LONG_PATHS_KEY)||0) >= LONG_PATHS_LEARNED) return null; }catch(err){ return null; }
+  if(((META.lifetime && META.lifetime.runsPlayed)||0) >= 10) return null;
+  try{ const pv = computePathEffects(previewPathIdx()); if(Math.max(0, pv.totalDamage-(e.curShield||0)) >= e.curHealth) return null; }catch(err){}
+  return longPathOpen(4);
 }
 
 function anyMoveAvailable(){
@@ -2606,6 +2636,7 @@ function startTurnTransition(){
   S._hitStreak = 0; // climbing pitch for consecutive damage-dealing dice this turn -- see playStepTone()
   S.stats.turnsTaken++;
   S.stats.longestPath = Math.max(S.stats.longestPath||0, S.path.length);
+  if(S.path.length>=4) noteLongPath(); // Dec 27: the short-path nudge stops once a player has sent a few long paths
   // Nov 25 (play data: tutorial skippers played one-die paths for whole fights): count a one-die turn in the first runs
   // when a neighbor could have been added; the next turn opens with the chain hint (render.js tipTargets, 'chain')
   if(S.path.length===1 && ((META.lifetime && META.lifetime.runsPlayed)||0) < 5){ try{ if([...Array(16).keys()].some(j=> j!==S.path[0] && canSelect(j))) S._singleDieTurns = (S._singleDieTurns||0) + 1; }catch(err){} }

@@ -27,6 +27,7 @@ const ALL = [
   ['playables',  'tools/tests/test_playables.js'],  // YouTube Playables: Bridge start, YouTube save both ways, quiet on pause/mute, no outside calls or links (needs node build.js --playables; Dec 26)
   ['menu',       'tools/tests/test_menu.js'],       // Menu, Main Menu, Abandon, Play Again and Daily go back without a reload; the page matches a fresh load (Dec 26)
   ['quickstart', 'tools/tests/test_quickstart.js'], // first run: straight into the guided fight
+  ['firstgame', 'tools/tests/test_firstgame.js'], // Dec 27: set first-game Floor 1, no healer first fight, short-path nudge
   ['forks',      'tools/tests/test_forks.js'],      // forks in the road: two doors, loot per door, save/resume
   ['routegoals', 'tools/tests/test_routegoals.js'], // route-goal Wanted posters: shape checks, sign fit, a real turn (Nov 8)
   ['shareask',   'tools/tests/test_shareask.js'],   // mid-run play-data ask + live in_progress copies (Nov 9)

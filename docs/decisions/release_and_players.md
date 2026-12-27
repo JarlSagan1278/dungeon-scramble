@@ -118,3 +118,9 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Dec 26, 2026 (Jeremy):** "hold on the steam page since we need to make 100 dollars first." The Steam coming-soon page still waits until Google Play has earned the $100 app fee (reaffirms Dec 13), even with Next Fest registration closing April 25. Growth work goes to browser game portals and the Play listing instead.
 - **Dec 26, 2026 (Jeremy: "Build both"):** new places for players while Steam waits: a YouTube Playables build through Playgama (docs/release/youtube_playables.md) and a Google Play listing test, first the boss-rule screenshot, then the short description (docs/release/play_listing_test.md). Reddit posts and new clips are paused (Jeremy: "im not sure if these methods are working").
 - 2026-12-27: YouTube Playables build gets between-run ads (end screens only, none in the first 2 minutes, at most one per 3 minutes) and posts scored Daily tries to YouTube's leaderboard (Jeremy: "Add both"). No rewarded ads for now; they would be a balance decision. Other builds stay ad-free.
+
+## 2026-12-27: First game and short paths (from play data)
+- Play data since Dec 20: 6 of 10 "new players" were Google Play's automatic test devices (436x653 screen, a new id after each upload). The weekly report now counts them apart.
+- Of the 4 real new players, 2 stalled on United Separatists in their first fight of run 2: one-die paths did 1 damage and its heal undid it.
+- Jeremy: build all three fixes (short-path hint, no healer first fight, report without test devices), and "a device's first game should probably be curated, at least to the first floor". The set Floor 1 is FIRST_GAME in data.js; the boss is the Grosteque Grafter because the Rogue Golemancer's Load-Bearing rule was the newcomers' wall.
+

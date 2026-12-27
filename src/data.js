@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.250';
+const GAME_VERSION = '1.42.251';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -656,6 +656,14 @@ const ROOM_TIER_SLOTS = {1:'easy', 2:'standard', 3:'elite', 5:'standard', 6:'eli
 // two doors, seeing only the room type: the slot's Elite (or Deadly) room, or a Standard one (which may roll a Shrine
 // or a Trap, as a Standard slot would). The harder door pays an extra loot choice (FORK_ELITE_BONUS).
 const FORK_SLOTS = [3, 6];
+// A device's first game (Dec 27, Jeremy: "a device's first game should be curated, at least to the first floor"): Floor 1's
+// rooms, doors and boss are set. Step 1 is the guided Filament Bunny; forks list [Standard door, Elite door]. The boss is the
+// Grosteque Grafter, whose rule only takes moves away (the Rogue Golemancer's Load-Bearing was the newcomers' wall).
+const FIRST_GAME = {
+  rooms: {2:'Wooden Golem', 5:'Viscous Orb'},
+  forks: {3:['Healthy Hearth','Unbound Automa'], 6:['Feral Pet Rock','Amanitabomination']},
+  boss: 'Grosteque Grafter',
+};
 const FORK_ELITE_BONUS = 1;
 const DEADLY_CHANCE = 0.12;      // per elite slot; Floor 1's only deadly card (Prickly Porcupanther) is dreadOnly
 // Chance a Shrine takes an easy/standard slot (max one per segment): rises by
