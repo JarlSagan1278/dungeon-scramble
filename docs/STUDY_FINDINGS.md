@@ -1190,3 +1190,10 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
   fix in 1.42.230 (different class and relics, so not a clean test). Grangerer's phone was at 50-58 ms on 1.42.229: check his next run.
 - **After a demo clear:** of 13 strangers who cleared the itch demo (Nov 30 - Dec 17), 7 have no later run on record.
 - Since the share question moved to after fight 2 (1.42.203), anyone who quits before that is invisible.
+
+## Slow-phone profile (Dec 27, tools/perf/slowphone.js)
+- Setup: 360x722 phone, CPU slowed 6x, bot taps real dice for 3 fights. Real phones flagged slow mostly run at 60 fps and are flagged for freezes, not a low frame rate.
+- Biggest cost: the face-off fitters (placeVs, fitFoeRule, fitFoChips, decorateArch, lockQuestSign) measured and wrote on every redraw, every beat of a turn and every die tap. Turning them off entirely cut main-thread time by a quarter and long freezes (>100 ms) in turn playback by about 60%, which shows the size of the cost.
+- Fix (commit 41c4c00): a fingerprint of the face-off layout. Fitting runs twice when it changes and is skipped after that. A skipped fit puts its last results back. The figures' idle sway is no longer wiped and restarted by every in-place redraw.
+- Measured gain is smaller than the stub test: about 20% fewer playback freezes over 100 ms per turn (old 3.1, new 2.4-2.5), with main-thread time per turn unchanged (about 9.3 s at 6x). The bot doesn't play the same turns twice even with a seed, so these numbers are noisy.
+- Still open: the turn's beats change the layout (health, statuses, chips) often enough that fitting still runs on most of them. Next would be fitting only the part that changed, and spending less on style recalculation (about 20% of busy time).
