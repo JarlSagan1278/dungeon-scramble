@@ -151,6 +151,46 @@ function clearPathTrail(){
   if(svg) svg.remove(); // Dec 14: removed, not emptied (a redraw in place keeps its panel; a full redraw never had it)
   trailLastPath = [];
 }
+// Dec 27 (slow-phone profile): each die's centre is kept until something could have moved the dice (a new tray or
+// panel, either one changing size, the window or the body classes changing, an animation in the panel ending), so a tap
+// or a playback beat no longer measures the tray (it was the largest forced layout left on a slowed phone).
+let TRAIL_PTS = null, TRAIL_FIX_Q = 0;
+function trailPtsKey(trayEl, host){
+  const b = document.body;
+  return innerWidth+'x'+innerHeight+'|'+b.className.replace(/\b(is-resolving|cog-arch|hit-stop|hs-dock)\b/g,'').replace(/\s+/g,' ')+'|'+(b.style.zoom||'')+'|'+(host.className||'');
+}
+function trailPtsValid(trayEl, host){
+  const c = TRAIL_PTS;
+  return !!(c && c.tray === trayEl && c.host === host && !c.dirty && c.key === trailPtsKey(trayEl, host));
+}
+function trailPtsReset(trayEl, host){
+  const c = TRAIL_PTS;
+  if(c && c.ro) c.ro.disconnect();
+  TRAIL_PTS = { tray: trayEl, host, key: trailPtsKey(trayEl, host), pts: {}, dirty: false, ro: null };
+  if(typeof ResizeObserver === 'function'){
+    const me = TRAIL_PTS; let first = 2; // a new observer reports each element once at the start
+    me.ro = new ResizeObserver(()=>{ if(first > 0){ first--; return; } me.dirty = true;
+      if(trailLastPath.length > 1 && !TRAIL_FIX_Q) TRAIL_FIX_Q = requestAnimationFrame(()=>{ TRAIL_FIX_Q = 0; try{ if(TRAIL_PTS === me && S && S.path && S.path.length>1){ trailLastPath = []; updatePathTrail(); } }catch(e){} }); });
+    me.ro.observe(trayEl); if(host !== document.body) me.ro.observe(host);
+  } else TRAIL_PTS.dirty = true; // no observer: measure every time, as before
+  if(host !== document.body && !host._trailEndBound){ host._trailEndBound = true;
+    // only an animation on the tray itself or something around it moves the dice (one die's pop or twitch does not)
+    // and a die that was measured mid-animation (its roll-in) is measured again once it has landed, and the line redrawn
+    const refit = ()=>{ if(trailLastPath.length > 1 && !TRAIL_FIX_Q) TRAIL_FIX_Q = requestAnimationFrame(()=>{ TRAIL_FIX_Q = 0;
+      try{ if(S && S.path && S.path.length>1 && !(TRAIL_PTS && TRAIL_PTS.ro && !TRAIL_PTS.dirty)) { trailLastPath = []; updatePathTrail(); } }catch(e){} }); };
+    const end = ev=>{ const c = TRAIL_PTS, t = ev.target; if(!c || c.host !== host || !t || t.nodeType!==1) return;
+      if(t.contains(c.tray)){ c.dirty = true; refit(); return; }
+      const d = t.closest && t.closest('.die[data-idx]');
+      if(d && c.tray.contains(d) && (d.dataset.idx in c.pts)){ c.dirty = true; if(trailLastPath.includes(+d.dataset.idx)) refit(); } };
+    host.addEventListener('animationend', end, true); host.addEventListener('transitionend', end, true); }
+}
+function trailCenter(trayEl, host, idx){
+  if(!trailPtsValid(trayEl, host)) trailPtsReset(trayEl, host);
+  const c = TRAIL_PTS;
+  if(c.dirty){ return pathTrailCenterOf(trayEl, idx); }
+  if(!(idx in c.pts)) c.pts[idx] = pathTrailCenterOf(trayEl, idx);
+  return c.pts[idx];
+}
 function pathTrailCenterOf(trayEl, idx){
   const node = trayEl.querySelector(`.die[data-idx="${idx}"]`);
   if(!node) return null;
@@ -222,9 +262,13 @@ function updatePathTrail(){
   const path = S.path;
   const isIncrementalAdd = path.length===trailLastPath.length+1
     && trailLastPath.every((v,i)=> v===path[i]);
+  // same path, same tray, nothing moved: the drawn line is still right (playback beats redraw with the path unchanged)
+  const ptsOk = trailPtsValid(trayEl, host);
+  if(ptsOk && path.length===trailLastPath.length && trailLastPath.every((v,i)=> v===path[i]) && svg.childElementCount) return;
+  if(!ptsOk) trailPtsReset(trayEl, host);
   if(!isIncrementalAdd){
     // Dec 21 (speed): every point is measured before anything is drawn; measuring between draws forced a layout per segment
-    const pts = path.map(i=> pathTrailCenterOf(trayEl, i));
+    const pts = path.map(i=> trailCenter(trayEl, host, i));
     svg.innerHTML = '';
     for(let i=1;i<path.length;i++){
       const a = pts[i-1], b = pts[i];
@@ -232,8 +276,8 @@ function updatePathTrail(){
     }
   } else {
     const prevIdx = path[path.length-2], idx = path[path.length-1];
-    const a = pathTrailCenterOf(trayEl, prevIdx);
-    const b = pathTrailCenterOf(trayEl, idx);
+    const a = trailCenter(trayEl, host, prevIdx);
+    const b = trailCenter(trayEl, host, idx);
     if(a && b) pathTrailAppendSegment(svg, a, b, true, adjLeap(trayRC(prevIdx), trayRC(idx)));
   }
   trailLastPath = path.slice();
@@ -1067,10 +1111,28 @@ function chestArtSVGs(W, H, F0x, F1x, F0y, F1y){
 }
 // Nov 27 (speed): measuring and drawing are split so render() can take these measurements with the other reads, before
 // any write; called with no argument it measures for itself (shrine screen).
+// Dec 27 (slow-phone profile): the reading is kept on the box until a ResizeObserver on the box, the tray or the box's
+// other children sees a size change (that also redraws the art at once, before the frame paints), or the window or body
+// classes change, so a redraw that moved nothing in the tray no longer measures it.
+function chestArtKey(){ return innerWidth+'x'+innerHeight+'|'+document.body.className.replace(/\b(is-resolving|cog-arch|hit-stop|hs-dock)\b/g,'').replace(/\s+/g,' '); }
 function measureChestArt(){
+  const key = chestArtKey();
   return [...document.querySelectorAll('.tray-wrap.tray-wrap-full')].map(w=>{
     const tr = w.querySelector(':scope > .tray'); if(!tr) return null;
-    return { w, tr, W:w.offsetWidth, H:w.offsetHeight, bl:w.clientLeft, ct:w.clientTop, tl:tr.offsetLeft, tt:tr.offsetTop, tw:tr.offsetWidth, th:tr.offsetHeight, tcl:tr.clientLeft, tct:tr.clientTop };
+    const c = w._caM;
+    if(c && c.ok && c.tr === tr && c.key === key && c.kids === w.childElementCount) return c.m;
+    const m = { w, tr, W:w.offsetWidth, H:w.offsetHeight, bl:w.clientLeft, ct:w.clientTop, tl:tr.offsetLeft, tt:tr.offsetTop, tw:tr.offsetWidth, th:tr.offsetHeight, tcl:tr.clientLeft, tct:tr.clientTop };
+    if(typeof ResizeObserver === 'function'){
+      if(c && c.ro) c.ro.disconnect();
+      const me = { m, tr, key, kids: w.childElementCount, ok: true, ro: null };
+      const els = [w, ...[...w.children].filter(n=>!n.classList.contains('chest-art'))];
+      let skip = els.length; // each observed element reports once at the start
+      me.ro = new ResizeObserver(entries=>{ if(skip > 0){ skip -= entries.length; if(skip >= 0) return; }
+        me.ok = false; if(w.isConnected){ try{ syncChestArt(measureChestArt().filter(x=>x.w===w)); }catch(e){} } });
+      els.forEach(n=>me.ro.observe(n));
+      w._caM = me;
+    }
+    return m;
   }).filter(Boolean);
 }
 function syncChestArt(measured){

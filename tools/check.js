@@ -15,6 +15,7 @@ const ALL = [
   ['ui',         'tools/tests/test_ui.js'],         // camp flow, shrine screen, quest paper, music, portrait, uploads
   ['pathrender', 'tools/tests/test_pathrender.js'], // fast path redraw == full redraw
   ['pathpaint', 'tools/tests/test_pathpaint.js'], // a path tap rebuilds nothing outside the tray (Dec 19, Kat's flashing)
+  ['trail', 'tools/tests/test_trail.js'], // the path line stays on the dice although their centres are kept (Dec 27, slow phones)
   ['trayfast',   'tools/tests/test_trayfast.js'],   // fast tray redraw == full redraw
   ['playback',   'tools/tests/test_playback.js'],   // turn playback fast path == full redraw, every step (Nov 4)
   ['fuzzredraw', 'tools/tests/test_fuzzredraw.js'], // random fight actions: in-place redraw == full rebuild, every screen (Dec 16)
