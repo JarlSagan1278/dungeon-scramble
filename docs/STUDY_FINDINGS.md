@@ -1243,3 +1243,22 @@ About 38 first runs from strangers on record (only players who said yes to the p
 - audit_a11y.js: 53 hits, none new. 43 are contrast on the paper Wanted sign and the shrine's Boon note (the known false
   reading: the paper is a pseudo-element); the end-screen Menu button is 4.21:1 (white on slate, just under 4.5);
   tap-size hits are the Wanted sign, the end-screen Details bar and setup tabs partly scrolled out of view.
+
+## Draft Shield relics (Dec 28, 2026)
+The to-do idea "1 damage per Shield gained" can't work as written: players never gain Shield, only foes do (14 foes
+and 6 boss moves add it). Two drafts built on foe Shield instead, tested on a study copy of 1.42.254 (Armsmaster,
+4 origins x 150 runs per cell, relic forced, no other relics; casual-skill bot at Depth 0, expert at internal depth 7):
+
+| Relic | Casual win % | Expert d7 win % | Damage taken per fight vs Shield foes |
+|---|---|---|---|
+| None | 77.8 | 70.8 | 6.7 / 8.3 |
+| **Conservation of Mass**: Shield you break on a foe becomes your Block | 88.2 (+10) | 79.0 (+8) | 4.7 / 6.9 |
+| Fracture Mechanics: your damage breaks foe Shield twice as fast | 78.7 (+1) | 72.0 (+1) | 6.6 / 8.4 |
+| Nature's Thorns (yardstick) | 85.7 (+8) | 82.3 (+12) | 5.8 / 6.8 |
+
+- Conservation of Mass is in line with Nature's Thorns: a solid normal relic, under the +20 bar for gating (RELIC_TIER).
+  It turns the Shield foes (the ones that drag fights out) into the fights where you build Block.
+- Fracture Mechanics is dead content (+1): Shield is small next to a full path's damage. Dropped.
+- Not built into the game yet. To add it: data.js entry, absorbWithShield (logic.js) gives the Block, the Next Turn
+  plaque and skull warning must count that Block (pathOutlook / playerLethalRisk, check.js lethal), the path counter
+  (check.js counter), an icon in render.js, Codex and store counts (28 -> 29 relics), names sheet in blue.
