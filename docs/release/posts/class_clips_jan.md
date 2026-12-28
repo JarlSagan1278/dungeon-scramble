@@ -16,3 +16,16 @@ then frames_mk.py, social_music.js and loudnorm -14. Puzzle 7 is the first new f
 
 YouTube gets none of these yet (10/10 full; boss #9 waits for Jan 9).
 Compare watch time against the old ~1.8 s / ~97 views per TikTok baseline once they post.
+
+## More Puzzle Fridays (Dec 28)
+From `MIN=12 node tools/media/puzzle_find.js 4 3000` (one answer each; the next best path is lower), puzzles.json 8-11.
+
+| Puzzle | Damage / dice | Path | Buffer asset | Scheduled |
+|---|---|---|---|---|
+| 8 | 12 / 7 (Filament Bunny) | 0-4-5-1-2-6-11 | 6b329f2938c905d7d8495ada | Fri Jan 15, 5:30 PM PT: IG 6b329f76308dc3a0c633ebc7, TikTok 6b329f79308dc3a0c633ef39 |
+| 9 | 33 / 8 | 1-5-6-7-11-9-8-4 | 6b329f2a720ff4eb2bf00c47 | not yet (Jan 22) |
+| 10 | 27 / 8 (Wooden Golem) | 11-7-2-1-0-4-8-9 | 6b329f2a4fa709dd83877b68 | not yet (Jan 29) |
+| 11 | 23 / 8 (Filament Bunny) | 2-1-0-4-5-9-8-12 | 6b329f2aad5661ec9cd60db8 | not yet (Feb 5) |
+
+Each channel is at Buffer's 10-post cap through Jan 15; schedule 9-11 once the Dec 28-Jan 2 posts have gone out.
+8-die paths take longer to play: the foe goes down at about 13.6 s, not 12.

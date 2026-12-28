@@ -796,5 +796,464 @@
    "Maneuver Die II",
    "Attack Die II"
   ]
+ },
+ {
+  "dmg": 12,
+  "second": 10,
+  "paths": 10099,
+  "path": [
+   0,
+   4,
+   5,
+   1,
+   2,
+   6,
+   11
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    2
+   ],
+   [
+    1,
+    "dot",
+    2
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "dodge",
+    null
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "pivot",
+    null
+   ],
+   [
+    7,
+    "blank",
+    null
+   ],
+   [
+    8,
+    "block",
+    2
+   ],
+   [
+    9,
+    "dot",
+    2
+   ],
+   [
+    10,
+    "dot",
+    2
+   ],
+   [
+    11,
+    "hit",
+    2
+   ],
+   [
+    12,
+    "blank",
+    null
+   ],
+   [
+    13,
+    "dodge",
+    null
+   ],
+   [
+    14,
+    "block",
+    2
+   ],
+   [
+    15,
+    "leap",
+    null
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Hataxe",
+   "Charge-Atlatl",
+   "Tarot Deck",
+   "Pleasant Parasite?",
+   "Blunderbuss",
+   "Maneuver Die II",
+   "Spiked Shield",
+   "Dwarven Doohickie",
+   "Triage Turret",
+   "Triage Turret",
+   "Charge-Atlatl",
+   "Poison Sword",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Maneuver Die II"
+  ]
+ },
+ {
+  "dmg": 33,
+  "second": 31,
+  "paths": 10271,
+  "path": [
+   1,
+   5,
+   6,
+   7,
+   11,
+   9,
+   8,
+   4
+  ],
+  "plan": [
+   [
+    0,
+    "hot",
+    2
+   ],
+   [
+    1,
+    "combo",
+    1
+   ],
+   [
+    2,
+    "dot",
+    2
+   ],
+   [
+    3,
+    "block",
+    3
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "combo",
+    2
+   ],
+   [
+    6,
+    "hit",
+    2
+   ],
+   [
+    7,
+    "combo",
+    1
+   ],
+   [
+    8,
+    "boost",
+    2
+   ],
+   [
+    9,
+    "combo",
+    1
+   ],
+   [
+    10,
+    "pivot",
+    null
+   ],
+   [
+    11,
+    "leap",
+    null
+   ],
+   [
+    12,
+    "leap",
+    null
+   ],
+   [
+    13,
+    "blank",
+    null
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "heal",
+    2
+   ]
+  ],
+  "dice": [
+   "Humor-inverter",
+   "Unlabelled Mixture",
+   "Greataxe",
+   "Thorned Bulwark",
+   "Eye-Frame",
+   "Claymore",
+   "Triage Turret",
+   "Genetic Drifter",
+   "Dwarven Doohickie",
+   "Buckler",
+   "Genetic Drifter",
+   "Lance",
+   "Hidden Estoc",
+   "Ironskin Draught",
+   "Hataxe",
+   "Medsack"
+  ]
+ },
+ {
+  "dmg": 27,
+  "second": 26,
+  "paths": 10771,
+  "path": [
+   11,
+   7,
+   2,
+   1,
+   0,
+   4,
+   8,
+   9
+  ],
+  "plan": [
+   [
+    0,
+    "hit",
+    1
+   ],
+   [
+    1,
+    "hit",
+    2
+   ],
+   [
+    2,
+    "combo",
+    2
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "hit",
+    2
+   ],
+   [
+    5,
+    "nullify",
+    null
+   ],
+   [
+    6,
+    "block",
+    2
+   ],
+   [
+    7,
+    "dodge",
+    null
+   ],
+   [
+    8,
+    "boost",
+    2
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "leap",
+    null
+   ],
+   [
+    11,
+    "boost",
+    3
+   ],
+   [
+    12,
+    "dot",
+    2
+   ],
+   [
+    13,
+    "pivot",
+    null
+   ],
+   [
+    14,
+    "dodge",
+    null
+   ],
+   [
+    15,
+    "dodge",
+    null
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Hidden Estoc",
+   "Attack Die II",
+   "Crossbow",
+   "Attack Die II",
+   "Buckler",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Dwarven Doohickie",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Charge-Atlatl",
+   "Poison Sword",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Maneuver Die II"
+  ]
+ },
+ {
+  "dmg": 23,
+  "second": 22,
+  "paths": 11768,
+  "path": [
+   2,
+   1,
+   0,
+   4,
+   5,
+   9,
+   8,
+   12
+  ],
+  "plan": [
+   [
+    0,
+    "hit",
+    1
+   ],
+   [
+    1,
+    "block",
+    2
+   ],
+   [
+    2,
+    "combo",
+    2
+   ],
+   [
+    3,
+    "dodge",
+    null
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "block",
+    2
+   ],
+   [
+    7,
+    "dodge",
+    null
+   ],
+   [
+    8,
+    "hit",
+    2
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "dodge",
+    null
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "hit",
+    2
+   ],
+   [
+    13,
+    "block",
+    2
+   ],
+   [
+    14,
+    "leap",
+    null
+   ],
+   [
+    15,
+    "dodge",
+    null
+   ]
+  ],
+  "dice": [
+   "Attack Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Crossbow",
+   "Attack Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Dwarven Doohickie",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Sporific Staff",
+   "Poison Sword",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Maneuver Die II"
+  ]
  }
 ]
