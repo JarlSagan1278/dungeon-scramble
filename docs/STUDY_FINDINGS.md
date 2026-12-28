@@ -1206,3 +1206,17 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
 - Cause found: every clip from tools/media/boss_clips.js and clip.js opens on the closed chest lid (bottom half of the screen is a brown box) for 1.0-1.7 s, and the puzzle clips for 1.65 s. The dice appear right when viewers leave.
 - Fix: `python3 tools/media/trim_lid.py OUT clip.mp4 ...` cuts each clip where the lid has cleared. All queued posts were swapped to trimmed copies on Dec 27. Run it on every new clip before upload.
 - To watch: average watch time and views on the trimmed posts (from Dec 28 on IG/TikTok, Dec 30 on YouTube) against the ~1.8 s / ~97 views baseline above.
+
+## Play data read, Dec 23-27 (Dec 28, 2026; Runs sheet + three full records)
+- **Strangers: 5 real ones** (the 436x653 Google test devices left out again: four more, each 9-25 min after an upload). All on
+  1.42.232-1.42.247, so none had the set first game, the no-healer first fight or the short-path hint (1.42.251).
+  - p-8rn0 (360x780, run 7): Gnome Alchemist, lost at the Floor 2 boss (Necrorancher) after 15 min. A returning player.
+  - p-ol45 (601x889 tablet, run 2): 13 turns on United Separatists, mostly one-die paths (often the Heal die at full health),
+    then nearly died to Feral Pet Rock (Back Pocket save). The case 1.42.251 was made for.
+  - p-4tw9 (384x748, run 1): played well (7-9 die paths, won the Elite in 2 turns), then left at the 3-die loot window.
+  - p-z2bi (720x1112, run 1): won the guided fight and the Viscous Orb, picked the Healthy Hearth shrine, answered the share
+    question there and never came back.
+  - p-lihz (395x769, run 6): 0 turns at camp.
+- **Two first-run players left at a choice screen** (loot after the Elite, the shrine), not in a fight. Too few to act on; watch
+  whether 1.42.251+ first runs also stop at the first shrine or first 3-way loot.
+- **itch:** 274 views all time (+5 since Dec 24). Play and the short clips are where new players come from.

@@ -92,6 +92,10 @@ const CLIPS = {
     skillActs: [[9, 'The Alchemist taps a center die...']], afterSkill: '...and it turns to poison (D.O.T. 3)',
     path: [12, 13, 9, 10], preGo: 'Poison hurts it every turn. Go!', waitFor: 'nextturn', afterCap: 'Still ticking next turn',
     endText: 'Poison hurts it<br>every turn.' },
+  dungeoneer: { origin: 'Dwarf', klass: 'Dungeoneer', floorIdx: 0, hook: 'His path goes off the edge and comes back',
+    plan: [[9, 'hit', 2, 'Attack Die II'], [8, 'hit', 2, 'Attack Die II'], [11, 'hit', 2, 'Attack Die II'], [15, 'hit', 2, 'Attack Die II'], [12, 'hit', 2, 'Attack Die II']],
+    path: [9, 8, 11, 15, 12], caps: { 2: 'Off the left edge...', 3: '...back in on the right. +1!', 4: 'Wrap again: +1 more' },
+    preGo: '2 + 2 + 3 + 2 + 3 = 12. Go!', exactKill: true, endText: 'The edges<br>are a shortcut.' },
 };
 // Puzzle Friday (Dec 12): tools/media/puzzle_find.js writes docs/release/social/puzzles.json; each becomes puzzle1, puzzle2, ...
 try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/release/social/puzzles.json'), 'utf8')).forEach((z, k) => {
