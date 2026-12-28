@@ -1237,3 +1237,9 @@ About 38 first runs from strangers on record (only players who said yes to the p
   stopped at or soon after the question (p-dink in room 7, p-4tw9 at the loot after it, p-z2bi at the shrine where it showed).
 - Can't separate "the question made them leave" from "we only see what they did up to saying yes": a player who says No
   sends nothing. The Playables build never asks (no outside calls); the CrazyGames build still asks (its rules are on Jeremy's list).
+
+## Health check on 1.42.254 (Dec 28, 2026)
+- bugsearch.js with QUICK=1: 54 games (every origin and class, relics, save/resume, fresh-device quick starts), no findings.
+- audit_a11y.js: 53 hits, none new. 43 are contrast on the paper Wanted sign and the shrine's Boon note (the known false
+  reading: the paper is a pseudo-element); the end-screen Menu button is 4.21:1 (white on slate, just under 4.5);
+  tap-size hits are the Wanted sign, the end-screen Details bar and setup tabs partly scrolled out of view.
