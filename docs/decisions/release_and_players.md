@@ -130,3 +130,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - Playgama: the game is live in the New section on playgama.com (link in docs/release/youtube_playables.md); 30 days, +30 with each update or boost.
 
 - **Dec 27, 2026 (Jeremy: "Main and Play"):** 1.42.253 live. Shared results and the Daily link to dungeonscramble.com/play (Android to Google Play, everything else to the free demo).
+- Dec 28, 2026: 1.42.254 (shrine keep-holding hint, Print hint fix) live on main and uploaded to Google Play production (Jeremy: "Main and Play").
