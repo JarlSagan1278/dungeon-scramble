@@ -263,5 +263,24 @@ const line = (ok, msg, info) => (ok ? 'ok   ' : 'FAIL ') + msg + (ok ? '' : ' ' 
     out.push(line(!c.length, 'a locked class shows its progress, and opens exactly when it is full', c));
     await p.close();
   }
+  // Dec 28 (play data: a first-run player left at a shrine): a quick tap on the shrine's Hold button says to keep holding,
+  // and a full hold still grants the boon
+  {
+    const p = await page(browser);
+    await p.evaluate(() => { newGame('dwarf', 'guard'); const s = FLOORS[0].shrines.find(x => x.effect && x.effect.type === 'maxHp') || FLOORS[0].shrines[0];
+      const o = window.drawRoomCard; window.drawRoomCard = () => s; S.encounter = drawEncounter('enc'); window.drawRoomCard = o;
+      S.screen = 'shrine'; S.shrineResult = null; S.newRoomFx = false; render(); try { placeShrineFloat(); } catch (e) {} });
+    await p.waitForTimeout(400);
+    const b = await p.locator('#shrine-hold-btn').boundingBox();
+    const before = await p.textContent('#shrine-hold-btn small');
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await p.waitForTimeout(120); await p.mouse.up(); await p.waitForTimeout(100);
+    const tap = await p.evaluate(() => ({ txt: document.querySelector('#shrine-hold-btn small').textContent, result: !!S.shrineResult, screen: S.screen }));
+    await p.mouse.down(); await p.waitForTimeout(1200); await p.mouse.up(); await p.waitForTimeout(600);
+    const held = await p.evaluate(() => ({ result: !!S.shrineResult, btn: !!document.querySelector('#shrine-hold-btn') }));
+    const r = { before, tap, held, errors: p._errors };
+    out.push(line(/receive/.test(before) && /keep holding/.test(tap.txt) && !tap.result && (held.result || !held.btn) && !p._errors.length,
+      'a quick tap on a shrine says to keep holding; a full hold grants the boon', r));
+    await p.close();
+  }
   console.log(out.join('\n')); await browser.close();
 })();

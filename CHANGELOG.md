@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.254 (Dec 28, 2026)
+- **Shrines: a quick tap now says to keep holding.** Letting go of the Hold button early used to do nothing you could see; now its label changes to "keep holding it down" and the button gives a small shake. A first-run player left at a shrine. New `expect` rule.
+- The Engineer's Print said "Tap a die to reroll" after you pick the face to copy; it now says "Now tap a die in your zone".
+
 ## 1.42.253 (Dec 27, 2026)
 - **Shared results link to dungeonscramble.com/play** (was the itch demo): a friend on an Android phone lands on Google Play, anyone else on the free browser demo. Covers the share text, the Daily result and the share card picture. Steam and the portal build still say dungeonscramble.com. The website gets the /play page (tools/site.js), and itch's referrer list shows these visits apart.
 

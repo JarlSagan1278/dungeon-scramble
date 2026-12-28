@@ -3391,6 +3391,10 @@ body.hit-stop .fo-enemy .fo-fig{ filter:brightness(2.4) saturate(.35); }
 .shrine-orb .so-fill{ fill:none; stroke:#fff3c4; stroke-width:6; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset .15s ease-out; filter:drop-shadow(0 0 4px rgba(255,220,120,.9)); }
 .shrine-orb.charging{ animation:so-shake .7s linear forwards; transform:scale(.96); }
 .reduced-motion .shrine-orb.charging{ animation:none; }
+/* Dec 28: let go too early -> a small no-shake, and the label says to keep holding */
+.shrine-orb.so-nudge:not(.charging){ animation:so-nudge .36s ease-out; }
+@keyframes so-nudge{ 0%,100%{ translate:0 0; } 20%{ translate:-6px 0; } 45%{ translate:5px 0; } 70%{ translate:-3px 0; } }
+.reduced-motion .shrine-orb.so-nudge{ animation:none; }
 .shrine-orb.charging .so-fill{ stroke-dashoffset:0; transition:stroke-dashoffset .7s linear; }
 .reduced-motion .shrine-orb{ animation:none; }
 .shrine-act .shrine-float-hint{ margin-top:46px; }

@@ -6295,7 +6295,11 @@ function attachShrineHold(){
   if(!btn) return;
   const fig = document.querySelector('.fo-shrine .fo-enemy .fo-fig');
   let timers = [], done = false;
-  const cancel = ()=>{ if(done) return; timers.forEach(clearTimeout); timers = []; btn.classList.remove('charging'); if(fig) fig.classList.remove('shrine-charging'); };
+  // Dec 28 (play data: a first-run player left at a shrine): a tap that lets go early used to do nothing you could see,
+  // so a quick tap now says to keep holding (and the button gives a small shake).
+  const sub = btn.querySelector('.so-label small');
+  const cancel = ()=>{ if(done) return; const early = timers.length>0; timers.forEach(clearTimeout); timers = []; btn.classList.remove('charging'); if(fig) fig.classList.remove('shrine-charging');
+    if(early && sub){ sub.textContent = 'keep holding it down'; btn.classList.remove('so-nudge'); void btn.offsetWidth; btn.classList.add('so-nudge'); } };
   const start = (ev)=>{
     if(done || timers.length) return;
     if(ev && ev.cancelable) ev.preventDefault();
