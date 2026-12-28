@@ -1226,3 +1226,14 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
   game.js 1.13 MB, playgama-bridge.js 413 KB, plus YouTube's game_api script (a blocking request on every host).
 - Compressed (gzip -9) those three are 166 + 377 + 116 KB = 0.66 MB, so a host that compresses gets the title in about 2 s.
   Not worth minifying game.js for the ~0.2 s it would save. Art (4.5 MB, 172 files) loads after the title.
+
+## Strangers' first runs, Oct 15 - Dec 27 (Dec 28, 2026; Runs sheet, Run # 1, regulars and 436x653 test devices left out)
+About 38 first runs from strangers on record (only players who said yes to the play-data question are on it).
+- **Reached the demo's end or Floor 2: ~17.** Most of these are Nov 30 - Dec 12 itch players on the Floors 1-2 demo.
+- **Left at the start of fight 2, no turn taken: 7** (3 rooms, 1 turn, ~1 min: qp07, n81o, c0su, va01, vcud, 1au4, cj9y;
+  1.42.130-1.42.198). The question was asked right then on those builds; 1.42.203 moved it to after fight 2 (Dec 7).
+- **Left in fight 2 or 3 after a few turns: ~8** (Feral Pet Rock, Grafted Grifter, Untamed Unicrows, Unbound Automa, Transposer Lair).
+- **Since the move (1.42.203+), 6 first runs:** one Floor 1 loss (Rogue Golemancer), two app Floor-1 clears, and three that
+  stopped at or soon after the question (p-dink in room 7, p-4tw9 at the loot after it, p-z2bi at the shrine where it showed).
+- Can't separate "the question made them leave" from "we only see what they did up to saying yes": a player who says No
+  sends nothing. The Playables build never asks (no outside calls); the CrazyGames build still asks (its rules are on Jeremy's list).
