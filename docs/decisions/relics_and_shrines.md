@@ -36,3 +36,4 @@ Relic tiers, gating, gem look and names; the shrine overhaul, shrine value rule 
 - **Dec 20, 2026: FTLeporter stays as it is.** The relic census put it at -3 (within noise) with the study bot; Jeremy
   loves it in play, so the number is read as the bot not using teleporting Pivots well, not as a weak relic. Don't buff
   or cut it from bot numbers alone.
+- **Dec 28, 2026 (Jeremy):** no bracelet view for the relic list: relics already sit on the chain. Dropped from the to-do list.

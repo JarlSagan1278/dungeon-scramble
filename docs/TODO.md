@@ -73,6 +73,5 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
   wrong fix for the hardest mode; revisit only if real players' data shows it unwinnable.
 - **Floor 1 elites +30% health from run 2:** studied Nov 25 (felt, no extra deaths); not done (newcomers struggle).
 - **Optional caps, only if play feels unfair:** damage-per-Minion specials count at most 8 Minions; Extruzeon layers max +12.
-- **Relic look polish:** a bracelet view in the relic list, sockets that grow with depth.
 - **A conversion relic** (e.g. 1 damage per Shield gained).
 - **Co-op multiplayer** (lowest priority): https://claude.ai/code/artifact/1a2e8cb1-5527-400c-b4a2-defff09d6323
