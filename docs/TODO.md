@@ -38,7 +38,7 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
    finish Dec 8, then apply for production (review up to ~7 days). The Friday workflow uploads new versions. Before that,
    create the `full_game` product (~Dec 5), full_game made and a test purchase worked on Jeremy's phone (Dec 10); restore check passed Dec 13 (a redeemed promo code unlocked on launch: "You have the full dungeon"); in production since Dec 12.
 3. **Keep reading the play data** (Dec 7 read in STUDY_FINDINGS: the first-minute exit still lands on the Guild question; no Floor 1 newcomer deaths since Dec 2) (sheet `1W1TyynfdWTlxMqzr7TJOTZKMY6sOPBVPfXVd41kcGSM`; records in Drive folder
-   "Dungeon Scramble Play Data (runs)"; `tools/playdata/funnel.py`). Watch: Floor 1 deaths in first runs (the Rogue
+   "Dungeon Scramble Play Data (runs)"; `tools/playdata/funnel.py`; `node tools/playdata/replay.js RUN.json [--fights]` prints a run turn by turn with each tray and the path order, Dec 28). Watch: Floor 1 deaths in first runs (the Rogue
    Golemancer; does the 1.42.171 wind-up tip help?), tutorial skips, Skill use, who reaches the class unlocks.
 4. **Retune only from real data.** Bot win rates are not human ones (STUDY_FINDINGS).
 
@@ -74,5 +74,5 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
 - **Floor 1 elites +30% health from run 2:** studied Nov 25 (felt, no extra deaths); not done (newcomers struggle).
 - **Optional caps, only if play feels unfair:** damage-per-Minion specials count at most 8 Minions; Extruzeon layers max +12.
 - **Relic look polish:** a bracelet view in the relic list, sockets that grow with depth.
-- **Replay tool** for the tray/path telemetry. **A conversion relic** (e.g. 1 damage per Shield gained).
+- **A conversion relic** (e.g. 1 damage per Shield gained).
 - **Co-op multiplayer** (lowest priority): https://claude.ai/code/artifact/1a2e8cb1-5527-400c-b4a2-defff09d6323
