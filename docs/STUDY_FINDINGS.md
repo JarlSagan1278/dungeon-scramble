@@ -1220,3 +1220,9 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
 - **Two first-run players left at a choice screen** (loot after the Elite, the shrine), not in a fight. Too few to act on; watch
   whether 1.42.251+ first runs also stop at the first shrine or first 3-way loot.
 - **itch:** 274 views all time (+5 since Dec 24). Play and the short clips are where new players come from.
+
+## Playables/portal load time (Dec 28, 2026; 1.42.254, Playwright, 4 Mbps down, 150 ms latency, no compression)
+- Title after **5.0 s**, everything loaded at 6.1 s. Before the title: index.html 481 KB (120 KB of it the three fonts),
+  game.js 1.13 MB, playgama-bridge.js 413 KB, plus YouTube's game_api script (a blocking request on every host).
+- Compressed (gzip -9) those three are 166 + 377 + 116 KB = 0.66 MB, so a host that compresses gets the title in about 2 s.
+  Not worth minifying game.js for the ~0.2 s it would save. Art (4.5 MB, 172 files) loads after the title.
