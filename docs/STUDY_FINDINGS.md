@@ -1207,6 +1207,7 @@ noted. Loot replaces one starting Attack I (forceLoot). Baseline (no loot, no re
 - Fix: `python3 tools/media/trim_lid.py OUT clip.mp4 ...` cuts each clip where the lid has cleared. All queued posts were swapped to trimmed copies on Dec 27. Run it on every new clip before upload.
 - To watch: average watch time and views on the trimmed posts (from Dec 28 on IG/TikTok, Dec 30 on YouTube) against the ~1.8 s / ~97 views baseline above.
 
+- **Dec 29, first lid-trimmed clip (Myceleus, posted Dec 28):** Instagram 17 views, 4.07 s average watch (old clips 2.0-2.65 s); TikTok 75 views, 1.83 s (old 1.4-1.8 s; Buffer last read TikTok 3.5 h after posting). Opening on the dice looks better on Instagram, flat on TikTok; one clip, small numbers. Lesson 6 did not post (Buffer YouTube limit). Read again after the Dec 30-Jan 2 trimmed clips.
 ## Play data read, Dec 23-27 (Dec 28, 2026; Runs sheet + three full records)
 - **Strangers: 5 real ones** (the 436x653 Google test devices left out again: four more, each 9-25 min after an upload). All on
   1.42.232-1.42.247, so none had the set first game, the no-healer first fight or the short-path hint (1.42.251).
