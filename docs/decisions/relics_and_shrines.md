@@ -37,3 +37,4 @@ Relic tiers, gating, gem look and names; the shrine overhaul, shrine value rule 
   loves it in play, so the number is read as the bot not using teleporting Pivots well, not as a weak relic. Don't buff
   or cut it from bot numbers alone.
 - **Dec 28, 2026 (Jeremy):** no bracelet view for the relic list: relics already sit on the chain. Dropped from the to-do list.
+- **Dec 28, 2026 (Jeremy):** no new Shield relic. Conservation of Mass (foe Shield you break becomes your Block, +8-10 win % in the bot study) and Fracture Mechanics (+1) are both dropped; Nature's Thorns already covers Block-to-damage. The "conversion relic" to-do item is closed.

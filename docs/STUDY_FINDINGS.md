@@ -1259,6 +1259,4 @@ and 6 boss moves add it). Two drafts built on foe Shield instead, tested on a st
 - Conservation of Mass is in line with Nature's Thorns: a solid normal relic, under the +20 bar for gating (RELIC_TIER).
   It turns the Shield foes (the ones that drag fights out) into the fights where you build Block.
 - Fracture Mechanics is dead content (+1): Shield is small next to a full path's damage. Dropped.
-- Not built into the game yet. To add it: data.js entry, absorbWithShield (logic.js) gives the Block, the Next Turn
-  plaque and skull warning must count that Block (pathOutlook / playerLethalRisk, check.js lethal), the path counter
-  (check.js counter), an icon in render.js, Codex and store counts (28 -> 29 relics), names sheet in blue.
+- Jeremy dropped both (Dec 28): neither goes in the game.
