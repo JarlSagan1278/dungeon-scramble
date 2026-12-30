@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const COUNT = +(process.argv[2] || 6), TRAYS = +(process.argv[3] || 400), MIN = +(process.env.MIN || 8);
-const OUT = path.resolve(__dirname, '../../docs/release/social/puzzles.json');
+const OUT = process.env.OUT || path.resolve(__dirname, '../../docs/release/social/puzzles.json'); // Dec 29: OUT=file to look at new finds without replacing puzzles.json
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
   p.on('pageerror', e => console.log('PAGEERR', e.message));

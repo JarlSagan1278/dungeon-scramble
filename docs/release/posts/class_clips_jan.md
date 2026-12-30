@@ -31,3 +31,19 @@ Each channel is at Buffer's 10-post cap through Jan 15; schedule 9-11 once the D
 8-die paths take longer to play: the foe goes down at about 13.6 s, not 12.
 
 Dec 29: Puzzles 9 and 10 scheduled on IG and TikTok (each channel back at 10/10). Puzzle 11 waits for a slot (Feb 5).
+
+## Near-miss puzzles (Dec 29, Jeremy: "should some of the puzzles posit really bad solutions? like those mobile ads")
+puzzles.json 12-13 have `"miss": true`: clips.js plays the best path that falls short (sharing the most dice with the
+answer, no poison faces, quests cleared so nothing finishes the foe after the turn), the foe lands on 1 health, then
+"1 short. Which path kills it?" and an end card "Can you find the kill? N damage exactly · comment your path".
+Made with `node tools/media/clips.js puzzle12,puzzle13`, frames_mk.py, social_music.js, loudnorm -14 (not in Buffer yet).
+
+| Puzzle | Foe | Answer | Miss shown | Answer path |
+|---|---|---|---|---|
+| 12 | Wooden Golem 27 | 27 with 8 dice | 26 | 0-1-2-6-5-9-10-11 |
+| 13 | Filament Bunny 17 | 17 with 8 dice | 16 | 8-4-1-5-6-10-9-13 |
+
+Test: post each in place of a normal puzzle once IG/TikTok slots free (both 10/10 until Jan 2) and compare comments and
+watch time with Puzzles 7-10. Post the answer a day or two later as a reply or follow-up.
+Caption: "He went for it and missed by 1. Which path kills the Wooden Golem? Comment your path. First two floors free on
+Google Play: link in bio" (Bunny for 13).

@@ -101,7 +101,12 @@ const CLIPS = {
 try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/release/social/puzzles.json'), 'utf8')).forEach((z, k) => {
   CLIPS['puzzle' + (k + 1)] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Can you find the kill?',
     plan: z.plan.map(([i, t, v]) => [i, t, v, z.dice && z.dice[i]]), path: z.path, puzzle: ['Pause and find the path 👀', '3', '2', '1'],
-    exactKill: true, endText: 'Every turn is<br>a little puzzle.', endSub: `${z.dmg} damage, ${z.path.length} dice · out now on Google Play` }; }); } catch (e) {}
+    exactKill: true, endText: 'Every turn is<br>a little puzzle.', endSub: `${z.dmg} damage, ${z.path.length} dice · out now on Google Play` };
+  // Dec 29 (Jeremy: near-miss puzzles, like the ads that bait you with a poor play): puzzles marked "miss" play the best
+  // path that falls short (the one sharing the most dice with the answer), so the foe lives on 1-2 health; viewers comment the kill.
+  if (z.miss) CLIPS['puzzle' + (k + 1)] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Going for the kill...',
+    plan: z.plan.map(([i, t, v]) => [i, t, v, z.dice && z.dice[i]]), answer: z.path, missOf: z.dmg, missBy: z.dmg - z.second, hp: z.dmg, waitFor: 'dealt:' + (z.dmg - z.second),
+    afterCap: `${z.dmg - z.second} short. Which path kills it?`, endText: 'Can you find<br>the kill?', endSub: `${z.dmg} damage exactly · comment your path` }; }); } catch (e) {}
 (async () => {
   const b = await L.chromium.launch();
   for (const [name, C] of Object.entries(CLIPS)) {
@@ -131,6 +136,12 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
     } else {
       await p.evaluate(() => { preGameScreen = 'title'; S = null; render(); });
     }
+    if (C.missOf) C.path = await p.evaluate(({ ans, target }) => { S.classAbilityUsed = true; let pick = null, score = -1; const A = new Set(ans); let nodes = 0;
+      const dfs = () => { if (++nodes > 200000) return; if (S.path.length >= 5) { const d = computePathEffects(S.path).totalDamage;
+          if (d === target && !S.path.some(i => /^(dot|leech)$/.test(currentFace(S.tray[i]).type))) { /* no poison: a tick at turn end would finish the foe */ const sc = S.path.filter(i => A.has(i)).length * 10 + S.path.length; if (sc > score) { score = sc; pick = S.path.slice(); } } }
+        for (let i = 0; i < 16; i++) if (canSelect(i)) { S.path.push(i); dfs(); S.path.pop(); } };
+      S.path = []; dfs(); S.path = []; S.encounter.quests = []; S.encounter.questsDone = []; render(); /* a quest reward would finish the foe */ return pick; }, { ans: C.answer, target: C.missOf - C.missBy });
+    if (C.missOf && !C.path) { console.log(name, 'no near-miss path'); await ctx.close(); continue; }
     await p.evaluate((css) => { document.querySelectorAll('.coach-overlay, #tip-bubble, .tip-bubble, .src-chip, .relic-hint-chip').forEach(n => n.remove());
       const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
       window.__cap = (t) => { let c = document.getElementById('howto-cap'); if (c) c.remove(); if (!t) return; c = document.createElement('div'); c.id = 'howto-cap'; c.textContent = t; document.body.appendChild(c); };
@@ -186,13 +197,14 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
           if (w === 'saved' && document.querySelector('.ps-title')) return 'saved';
           if (w === 'cleared' && !S.tray.some(c => c.minion)) return 'cleared';
           if (w === 'nextturn' && S.needRoll && !S.transitioning) return 'nextturn';
+          if (w && w.startsWith('dealt:') && S.encounter && S.encounter.curHealth <= +w.slice(6) && S.encounter.curHealth > 0) return 'dealt'; // the foe is down to what the miss leaves
           if (w === 'loot' && (S.lootChoice || document.querySelector('.loot-overlay'))) return 'loot';
           if (!w && S.encounter && S.encounter.curHealth <= 0) return 'down'; return null; }, C.waitFor || null);
         if (hit) break; await L.sleep(60);
       }
       mark(hit || 'timeout');
       if (C.waitFor === 'loot') { await L.sleep(1400); if (await p.locator('.loot-chest-btn').count()) { await p.click('.loot-chest-btn', { force: true }); mark('chest opened'); } await L.sleep(2400); }
-      else await L.sleep(C.afterCap ? 200 : C.waitFor ? 1800 : 1100);
+      else await L.sleep(C.missOf ? 400 : C.afterCap ? 200 : C.waitFor ? 1800 : 1100); // Dec 29: let the hp bar settle on the near miss
       if (C.afterCap) { await cap(C.afterCap); mark('afterCap'); await L.sleep(2200); }
       await p.evaluate(h => window.__end(`<b>${h[0]}</b><span>${h[1]}</span>`), [C.endText, C.endSub || 'Dungeon Scramble · out now on Google Play']); mark('end card'); await L.sleep(2200);
     }

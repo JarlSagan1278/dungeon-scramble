@@ -1255,5 +1255,237 @@
    "Maneuver Die II",
    "Maneuver Die II"
   ]
+ },
+ {
+  "dmg": 27,
+  "second": 26,
+  "paths": 22254,
+  "path": [
+   0,
+   1,
+   2,
+   6,
+   5,
+   9,
+   10,
+   11
+  ],
+  "plan": [
+   [
+    0,
+    "boost",
+    3
+   ],
+   [
+    1,
+    "combo",
+    1
+   ],
+   [
+    2,
+    "combo",
+    1
+   ],
+   [
+    3,
+    "heal",
+    1
+   ],
+   [
+    4,
+    "heal",
+    2
+   ],
+   [
+    5,
+    "combo",
+    1
+   ],
+   [
+    6,
+    "combo",
+    2
+   ],
+   [
+    7,
+    "dot",
+    2
+   ],
+   [
+    8,
+    "dodge",
+    null
+   ],
+   [
+    9,
+    "dot",
+    2
+   ],
+   [
+    10,
+    "block",
+    2
+   ],
+   [
+    11,
+    "hit",
+    1
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "nullify",
+    null
+   ],
+   [
+    15,
+    "heal",
+    2
+   ]
+  ],
+  "dice": [
+   "Triage Turret",
+   "Cool Whip",
+   "Portable RNGenerator",
+   "Medsack",
+   "Pleasant Parasite?",
+   "Leeching Lance",
+   "Poison Sword",
+   "Acid Potion",
+   "Winged Boots",
+   "Greataxe",
+   "Dwarven Doohickie",
+   "Whip",
+   "Spiked Shield",
+   "Drill Shield",
+   "Drafter's Draught",
+   "Medsack"
+  ],
+  "miss": true
+ },
+ {
+  "dmg": 17,
+  "second": 16,
+  "paths": 8830,
+  "path": [
+   8,
+   4,
+   1,
+   5,
+   6,
+   10,
+   9,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "pivot",
+    null
+   ],
+   [
+    1,
+    "combo",
+    2
+   ],
+   [
+    2,
+    "blank",
+    null
+   ],
+   [
+    3,
+    "dodge",
+    null
+   ],
+   [
+    4,
+    "pivot",
+    null
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "combo",
+    1
+   ],
+   [
+    7,
+    "blank",
+    null
+   ],
+   [
+    8,
+    "boost",
+    2
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "boost",
+    2
+   ],
+   [
+    11,
+    "pivot",
+    null
+   ],
+   [
+    12,
+    "block",
+    3
+   ],
+   [
+    13,
+    "hit",
+    1
+   ],
+   [
+    14,
+    "dot",
+    2
+   ],
+   [
+    15,
+    "leap",
+    null
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Dagger",
+   "Leeching Lance",
+   "Charge-Atlatl",
+   "Cool Whip",
+   "Acid Potion",
+   "Winged Boots",
+   "Hidden Estoc",
+   "Dwarven Doohickie",
+   "Whip",
+   "Thorned Bulwark",
+   "Thorned Bulwark",
+   "Greataxe",
+   "Winged Boots"
+  ],
+  "miss": true
  }
 ]
