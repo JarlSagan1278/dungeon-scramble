@@ -36,7 +36,8 @@ Dec 29: Puzzles 9 and 10 scheduled on IG and TikTok (each channel back at 10/10)
 puzzles.json 12-13 have `"miss": true`: clips.js plays the best path that falls short (sharing the most dice with the
 answer, no poison faces, quests cleared so nothing finishes the foe after the turn), the foe lands on 1 health, then
 "1 short. Which path kills it?" and an end card "Can you find the kill? N damage exactly · comment your path".
-Made with `node tools/media/clips.js puzzle12,puzzle13`, frames_mk.py, social_music.js, loudnorm -14 (not in Buffer yet).
+Made with `node tools/media/clips.js puzzle12,puzzle13`, frames_mk.py, social_music.js, loudnorm -14. Buffer assets: 12 = 6b34710f18d990040cb322de, 13 = 6b34710fb7bc0dfc3103f886.
+Dec 29 (Jeremy: "Add when slots free"): a check-in on Jan 3, 12:40 PM PT schedules 12 on Sun Jan 10 and 13 on Tue Jan 12, 11:15 AM PT, IG + TikTok.
 
 | Puzzle | Foe | Answer | Miss shown | Answer path |
 |---|---|---|---|---|
