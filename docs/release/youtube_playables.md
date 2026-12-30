@@ -56,3 +56,8 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
 - Partner list in the console: Yandex, VK, OK.ru, VK Play, Crazy Games, Game Distribution, GamePix, Lagged, Y8, MSN, GameSnacks, Facebook, Discord, Telegram mini apps, YouTube, TikTok, Reddit, Huawei, Xiaomi, Samsung, JioGames, Amazon Appstore, Microsoft Store, Google Play, and others.
 - Every developer gets one free boost: on the game's page, Use free boost. It needs all three covers (square, portrait, landscape) and runs ads made from them on Playgama, which brings real players toward the targets.
 - Dec 27, 2026: Jeremy started the free boost.
+
+- 2026-12-30: 1.42.254 (Bridge paces ads, loading progress, gameVersion) uploaded as archive cmy9qvnsb00klj80hlojeg42l,
+  Playgama QA (agent mode, on the same build served locally: the archive's games.playgama.net host is blocked here)
+  complete and passed, 55/55, no issues; published to the qualification page (release cmy9rn1im03ewjw0hmun9neg7).
+  Known small gap: sound keeps playing for ~0.5 s while an ad loads (quiet only once it opens).
