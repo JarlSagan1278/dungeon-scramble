@@ -41,8 +41,11 @@ and the link line. Puzzles keep their "Pause and find it! Comment your path." li
 | 14 | Jan 12 | Dungeoneer | 6b3192953f34ab12283030f6 | 6b329dfebea3262700f1953a |
 | 15 | Jan 13 | Puzzle 7 (Wooden Golem 16) | 6b318fb422c45fa4f1ad74a7 | 6b31913c463a1e3678970000 |
 | 16 | Jan 14 | Puzzle 8 (Filament Bunny 12) | 6b329f2938c905d7d8495ada | 6b329f76308dc3a0c633ebc7 |
+| 17 | Jan 15 | Devlog: how it plays (text only) | none | text: Dungeon Scramble started as a board game my wife Kat and I made. You roll 16 dice into a 4x4 grid and draw one path through them, kind of like Boggle. That path is your whole turn. #gamedev #indiegames |
+| 18 | Jan 16 | Devlog: balance (text only) | none | text: I balance it with a bot that plays thousands of runs. Players finding broken combos is fine. A foe killing you in a turn you couldn't see coming isn't, so every foe shows its next move. #gamedev |
+| 19 | Jan 17 | Devlog: iPhone bug (text only) | none | text: A tester bug I liked: on iPhone, dice that only changed their outline sometimes didn't redraw, so your path looked wrong. The fix was drawing the path rings on their own layer over the dice. #gamedev |
 
-After #16 the queue is empty: tell Jeremy, and suggest a devlog-style text post (Bluesky likes those) or new clips.
+Rows 17-19 are text posts (no video): use the text as written plus the link line. After #19 the queue is empty: tell Jeremy, and suggest a devlog-style text post (Bluesky likes those) or new clips.
 
 ## Done
 - Dec 29: plan written; Jeremy swapped YouTube for Bluesky in Buffer (channel 6b345be1ff36e1dda236e98b, dungeonscramble.bsky.social).
