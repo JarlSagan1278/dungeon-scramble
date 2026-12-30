@@ -37,7 +37,11 @@ puzzles.json 12-13 have `"miss": true`: clips.js plays the best path that falls 
 answer, no poison faces, quests cleared so nothing finishes the foe after the turn), the foe lands on 1 health, then
 "1 short. Which path kills it?" and an end card "Can you find the kill? N damage exactly · comment your path".
 Made with `node tools/media/clips.js puzzle12,puzzle13`, frames_mk.py, social_music.js, loudnorm -14. Buffer assets: 12 = 6b34710f18d990040cb322de, 13 = 6b34710fb7bc0dfc3103f886.
-Dec 29 (Jeremy: "Add when slots free"): a check-in on Jan 3, 12:40 PM PT schedules 12 on Sun Jan 10 and 13 on Tue Jan 12, 11:15 AM PT, IG + TikTok.
+Answer clips (puzzle12a / puzzle13a in clips.js: the kill path, no pause, same foe via puzzles.json "foe"): Buffer assets
+12a = 6b347221c0386f9d132e2cd8, 13a = 6b347221c0386f9d132e2cd9. Answer caption: "Yesterday's answer: 27 damage with
+8 dice. Did you find it? First two floors free on Google Play: link in bio" (17 for 13).
+Dec 29 (Jeremy: "Add when slots free"): a check-in on Jan 3, 12:40 PM PT schedules, 11:15 AM PT on IG + TikTok:
+miss 12 Sun Jan 10, answer 12 Mon Jan 11, miss 13 Tue Jan 12, answer 13 Wed Jan 13 (as many as fit, the rest a day later).
 
 | Puzzle | Foe | Answer | Miss shown | Answer path |
 |---|---|---|---|---|

@@ -104,7 +104,10 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
     exactKill: true, endText: 'Every turn is<br>a little puzzle.', endSub: `${z.dmg} damage, ${z.path.length} dice · out now on Google Play` };
   // Dec 29 (Jeremy: near-miss puzzles, like the ads that bait you with a poor play): puzzles marked "miss" play the best
   // path that falls short (the one sharing the most dice with the answer), so the foe lives on 1-2 health; viewers comment the kill.
-  if (z.miss) CLIPS['puzzle' + (k + 1)] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Going for the kill...',
+  // and its answer clip (puzzleNa), posted a day later: the kill path, no pause
+  if (z.miss) CLIPS['puzzle' + (k + 1) + 'a'] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'The answer to yesterday\'s puzzle', foe: z.foe, hp: z.dmg,
+    plan: z.plan.map(([i, t, v]) => [i, t, v, z.dice && z.dice[i]]), path: z.path, exactKill: true, endText: 'Did you find it?', endSub: `${z.dmg} damage, ${z.path.length} dice · out now on Google Play` };
+  if (z.miss) CLIPS['puzzle' + (k + 1)] = { origin: 'Dwarf', klass: 'Armsmaster', floorIdx: 0, hook: 'Going for the kill...', foe: z.foe,
     plan: z.plan.map(([i, t, v]) => [i, t, v, z.dice && z.dice[i]]), answer: z.path, missOf: z.dmg, missBy: z.dmg - z.second, hp: z.dmg, waitFor: 'dealt:' + (z.dmg - z.second),
     afterCap: `${z.dmg - z.second} short. Which path kills it?`, endText: 'Can you find<br>the kill?', endSub: `${z.dmg} damage exactly · comment your path` }; }); } catch (e) {}
 (async () => {
@@ -120,9 +123,9 @@ try { JSON.parse(fs.readFileSync(require('path').resolve(__dirname, '../../docs/
     await L.seedMeta(p); await p.evaluate(() => { window.isClassUnlocked = () => true; /* Dec 27: class clips */ META.renown = 600; META.lifetime.runsPlayed = 12; saveMeta(); PREFS.fastTurns = false; render(); });
     if (!C.daily) {
       await L.startRun(p, C.origin, C.klass);
-      for (let k = 0; k < 20; k++) {
+      for (let k = 0; k < (C.foe ? 80 : 20); k++) {
         await L.midRun(p, { floorIdx: C.floorIdx, routeStep: 1, loot: [0, 0, 0], relics: 0, hp: [20, 20], upg: 0 });
-        if (await p.evaluate(() => S.screen === 'game' && S.encounter && S.encounter.type === 'Enemy' && !S.encounter.rule)) break;
+        if (await p.evaluate((foe) => S.screen === 'game' && S.encounter && S.encounter.type === 'Enemy' && !S.encounter.rule && (!foe || S.encounter.name === foe), C.foe || null)) break; // Dec 29: foe pins a puzzle's foe across its clips
       }
       if (C.boss) await p.evaluate(() => { const c = FLOORS[0].bosses.find(x => x.name === 'Rogue Golemancer') || FLOORS[0].bosses[0]; const o = window.drawRoomCard; window.drawRoomCard = () => c; S.encounter = drawEncounter('boss'); window.drawRoomCard = o;
         const e = S.encounter; for (let k = 0; k < 8 && !((enemyNextTurnPreview(e) || {}).special || {}).windup; k++) e.specialIdx = (e.specialIdx || 0) + 1; render(); });
