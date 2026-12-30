@@ -133,3 +133,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - Dec 28, 2026: 1.42.254 (shrine keep-holding hint, Print hint fix) live on main and uploaded to Google Play production (Jeremy: "Main and Play").
 - **Dec 28, 2026 (Jeremy):** Buffer stopped accepting YouTube Shorts (its own free-plan limit, YouTube features all enabled). Wait it out rather than upgrade Buffer or post by hand in YouTube Studio; the daily boss-clip check retries.
 - **Dec 29, 2026 (Jeremy):** YouTube Shorts go out as Buffer "Notify Me" reminders (Buffer's free plan dropped YouTube auto-publishing); Jeremy taps publish in the Buffer app.
+- **Dec 29, 2026 (Jeremy):** stay on Buffer's free plan and drop YouTube from Buffer; all queued YouTube posts deleted. The third Buffer channel slot goes to another network.
