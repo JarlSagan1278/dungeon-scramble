@@ -16,7 +16,7 @@ publishes HTML5 games there (and to other sites) from one upload; their SDK, Bri
     doesn't share.
   - YouTube's SDK (`https://www.youtube.com/game_api/v1`) is loaded only on YouTube's own game host.
   - **Between-run ads (Dec 27, 1.42.250):** leaving an end screen asks Bridge for one interstitial (`window.DSPlatform.betweenRuns`,
-    hook in render.js `backToTitle`). Dec 29 (branch, waiting on Jeremy): no timing of our own any more; Bridge keeps each
+    hook in render.js `backToTitle`). Dec 29 (Jeremy): no timing of our own any more; Bridge keeps each
     platform's gap (60 s by default, plus any first-ad delay the platform sets), as Playgama's required step 7 asks; never mid-run
     (Main Menu or Abandon during a run show none); quiet while it plays; a failed ad, or one that never starts within 2.5 s,
     goes straight on. Bridge's own error pop-up is off. Dec 29: the boot script also reports loading progress
