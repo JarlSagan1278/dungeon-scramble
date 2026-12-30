@@ -5,8 +5,9 @@
 //   3. loads game.js, then tells YouTube the game is ready,
 //   4. sends every change to a saved key back to YouTube (a second after a change; Bridge batches to one write per 5 s; at once on pause),
 //   5. silences sound and music while YouTube pauses or mutes the game (PLATFORM_QUIET, data.js),
-//   6. (Dec 27, Jeremy) gives the game window.DSPlatform: betweenRuns(done) shows an ad when an end screen is left (not in
-//      the first 2 minutes of a visit, then at most one per 3 minutes; done() runs when it ends, fails or isn't due), and
+//   6. (Dec 27, Jeremy) gives the game window.DSPlatform: betweenRuns(done) asks for an ad when an end screen is left (Dec 29:
+//      Bridge decides how often, per each platform's rules, as Playgama's required step 7 says; done() runs when it ends,
+//      fails or is skipped), and
 //      dailyScore(points) posts a scored Daily try to YouTube's leaderboard (Bridge leaderboard 'daily', the main one).
 // Saved keys = every dungeonScramble* key except BACKUP_SKIP (logic.js): the same keys as Settings > Back Up Progress.
 const fs = require('fs');
@@ -16,18 +17,19 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   const m = logicSrc.match(/const BACKUP_SKIP = (\[[^\]]*\])/);
   if (!m) throw new Error('playables: BACKUP_SKIP not found in logic.js');
   const SKIP = JSON.parse(m[1].replace(/'/g, '"').replace(/\s+/g, ' '));
+  const vm = webScriptParts.match(/GAME_VERSION\s*=\s*['"]([^'"]+)['"]/); const ver = vm ? vm[1] : '';
   const inline = '<script>\n' + webScriptParts + '\n</script>';
   if (webHtml.split(inline).length !== 2) throw new Error('playables: game script not found once in index.html');
   fs.writeFileSync(path.join(WEB, 'game.js'), webScriptParts, 'utf8');
   fs.copyFileSync(path.join(__dirname, 'vendor', 'playgama-bridge.js'), path.join(WEB, 'playgama-bridge.js'));
   fs.writeFileSync(path.join(WEB, 'playgama-bridge-config.json'), JSON.stringify({
     sendAnalyticsEvents: false, disableLoadingLogo: true, showLoadingText: false, game: { adaptToSafeArea: false },
-    advertisement: { useAdvertisementErrorPopup: false, minimumDelayBetweenInterstitial: 0 }, // the 3-minute gap is kept by DSPlatform below, on the game's clock
+    advertisement: { useAdvertisementErrorPopup: false }, // Dec 29: no gap of our own; Bridge keeps each platform's ad interval
     leaderboards: [{ id: 'daily', isMain: true }]
   }, null, 2), 'utf8');
   const boot = `<script>
 (function(){
-  var SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
+  var GAME_VER = ${JSON.stringify(ver)}, SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
   var ST = window.setTimeout.bind(window); // the game later makes setTimeout skip a finished run's timers (data.js); saves must not be skipped
   function synced(k){ return !!k && k.indexOf('dungeonScramble')===0 && SKIP.indexOf(k)<0; }
   function snapshot(){ var o = {}; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(synced(k)) o[k] = localStorage.getItem(k); } return o; }
@@ -39,24 +41,28 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   P.setItem = function(k, v){ set.call(this, k, v); if(this===window.localStorage && synced(String(k))) saveSoon(); };
   P.removeItem = function(k){ rem.call(this, k); if(this===window.localStorage && synced(String(k))) saveSoon(); };
   P.clear = function(){ clr.call(this); if(this===window.localStorage) saveSoon(); };
-  var AD_FIRST = 120000, AD_GAP = 180000, bootAt = Date.now(), lastAd = 0, inAd = false;
+  var inAd = false;
   function applyQuiet(){ try{ var b = window.bridge, q = inAd || !b.platform.isAudioEnabled || b.platform.isPaused; if(q===window.PLATFORM_QUIET) return; window.PLATFORM_QUIET = q;
     if(q){ if(typeof musicStop==='function') musicStop(true); if(typeof audioCtx!=='undefined' && audioCtx && audioCtx.state==='running') audioCtx.suspend().catch(function(){}); }
     else { if(typeof audioCtx!=='undefined' && audioCtx && audioCtx.state==='suspended') audioCtx.resume().catch(function(){}); if(typeof musicUpdate==='function') musicUpdate(); } }catch(e){} }
   window.DSPlatform = {
     betweenRuns: function(done){
-      var b = window.bridge, fin = false, t1 = 0, t2 = 0, now = Date.now();
+      var b = window.bridge, fin = false, t1 = 0, t2 = 0;
       function end(){ if(fin) return; fin = true; clearTimeout(t1); clearTimeout(t2); try{ b.off(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, onState); }catch(e){} if(inAd){ inAd = false; applyQuiet(); } done(); }
-      function onState(s){ if(s==='opened' || s==='loading'){ clearTimeout(t1); if(s==='opened'){ inAd = true; lastAd = Date.now(); applyQuiet(); } } else if(s==='closed' || s==='failed') end(); }
-      try{ if(!ready || !b.advertisement.isInterstitialSupported || now - bootAt < AD_FIRST || (lastAd && now - lastAd < AD_GAP)) return done();
+      function onState(s){ if(s==='opened' || s==='loading'){ clearTimeout(t1); if(s==='opened'){ inAd = true; applyQuiet(); } } else if(s==='closed' || s==='failed') end(); }
+      try{ if(!ready || !b.advertisement.isInterstitialSupported) return done();
         b.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, onState);
         t1 = ST(end, 2500); t2 = ST(end, 75000); // nothing started: go on; an ad that never reports its end: go on anyway
-        lastAd = now; b.advertisement.showInterstitial('between_runs'); }catch(e){ end(); } },
+        b.advertisement.showInterstitial('between_runs'); }catch(e){ end(); } },
     dailyScore: function(points){ try{ var b = window.bridge; if(ready && b.leaderboards && b.leaderboards.type!=='not_available') b.leaderboards.setScore('daily', Math.round(points)).catch(function(){}); }catch(e){} }
   };
-  function start(){ if(started) return; started = true;
+  function prog(n){ try{ if(window.bridge && window.bridge.isInitialized) window.bridge.setGameLoadingProgress(n); }catch(e){} } // Dec 29: Playgama's required startup order
+  function start(){ if(started) return; started = true; prog(10);
+    try{ var x = new XMLHttpRequest(); x.open('GET', 'game.js'); x.onprogress = function(e){ if(e.lengthComputable) prog(Math.min(90, 10 + Math.round(80 * e.loaded / e.total))); };
+      x.onloadend = function(){ run(); }; x.send(); }catch(e){ run(); } } // fetched once for its progress; the script tag below gets it from the cache
+  function run(){
     var s = document.createElement('script'); s.src = 'game.js';
-    s.onload = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet();
+    s.onload = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); prog(100);
       try{ var b = window.bridge, E = b.EVENT_NAME;
         b.on(E.AUDIO_STATE_CHANGED, applyQuiet);
         setInterval(function(){ try{ b.storage.flush(); }catch(e){} }, 15000); // Bridge's own 5 s timer can be skipped with a finished run's timers
@@ -67,6 +73,7 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   document.addEventListener('visibilitychange', function(){ if(document.hidden) saveNow(true); });
   ST(start, 12000); // the SDK never answered: play anyway on this device's own storage (no cloud save this time)
   function boot(){
+    try{ window.bridge.gameVersion = GAME_VER; }catch(e){} // Dec 29: errors in the console carry the build
     window.bridge.initialize().then(function(){ return window.bridge.storage.get(KEY, false); }).then(function(v){
       var o = null; if(typeof v==='string' && v){ try{ o = JSON.parse(v); }catch(e){} } else if(v && typeof v==='object') o = v;
       if(o && !started){ // the cloud save wins: it is the newest record of this player's progress

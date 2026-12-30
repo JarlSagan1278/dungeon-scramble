@@ -22,10 +22,13 @@ const FAKE_YT = cloud => {
 (async () => {
   if (!fs.existsSync(WEB)) { ok(true, 'no Playables build (dist/playables) to check; run `node build.js --playables`'); return; }
   const files = fs.readdirSync(WEB, { recursive: true }).map(f => path.join(WEB, f)).filter(f => fs.statSync(f).isFile());
+  { const c = JSON.parse(fs.readFileSync(path.join(WEB, 'playgama-bridge-config.json'), 'utf8')), ix = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8');
+    ok(!('minimumDelayBetweenInterstitial' in c.advertisement) && !/AD_GAP|AD_FIRST/.test(ix) && /setGameLoadingProgress/.test(ix) && /gameVersion = GAME_VER/.test(ix), 'ads paced by Bridge alone; loading progress and game version sent'); }
   const mb = files.reduce((a, f) => a + fs.statSync(f).size, 0) / 1048576, game = fs.readFileSync(path.join(WEB, 'game.js'), 'utf8');
   ok(mb < 30, `size ${mb.toFixed(1)} MB in ${files.length} files (YouTube's limit for the first load: 30 MB)`);
   ok(/playables:true/.test(game) && !/script\.google\.com/.test(game) && !/play\.google\.com|dungeonscramble\.itch\.io/.test(game), 'built as Playables: no play-data address, store or itch links');
   const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html'; const f = path.join(WEB, p);
+    if (p === '/playgama-bridge-config.json') { const c = JSON.parse(fs.readFileSync(f, 'utf8')); c.advertisement.minimumDelayBetweenInterstitial = 0; c.advertisement.initialInterstitialDelay = 0; s.writeHead(200, { 'Content-Type': 'application/json' }); return s.end(JSON.stringify(c)); }
     fs.readFile(f, (e, d) => { s.writeHead(e ? 404 : 200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); }).listen(0);
   const URL0 = `http://localhost:${srv.address().port}/?platform_id=youtube`;
   const sim = fs.readFileSync(path.join(__dirname, '..', 'sim.js'), 'utf8'), i = sim.indexOf('const TICK_FN'), TICK_FN = eval('(' + sim.slice(sim.indexOf('=>', i) - 3, sim.indexOf('\n};', i) + 2) + ')');
@@ -57,26 +60,24 @@ const FAKE_YT = cloud => {
     await p.waitForTimeout(400);
     const end = await p.evaluate(() => ({ screen: S.screen, card: !!document.getElementById('save-run-card-btn'), links: [...document.querySelectorAll('a[href^="http"]')].length }));
     ok(/gameover|victory/.test(end.screen) && !end.card && !end.links, `end screen has no share/save-picture button or outside links ${JSON.stringify(end)}`);
-    // Dec 27: between-run ads. None in the first 2 minutes of a visit; then Menu on an end screen shows one, quiet while it
-    // plays, and lands on the title after it; the next run's end within 3 minutes shows none; a failed ad still goes on.
+    // Dec 27: between-run ads; Dec 29: Bridge paces them (Playgama's required step 7: no time limits of our own). Menu on an
+    // end screen asks for one, quiet while it plays, and lands on the title after it; a failed ad still goes on; Main Menu
+    // mid-run shows none. The test serves Bridge's config with no gap so every request reaches the stand-in.
     const clean = () => p.evaluate(() => document.querySelectorAll('.modal-overlay, .rank-cert, .end-moment, #room-callout, #room-callout-scrim').forEach(n => n.remove()));
     const toMenu = async () => { for (let k = 0; k < 8 && !(await p.$('#end-menu-btn')); k++) { await p.waitForTimeout(700); await clean(); await p.evaluate(() => { const c = document.querySelector('#carryover-list .swap-item'); if (c) c.click(); }); } await clean(); };
     const endRun = async () => { await p.evaluate(() => { newGame('gnome', 'guard'); S.guide = null; S.encounter = drawEncounter('enemy'); S.backPocket = []; S.health = 0; onPlayerDefeated(); }); await toMenu(); };
     const menu = async () => { await p.click('#end-menu-btn', { force: true }); const mid = await p.evaluate(() => S && S.screen); await p.waitForTimeout(900);
       return { mid, after: await p.evaluate(() => S ? S.screen : 'title'), ads: await p.evaluate(() => __yt.ads.length) }; };
-    await toMenu(); const a0 = await menu();
-    ok(a0.ads === 0 && a0.after === 'title', `no ad in the first 2 minutes of a visit ${JSON.stringify(a0)}`);
-    await p.evaluate(() => { const real = Date.now; window.__skew = 0; Date.now = () => real() + window.__skew; __skew = 5 * 60000; });
-    await endRun(); const a1 = await menu(), ad1 = await p.evaluate(() => __yt.ads[0]);
-    ok(a1.ads === 1 && a1.mid === 'gameover' && ad1 && ad1.quiet === true && ad1.screen === 'gameover' && a1.after === 'title' && await p.evaluate(() => !PLATFORM_QUIET),
+    await toMenu(); const a1 = await menu(), ad1 = await p.evaluate(() => __yt.ads[0]);
+    ok(a1.ads === 1 && /gameover|victory/.test(a1.mid) && ad1 && ad1.quiet === true && a1.after === 'title' && await p.evaluate(() => !PLATFORM_QUIET),
       `Menu after a run shows one ad, quiet while it plays, then the title with sound back ${JSON.stringify([a1, ad1])}`);
-    await p.evaluate(() => { __skew += 60000; }); await endRun(); const a2 = await menu();
-    ok(a2.ads === 1 && a2.after === 'title', `no second ad within 3 minutes ${JSON.stringify(a2)}`);
-    await p.evaluate(() => { __skew += 4 * 60000; __yt.adFail = true; }); await endRun(); const a3 = await menu();
-    ok(a3.ads === 2 && a3.after === 'title', `an ad that fails still goes on to the title ${JSON.stringify(a3)}`);
-    await p.evaluate(() => { __skew += 4 * 60000; __yt.adFail = false; newGame('dwarf', 'guard'); }); await p.waitForTimeout(300);
+    await endRun(); const a2 = await menu();
+    ok(a2.ads === 2 && a2.after === 'title', `the next run's end asks again (no gap of our own) ${JSON.stringify(a2)}`);
+    await p.evaluate(() => { __yt.adFail = true; }); await endRun(); const a3 = await menu();
+    ok(a3.ads === 3 && a3.after === 'title', `an ad that fails still goes on to the title ${JSON.stringify(a3)}`);
+    await p.evaluate(() => { __yt.adFail = false; newGame('dwarf', 'guard'); }); await p.waitForTimeout(300);
     const mm = await p.evaluate(async () => { openSettingsModal(); await new Promise(r => setTimeoutRaw(r, 300)); document.getElementById('settings-menu-btn').click(); await new Promise(r => setTimeoutRaw(r, 900)); return { ads: __yt.ads.length, s: S }; });
-    ok(mm.ads === 2 && mm.s === null, `Main Menu in the middle of a run shows no ad ${JSON.stringify(mm)}`);
+    ok(mm.ads === 3 && mm.s === null, `Main Menu in the middle of a run shows no ad ${JSON.stringify(mm)}`);
     // Daily leaderboard: a scored Daily posts one number to YouTube; a practice try posts nothing
     const dl = await p.evaluate(async () => { localStorage.removeItem('dungeonScrambleSave_v1'); playAgain('daily'); await new Promise(r => setTimeoutRaw(r, 900));
       const scored = !!(S && S.daily && !S.daily.practice); S.guide = null; S.encounter = drawEncounter('enemy'); S.backPocket = []; S.health = 0; onPlayerDefeated(); await new Promise(r => setTimeoutRaw(r, 600));

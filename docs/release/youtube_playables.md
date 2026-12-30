@@ -16,9 +16,12 @@ publishes HTML5 games there (and to other sites) from one upload; their SDK, Bri
     doesn't share.
   - YouTube's SDK (`https://www.youtube.com/game_api/v1`) is loaded only on YouTube's own game host.
   - **Between-run ads (Dec 27, 1.42.250):** leaving an end screen asks Bridge for one interstitial (`window.DSPlatform.betweenRuns`,
-    hook in render.js `backToTitle`). Not in the first 2 minutes of a visit, then at most one per 3 minutes; never mid-run
+    hook in render.js `backToTitle`). Dec 29 (branch, waiting on Jeremy): no timing of our own any more; Bridge keeps each
+    platform's gap (60 s by default, plus any first-ad delay the platform sets), as Playgama's required step 7 asks; never mid-run
     (Main Menu or Abandon during a run show none); quiet while it plays; a failed ad, or one that never starts within 2.5 s,
-    goes straight on. Bridge's own error pop-up is off. No rewarded ads and no banners (YouTube has none).
+    goes straight on. Bridge's own error pop-up is off. Dec 29: the boot script also reports loading progress
+    (`setGameLoadingProgress` 10 -> 90 while game.js downloads, 100 when it runs) and sets `bridge.gameVersion` so the
+    Playgama console's error list shows which build an error came from. No rewarded ads and no banners (YouTube has none).
   - **Daily leaderboard (Dec 27):** a scored Daily try (not practice, not given up) posts `dailyPoints` (logic.js: 1,000 per
     fight won, 5,000 for reaching the end, plus 999 minus turns for runs that reach it) to Bridge leaderboard `daily`,
     YouTube's one native leaderboard (`ytgame.engagement.sendScore`). YouTube's board is per game, not per day: as far as
