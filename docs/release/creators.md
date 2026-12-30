@@ -151,6 +151,125 @@ Per channel, swap the first sentence if it fits better:
 Order: send A1-A6 and B8-B12 first (11 codes), keep the rest for replies, giveaways and the long shots. One follow-up
 after 7 days at most.
 
+## Round 4 (Dec 30, 2026): new channels, not written to before
+
+Found by searching YouTube for dice roguelike, dice roguelite and deckbuilder videos from this year (73 channels), then reading each About page for the real subscriber count and contacts. Every channel here posted in the last 3 weeks. None of them is in rounds 1-3 or the log. The first lines come from video titles, not from watching, so skim the named video for 30 seconds before sending. Replace [CODE] with the next unused Play promo code (codes 1-13 are used, so start at 14) and add a row to the log below. Where there's no email, YouTube shows one on the About page under "View email address" (needs sign-in and a captcha). If that's empty, use the Bluesky, Twitter or Discord link there. One follow-up after 7 days at most.
+
+| # | Channel | Subs (Dec 30) | Why them |
+|---|---|---|---|
+| 1 | [Ben the Human](https://www.youtube.com/@BenTheHuman-1) | 5.88K | Played a dice and math roguelite (Talystro); new videos daily; Bluesky link on About |
+| 2 | [Gaming In The Wild](https://www.youtube.com/@GamingInTheWild) | 15.6K | "Don't Miss These 6 Hidden Gem Deckbuilders" (14K views); email on the channel: gaminginthewild@digitalfoxtalent.com |
+| 3 | [LageLandenCalm](https://www.youtube.com/@yoshiruless) | 10.7K | No-commentary first looks of new games, several a day; dice roguelite first look (Sigilfarer); email lagelandencalm@gmail.com |
+| 4 | [Yusterday](https://www.youtube.com/@Yusterday) | 3.91K | Weird niche indies, roguelikes; uploads every day or two |
+| 5 | [Exvarghra GameLog](https://www.youtube.com/@Exvarghra) | 9.22K | "Top 15 BEST Roguelike Deckbuilder Games Like Slay the Spire" (19K views) and seasonal new-roguelike lists |
+| 6 | [Burr](https://www.youtube.com/@Burr_) | 30K | "I Played 25 Deckbuilders to Find the Best One" (142K views); bigger, so a longer shot |
+| 7 | [Satior420](https://www.youtube.com/@satior420) | 1.45K | Honest reviews; played Of Dice and Minions and Sigilfarer ("BUILD YOUR DICE!") |
+| 8 | [innoshades](https://www.youtube.com/@innoshades) | 1.14K | Played the Rune Dice demo ("The Roguelite Dice Combat is ADDICTIVE!"); email innoshadebiz@gmail.com |
+| 9 | [Paul Plays GAME](https://www.youtube.com/@PaulPlaysGAME) | 876 | First looks of small games ("Dice A Million 1st Look and Impressions"); posts daily; email pgroat49@gmail.com |
+| 10 | [Sammy Salamy](https://www.youtube.com/@sammysalamyy) | 1.46K | Indie hidden gems ("This deckbuilding roguelike is a Hidden Gem!") |
+| 11 | [PlayThisFirst](https://www.youtube.com/@PlayThisFirst) | 1.46K | "Top Hidden Gem Roguelike Deckbuilders on Steam You Missed This Year"; posts daily |
+| 12 | [Manisk](https://www.youtube.com/@ManiskGames) | 541 | "This Is My NEW FAVORITE Deck Builder Game (Stack Order)"; posts daily |
+
+Long shot, one note, no follow-up: [MOREQUIS](https://www.youtube.com/@Morequis) (70.1K; "Upgrading Dice to Beat the NEW Dice Roguelite", 22K views; collaborations@morequis.com).
+
+**Round 4 notes, ready to paste:**
+
+- **1 Ben the Human** (Subject: A dice roguelike made by a math teacher)
+  > Hi Ben, I found you through your Talystro video, "Cards! Dice! Math! This Roguelite Has Everything!" I teach math, so the title got me, and our game leans on dice and adding things up too.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **2 Gaming In The Wild** (Subject: A small dice roguelike for a future hidden gems list)
+  > Hi John, your "Don't Miss These 6 Hidden Gem Deckbuilders" video is how I found you. We're a dice game, not cards, but it scratches a similar itch, so I hoped it might fit a future list.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **3 LageLandenCalm** (Subject: A new dice roguelike for a first look)
+  > Hi, I found your channel through the Sigilfarer first look. You cover a lot of new games, so here's one more dice roguelite in case it fits.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **4 Yusterday** (Subject: A small roguelike that started as a board game)
+  > Hi, I liked "I'm ADDICTED to This Psychedelic Roguelike". Ours is a lot less psychedelic, but it's small and a bit odd, which seems to be your thing.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **5 Exvarghra GameLog** (Subject: A dice roguelike for your next top 15)
+  > Hi, your "Top 15 BEST New Roguelike Deckbuilder Games You Should Play in Early 2026" list is how I found you. If you do one for early 2027, I'd like ours to be considered.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **6 Burr** (Subject: A dice roguelike that plays a bit like a deckbuilder)
+  > Hi Burr, I watched "I Played 25 Deckbuilders to Find the Best One". Ours isn't a card game, but you build up a tray of dice the way you'd build a deck, so I thought you might like it.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **7 Satior420** (Subject: Another dice roguelite to try)
+  > Hi, I found you through your Of Dice and Minions and Sigilfarer videos. You seem to like dice roguelites, so here's ours.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **8 innoshades** (Subject: A turn-based dice roguelike)
+  > Hi, I found your channel through your Rune Dice demo video. Ours is a slower, turn-based take on dice combat, in case you want another one.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **9 Paul Plays GAME** (Subject: A small dice roguelike for a first look)
+  > Hi Paul, I found you through your Dice A Million first look. Here's another small dice game if you're up for one.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **10 Sammy Salamy** (Subject: A small indie roguelike that started as a board game)
+  > Hi Sammy, I liked your YaoGuai Hunter video, "This deckbuilding roguelike is a Hidden Gem!". We're a tiny two-person game, so hidden is the right word for us right now.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **11 PlayThisFirst** (Subject: A roguelike most people missed this year)
+  > Hi, your "Top Hidden Gem Roguelike Deckbuilders on Steam You Missed This Year" video is how I found you. We're not on Steam yet (Google Play and the browser for now), but almost everyone has missed us, so I thought I'd write.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
+- **12 Manisk** (Subject: A dice roguelike to try)
+  > Hi, I found you through your Stack Order video. Ours is dice instead of cards, but the same kind of thinking about order, since each die in your path happens one after another.
+  >
+  > My wife and I made Dungeon Scramble, a dice roguelike that started as our board game. You roll 16 dice into a 4x4 tray and draw one path through them. Each die you step on hits, blocks or heals, in order, and the monster shows its next move, so each turn is a small puzzle. The first two floors are free in the browser (https://dungeonscramble.itch.io/dungeon-scramble) and on Google Play (https://play.google.com/store/apps/details?id=com.dungeonscramble.game). Here's a code for the full game on Android: [CODE] (Play Store > profile > Payments & subscriptions > Redeem code). If you'd rather play on PC, I can send a link to the full version in the browser. Trailer: https://youtu.be/jHe-jtdhSwo
+  >
+  > If it's not your thing, no need to reply. Thanks,
+  > Jeremy
+
 ## Long shots (big channels that play dice roguelikes all the time)
 One short note each, no follow-up: [Retromation](https://www.youtube.com/@Retromation) (291K; "Balatro but This One is
 Yahtzee | Diecast", 1 day ago), [Olexa](https://www.youtube.com/@OlexaYT) (297K; "I Cannot Stop Playing Dice
