@@ -50,3 +50,8 @@ Rows 17-19 are text posts (no video): use the text as written plus the link line
 ## Done
 - Dec 29: plan written; Jeremy swapped YouTube for Bluesky in Buffer (channel 6b345be1ff36e1dda236e98b, dungeonscramble.bsky.social).
 - Dec 29 evening PT: scheduled #1-#9 (Dec 30-Jan 7) and #10 Knuckleduster (Jan 8), all 9:40 AM PT, automatic publishing works. 10/10.
+
+- Dec 30 (sent now, outside the queue): "Dungeon Scramble is on Playgama now..." with the Playgama link
+  (Buffer 6b34b1f1131484acae616ae2, https://bsky.app/profile/did:plc:2ndle63ujs66f2imsnelwa37/post/3n5unc6fgq22d).
+  Its link started Playgama share boost cmy9t9hs006s9j80hy3b8oenm (RUNNING Dec 30 to Jan 2, ~50 plays; 2 free boosts left).
+  One more post link can be added to the same boost later for more budget.
