@@ -40,6 +40,7 @@ const FAKE_YT = cloud => {
     p.on('pageerror', e => bad.push(e.message)); p.on('request', r => { if (!/^(http:\/\/(127\.0\.0\.1|localhost)|data:|blob:)/.test(r.url())) bad.push(r.url()); });
     await p.goto(URL0); await p.waitForFunction(() => window.__yt && __yt.ready > 0 && document.getElementById('title-newrun-btn'), null, { timeout: 20000 });
     const boot = await p.evaluate(() => ({ id: bridge.platform.id, ready: __yt.ready, first: __yt.first, prefs: JSON.parse(localStorage.getItem('dungeonScramblePrefs_v1') || '{}').cloudMark }));
+    await p.evaluate(() => { window.__pgEv = []; const de = DSPlatform.event; DSPlatform.event = (n, d) => { __pgEv.push([n, d]); return de(n, d); }; }); // what the game hands the wrapper (Bridge won't let its send be replaced on YouTube)
     ok(boot.id === 'youtube' && boot.ready === 1 && boot.first === 1, `starts through Bridge on YouTube, first frame and ready sent once ${JSON.stringify(boot)}`);
     ok(boot.prefs === 1, 'progress comes from the YouTube save');
     await p.evaluate(() => newGame('dwarf', 'armsmaster'));
@@ -58,6 +59,12 @@ const FAKE_YT = cloud => {
     ok(!ui.backup && !ui.links.length, `Settings has no backup code or outside links ${JSON.stringify(ui)}`);
     for (let k = 0; k < 3000; k++) { const t = await p.evaluate(TICK_FN); if (t.done) break; }
     await p.waitForTimeout(400);
+    { // Dec 30: the run's funnel reaches Playgama's telemetry, with bounded names and values only
+      const ev = await p.evaluate(() => __pgEv), has = (n, id) => ev.some(e => e[0] === n && e[1].step_id === id);
+      const names = new Set(['progression_started', 'progression_completed', 'progression_failed', 'tutorial_completed']);
+      const tidy = ev.every(e => names.has(e[0]) && JSON.stringify(e[1]).length < 160 && Object.values(e[1]).every(v => ['string', 'number', 'boolean'].includes(typeof v)));
+      ok(has('progression_started', 'run') && has('progression_started', 'first_move') && (has('progression_completed', 'fight') || has('progression_failed', 'fight')) && ev.some(e => e[1].step_id === 'run' && e[0] !== 'progression_started') && tidy && await p.evaluate(() => !!(bridge.isInitialized && bridge.analytics && bridge.analytics.send)),
+        `a played run sends its funnel to Playgama (${ev.length} events: ${[...new Set(ev.map(e => e[0] + ':' + e[1].step_id))].join(', ')})`); }
     const end = await p.evaluate(() => ({ screen: S.screen, card: !!document.getElementById('save-run-card-btn'), links: [...document.querySelectorAll('a[href^="http"]')].length }));
     ok(/gameover|victory/.test(end.screen) && !end.card && !end.links, `end screen has no share/save-picture button or outside links ${JSON.stringify(end)}`);
     // Dec 27: between-run ads; Dec 29: Bridge paces them (Playgama's required step 7: no time limits of our own). Menu on an

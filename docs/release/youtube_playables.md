@@ -61,3 +61,5 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
   Playgama QA (agent mode, on the same build served locally: the archive's games.playgama.net host is blocked here)
   complete and passed, 55/55, no issues; published to the qualification page (release cmy9rn1im03ewjw0hmun9neg7).
   Known small gap: sound keeps playing for ~0.5 s while an ad loads (quiet only once it opens).
+
+- 2026-12-30 (1.42.255): the build sends a run funnel to Playgama's telemetry through `bridge.analytics.send` (`portalFunnel` in logic.js, `DSPlatform.event` in tools/playables/web.js): `progression_started` (step_id run, first_move), `progression_completed`/`progression_failed` (step_id fight with floor and step_index; step_id run with outcome), `tutorial_completed`. Why: Dec 26-30 had 54 sessions, 40 reached the title (game_ready) and only 11 stayed 30 s after it, with no way to tell where they stopped. Read it with get_game_telemetry_analytics, then get_game_telemetry_event_analytics per event. No performance_sample yet.

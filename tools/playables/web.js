@@ -54,6 +54,8 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
         b.on(b.EVENT_NAME.INTERSTITIAL_STATE_CHANGED, onState);
         t1 = ST(end, 2500); t2 = ST(end, 75000); // nothing started: go on; an ad that never reports its end: go on anyway
         b.advertisement.showInterstitial('between_runs'); }catch(e){ end(); } },
+    // Dec 30: the run's funnel for Playgama's telemetry (portalFunnel in logic.js picks a few bounded events)
+    event: function(name, data){ try{ var b = window.bridge; if(ready && b.analytics) b.analytics.send(name, data||{}); }catch(e){} },
     dailyScore: function(points){ try{ var b = window.bridge; if(ready && b.leaderboards && b.leaderboards.type!=='not_available') b.leaderboards.setScore('daily', Math.round(points)).catch(function(){}); }catch(e){} }
   };
   function prog(n){ try{ if(window.bridge && window.bridge.isInitialized) window.bridge.setGameLoadingProgress(n); }catch(e){} } // Dec 29: Playgama's required startup order

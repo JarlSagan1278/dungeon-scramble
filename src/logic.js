@@ -329,11 +329,25 @@ function teleLog(type, data){
     // Dec 21 (hitch hunt): how smoothly the fight's turns played on this device (render.js takeFrameStats)
     if((type==='room_win' || type==='run_end') && typeof takeFrameStats==='function'){ const fs = takeFrameStats(); if(fs) S.tele.events.push({ t: teleActiveMs(), f: S.floorIdx+1, s: S.routeStep, e: 'frames', ...fs }); }
     S.tele.events.push({ t: teleActiveMs(), f: S.floorIdx+1, s: S.routeStep, e: type, ...(data||{}) });
+    if(BUILD.playables) portalFunnel(type, data||{});
     if(type==='room_start' && typeof sendLiveRun==='function') sendLiveRun('room'); // Nov 9: live copy for consenting players
     if(type==='room_win' && typeof sendLiveRun==='function') sendLiveRun('fight'); // Dec 2: also when a fight ends, so a quit point is known to the fight
   } catch(err){ /* telemetry must never break the game */ }
 }
 
+// Dec 30: Playgama shows only "reached the title" and "30 s after it", so the Playgama build also sends how far a run
+// got: run started (guided or not), first move, each fight won or lost, the guide finished, the run's end. Bounded names
+// and values only (Playgama's telemetry rules); the wrapper (tools/playables/web.js) drops them when Bridge isn't ready.
+function portalFunnel(type, d){
+  const P = (typeof window!=='undefined') && window.DSPlatform; if(!P || !P.event) return;
+  const f = S.floorIdx+1, step = S.routeStep|0, guided = !!S.guide;
+  if(type==='run_start') P.event('progression_started', {step_id:'run', guided, run_no:Math.min(d.runNo|0, 20), daily:!!S.daily});
+  else if(type==='turn' && d.n===1 && !window.__pgFirstMove){ window.__pgFirstMove = true; /* once per page visit */ P.event('progression_started', {step_id:'first_move', guided}); }
+  else if(type==='room_win') P.event('progression_completed', {step_id:'fight', floor:f, step_index:step, boss:d.type==='Boss' || d.type==='Big Boss', guided});
+  else if(type==='player_down') P.event('progression_failed', {step_id:'fight', floor:f, step_index:step, guided});
+  else if(type==='guide_end') P.event('tutorial_completed', {how:String(d.how||'').slice(0,16)});
+  else if(type==='run_end') P.event(d.outcome==='victory' || d.outcome==='demo' ? 'progression_completed' : 'progression_failed', {step_id:'run', floor:f, step_index:step, outcome:String(d.outcome||'').slice(0,16)});
+}
 // Nov 25 (Jeremy: do Google Play testers' runs reach the play data sheet? yes): which build a run came from, so the sheet
 // can tell the Play app ('app') from the playtest site ('tester'), the itch demo ('demo') and the Steam app ('steam').
 function buildFlavour(){ return BUILD.app ? 'app' : BUILD.steam ? 'steam' : BUILD.portal ? 'portal' : BUILD.demo ? 'demo' : BUILD.release ? 'release' : 'tester'; }

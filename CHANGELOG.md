@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.255 (Dec 30, 2026)
+- Playgama build only: it now tells Playgama's stats how far each run got (run started, first move, each fight won or lost, the guide finished, the run's end), so we can see where new players stop. Nothing changes on screen.
+
 ## 1.42.254 (Dec 28, 2026)
 - **Shrines: a quick tap now says to keep holding.** Letting go of the Hold button early used to do nothing you could see; now its label changes to "keep holding it down" and the button gives a small shake. A first-run player left at a shrine. New `expect` rule.
 - The Engineer's Print said "Tap a die to reroll" after you pick the face to copy; it now says "Now tap a die in your zone".
