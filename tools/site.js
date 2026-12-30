@@ -63,11 +63,11 @@ const home = `<!doctype html>\n${head.replace(/^<!doctype html>\s*/i, '')}<body>
 </div></body></html>
 `;
 fs.writeFileSync(path.join(OUT, 'index.html'), home);
-// Dec 12 (social bios): dungeonscramble.com/tiktok, /ig and /yt jump straight to the game (one tap from a bio, not two).
+// Dec 12 (social bios): dungeonscramble.com/tiktok, /ig, /yt and /bsky (Dec 29) jump straight to the game (one tap from a bio, not two).
 // Each sends its full address as the referrer, so itch's referrer list shows which platform a visit came from. Once
 // PLAY_LIVE is on, Android phones go to Google Play and everything else to the free browser demo.
 const ITCH = 'https://dungeonscramble.itch.io/dungeon-scramble';
-const SHORT = ['tiktok', 'ig', 'yt', 'play']; // Dec 27: /play is the link in shared results and the Daily
+const SHORT = ['tiktok', 'ig', 'yt', 'play', 'bsky']; // Dec 27: /play is the link in shared results and the Daily
 for (const k of SHORT) {
   fs.mkdirSync(path.join(OUT, k), { recursive: true });
   const pick = PLAY_LIVE ? `/Android/i.test(navigator.userAgent) ? ${JSON.stringify(PLAY_URL)} : ${JSON.stringify(ITCH)}` : JSON.stringify(ITCH);

@@ -8,6 +8,8 @@ indie devs and players under #gamedev / #indiegames, so posts can say a bit abou
 - Video: the trimmed boss clips already in Buffer (asset ids below), same files as IG/TikTok.
 - Voice: docs/release/voice.md. Link: Google Play, plus itch for people on a computer.
 
+Profile bio link: dungeonscramble.com/bsky (Dec 29; Android to Play, else itch, referrer shows Bluesky).
+
 Link line used in every post: `Free to try: https://dungeonscramble.itch.io/dungeon-scramble (browser) or Google Play.`
 (The Play link is long; itch is shorter and plays on a computer, where most Bluesky people are.)
 
