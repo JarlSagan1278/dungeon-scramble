@@ -35,7 +35,7 @@ and the link line. Puzzles keep their "Pause and find it! Comment your path." li
 | # | Day | Clip | Asset | IG post (caption source) |
 |---|---|---|---|---|
 | 10 | Jan 8 | Knuckleduster | 6b319103141a24e05fe4073b | done: Bluesky post 6b345c2357756705bf87c15c |
-| 11 | Jan 9 | Trickster | 6b3191042e3fff490bfc0a39 | 6b31912f31208f43e1b98828 |
+| 11 | Jan 9 | Trickster | 6b3191042e3fff490bfc0a39 | done: Bluesky post 6b357ced6fcef7f14c32a340 |
 | 12 | Jan 10 | Engineer | 6b3191042e3fff490bfc0a3a | 6b319132da623337d25347e2 |
 | 13 | Jan 11 | Alchemist | 6b31910422c45fa4f1ad76c6 | 6b31913731208f43e1b98888 |
 | 14 | Jan 12 | Dungeoneer | 6b3192953f34ab12283030f6 | 6b329dfebea3262700f1953a |
@@ -55,3 +55,4 @@ Rows 17-19 are text posts (no video): use the text as written plus the link line
   (Buffer 6b34b1f1131484acae616ae2, https://bsky.app/profile/did:plc:2ndle63ujs66f2imsnelwa37/post/3n5unc6fgq22d).
   Its link started Playgama share boost cmy9t9hs006s9j80hy3b8oenm (RUNNING Dec 30 to Jan 2, ~50 plays; 2 free boosts left).
   One more post link can be added to the same boost later for more budget.
+- Dec 30: #1 Rogue Golemancer went out; scheduled #11 Trickster (Jan 9, 9:40 AM PT). 10/10.
