@@ -61,17 +61,21 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   function prog(n){ try{ if(window.bridge && window.bridge.isInitialized) window.bridge.setGameLoadingProgress(n); }catch(e){} } // Dec 29: Playgama's required startup order
   function start(){ if(started) return; started = true; prog(10);
     try{ var x = new XMLHttpRequest(); x.open('GET', 'game.js'); x.onprogress = function(e){ if(e.lengthComputable) prog(Math.min(90, 10 + Math.round(80 * e.loaded / e.total))); };
-      x.onloadend = function(){ run(); }; x.send(); }catch(e){ run(); } } // fetched once for its progress; the script tag below gets it from the cache
-  function run(){
-    var s = document.createElement('script'); s.src = 'game.js';
-    s.onload = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); prog(100);
+      x.onloadend = function(){ run(x.status===200 && x.responseText ? x.responseText : ''); }; x.send(); }catch(e){ run(''); } }
+  // Dec 30: run the code the progress download fetched. A script tag asked for game.js again, and without cache headers
+  // the browser downloaded it twice (~2 s more to the title on a 1.5 Mbps phone). sourceURL keeps errors under game.js.
+  function run(code){
+    var s = document.createElement('script');
+    var loaded = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); prog(100);
       try{ var b = window.bridge, E = b.EVENT_NAME;
         b.on(E.AUDIO_STATE_CHANGED, applyQuiet);
         setInterval(function(){ try{ b.storage.flush(); }catch(e){} }, 15000); // Bridge's own 5 s timer can be skipped with a finished run's timers
         b.on(E.PAUSE_STATE_CHANGED, function(){ applyQuiet(); if(b.platform.isPaused) saveNow(true); });
         requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.platform.sendMessage('game_ready').catch(function(){}); }); });
       }catch(e){} };
-    document.body.appendChild(s); }
+    if(code){ s.text = code + '\\n//# sourceURL=' + new URL('game.js', location.href).href; document.body.appendChild(s);
+      if(typeof window.render==='function') return loaded(); s = document.createElement('script'); } // a page rule refused fetched code: load the file instead
+    s.src = 'game.js'; s.onload = loaded; document.body.appendChild(s); }
   document.addEventListener('visibilitychange', function(){ if(document.hidden) saveNow(true); });
   ST(start, 12000); // the SDK never answered: play anyway on this device's own storage (no cloud save this time)
   function boot(){

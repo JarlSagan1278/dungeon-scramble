@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.256 (Dec 30, 2026)
+- Playgama build only: it downloaded the game's code twice on start (once for the loading bar, once to run it). Now it runs the first copy, so the title shows about 2 s sooner on a slow phone connection (6.4 s to 4.4 s at 1.5 Mbps).
+
 ## 1.42.255 (Dec 30, 2026)
 - Playgama build only: it now tells Playgama's stats how far each run got (run started, first move, each fight won or lost, the guide finished, the run's end), so we can see where new players stop. Nothing changes on screen.
 

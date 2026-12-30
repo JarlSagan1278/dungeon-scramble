@@ -38,11 +38,13 @@ const FAKE_YT = cloud => {
     await ctx.addInitScript(FAKE_YT, { dungeonScramblePrefs_v1: JSON.stringify({ music: false, sound: true, cloudMark: 1 }) });
     const p = await ctx.newPage(), bad = [];
     p.on('pageerror', e => bad.push(e.message)); p.on('request', r => { if (!/^(http:\/\/(127\.0\.0\.1|localhost)|data:|blob:)/.test(r.url())) bad.push(r.url()); });
+    let gameJs = 0; p.on('request', r => { if (/\/game\.js(\?|$)/.test(r.url())) gameJs++; });
     await p.goto(URL0); await p.waitForFunction(() => window.__yt && __yt.ready > 0 && document.getElementById('title-newrun-btn'), null, { timeout: 20000 });
     const boot = await p.evaluate(() => ({ id: bridge.platform.id, ready: __yt.ready, first: __yt.first, prefs: JSON.parse(localStorage.getItem('dungeonScramblePrefs_v1') || '{}').cloudMark }));
     await p.evaluate(() => { window.__pgEv = []; const de = DSPlatform.event; DSPlatform.event = (n, d) => { __pgEv.push([n, d]); return de(n, d); }; }); // what the game hands the wrapper (Bridge won't let its send be replaced on YouTube)
     ok(boot.id === 'youtube' && boot.ready === 1 && boot.first === 1, `starts through Bridge on YouTube, first frame and ready sent once ${JSON.stringify(boot)}`);
     ok(boot.prefs === 1, 'progress comes from the YouTube save');
+    ok(gameJs === 1 && await p.evaluate(() => typeof render === 'function'), `game.js is downloaded once (the progress download runs; ${gameJs} requests)`);
     await p.evaluate(() => newGame('dwarf', 'armsmaster'));
     for (let k = 0; k < 80; k++) { await p.evaluate(TICK_FN); if (k > 4 && await p.evaluate(() => S.screen === 'game' && !!localStorage.getItem('dungeonScrambleSave_v1'))) break; }
     await p.waitForTimeout(6500);
