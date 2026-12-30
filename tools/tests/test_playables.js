@@ -45,6 +45,12 @@ const FAKE_YT = cloud => {
     ok(boot.id === 'youtube' && boot.ready === 1 && boot.first === 1, `starts through Bridge on YouTube, first frame and ready sent once ${JSON.stringify(boot)}`);
     ok(boot.prefs === 1, 'progress comes from the YouTube save');
     ok(gameJs === 1 && await p.evaluate(() => typeof render === 'function'), `game.js is downloaded once (the progress download runs; ${gameJs} requests)`);
+    { // Dec 30: a failed first download is tried again (Playgama logged one failed game.js load, Dec 27)
+      const cf = await browser.newContext({ viewport: { width: 395, height: 769 } }); await cf.addInitScript(FAKE_YT, {});
+      let n = 0; await cf.route(/\/game\.js(\?|$)/, r => (++n === 1 ? r.abort() : r.continue()));
+      const pf = await cf.newPage(), badf = []; pf.on('pageerror', e => badf.push(e.message));
+      const up = await pf.goto(URL0).then(() => pf.waitForFunction(() => window.__yt && __yt.ready > 0 && document.getElementById('title-newrun-btn'), null, { timeout: 20000 })).then(() => true, () => false);
+      ok(up && n === 2 && !badf.length, `a failed game.js download is tried once more and the title shows (${n} requests) ${badf.join(' | ')}`); await cf.close(); }
     await p.evaluate(() => newGame('dwarf', 'armsmaster'));
     for (let k = 0; k < 80; k++) { await p.evaluate(TICK_FN); if (k > 4 && await p.evaluate(() => S.screen === 'game' && !!localStorage.getItem('dungeonScrambleSave_v1'))) break; }
     await p.waitForTimeout(6500);

@@ -26,6 +26,7 @@ rejections in a row mean a 14-day wait. So: send one good build, not a quick one
    - **Play data.** The game asks "may we keep a record of your runs?" and sends nothing without a yes. If their rules want
      something else, Claude can switch the question off in this build.
 4. Jan 10 or later: rebuild from the newest version, upload, Submit.
+5. No CrazyGames SDK needed yet (Dec 30 check of docs.crazygames.com: optional for Basic Launch, required only if they pick it for Full Launch; Claude adds it then).
 
 ## Text to paste
 **Title:** Dungeon Scramble

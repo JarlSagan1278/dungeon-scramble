@@ -59,9 +59,11 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
     dailyScore: function(points){ try{ var b = window.bridge; if(ready && b.leaderboards && b.leaderboards.type!=='not_available') b.leaderboards.setScore('daily', Math.round(points)).catch(function(){}); }catch(e){} }
   };
   function prog(n){ try{ if(window.bridge && window.bridge.isInitialized) window.bridge.setGameLoadingProgress(n); }catch(e){} } // Dec 29: Playgama's required startup order
-  function start(){ if(started) return; started = true; prog(10);
+  // Dec 30: one retry if the download fails (Playgama logged a failed game.js load on Dec 27; that player never got in)
+  function start(){ if(started) return; started = true; prog(10); fetchGame(0); }
+  function fetchGame(tries){
     try{ var x = new XMLHttpRequest(); x.open('GET', 'game.js'); x.onprogress = function(e){ if(e.lengthComputable) prog(Math.min(90, 10 + Math.round(80 * e.loaded / e.total))); };
-      x.onloadend = function(){ run(x.status===200 && x.responseText ? x.responseText : ''); }; x.send(); }catch(e){ run(''); } }
+      x.onloadend = function(){ var ok = x.status===200 && x.responseText; if(!ok && tries < 1) return ST(function(){ fetchGame(tries + 1); }, 1500); run(ok ? x.responseText : ''); }; x.send(); }catch(e){ run(''); } }
   // Dec 30: run the code the progress download fetched. A script tag asked for game.js again, and without cache headers
   // the browser downloaded it twice (~2 s more to the title on a 1.5 Mbps phone). sourceURL keeps errors under game.js.
   function run(code){
@@ -75,7 +77,9 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
       }catch(e){} };
     if(code){ s.text = code + '\\n//# sourceURL=' + new URL('game.js', location.href).href; document.body.appendChild(s);
       if(typeof window.render==='function') return loaded(); s = document.createElement('script'); } // a page rule refused fetched code: load the file instead
-    s.src = 'game.js'; s.onload = loaded; document.body.appendChild(s); }
+    s.src = 'game.js'; s.onload = loaded;
+    s.onerror = function(){ ST(function(){ var r = document.createElement('script'); r.src = 'game.js?r=1'; r.onload = loaded; document.body.appendChild(r); }, 1500); };
+    document.body.appendChild(s); }
   document.addEventListener('visibilitychange', function(){ if(document.hidden) saveNow(true); });
   ST(start, 12000); // the SDK never answered: play anyway on this device's own storage (no cloud save this time)
   function boot(){
