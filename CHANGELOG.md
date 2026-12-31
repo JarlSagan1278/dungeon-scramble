@@ -1,7 +1,9 @@
 # Changelog
 
+## 1.42.264 (Dec 31, 2026)
+- Playgama site shows Bridge's loading screen (a Playgama logo that fills as the game downloads) instead of a blank page; YouTube keeps its own loader. Game code unchanged.
+
 ## 1.42.263 (Dec 31, 2026)
-- 1.42.264 (Dec 31): Playgama site shows Bridge's loading screen (a Playgama logo that fills as the game downloads) instead of a blank page; YouTube keeps its own loader. Game code unchanged.
 - Combo help text said "Shield" where the player's face is called Block (face card and the Combo glow tip).
 - Media: path puzzle picture cards (tools/media/puzzle_cards.js + puzzle_cards_mk.js), 23 puzzles in docs/release/posts/puzzles/.
 
