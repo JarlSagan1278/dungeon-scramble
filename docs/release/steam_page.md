@@ -39,7 +39,7 @@ WHAT'S INSIDE
 - 32 shrines, camps where you rest or train your dice, and forks where you pick your door
 - A Daily Dungeon: the same dungeon for everyone each day, one scored try, and a result to share
 - Guild Ranks: every run earns renown toward 12 ranks, each with a gift for future runs
-- 36 achievements, from first blood to bronze, silver and gold milestones (and a secret or two)
+- 39 achievements, from first blood to bronze, silver and gold milestones (and a secret or two)
 - Depth: 10 difficulty rules you stack yourself, for players who want the dungeon to bite back
 
 MADE FOR YOUR DESK AND YOUR COUCH
@@ -53,7 +53,7 @@ them about maths.
 ## Features for the "Single-player / Steam features" checklist
 - Single-player
 - Full controller support (once a native Steam Input check is done on the Deck: see Steam Deck below; until then "Partial controller support")
-- Steam Achievements: yes. Wired since Nov 25 (steam/main.js + steamworks.js; each unlock is sent as its id in upper case). Needs the app ID and the 36 achievements entered in Steamworks (names, descriptions and icons in steam_achievements.md).
+- Steam Achievements: yes. Wired since Nov 25 (steam/main.js + steamworks.js; each unlock is sent as its id in upper case). Needs the app ID and the 39 achievements entered in Steamworks (names, descriptions and icons in steam_achievements.md).
 - Steam Cloud (only after Auto-Cloud is set up for the save folder: not yet)
 - Family Sharing: yes
 
