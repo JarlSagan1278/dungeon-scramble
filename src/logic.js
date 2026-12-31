@@ -1680,6 +1680,7 @@ function advanceRoute(){
     scrambleTray(true);
     if(S.guide && S.guide.stage==='pending') guideSetupTray();
     else if(firstGame() && S.routeStep===FIRST_BIG_TURN_STEP) firstGameBigTurn();
+    else if(firstGame() && S.routeStep>FIRST_BIG_TURN_STEP && S.guide.stage==='done') firstGameLeapLesson();
     S.screen='game';
     S._roomStartedAt = teleActiveMs();
     applyRelicsOnRoomStart();
@@ -1925,6 +1926,8 @@ function guideFinish(how){
   S.guide.stage = 'done';
   try{ localStorage.setItem(GUIDE_DONE_KEY, '1'); }catch(e){}
   teleLog('guide_end', {how});
+  // Dec 31 (walkthrough): the guided fight teaches Combos, so their New Action card no longer pops up three fights later
+  if(how!=='skip' && typeof markSymbolSeen==='function') markSymbolSeen('combo');
 }
 function guideSetupTray(){
   const T = [4, 5, 6]; // middle-left row: a straight path anyone can see
@@ -1985,6 +1988,85 @@ function firstGameBigTurn(){
   if(!best) return;
   S.tray = best.tray; S.tray.forEach((c,i)=>{ c.faceIdx = best.faces[i][0]; c.blank = best.faces[i][1]; });
   teleLog('big_turn_set', {len:best.P.length, dmg:best.dmg});
+}
+
+// Dec 31 (Jeremy: one lesson per fight on Floor 1): after the guided fight (paths, Combos) and the Golem's big turn,
+// the first game sets two more trays. Each stays free to play any way; it only makes the lesson's play the best one.
+// Fight 3 (the first fight after the Golem): a Leap over a blank joins two groups of attack dice, and the Maneuver tip
+// points at it. The first Minion of the game: a Leap lines up to jump it (a jump clears it) into a Combo, with the Minion tip.
+// arrangeTray(spec): spec = {cell: 'hit'|'combo'|'leap'|'blank'}, filled by moving whole cells (like a Swap) and setting
+// their faces; Minion cells never move. Returns false (tray unchanged) if the dice can't fill it.
+function arrangeTray(spec){
+  const saved = S.tray.map(c=>({c, f:c.faceIdx, b:c.blank}));
+  const restore = ()=>{ S.tray = saved.map(x=>{ x.c.faceIdx = x.f; x.c.blank = x.b; return x.c; }); };
+  const faceAt = (d, t)=> d.faces.findIndex(f=>f.type===t);
+  const want = Object.entries(spec).map(([k,t])=>[+k,t]);
+  // the rarest faces first, so a Leap or a Combo die isn't used up as a plain Hit
+  const rare = t=> S.tray.filter(c=>!c.minion && faceAt(c.die,t)>=0).length;
+  want.sort((a,b)=> rare(a[1]) - rare(b[1]));
+  const placed = new Set();
+  for(const [to, t] of want){
+    if(S.tray[to].minion){ restore(); return false; }
+    let from = -1;
+    for(let i=0;i<16;i++){ const c = S.tray[i]; if(placed.has(i) || c.minion || c.freshDie && t==='blank') continue;
+      if(t==='blank' ? faceAt(c.die,'blank')>=0 && faceAt(c.die,'hit')<0 && faceAt(c.die,'combo')<0 : faceAt(c.die,t)>=0){ from = i; if(i===to) break; } }
+    if(from<0){ restore(); return false; }
+    if(from!==to){ const tmp = S.tray[to]; S.tray[to] = S.tray[from]; S.tray[from] = tmp; }
+    S.tray[to].faceIdx = faceAt(S.tray[to].die, t); S.tray[to].blank = false; placed.add(to);
+  }
+  return true;
+}
+function pathLegal(P){ const keep = S.path; S.path = []; let ok = true; for(const i of P){ if(!canSelect(i)){ ok = false; break; } S.path.push(i); } S.path = keep; return ok; }
+function pathDamage(P){ try{ return computePathEffects(P.slice()).totalDamage; }catch(e){ return -1; } }
+// best damage without stepping on a Maneuver (a quick search, capped)
+function bestPlainDamage(){ const keep = S.path; let best = 0, n = 0; const plain = i=>{ const c = S.tray[i]; if(c.minion || c.spent) return false; const f = currentFace(c); return f && !/^(dodge|leap|pivot|blank|swap|reroll)$/.test(f.type); };
+  const dfs = ()=>{ if(++n > 4000) return; if(S.path.length){ const d = pathDamage(S.path); if(d > best) best = d; }
+    for(let j=0;j<16;j++) if(!S.path.includes(j) && plain(j) && canSelect(j)){ S.path.push(j); dfs(); S.path.pop(); } };
+  S.path = []; try{ dfs(); }catch(e){} S.path = keep; return best; }
+// the 8 turns and flips of the 4x4 tray
+const TRAY_SYMS = [(r,c)=>[r,c],(r,c)=>[r,3-c],(r,c)=>[3-r,c],(r,c)=>[3-r,3-c],(r,c)=>[c,r],(r,c)=>[c,3-r],(r,c)=>[3-c,r],(r,c)=>[3-c,3-r]];
+const symCell = (f, i)=>{ const [r,c] = f(i>>2, i&3); return r*4+c; };
+// path 0 H, 4 C, 5 Leap (over the blank 6), 7 C, 11 H, 10 C, 14 H; 8 and 3 are Hits that feed the Combos
+const LEAP_LESSON = {path:[0,4,5,7,11,10,14], spec:{0:'hit',4:'combo',5:'leap',6:'blank',7:'combo',11:'hit',10:'combo',14:'hit',8:'hit',3:'hit'}};
+function firstGameLeapLesson(){
+  const L = S.guide.lessons || (S.guide.lessons = {}); if(L.leap || !S.encounter || S.tray.some(c=>c.minion)) return;
+  const syms = TRAY_SYMS.slice().sort(()=>Math.random()-0.5);
+  for(const f of syms){
+    const spec = {}; Object.entries(LEAP_LESSON.spec).forEach(([k,t])=>{ spec[symCell(f,+k)] = t; });
+    const P = LEAP_LESSON.path.map(i=>symCell(f,i));
+    const before = S.tray.map(c=>({c, f:c.faceIdx, b:c.blank}));
+    if(!arrangeTray(spec)) continue;
+    const d = pathLegal(P) ? pathDamage(P) : -1, plain = d > 0 ? bestPlainDamage() : 0;
+    if(d > 0 && d >= plain + 3){ L.leap = {cell:P[2], at:S.routeStep}; teleLog('lesson_set', {k:'leap', dmg:d, plain}); return; }
+    S.tray = before.map(x=>{ x.c.faceIdx = x.f; x.c.blank = x.b; return x.c; });
+  }
+  L.leap = {cell:-1, at:S.routeStep}; // the dice couldn't make it: the tip still comes when a Maneuver can reach
+}
+function firstGameMinionLesson(){
+  const L = S.guide.lessons || (S.guide.lessons = {}); if(L.minion || !S.encounter) return;
+  const ms = S.tray.map((c,i)=>c.minion ? i : -1).filter(i=>i>=0); if(!ms.length) return;
+  L.minion = {cell:-1, at:S.routeStep};
+  // a corner Minion can't be jumped: its spot is random anyway, so the lesson's Minion lands on a middle cell
+  if(ms.every(m=>[0,3,12,15].includes(m))){ const mid = [5,6,9,10].filter(i=>!S.tray[i].minion); if(mid.length){ const to = mid[rand(mid.length)], m = ms[0];
+    const t = S.tray[to]; S.tray[to] = S.tray[m]; S.tray[m] = t; ms[0] = to; } }
+  const lines = [];
+  for(const m of ms){ const r = m>>2, c = m&3;
+    for(const [dr,dc] of [[0,1],[0,-1],[1,0],[-1,0]]){ const lr = r-dr, lc = c-dc, tr = r+dr, tc = c+dc, ar = r-2*dr, ac = c-2*dc;
+      if([lr,lc,tr,tc].some(v=>v<0||v>3)) continue;
+      const Lc = lr*4+lc, T = tr*4+tc, A = (ar>=0&&ar<=3&&ac>=0&&ac<=3) ? ar*4+ac : -1;
+      // a Hit before the Leap (if there's room), the Combo it lands on, and Hits beside the Combo to feed it
+      const side = [[dc,dr],[-dc,-dr]].map(([sr,sc])=>[tr+sr, tc+sc]).filter(([a,b])=>a>=0&&a<=3&&b>=0&&b<=3).map(([a,b])=>a*4+b);
+      const spec = {[Lc]:'leap', [T]:'combo'}; if(A>=0) spec[A] = 'hit'; side.forEach(i=>{ spec[i] = 'hit'; });
+      if(Object.keys(spec).some(k=>S.tray[+k].minion)) continue;
+      const P = (A>=0 ? [A] : []).concat([Lc, T]).concat(side.slice(0,1));
+      lines.push({spec, P, m, Lc}); } }
+  lines.sort(()=>Math.random()-0.5);
+  for(const ln of lines){
+    const before = S.tray.map(c=>({c, f:c.faceIdx, b:c.blank}));
+    if(!arrangeTray(ln.spec)) continue;
+    if(pathLegal(ln.P) && pathDamage(ln.P) > 0){ L.minion = {cell:ln.m, leap:ln.Lc, at:S.routeStep}; teleLog('lesson_set', {k:'minion'}); return; }
+    S.tray = before.map(x=>{ x.c.faceIdx = x.f; x.c.blank = x.b; return x.c; });
+  }
 }
 
 function toggleSelect(idx){
@@ -2942,6 +3024,7 @@ function endTurn(){
   const pm = S._pendingMinions||0;
   scrambleTray(true);
   placePendingMinions(pm);
+  if(firstGame() && S.guide.stage==='done') firstGameMinionLesson();
   render();
   // v1.39.0: a rising rumble when a wind-up / heavy turn is now telegraphed.
   if(S.encounter && typeof playTone==='function' && enemyNextTurnPreview(S.encounter).heavy) setTimeout(()=>playTone('windup'), 650);

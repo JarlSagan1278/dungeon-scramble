@@ -94,6 +94,32 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
   console.log((five.up === 20 && five.tag && !five.after ? 'ok   ' : 'FAIL ') + `a die equipped in the first game lands face up and marked New until a turn is played ${JSON.stringify([five.up, five.tag, five.after])}`);
   console.log((five.end.filter(x => x === 'first_path5').length === 1 && five.end[0] === 'first_path5' ? 'ok   ' : 'FAIL ') + `a mid-run medal unlocks once and is listed on the end screen ${JSON.stringify(five.end)}`);
   console.log((/Goal: beat the Floor 1 boss\. \d rooms left, counting this one\./.test(five.goal) ? 'ok   ' : 'FAIL ') + `the first game's door shows the goal (${five.goal})`);
+  // Dec 31 (lesson per fight): the first fight after the Golem sets a Leap that joins two groups of attack dice (and the
+  // Maneuver tip waits for it); the game's first Minion gets a Leap lined up to jump it
+  const les = await page.evaluate(() => {
+    const pairs = [['dwarf','armsmaster'],['dwarf','guard'],['gnome','arcanist'],['gnome','dungeoneer'],['gnome','guard'],['dwarf','arcanist']]; let leap = 0, minion = 0, cleared = 0, n = 0;
+    for (const [o, k] of pairs) for (let r = 0; r < 4; r++) { n++;
+      newGame(o, k); S.guide = { stage: 'pending' }; campLeave(); S.guide.stage = 'done'; S.lootChoice = null; S.routeStep = 5; advanceRoute();
+      const ev = S.tele.events.find(e => e.e === 'lesson_set' && e.k === 'leap'), L = S.guide.lessons;
+      if (ev && ev.dmg >= ev.plain + 3 && L.leap.cell >= 0 && currentFace(S.tray[L.leap.cell]).type === 'leap') leap++;
+      placePendingMinions(1); firstGameMinionLesson(); const m = L.minion;
+      if (m && m.cell >= 0 && S.tray[m.cell].minion && currentFace(S.tray[m.leap]).type === 'leap') { minion++;
+        const land = 2 * m.cell - m.leap; S.path = []; toggleSelect(m.leap); toggleSelect(land);
+        if (S.path.length === 2 && computePathSteps(S.path.slice()).some(st => st.leapClearIdx === m.cell)) cleared++; S.path = []; } }
+    // later runs: no set trays
+    newGame('dwarf', 'armsmaster'); S.guide = null; campLeave(); S.lootChoice = null; S.routeStep = 5; advanceRoute();
+    return { n, leap, minion, cleared, later: S.tele.events.filter(e => e.e === 'lesson_set').length };
+  });
+  console.log((les.leap === les.n && les.minion === les.n && les.cleared === les.n && les.later === 0 ? 'ok   ' : 'FAIL ') + `first game: Leap lesson set ${les.leap}/${les.n}, Minion lesson set ${les.minion}/${les.n} and its jump clears it ${les.cleared}/${les.n}; later runs ${les.later}`);
+  // Dec 31 (walkthrough): a tip covered within 1.5 s comes back; finishing the guided fight counts the Combo card as seen
+  const cov = await page.evaluate(() => { localStorage.setItem('dungeonScrambleTipsTest', '1');
+    newGame('dwarf', 'armsmaster'); S.guide = null; campLeave(); S.lootChoice = null; S.routeStep = 2; advanceRoute(); S.needRoll = false; render();
+    document.querySelectorAll('#room-callout,#room-callout-scrim,#floor-card,#symbol-intro').forEach(n => n.remove()); TIPS_SEEN.clear(); LESSON_ROOM = null; hideTip(); updateTips();
+    const k = _tip && _tip.k; const ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov); updateTips();
+    const back = k && !TIPS_SEEN.has(k) && !_tip; ov.remove(); localStorage.removeItem('dungeonScrambleTipsTest');
+    newGame('dwarf', 'armsmaster'); S.guide = { stage: 't2' }; SYMBOLS_SEEN.delete('combo'); guideFinish('won'); const combo = SYMBOLS_SEEN.has('combo');
+    return { k, back, combo }; });
+  console.log((cov.k && cov.back && cov.combo ? 'ok   ' : 'FAIL ') + `a tip covered at once comes back later (${cov.k}: ${cov.back}); the guided fight counts the Combo card as seen (${cov.combo})`);
   console.log((errors.length ? 'FAIL ' : 'ok   ') + 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await browser.close();
 })();

@@ -2993,12 +2993,14 @@ const ABILITY_COACH = {
 };
 function maybeAbilityCoach(){
   if(!S || S.screen!=='game' || !S.encounter || S.encounter.type==='Shrine' || S.transitioning) return;
+  if(typeof firstGame==='function' && firstGame() && S.routeStep<=FIRST_BIG_TURN_STEP) return; // Dec 31 (walkthrough): fight 2 is the big turn's; the Skill card waits for the next fight
   if(typeof navigator!=='undefined' && navigator.webdriver) return; // automated tests and the balance bot
   const id = S.klass && S.klass.id; if(!ABILITY_COACH[id]) return;
   if(!META.coachSeen) META.coachSeen = {};
   if(META.coachSeen[id] || document.querySelector('.coach-overlay') || S.lootChoice || S.shrineChoice || S.relicChoice) return;
   // wait for the room banner ("You scramble into...") to be tapped away first
-  if(document.getElementById('room-callout') || document.querySelector('.modal-overlay') || (S.guide && S.guide.stage!=='done')){ clearTimeout(maybeAbilityCoach._t); maybeAbilityCoach._t = setTimeout(maybeAbilityCoach, 400); return; } // the guided first fight goes first
+  // Dec 31 (first-game walkthrough): nor over a finished fight's fork doors or Equip window, whose layers took the Got it tap
+  if(document.getElementById('room-callout') || document.querySelector('.modal-overlay') || (S.guide && S.guide.stage!=='done') || S.forkChoice || S.pendingLootDie || S.encounter.curHealth<=0){ clearTimeout(maybeAbilityCoach._t); maybeAbilityCoach._t = setTimeout(maybeAbilityCoach, 400); return; } // the guided first fight goes first
   META.coachSeen[id] = Date.now(); saveMeta();
   const overlay = el(`<div class="modal-overlay coach-overlay"><div class="modal coach-card" style="text-align:center; max-width:320px; --class-color:${S.klass.color||'#d4af52'}">
       <h2 style="margin-top:0;">${S.klass.name} Skill</h2>
@@ -3767,7 +3769,9 @@ function maybeShowSymbolIntro(){
     const e = S.encounter;
     if(!key && !SYMBOLS_SEEN.has('minion') && (e.minion>0 || (e.kit && [e.kit, e.kit.phase2].some(k=>k && k.each.concat(...k.specials.map(x=>x.acts)).some(x=>x.type==='minion'))))) key = 'minion';
     if(!key) return;
+    if(document.getElementById('tip-bubble')) return; // a lesson tip is up: this card waits for a later turn
     markSymbolSeen(key);
+    LESSON_ROOM = lessonRoomKey(); // Dec 31 (walkthrough): claim the room now, so no ordinary tip opens in the delay and gets covered
     const isMinion = key==='minion';
     const name = isMinion ? 'Minions' : LABEL[key];
     const desc = isMinion ? ENEMY_ACTION_DESC.minion : FACE_DESC[key];
@@ -3776,6 +3780,7 @@ function maybeShowSymbolIntro(){
     let tries = 0;
     const showCard = ()=>{
       if(document.getElementById('symbol-intro') || S.screen!=='game' || !S.encounter || !(S.encounter.curHealth>0) || S.lootChoice) return;
+      if(document.getElementById('tip-bubble')){ SYMBOLS_SEEN.delete(key); try{ localStorage.setItem(SYMBOLS_SEEN_KEY, JSON.stringify([...SYMBOLS_SEEN])); }catch(e){} return; } // an urgent lesson tip came first: show this card another time
       LESSON_ROOM = lessonRoomKey();
       // wait out the "A new room..." banner (it holds until tapped) and any open modal
       if((document.getElementById('room-callout-scrim') || document.getElementById('room-callout') || document.querySelector('.modal-overlay')) && tries++ < 60){ setTimeout(showCard, 500); return; }
@@ -8489,7 +8494,11 @@ function tipTargets(){
     if(!TIPS_SEEN.has('windup') && e.kit){ try{ const pv = enemyNextTurnPreview(e); if(pv.heavy && pv.special && document.querySelector('#enc-panel .fo-enemy .next-plaque')) { const sp = (pv.special.acts||[]).filter(a=>a.type==='dmg').reduce((t,a)=>t+(a.value||0),0) + (typeof zealBonus==='function' ? zealBonus(true) : 0);
       return {k:'windup', el:'#enc-panel .fo-enemy .next-plaque', arg:{name:pv.special.name, sp, dmg:pv.dmg}, urgent:true}; } }catch(err){} }
     // Dec 22 (Jeremy: one short first bubble): Maneuvers are explained the first time one can do something a plain step can't
-    if(!TIPS_SEEN.has('maneuver')){ const face = i=>{ const c = S.tray[i]; return c && !c.minion && !c.spent && !c.blank ? getFaceForIdx(i) : null; };
+    // Dec 31 (lesson per fight): in the first game the Maneuver tip waits for its set fight, and points at the set Leap
+    const LS = (typeof firstGame==='function' && firstGame() && S.guide.lessons) || {};
+    if(!TIPS_SEEN.has('maneuver') && LS.leap && LS.leap.cell>=0 && LS.leap.at===S.routeStep && S.turnNumber===0 && canSelect(LS.leap.cell)) return {k:'maneuver', el:at(LS.leap.cell), arg:'Leap', urgent:true};
+    if(!TIPS_SEEN.has('minion') && LS.minion && LS.minion.cell>=0 && LS.minion.at===S.routeStep && S.tray[LS.minion.cell] && S.tray[LS.minion.cell].minion) return {k:'minion', el:at(LS.minion.cell), arg:null, urgent:true};
+    if(!TIPS_SEEN.has('maneuver') && !(typeof firstGame==='function' && firstGame() && !LS.leap)){ const face = i=>{ const c = S.tray[i]; return c && !c.minion && !c.spent && !c.blank ? getFaceForIdx(i) : null; };
       for(let i=0;i<16;i++){ const f = face(i); if(!f || !/^(dodge|leap|pivot)$/.test(f.type) || !canSelect(i)) continue;
         const keep = S.path; S.path = [i]; let ok = false; try{ ok = [...Array(16).keys()].some(j=>{ const g = face(j); return g && /^(hit|combo)$/.test(g.type) && Math.abs((j>>2)-(i>>2)) + Math.abs(j%4-i%4) > 1 && canSelect(j); }); }catch(err){} finally{ S.path = keep; }
         if(ok) return {k:'maneuver', el:at(i), arg:LABEL[f.type]}; } }
@@ -8539,7 +8548,10 @@ function updateTips(){
   if(typeof S==='undefined' || !S || S.screen!=='game' || !S.encounter || !tipsWanted()) return hideTip();
   const busy = S.transitioning || S.needRoll || S.encounter.curHealth<=0 || (S.guide && S.guide.stage!=='done') || document.querySelector('.modal-overlay, .coach-overlay, #symbol-intro, #room-callout, #room-callout-scrim, #guide-bubble');
   if(_tip){
-    if(busy || S.path.length!==_tip.pathLen || performance.now()-_tip.at>9000) return hideTip();
+    if(busy || S.path.length!==_tip.pathLen || performance.now()-_tip.at>9000){
+      // Dec 31 (walkthrough): a tip covered by a pop-up within 1.5 s was never read: it can come back later
+      if(busy && performance.now()-_tip.at<1500 && _tip.k!=='shortpath'){ TIPS_SEEN.delete(_tip.k); try{ localStorage.setItem(TIPS_KEY, JSON.stringify([...TIPS_SEEN])); }catch(e){} if(LESSON_ROOM===lessonRoomKey()) LESSON_ROOM = null; }
+      return hideTip(); }
   } else {
     if(busy) return;
     const t = tipTargets(); if(!t || !t.el || !document.querySelector(t.el)) return;

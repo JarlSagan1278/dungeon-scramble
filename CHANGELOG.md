@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.42.260 (Dec 31, 2026)
+- First game, one lesson per fight: the first fight after the Wooden Golem opens on a tray where a Leap over a blank joins two groups of attack dice (the best path needs it), and the Maneuver tip points at that Leap. The game's first Minion gets a Leap lined up to jump it, with the Minion tip.
+- First game: the class Skill card waits for the fight after the Golem, so fight 2 is about its big turn.
+- Fix: a New Action card could cover a tip a moment after it opened, and the tip was lost (it happened to the Leap tip, the Skill-blank tip and the boss's rule). Tips covered that fast now come back.
+- Fix: the class Skill card could open behind the fork doors and the Equip window, where Got it couldn't be tapped.
+- The Combo card no longer pops up after the guided fight, which already teaches Combos.
+
 ## 1.42.259 (Dec 31, 2026)
 - First game: fight 2's first roll holds one long path (Hits, then Combos) that kills the Wooden Golem in one turn. Nothing points at it.
 - First game: a die you equip lands face up on its first roll, with a New mark until you play a turn.

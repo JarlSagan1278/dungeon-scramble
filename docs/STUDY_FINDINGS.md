@@ -1261,3 +1261,25 @@ and 6 boss moves add it). Two drafts built on foe Shield instead, tested on a st
   It turns the Shield foes (the ones that drag fights out) into the fights where you build Block.
 - Fracture Mechanics is dead content (+1): Shield is small next to a full path's damage. Dropped.
 - Jeremy dropped both (Dec 28): neither goes in the game.
+
+## First-game walkthrough (Dec 31, 2026)
+A script played the first game on a fresh phone (395x769, no automation flags, so every tip, card and pop-up was on) at
+real speed: about 3.5 words read per second, 3 s to think per turn, the Suggested loot and relic, the Hearth door, then
+the standard door. It took 7.5 minutes to clear Floor 1; a new player will be slower.
+- **What it says:** 52 separate messages. About 500 words of lessons (guided fight 103, tips 126, doors 84, New Action
+  cards 49, loot help 84, medals 37); the loot and Equip windows add their dice and buttons on top (the Equip window
+  is ~100 words, read 6 times). 32 of the messages stop play until tapped.
+- **Bug: tips got covered.** A New Action card that was due for the room opened up to 1.7 s after a tip, covered it, and
+  the tip still counted as seen. Lost this way: the Leap lesson's tip (0.4 s), the Skill-blank tip (0.4 s) and the
+  boss's rule (0.2 s). Fixed (1.42.260): a card claims its room at once, waits if a lesson tip is up, and a tip covered
+  within 1.5 s comes back later. Rerun: the Leap tip and the boss rule stayed up their full 9 s.
+- **Bug: the Skill card under the fork doors.** The Armsmaster Skill card could open while the fork's two doors were up;
+  the doors' layer took the Got it tap. Fixed: it waits for the fork and the Equip window.
+- **The Combo card came in fight 4,** three fights after the guided fight taught Combos. Fixed: finishing the guided
+  fight counts as having seen it.
+- **Fight 2 was crowded:** the door with the goal, the Skill card (48 words), the Leap card and a Skill tip, all before
+  the set big turn, at the spot where 7 of 38 strangers left. In the first game the Skill card now waits for fight 3.
+- **Stacked but working as built:** the Guild's play-data question opens on top of the Shrine door after fight 2 (both
+  wait for a tap); First Blood and Pentagonal Path pop up together on a first-turn win.
+- The Minion lesson only comes if the Viscous Orb survives a turn; with the Leap lesson and a loot die it usually dies
+  in one, so most first games won't see it.
