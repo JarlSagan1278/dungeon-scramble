@@ -148,3 +148,5 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
   Tuesdays from Jan 19 when a slot is free. Answers without Leech, D.O.T., Freeze or Nullify (they'd muddy "deals N").
 - Print-and-play: feasible with ordinary d6 (Attack I and Maneuver I map onto 1-6); see docs/release/print_and_play.md.
   Not built; open questions there for Jeremy.
+- Dec 31: Jeremy OK'd 1.42.263 to main and asked for the "watch the bot think" clip: tools/media/clip_bot.js, puzzle
+  tray with 45,586 paths, 12 new bests on the way to 31, then the exact kill. 19 s, docs/release/media/clip_bot.mp4.
