@@ -47,7 +47,7 @@ wiring. Done work lives in `CHANGELOG.md`; decisions in `decisions/` (index: `PR
   objects and Pointer's head token (placeholders in the game now), optional Pointer running. Send the
   PNGs and Claude swaps them in.
 - **Title art** (2048x2434 canvas `DungeonScramble_TitleArt_canvas.psd`; export full size; keep the logo layer for Steam).
-- **Redraw the remaining AI-assisted art** (pixie portraits, the remaining original loot) to shrink the disclosure.
+- **Redraw the remaining AI-assisted art** (pixie portraits, the remaining original loot) to shrink the disclosure. The title cover art is Jeremy's own (he confirmed Dec 31); never list it as AI-assisted.
 - **Steam:** pay the app fee; with the app ID: Steamworks achievements (list + icons from
   `tools/media/steam_achievements.js`), Steam Cloud, store page (draft `release/steam_page.md`, capsules ready).
 - **Design calls:** Dylan's bigger ideas (Perfect Kill reward, a Sniper class, leaderboards): set aside (Dec 10).
