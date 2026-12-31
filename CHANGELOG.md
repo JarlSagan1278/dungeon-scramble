@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.262 (Dec 31, 2026)
+- YouTube Playables funnel: each fight's result also says its average dice per path and how many turns sent one or two dice.
+
 ## 1.42.261 (Dec 31, 2026)
 - First game: the Equip window opens with the Suggested die already picked, so Replace is one tap, and its first tip is shorter (35 words, was 54).
 - First game: the Wooden Golem's door shows the goal line even when the guided fight's turn-2 lessons carry into that fight.

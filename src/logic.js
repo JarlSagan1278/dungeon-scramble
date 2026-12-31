@@ -343,6 +343,11 @@ function portalFunnel(type, d){
   const f = S.floorIdx+1, step = S.routeStep|0, guided = !!S.guide;
   const min = Math.min(120, Math.floor((typeof teleActiveMs==='function' ? teleActiveMs() : 0) / 60000)); // minutes of play this run
   const at = {floor:f, step_index:step, minute:min, guided};
+  // Dec 31 (boss check: path length decides a first game): each fight's dice per path, and its one- or two-die turns
+  const PS = portalFunnel.ps || (portalFunnel.ps = {n:0, dice:0, short:0});
+  if(type==='room_start'){ PS.n = 0; PS.dice = 0; PS.short = 0; }
+  if(type==='turn'){ const L = d.len|0; PS.n++; PS.dice += L; if(L<=2) PS.short++; }
+  const paths = ()=>({avg_path: PS.n ? Math.round(PS.dice/PS.n*10)/10 : 0, short_turns:Math.min(PS.short, 99)});
   // Dec 31 (Jeremy: build it): the first five minutes in finer steps: each fight's start, the loot window, the shrine
   if(type==='room_start'){ if(d.type==='Shrine') P.event('progression_started', {step_id:'shrine', ...at}); else if(d.type!=='Camp') P.event('progression_started', {step_id:'fight', ...at}); }
   else if(type==='loot_offer') P.event('progression_started', {step_id:'loot', options:Math.min((d.offered||[]).length, 6), ...at});
@@ -350,8 +355,8 @@ function portalFunnel(type, d){
   else if(type==='shrine_choice' || type==='relic_pick') P.event('progression_completed', {step_id:'shrine', ...at});
   else if(type==='run_start') P.event('progression_started', {step_id:'run', guided, run_no:Math.min(d.runNo|0, 20), daily:!!S.daily});
   else if(type==='turn' && d.n===1 && !window.__pgFirstMove){ window.__pgFirstMove = true; /* once per page visit */ P.event('progression_started', {step_id:'first_move', guided}); }
-  else if(type==='room_win') P.event('progression_completed', {step_id:'fight', ...at, turns:Math.min(d.turns|0, 99), boss:d.type==='Boss' || d.type==='Big Boss'});
-  else if(type==='player_down') P.event('progression_failed', {step_id:'fight', ...at, turns:Math.min((S.turnNumber|0)+1, 99)});
+  else if(type==='room_win') P.event('progression_completed', {step_id:'fight', ...at, turns:Math.min(d.turns|0, 99), boss:d.type==='Boss' || d.type==='Big Boss', ...paths()});
+  else if(type==='player_down') P.event('progression_failed', {step_id:'fight', ...at, turns:Math.min((S.turnNumber|0)+1, 99), ...paths()});
   else if(type==='guide_end') P.event('tutorial_completed', {how:String(d.how||'').slice(0,16)});
   else if(type==='run_end') P.event(d.outcome==='victory' || d.outcome==='demo' ? 'progression_completed' : 'progression_failed', {step_id:'run', ...at, outcome:String(d.outcome||'').slice(0,16)});
 }

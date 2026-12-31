@@ -74,3 +74,4 @@ Playgama's site as search shows it. Read them in the Playgama developer cabinet 
 - CrazyGames note: their docs say the SDK is optional for Basic Launch (needed only for Full Launch), so the portal build can go in as it is on Jan 10.
 - 2026-12-31 (1.42.258, branch only): funnel adds progression_started fight/shrine/loot and progression_completed loot/shrine, with floor, step_index, minute, guided (+ turns on fight results, options on loot). Includes 1.42.257's retry. Upload with the Dec 31 read's findings, then ask Jeremy about QA and publishing.
 - 2026-12-31 (1.42.259, branch only): adds the first game's set big turn, New die, door goal and mid-run medals (portalFunnel unchanged). Upload this one (not 1.42.258) after the Dec 31 read.
+- 2026-12-31 (1.42.262): fight results in the funnel carry avg_path (dice per path) and short_turns (turns of 1-2 dice). Bots: ~7+ clears Floor 1, ~2 fails it.
