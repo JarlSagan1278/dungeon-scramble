@@ -36,7 +36,7 @@ and the link line. Puzzles keep their "Pause and find it! Comment your path." li
 |---|---|---|---|---|
 | 10 | Jan 8 | Knuckleduster | 6b319103141a24e05fe4073b | done: Bluesky post 6b345c2357756705bf87c15c |
 | 11 | Jan 9 | Trickster | 6b3191042e3fff490bfc0a39 | done: Bluesky post 6b357ced6fcef7f14c32a340 |
-| 11b | Jan 10 | Bot clip (the path search tries all 45,586 paths, then the exact kill) | 6b36879da48f01aa3e23ae7c | text: Our balance bot tries every path through the dice. On this tray that's 45,586 paths, and one of them kills the Wooden Golem exactly. You get one turn to find it. #gamedev #indiegames |
+| 11b | Jan 10 | Bot clip (the path search tries all 45,586 paths, then the exact kill) | 6b36879da48f01aa3e23ae7c | done: Bluesky post 6b36c0da2d966fc1e364ba0d |
 | 12 | Jan 11 | Engineer | 6b3191042e3fff490bfc0a3a | 6b319132da623337d25347e2 |
 | 13 | Jan 12 | Alchemist | 6b31910422c45fa4f1ad76c6 | 6b31913731208f43e1b98888 |
 | 14 | Jan 13 | Dungeoneer | 6b3192953f34ab12283030f6 | 6b329dfebea3262700f1953a |
@@ -121,3 +121,4 @@ no other IG post.
   Its link started Playgama share boost cmy9t9hs006s9j80hy3b8oenm (RUNNING Dec 30 to Jan 2, ~50 plays; 2 free boosts left).
   One more post link can be added to the same boost later for more budget.
 - Dec 30: #1 Rogue Golemancer went out; scheduled #11 Trickster (Jan 9, 9:40 AM PT). 10/10.
+- 2026-12-31: row 11b (bot clip) scheduled on Bluesky Jan 10 9:40 AM PT (6b36c0da2d966fc1e364ba0d). Instagram and TikTok are at 10/10, so the IG/TikTok bot clip waits.
