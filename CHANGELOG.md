@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.261 (Dec 31, 2026)
+- First game: the Equip window opens with the Suggested die already picked, so Replace is one tap, and its first tip is shorter (35 words, was 54).
+- First game: the Wooden Golem's door shows the goal line even when the guided fight's turn-2 lessons carry into that fight.
+
 ## 1.42.260 (Dec 31, 2026)
 - First game, one lesson per fight: the first fight after the Wooden Golem opens on a tray where a Leap over a blank joins two groups of attack dice (the best path needs it), and the Maneuver tip points at that Leap. The game's first Minion gets a Leap lined up to jump it, with the Minion tip.
 - First game: the class Skill card waits for the fight after the Golem, so fight 2 is about its big turn.

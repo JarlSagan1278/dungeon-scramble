@@ -120,6 +120,17 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     newGame('dwarf', 'armsmaster'); S.guide = { stage: 't2' }; SYMBOLS_SEEN.delete('combo'); guideFinish('won'); const combo = SYMBOLS_SEEN.has('combo');
     return { k, back, combo }; });
   console.log((cov.k && cov.back && cov.combo ? 'ok   ' : 'FAIL ') + `a tip covered at once comes back later (${cov.k}: ${cov.back}); the guided fight counts the Combo card as seen (${cov.combo})`);
+  // Dec 31: the Golem's door has the goal even when the guided fight's turn-2 lessons carry into it; the first game's
+  // Equip window opens with the Suggested die picked, so Replace is one tap
+  const eq = await page.evaluate(async () => {
+    newGame('dwarf', 'armsmaster'); S.guide = { stage: 't2', carry: 'x' }; campLeave(); S.lootChoice = null; S.routeStep = 2; advanceRoute(); showRoomCallout._runStart = S.tele.runId;
+    showRoomCallout({ name: S.encounter.name, type: 'Enemy' }); const goal = !!document.querySelector('#room-callout .rc-goal');
+    document.querySelectorAll('#room-callout,#room-callout-scrim').forEach(n => n.remove());
+    const one = async first => { newGame('dwarf', 'armsmaster'); S.guide = first ? { stage: 'done' } : null; campLeave(); S.lootChoice = null;
+      S.pendingLootDie = clone(FLOORS[0].lootPool[0]); render(); await new Promise(r => setTimeout(r, 150));
+      const t = (document.querySelector('#swap-go') || {}).textContent; document.querySelectorAll('.modal-overlay').forEach(n => n.remove()); S.pendingLootDie = null; return t; };
+    return { goal, first: await one(true), later: await one(false) }; });
+  console.log((eq.goal && eq.first === 'Replace' && eq.later === 'Suggest' ? 'ok   ' : 'FAIL ') + `Golem door goal with carried lessons (${eq.goal}); Equip button first game "${eq.first}", later runs "${eq.later}"`);
   console.log((errors.length ? 'FAIL ' : 'ok   ') + 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await browser.close();
 })();

@@ -3855,7 +3855,7 @@ function showRoomCallout(fx, onDismiss){
   // Dec 31 (Jeremy: "Do 1245", a goal on screen): in the first game each door before the boss counts the rooms left to it
   // (on the door, so the fight screen doesn't grow)
   let goalHint = '';
-  if(!fx.boss && typeof firstGame==='function' && firstGame() && S.guide && S.guide.stage==='done'){
+  if(!fx.boss && typeof firstGame==='function' && firstGame() && S.guide && S.routeStep>1){ // every door after the guided fight's, even when its turn-2 lessons carry into fight 2
     const b = S.route.indexOf('boss'), left = b<0 ? 0 : S.route.slice(S.routeStep, b).filter(x=>x!=='camp').length;
     if(left>0) goalHint = `<div class="rc-hint rc-goal">Goal: beat the Floor ${S.floorIdx+1} boss. ${left===1 ? 'This is the last room before it.' : `${left} rooms left, counting this one.`}</div>`;
   }
@@ -6253,7 +6253,9 @@ function renderSwapModal(){
     if(!suggestItem.querySelector('.swap-suggest-ribbon')) suggestItem.insertAdjacentHTML('afterbegin', '<span class="swap-suggest-ribbon">Suggested</span>');
     if(!suggestItem.classList.contains('selected')) suggestItem.onclick(); // pre-compare it
   };
-  if(suggestItem) setTimeout(showSuggest, SWAP_SUGGEST_DELAY_MS);
+  // Dec 31 (walkthrough: the Equip window was Floor 1's heaviest read): in the first game the Suggested die is picked at once,
+  // so Replace is one tap
+  if(suggestItem) setTimeout(showSuggest, typeof firstGame==='function' && firstGame() ? 0 : SWAP_SUGGEST_DELAY_MS);
   if(typeof tipsWanted==='function' && tipsWanted() && !TIPS_SEEN.has('lootswap')) setTimeout(()=>showLootSwapTip(overlay), 350);
   overlay.querySelector('#swap-pocket').onclick = () => closeModal(overlay, ()=> pocketLootDie());
   // Oct 31 (Jeremy): until a die is picked the button says Suggest and shows the suggestion on demand; it then says
@@ -6290,7 +6292,7 @@ function showLootSwapTip(overlay){
   const head = overlay.querySelector('.swap-modal'); if(!head) return;
   markTipSeen('lootswap');
   const b = document.createElement('div'); b.id='loot-tip'; b.className='guide-bubble tip-bubble loot-tip';
-  b.innerHTML = `<div class="guide-text"><b>New die!</b> Your Tray always holds 16 dice, so this one <b>replaces</b> one of them. Tap the die to swap out, then <b>Replace</b>. The old die goes to your <b>Back Pocket</b>, which can save you once from 0 Health. Every die has 6 faces; a <b>blank</b> does nothing and ends your path.</div><span class="guide-skip">Got it</span>`;
+  b.innerHTML = `<div class="guide-text"><b>New die!</b> It takes the place of one die in your Tray. Tap <b>Replace</b> to swap out the <b>Suggested</b> one, or tap another die first. The old die goes to your <b>Back Pocket</b>.</div><span class="guide-skip">Got it</span>`;
   document.body.appendChild(b);
   const place = ()=>{ const r = head.getBoundingClientRect(), bw = Math.min(330, innerWidth-24);
     styleIf(b, 'width', bw+'px'); styleIf(b, 'left', Math.round((innerWidth-bw)/2)+'px'); styleIf(b, 'top', Math.max(8, Math.round(r.top - b.offsetHeight - 14))+'px'); };

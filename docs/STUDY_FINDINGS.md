@@ -1283,3 +1283,18 @@ the standard door. It took 7.5 minutes to clear Floor 1; a new player will be sl
   wait for a tap); First Blood and Pentagonal Path pop up together on a first-turn win.
 - The Minion lesson only comes if the Viscous Orb survives a turn; with the Leap lesson and a loot die it usually dies
   in one, so most first games won't see it.
+
+## First-game Floor 1 and its boss (Dec 31, 2026)
+The player-like bot (study_maneuver.js) played the set first-game Floor 1 (guided fight skipped, lessons and big turn
+on, random fork doors), 100 runs per cell, 1.42.260:
+
+| Bot | Avg dice per path | Dwarf Armsmaster clears F1 | Gnome Arcanist clears F1 | HP entering boss | Lowest HP in boss fight |
+|---|---|---|---|---|---|
+| Regular (calibrated profile) | 8.4-8.6 | 100% | 100% | 18 of 20 | 14 |
+| New player (search 20, rarely Skill/Swap, mostly random loot) | 7.2-7.9 | 100% | 100% | 17 | 12 |
+| Two-die paths (search 4, no Skill/Swap, random loot) | 2.3 | 0% | 4% | 4-6 | 0 |
+
+- The Grosteque Grafter is not a wall: no bot that builds real paths came close to losing to it.
+- With two-die paths the whole floor fails (deaths spread over the Golem, the Automa, the Amanitabomination, the boss),
+  so the first game stands or falls on whether a player grows their paths: the guided fight, the big turn and the
+  short-path nudge. Normal Floor 1 for comparison (new-player bot, random rooms): 98%.
