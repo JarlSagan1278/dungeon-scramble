@@ -1,0 +1,1 @@
+{"n":14,"dmg":11,"foe":"Wooden Golem","dice":7,"shown":11,"sum":[2,1,2,2,2,2],"faces":["heal","nullify","blank","leap","hit","combo","pivot","block"],"steps":[{"type":"hit","v":2,"dmg":2},{"type":"hit","v":1,"dmg":1},{"type":"combo","v":1,"dmg":2},{"type":"pivot","v":0,"dmg":0},{"type":"hit","v":2,"dmg":2},{"type":"hit","v":2,"dmg":2},{"type":"combo","v":1,"dmg":2}]}

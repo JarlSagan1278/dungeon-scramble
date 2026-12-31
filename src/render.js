@@ -8442,7 +8442,7 @@ function tipsWanted(){
 }
 function markTipSeen(k){ TIPS_SEEN.add(k); try{ localStorage.setItem(TIPS_KEY, JSON.stringify([...TIPS_SEEN])); }catch(e){} teleLog('tip', {k}); }
 const TIP_TEXT = {
-  combo: n=>`This <b>Combo</b> touches ${n} attacking dice, so it hits harder. The glow grows with every Hit, Combo, Shield, H.O.T. or D.O.T. beside it.`,
+  combo: n=>`This <b>Combo</b> touches ${n} attacking dice, so it hits harder. The glow grows with every Hit, Combo, Block, H.O.T. or D.O.T. beside it.`,
   leap: ()=>'A <b>Leap</b> jumps over the next die in a straight line, so a Blank or Minion in the way doesn\'t have to end your path.',
   shortpath: how=> how==='extend'
     ? '<b>Short path!</b> Every die in a path acts, so a longer one hits much harder. Add a <b>neighbor</b> to this die and keep going, or tap <b>Go</b> again to send it.'

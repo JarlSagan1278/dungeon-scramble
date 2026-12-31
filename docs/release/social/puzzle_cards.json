@@ -1,0 +1,3424 @@
+[
+ {
+  "dmg": 22,
+  "second": 20,
+  "paths": 10200,
+  "path": [
+   0,
+   1,
+   5,
+   9,
+   12
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    2
+   ],
+   [
+    1,
+    "hit",
+    2
+   ],
+   [
+    2,
+    "block",
+    3
+   ],
+   [
+    3,
+    "block",
+    2
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "combo",
+    3
+   ],
+   [
+    6,
+    "block",
+    3
+   ],
+   [
+    7,
+    "blank",
+    null
+   ],
+   [
+    8,
+    "nullify",
+    null
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hot",
+    2
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "hit",
+    2
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "pivot",
+    null
+   ],
+   [
+    15,
+    "leech",
+    1
+   ]
+  ],
+  "dice": [
+   "Claymore",
+   "Drill Shield",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Humor-inverter",
+   "Winged Boots",
+   "Thorned Bulwark",
+   "Triage Turret",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Humor-inverter",
+   "Acid Potion",
+   "Blunderbuss",
+   "Thorned Bulwark",
+   "Mining Mines",
+   "Portable RNGenerator"
+  ]
+ },
+ {
+  "dmg": 17,
+  "second": 16,
+  "paths": 21933,
+  "path": [
+   10,
+   9,
+   8,
+   4,
+   5
+  ],
+  "plan": [
+   [
+    0,
+    "block",
+    2
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "pivot",
+    null
+   ],
+   [
+    3,
+    "block",
+    2
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "combo",
+    2
+   ],
+   [
+    6,
+    "leap",
+    null
+   ],
+   [
+    7,
+    "dodge",
+    null
+   ],
+   [
+    8,
+    "pivot",
+    null
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "hit",
+    1
+   ],
+   [
+    11,
+    "pivot",
+    null
+   ],
+   [
+    12,
+    "dodge",
+    null
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "dot",
+    2
+   ],
+   [
+    15,
+    "blank",
+    null
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Humor-inverter",
+   "Maneuver Die II",
+   "Ironskin Draught",
+   "Mining Mines",
+   "Attack Die II",
+   "Hidden Estoc",
+   "Maneuver Die II",
+   "Sporific Staff",
+   "Dwarven Doohickie",
+   "Dagger",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Hataxe",
+   "Acid Potion",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 8,
+  "second": 6,
+  "paths": 18148,
+  "path": [
+   2,
+   6,
+   5,
+   9,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "heal",
+    2
+   ],
+   [
+    1,
+    "leap",
+    null
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "block",
+    2
+   ],
+   [
+    4,
+    "freeze",
+    null
+   ],
+   [
+    5,
+    "heal",
+    2
+   ],
+   [
+    6,
+    "combo",
+    1
+   ],
+   [
+    7,
+    "pivot",
+    null
+   ],
+   [
+    8,
+    "block",
+    2
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "block",
+    1
+   ],
+   [
+    11,
+    "dot",
+    1
+   ],
+   [
+    12,
+    "blank",
+    null
+   ],
+   [
+    13,
+    "hit",
+    3
+   ],
+   [
+    14,
+    "block",
+    3
+   ],
+   [
+    15,
+    "heal",
+    2
+   ]
+  ],
+  "dice": [
+   "Pleasant Parasite?",
+   "Hidden Estoc",
+   "Greataxe",
+   "Spiked Shield",
+   "Drafter's Draught",
+   "Healing Draught",
+   "Cool Whip",
+   "Genetic Drifter",
+   "Spiked Shield",
+   "Dwarven Doohickie",
+   "Longbow",
+   "Sporific Staff",
+   "Poison Sword",
+   "Greaterhammer",
+   "Drill Shield",
+   "Pleasant Parasite?"
+  ]
+ },
+ {
+  "dmg": 8,
+  "second": 7,
+  "paths": 5383,
+  "path": [
+   0,
+   1,
+   2,
+   6,
+   5
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    2
+   ],
+   [
+    1,
+    "hit",
+    2
+   ],
+   [
+    2,
+    "hit",
+    1
+   ],
+   [
+    3,
+    "nullify",
+    null
+   ],
+   [
+    4,
+    "heal",
+    2
+   ],
+   [
+    5,
+    "hit",
+    1
+   ],
+   [
+    6,
+    "block",
+    3
+   ],
+   [
+    7,
+    "heal",
+    2
+   ],
+   [
+    8,
+    "heal",
+    2
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hot",
+    2
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "heal",
+    2
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "nullify",
+    null
+   ]
+  ],
+  "dice": [
+   "Claymore",
+   "Drill Shield",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Humor-inverter",
+   "Rapier",
+   "Thorned Bulwark",
+   "Triage Turret",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Humor-inverter",
+   "Acid Potion",
+   "Pleasant Parasite?",
+   "Thorned Bulwark",
+   "Mining Mines",
+   "Portable RNGenerator"
+  ]
+ },
+ {
+  "dmg": 17,
+  "second": 15,
+  "paths": 11110,
+  "path": [
+   4,
+   5,
+   6,
+   10,
+   9,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "block",
+    2
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "dodge",
+    null
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "boost",
+    3
+   ],
+   [
+    5,
+    "combo",
+    2
+   ],
+   [
+    6,
+    "nullify",
+    null
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "leech",
+    1
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "combo",
+    1
+   ],
+   [
+    11,
+    "pivot",
+    null
+   ],
+   [
+    12,
+    "dodge",
+    null
+   ],
+   [
+    13,
+    "hit",
+    2
+   ],
+   [
+    14,
+    "dot",
+    2
+   ],
+   [
+    15,
+    "blank",
+    null
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Humor-inverter",
+   "Crossbow",
+   "Ironskin Draught",
+   "Mining Mines",
+   "Attack Die II",
+   "Portable RNGenerator",
+   "Maneuver Die II",
+   "Sporific Staff",
+   "Dwarven Doohickie",
+   "Genetic Drifter",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Hataxe",
+   "Acid Potion",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 15,
+  "second": 14,
+  "paths": 5735,
+  "path": [
+   8,
+   9,
+   6,
+   10,
+   14,
+   15
+  ],
+  "plan": [
+   [
+    0,
+    "dodge",
+    null
+   ],
+   [
+    1,
+    "dot",
+    2
+   ],
+   [
+    2,
+    "pivot",
+    null
+   ],
+   [
+    3,
+    "leap",
+    null
+   ],
+   [
+    4,
+    "blank",
+    null
+   ],
+   [
+    5,
+    "blank",
+    null
+   ],
+   [
+    6,
+    "hit",
+    2
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "combo",
+    2
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hit",
+    1
+   ],
+   [
+    11,
+    "dodge",
+    null
+   ],
+   [
+    12,
+    "pivot",
+    null
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "combo",
+    2
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Greataxe",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Hidden Estoc",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Dwarven Doohickie",
+   "Dagger",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Hataxe",
+   "Cool Whip",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 11,
+  "second": 10,
+  "paths": 55881,
+  "path": [
+   3,
+   2,
+   0,
+   1,
+   6,
+   10
+  ],
+  "plan": [
+   [
+    0,
+    "boost",
+    4
+   ],
+   [
+    1,
+    "pivot",
+    null
+   ],
+   [
+    2,
+    "leap",
+    null
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "leap",
+    null
+   ],
+   [
+    6,
+    "hit",
+    2
+   ],
+   [
+    7,
+    "hot",
+    2
+   ],
+   [
+    8,
+    "heal",
+    2
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hit",
+    1
+   ],
+   [
+    11,
+    "block",
+    1
+   ],
+   [
+    12,
+    "dodge",
+    null
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "heal",
+    2
+   ],
+   [
+    15,
+    "pivot",
+    null
+   ]
+  ],
+  "dice": [
+   "Maximum Capacitor",
+   "Mining Mines",
+   "Eye-Frame",
+   "Triage Turret",
+   "Humor-inverter",
+   "Hidden Estoc",
+   "Greathammer",
+   "Pleasant Parasite?",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Thorned Bulwark",
+   "Tarot Deck",
+   "Grappling Set",
+   "Thorned Bulwark",
+   "Healing Draught",
+   "Leeching Lance"
+  ]
+ },
+ {
+  "dmg": 24,
+  "second": 22,
+  "paths": 20329,
+  "path": [
+   15,
+   11,
+   9,
+   10,
+   6,
+   5,
+   4
+  ],
+  "plan": [
+   [
+    0,
+    "dodge",
+    null
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "block",
+    2
+   ],
+   [
+    3,
+    "hot",
+    1
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "hit",
+    2
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "hot",
+    1
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "combo",
+    2
+   ],
+   [
+    11,
+    "leap",
+    null
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "dot",
+    2
+   ],
+   [
+    14,
+    "dot",
+    2
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Humor-inverter",
+   "Maneuver Die II",
+   "Ironskin Draught",
+   "Mining Mines",
+   "Attack Die II",
+   "Hidden Estoc",
+   "Maneuver Die II",
+   "Sporific Staff",
+   "Dwarven Doohickie",
+   "Dagger",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Hataxe",
+   "Acid Potion",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 20,
+  "second": 19,
+  "paths": 11948,
+  "path": [
+   3,
+   2,
+   6,
+   7,
+   11,
+   15,
+   14
+  ],
+  "plan": [
+   [
+    0,
+    "hot",
+    1
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "leech",
+    1
+   ],
+   [
+    5,
+    "dot",
+    2
+   ],
+   [
+    6,
+    "boost",
+    3
+   ],
+   [
+    7,
+    "combo",
+    1
+   ],
+   [
+    8,
+    "dot",
+    2
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "blank",
+    null
+   ],
+   [
+    11,
+    "hit",
+    1
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "dot",
+    2
+   ],
+   [
+    14,
+    "hit",
+    3
+   ],
+   [
+    15,
+    "combo",
+    1
+   ]
+  ],
+  "dice": [
+   "Portable RNGenerator",
+   "Triage Turret",
+   "Longbow",
+   "Crossbow",
+   "Genetic Drifter",
+   "Leeching Lance",
+   "Drafter's Draught",
+   "Cool Whip",
+   "Leeching Lance",
+   "Dwarven Doohickie",
+   "Medsack",
+   "Lance",
+   "Greathammer",
+   "Leeching Lance",
+   "Greaterhammer",
+   "Cool Whip"
+  ]
+ },
+ {
+  "dmg": 19,
+  "second": 18,
+  "paths": 37247,
+  "path": [
+   11,
+   7,
+   6,
+   5,
+   9,
+   13,
+   12
+  ],
+  "plan": [
+   [
+    0,
+    "leap",
+    null
+   ],
+   [
+    1,
+    "pivot",
+    null
+   ],
+   [
+    2,
+    "dodge",
+    null
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "heal",
+    2
+   ],
+   [
+    5,
+    "combo",
+    2
+   ],
+   [
+    6,
+    "hot",
+    2
+   ],
+   [
+    7,
+    "hit",
+    3
+   ],
+   [
+    8,
+    "pivot",
+    null
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "freeze",
+    null
+   ],
+   [
+    11,
+    "boost",
+    2
+   ],
+   [
+    12,
+    "combo",
+    2
+   ],
+   [
+    13,
+    "hit",
+    1
+   ],
+   [
+    14,
+    "heal",
+    2
+   ],
+   [
+    15,
+    "leech",
+    2
+   ]
+  ],
+  "dice": [
+   "Maximum Capacitor",
+   "Mining Mines",
+   "Eye-Frame",
+   "Triage Turret",
+   "Humor-inverter",
+   "Attack Die II",
+   "Humor-inverter",
+   "Greaterhammer",
+   "Mining Mines",
+   "Dwarven Doohickie",
+   "Drafter's Draught",
+   "Tarot Deck",
+   "Grappling Set",
+   "Thorned Bulwark",
+   "Healing Draught",
+   "Leeching Lance"
+  ]
+ },
+ {
+  "dmg": 19,
+  "second": 18,
+  "paths": 5383,
+  "path": [
+   2,
+   3,
+   7,
+   6,
+   10,
+   9,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "block",
+    3
+   ],
+   [
+    1,
+    "hot",
+    1
+   ],
+   [
+    2,
+    "combo",
+    1
+   ],
+   [
+    3,
+    "hit",
+    1
+   ],
+   [
+    4,
+    "leech",
+    1
+   ],
+   [
+    5,
+    "block",
+    3
+   ],
+   [
+    6,
+    "combo",
+    2
+   ],
+   [
+    7,
+    "hit",
+    1
+   ],
+   [
+    8,
+    "block",
+    3
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "dot",
+    2
+   ],
+   [
+    13,
+    "hit",
+    1
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Hataxe",
+   "Portable RNGenerator",
+   "Hidden Estoc",
+   "Dagger",
+   "Genetic Drifter",
+   "Thorned Bulwark",
+   "Greaterhammer",
+   "Thorned Bulwark",
+   "Thorned Bulwark",
+   "Dwarven Doohickie",
+   "Charge-Atlatl",
+   "Healing Draught",
+   "Triage Turret",
+   "Rapier",
+   "Spiked Shield",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 16,
+  "second": 15,
+  "paths": 4157,
+  "path": [
+   3,
+   2,
+   6,
+   10,
+   9,
+   13,
+   12
+  ],
+  "plan": [
+   [
+    0,
+    "blank",
+    null
+   ],
+   [
+    1,
+    "nullify",
+    null
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "hit",
+    1
+   ],
+   [
+    4,
+    "pivot",
+    null
+   ],
+   [
+    5,
+    "blank",
+    null
+   ],
+   [
+    6,
+    "hit",
+    3
+   ],
+   [
+    7,
+    "block",
+    3
+   ],
+   [
+    8,
+    "block",
+    3
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "combo",
+    1
+   ],
+   [
+    11,
+    "heal",
+    2
+   ],
+   [
+    12,
+    "hit",
+    2
+   ],
+   [
+    13,
+    "combo",
+    1
+   ],
+   [
+    14,
+    "block",
+    2
+   ],
+   [
+    15,
+    "dot",
+    2
+   ]
+  ],
+  "dice": [
+   "Hataxe",
+   "Portable RNGenerator",
+   "Hidden Estoc",
+   "Dagger",
+   "Genetic Drifter",
+   "Thorned Bulwark",
+   "Greaterhammer",
+   "Thorned Bulwark",
+   "Thorned Bulwark",
+   "Dwarven Doohickie",
+   "Charge-Atlatl",
+   "Healing Draught",
+   "Triage Turret",
+   "Rapier",
+   "Spiked Shield",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 14,
+  "second": 12,
+  "paths": 101863,
+  "path": [
+   3,
+   2,
+   6,
+   7,
+   11,
+   15,
+   14
+  ],
+  "plan": [
+   [
+    0,
+    "freeze",
+    null
+   ],
+   [
+    1,
+    "dot",
+    2
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "combo",
+    1
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "pivot",
+    null
+   ],
+   [
+    6,
+    "combo",
+    1
+   ],
+   [
+    7,
+    "leech",
+    1
+   ],
+   [
+    8,
+    "dodge",
+    null
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "heal",
+    1
+   ],
+   [
+    11,
+    "combo",
+    1
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "pivot",
+    null
+   ],
+   [
+    14,
+    "combo",
+    2
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Portable RNGenerator",
+   "Triage Turret",
+   "Longbow",
+   "Lance",
+   "Pleasant Parasite?",
+   "Mining Mines",
+   "Leeching Lance",
+   "Sporific Staff",
+   "Eye-Frame",
+   "Dwarven Doohickie",
+   "Medsack",
+   "Lance",
+   "Greathammer",
+   "Leeching Lance",
+   "Greaterhammer",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 13,
+  "second": 12,
+  "paths": 53082,
+  "path": [
+   7,
+   6,
+   10,
+   9,
+   8,
+   12,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "dot",
+    2
+   ],
+   [
+    1,
+    "leech",
+    1
+   ],
+   [
+    2,
+    "leap",
+    null
+   ],
+   [
+    3,
+    "pivot",
+    null
+   ],
+   [
+    4,
+    "leap",
+    null
+   ],
+   [
+    5,
+    "dodge",
+    null
+   ],
+   [
+    6,
+    "combo",
+    2
+   ],
+   [
+    7,
+    "hit",
+    1
+   ],
+   [
+    8,
+    "hit",
+    1
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "heal",
+    2
+   ],
+   [
+    12,
+    "hit",
+    2
+   ],
+   [
+    13,
+    "hit",
+    1
+   ],
+   [
+    14,
+    "nullify",
+    null
+   ],
+   [
+    15,
+    "block",
+    3
+   ]
+  ],
+  "dice": [
+   "Hataxe",
+   "Portable RNGenerator",
+   "Hidden Estoc",
+   "Genetic Drifter",
+   "Eye-Frame",
+   "Winged Boots",
+   "Greaterhammer",
+   "Thorned Bulwark",
+   "Thorned Bulwark",
+   "Dwarven Doohickie",
+   "Charge-Atlatl",
+   "Healing Draught",
+   "Triage Turret",
+   "Rapier",
+   "Spiked Shield",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 11,
+  "second": 10,
+  "paths": 21218,
+  "path": [
+   9,
+   8,
+   4,
+   5,
+   6,
+   10,
+   14
+  ],
+  "plan": [
+   [
+    0,
+    "leap",
+    null
+   ],
+   [
+    1,
+    "leech",
+    1
+   ],
+   [
+    2,
+    "block",
+    2
+   ],
+   [
+    3,
+    "block",
+    2
+   ],
+   [
+    4,
+    "hit",
+    2
+   ],
+   [
+    5,
+    "hit",
+    1
+   ],
+   [
+    6,
+    "hit",
+    1
+   ],
+   [
+    7,
+    "dodge",
+    null
+   ],
+   [
+    8,
+    "hit",
+    2
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "hit",
+    1
+   ],
+   [
+    11,
+    "dodge",
+    null
+   ],
+   [
+    12,
+    "pivot",
+    null
+   ],
+   [
+    13,
+    "leech",
+    1
+   ],
+   [
+    14,
+    "combo",
+    1
+   ],
+   [
+    15,
+    "blank",
+    null
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Sporific Staff",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Dwarven Doohickie",
+   "Dagger",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Portable RNGenerator",
+   "Cool Whip",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 11,
+  "second": 10,
+  "paths": 18055,
+  "path": [
+   5,
+   6,
+   7,
+   11,
+   10,
+   14,
+   15
+  ],
+  "plan": [
+   [
+    0,
+    "heal",
+    2
+   ],
+   [
+    1,
+    "nullify",
+    null
+   ],
+   [
+    2,
+    "blank",
+    null
+   ],
+   [
+    3,
+    "nullify",
+    null
+   ],
+   [
+    4,
+    "leap",
+    null
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "hit",
+    1
+   ],
+   [
+    7,
+    "combo",
+    1
+   ],
+   [
+    8,
+    "nullify",
+    null
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "pivot",
+    null
+   ],
+   [
+    12,
+    "nullify",
+    null
+   ],
+   [
+    13,
+    "block",
+    1
+   ],
+   [
+    14,
+    "hit",
+    2
+   ],
+   [
+    15,
+    "combo",
+    1
+   ]
+  ],
+  "dice": [
+   "Pleasant Parasite?",
+   "Portable RNGenerator",
+   "Greataxe",
+   "Unlabelled Mixture",
+   "Eye-Frame",
+   "Acid Potion",
+   "Cool Whip",
+   "Genetic Drifter",
+   "Portable RNGenerator",
+   "Dwarven Doohickie",
+   "Longbow",
+   "Sporific Staff",
+   "Genetic Drifter",
+   "Buckler",
+   "Drill Shield",
+   "Pleasant Parasite?"
+  ]
+ },
+ {
+  "dmg": 9,
+  "second": 8,
+  "paths": 16535,
+  "path": [
+   3,
+   2,
+   6,
+   11,
+   15,
+   14,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "hot",
+    1
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "leech",
+    1
+   ],
+   [
+    3,
+    "hit",
+    1
+   ],
+   [
+    4,
+    "heal",
+    2
+   ],
+   [
+    5,
+    "hot",
+    2
+   ],
+   [
+    6,
+    "pivot",
+    null
+   ],
+   [
+    7,
+    "blank",
+    null
+   ],
+   [
+    8,
+    "nullify",
+    null
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "heal",
+    1
+   ],
+   [
+    11,
+    "combo",
+    1
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "combo",
+    1
+   ],
+   [
+    14,
+    "hot",
+    2
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Ironskin Draught",
+   "Triage Turret",
+   "Sporific Staff",
+   "Lance",
+   "Medsack",
+   "Humor-inverter",
+   "Leeching Lance",
+   "Thorned Bulwark",
+   "Portable RNGenerator",
+   "Dwarven Doohickie",
+   "Medsack",
+   "Buckler",
+   "Greathammer",
+   "Pleasant Parasite?",
+   "Humor-inverter",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 33,
+  "second": 32,
+  "paths": 5673,
+  "path": [
+   4,
+   5,
+   9,
+   13,
+   14,
+   15,
+   11,
+   7
+  ],
+  "plan": [
+   [
+    0,
+    "heal",
+    2
+   ],
+   [
+    1,
+    "hot",
+    2
+   ],
+   [
+    2,
+    "block",
+    3
+   ],
+   [
+    3,
+    "block",
+    2
+   ],
+   [
+    4,
+    "hit",
+    2
+   ],
+   [
+    5,
+    "hit",
+    1
+   ],
+   [
+    6,
+    "block",
+    3
+   ],
+   [
+    7,
+    "combo",
+    3
+   ],
+   [
+    8,
+    "dot",
+    2
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "blank",
+    null
+   ],
+   [
+    11,
+    "hot",
+    2
+   ],
+   [
+    12,
+    "heal",
+    2
+   ],
+   [
+    13,
+    "boost",
+    4
+   ],
+   [
+    14,
+    "combo",
+    2
+   ],
+   [
+    15,
+    "hot",
+    1
+   ]
+  ],
+  "dice": [
+   "Humor-inverter",
+   "Humor-inverter",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Longbow",
+   "Rapier",
+   "Thorned Bulwark",
+   "Winged Boots",
+   "Acid Potion",
+   "Dwarven Doohickie",
+   "Humor-inverter",
+   "Humor-inverter",
+   "Pleasant Parasite?",
+   "Maximum Capacitor",
+   "Mining Mines",
+   "Ironskin Draught"
+  ]
+ },
+ {
+  "dmg": 32,
+  "second": 30,
+  "paths": 9247,
+  "path": [
+   4,
+   8,
+   9,
+   5,
+   6,
+   10,
+   14,
+   15
+  ],
+  "plan": [
+   [
+    0,
+    "leap",
+    null
+   ],
+   [
+    1,
+    "hot",
+    2
+   ],
+   [
+    2,
+    "pivot",
+    null
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "combo",
+    2
+   ],
+   [
+    6,
+    "hit",
+    2
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "pivot",
+    null
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "combo",
+    2
+   ],
+   [
+    11,
+    "block",
+    2
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "blank",
+    null
+   ],
+   [
+    14,
+    "hit",
+    2
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Humor-inverter",
+   "Maneuver Die II",
+   "Ironskin Draught",
+   "Mining Mines",
+   "Attack Die II",
+   "Hidden Estoc",
+   "Maneuver Die II",
+   "Sporific Staff",
+   "Dwarven Doohickie",
+   "Dagger",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Hataxe",
+   "Acid Potion",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 31,
+  "second": 30,
+  "paths": 45586,
+  "path": [
+   0,
+   1,
+   6,
+   7,
+   11,
+   10,
+   9,
+   5
+  ],
+  "plan": [
+   [
+    0,
+    "boost",
+    3
+   ],
+   [
+    1,
+    "pivot",
+    null
+   ],
+   [
+    2,
+    "leap",
+    null
+   ],
+   [
+    3,
+    "heal",
+    2
+   ],
+   [
+    4,
+    "heal",
+    2
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "combo",
+    2
+   ],
+   [
+    7,
+    "combo",
+    1
+   ],
+   [
+    8,
+    "hot",
+    1
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "hit",
+    1
+   ],
+   [
+    11,
+    "pivot",
+    null
+   ],
+   [
+    12,
+    "dodge",
+    null
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "heal",
+    2
+   ],
+   [
+    15,
+    "leech",
+    2
+   ]
+  ],
+  "dice": [
+   "Maximum Capacitor",
+   "Mining Mines",
+   "Eye-Frame",
+   "Triage Turret",
+   "Humor-inverter",
+   "Hidden Estoc",
+   "Greathammer",
+   "Pleasant Parasite?",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Thorned Bulwark",
+   "Tarot Deck",
+   "Grappling Set",
+   "Thorned Bulwark",
+   "Healing Draught",
+   "Leeching Lance"
+  ]
+ },
+ {
+  "dmg": 22,
+  "second": 20,
+  "paths": 28512,
+  "path": [
+   15,
+   14,
+   13,
+   12,
+   8,
+   4,
+   0,
+   1
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    2
+   ],
+   [
+    1,
+    "hit",
+    2
+   ],
+   [
+    2,
+    "heal",
+    2
+   ],
+   [
+    3,
+    "nullify",
+    null
+   ],
+   [
+    4,
+    "boost",
+    3
+   ],
+   [
+    5,
+    "nullify",
+    null
+   ],
+   [
+    6,
+    "nullify",
+    null
+   ],
+   [
+    7,
+    "leech",
+    1
+   ],
+   [
+    8,
+    "block",
+    2
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "hot",
+    2
+   ],
+   [
+    11,
+    "leech",
+    1
+   ],
+   [
+    12,
+    "combo",
+    1
+   ],
+   [
+    13,
+    "hit",
+    3
+   ],
+   [
+    14,
+    "nullify",
+    null
+   ],
+   [
+    15,
+    "combo",
+    2
+   ]
+  ],
+  "dice": [
+   "Mining Mines",
+   "Hidden Estoc",
+   "Medsack",
+   "Spiked Shield",
+   "Drafter's Draught",
+   "Healing Draught",
+   "Portable RNGenerator",
+   "Genetic Drifter",
+   "Spiked Shield",
+   "Dwarven Doohickie",
+   "Humor-inverter",
+   "Sporific Staff",
+   "Pleasant Parasite?",
+   "Greaterhammer",
+   "Drill Shield",
+   "Cool Whip"
+  ]
+ },
+ {
+  "dmg": 22,
+  "second": 20,
+  "paths": 28200,
+  "path": [
+   3,
+   7,
+   6,
+   10,
+   9,
+   5,
+   4,
+   0
+  ],
+  "plan": [
+   [
+    0,
+    "hit",
+    3
+   ],
+   [
+    1,
+    "dot",
+    2
+   ],
+   [
+    2,
+    "leap",
+    null
+   ],
+   [
+    3,
+    "combo",
+    1
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "pivot",
+    null
+   ],
+   [
+    6,
+    "hit",
+    2
+   ],
+   [
+    7,
+    "hit",
+    1
+   ],
+   [
+    8,
+    "block",
+    3
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "block",
+    1
+   ],
+   [
+    12,
+    "dot",
+    2
+   ],
+   [
+    13,
+    "dodge",
+    null
+   ],
+   [
+    14,
+    "hot",
+    2
+   ],
+   [
+    15,
+    "block",
+    3
+   ]
+  ],
+  "dice": [
+   "Greaterhammer",
+   "Triage Turret",
+   "Hidden Estoc",
+   "Lance",
+   "Eye-Frame",
+   "Winged Boots",
+   "Longsword",
+   "Thorned Bulwark",
+   "Thorned Bulwark",
+   "Dwarven Doohickie",
+   "Charge-Atlatl",
+   "Buckler",
+   "Triage Turret",
+   "Rapier",
+   "Humor-inverter",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 22,
+  "second": 20,
+  "paths": 15969,
+  "path": [
+   7,
+   11,
+   10,
+   14,
+   13,
+   9,
+   5,
+   0
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    2
+   ],
+   [
+    1,
+    "block",
+    3
+   ],
+   [
+    2,
+    "block",
+    3
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "dodge",
+    null
+   ],
+   [
+    6,
+    "block",
+    3
+   ],
+   [
+    7,
+    "hit",
+    2
+   ],
+   [
+    8,
+    "heal",
+    2
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "hot",
+    2
+   ],
+   [
+    11,
+    "hit",
+    2
+   ],
+   [
+    12,
+    "heal",
+    2
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "combo",
+    2
+   ],
+   [
+    15,
+    "freeze",
+    null
+   ]
+  ],
+  "dice": [
+   "Claymore",
+   "Drill Shield",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Humor-inverter",
+   "Rapier",
+   "Thorned Bulwark",
+   "Triage Turret",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Humor-inverter",
+   "Acid Potion",
+   "Pleasant Parasite?",
+   "Thorned Bulwark",
+   "Mining Mines",
+   "Portable RNGenerator"
+  ]
+ },
+ {
+  "dmg": 20,
+  "second": 19,
+  "paths": 4604,
+  "path": [
+   3,
+   2,
+   6,
+   5,
+   4,
+   8,
+   9,
+   10
+  ],
+  "plan": [
+   [
+    0,
+    "block",
+    1
+   ],
+   [
+    1,
+    "blank",
+    null
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "combo",
+    1
+   ],
+   [
+    4,
+    "combo",
+    2
+   ],
+   [
+    5,
+    "pivot",
+    null
+   ],
+   [
+    6,
+    "boost",
+    2
+   ],
+   [
+    7,
+    "block",
+    3
+   ],
+   [
+    8,
+    "hit",
+    1
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "block",
+    1
+   ],
+   [
+    12,
+    "heal",
+    2
+   ],
+   [
+    13,
+    "dodge",
+    null
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "blank",
+    null
+   ]
+  ],
+  "dice": [
+   "Ironskin Draught",
+   "Triage Turret",
+   "Hidden Estoc",
+   "Lance",
+   "Eye-Frame",
+   "Winged Boots",
+   "Longbow",
+   "Thorned Bulwark",
+   "Dagger",
+   "Dwarven Doohickie",
+   "Charge-Atlatl",
+   "Buckler",
+   "Triage Turret",
+   "Rapier",
+   "Humor-inverter",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 14,
+  "second": 12,
+  "paths": 13772,
+  "path": [
+   1,
+   5,
+   4,
+   8,
+   9,
+   10,
+   11,
+   15
+  ],
+  "plan": [
+   [
+    0,
+    "leap",
+    null
+   ],
+   [
+    1,
+    "hit",
+    2
+   ],
+   [
+    2,
+    "dodge",
+    null
+   ],
+   [
+    3,
+    "leap",
+    null
+   ],
+   [
+    4,
+    "hit",
+    2
+   ],
+   [
+    5,
+    "hit",
+    2
+   ],
+   [
+    6,
+    "blank",
+    null
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "hit",
+    2
+   ],
+   [
+    9,
+    "boost",
+    2
+   ],
+   [
+    10,
+    "hit",
+    2
+   ],
+   [
+    11,
+    "pivot",
+    null
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "hot",
+    1
+   ],
+   [
+    14,
+    "nullify",
+    null
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Maneuver Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Attack Die II",
+   "Dwarven Doohickie",
+   "Attack Die II",
+   "Maneuver Die II",
+   "Maneuver Die II",
+   "Portable RNGenerator",
+   "Portable RNGenerator",
+   "Greathammer"
+  ]
+ },
+ {
+  "dmg": 12,
+  "second": 11,
+  "paths": 15302,
+  "path": [
+   0,
+   1,
+   2,
+   3,
+   7,
+   11,
+   15,
+   14
+  ],
+  "plan": [
+   [
+    0,
+    "hit",
+    2
+   ],
+   [
+    1,
+    "hit",
+    1
+   ],
+   [
+    2,
+    "block",
+    3
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "pivot",
+    null
+   ],
+   [
+    6,
+    "block",
+    3
+   ],
+   [
+    7,
+    "hit",
+    2
+   ],
+   [
+    8,
+    "blank",
+    null
+   ],
+   [
+    9,
+    "pivot",
+    null
+   ],
+   [
+    10,
+    "pivot",
+    null
+   ],
+   [
+    11,
+    "block",
+    3
+   ],
+   [
+    12,
+    "blank",
+    null
+   ],
+   [
+    13,
+    "blank",
+    null
+   ],
+   [
+    14,
+    "hit",
+    2
+   ],
+   [
+    15,
+    "combo",
+    1
+   ]
+  ],
+  "dice": [
+   "Claymore",
+   "Rapier",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Humor-inverter",
+   "Winged Boots",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Sporific Staff",
+   "Hataxe",
+   "Triage Turret",
+   "Thorned Bulwark",
+   "Leeching Lance",
+   "Portable RNGenerator"
+  ]
+ },
+ {
+  "dmg": 11,
+  "second": 10,
+  "paths": 7339,
+  "path": [
+   0,
+   1,
+   2,
+   3,
+   7,
+   6,
+   5,
+   9
+  ],
+  "plan": [
+   [
+    0,
+    "boost",
+    4
+   ],
+   [
+    1,
+    "hit",
+    1
+   ],
+   [
+    2,
+    "hit",
+    1
+   ],
+   [
+    3,
+    "hit",
+    2
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "leech",
+    1
+   ],
+   [
+    6,
+    "block",
+    3
+   ],
+   [
+    7,
+    "hit",
+    2
+   ],
+   [
+    8,
+    "blank",
+    null
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "pivot",
+    null
+   ],
+   [
+    11,
+    "blank",
+    null
+   ],
+   [
+    12,
+    "block",
+    1
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "dot",
+    2
+   ],
+   [
+    15,
+    "leap",
+    null
+   ]
+  ],
+  "dice": [
+   "Maximum Capacitor",
+   "Rapier",
+   "Thorned Bulwark",
+   "Triage Turret",
+   "Humor-inverter",
+   "Sporific Staff",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Sporific Staff",
+   "Hataxe",
+   "Tarot Deck",
+   "Thorned Bulwark",
+   "Acid Potion",
+   "Hidden Estoc"
+  ]
+ },
+ {
+  "dmg": 11,
+  "second": 10,
+  "paths": 6157,
+  "path": [
+   3,
+   2,
+   1,
+   5,
+   9,
+   8,
+   12,
+   13
+  ],
+  "plan": [
+   [
+    0,
+    "hot",
+    1
+   ],
+   [
+    1,
+    "heal",
+    2
+   ],
+   [
+    2,
+    "hit",
+    2
+   ],
+   [
+    3,
+    "hit",
+    1
+   ],
+   [
+    4,
+    "dodge",
+    null
+   ],
+   [
+    5,
+    "boost",
+    2
+   ],
+   [
+    6,
+    "leech",
+    2
+   ],
+   [
+    7,
+    "block",
+    3
+   ],
+   [
+    8,
+    "hit",
+    1
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "leap",
+    null
+   ],
+   [
+    11,
+    "block",
+    1
+   ],
+   [
+    12,
+    "hit",
+    2
+   ],
+   [
+    13,
+    "hit",
+    1
+   ],
+   [
+    14,
+    "blank",
+    null
+   ],
+   [
+    15,
+    "block",
+    3
+   ]
+  ],
+  "dice": [
+   "Ironskin Draught",
+   "Triage Turret",
+   "Hidden Estoc",
+   "Lance",
+   "Eye-Frame",
+   "Winged Boots",
+   "Leeching Lance",
+   "Thorned Bulwark",
+   "Dagger",
+   "Dwarven Doohickie",
+   "Hidden Estoc",
+   "Buckler",
+   "Greathammer",
+   "Rapier",
+   "Humor-inverter",
+   "Hataxe"
+  ]
+ },
+ {
+  "dmg": 9,
+  "second": 8,
+  "paths": 7233,
+  "path": [
+   14,
+   10,
+   11,
+   7,
+   6,
+   5,
+   1,
+   0
+  ],
+  "plan": [
+   [
+    0,
+    "combo",
+    1
+   ],
+   [
+    1,
+    "boost",
+    3
+   ],
+   [
+    2,
+    "blank",
+    null
+   ],
+   [
+    3,
+    "dodge",
+    null
+   ],
+   [
+    4,
+    "nullify",
+    null
+   ],
+   [
+    5,
+    "pivot",
+    null
+   ],
+   [
+    6,
+    "freeze",
+    null
+   ],
+   [
+    7,
+    "hit",
+    1
+   ],
+   [
+    8,
+    "leech",
+    2
+   ],
+   [
+    9,
+    "block",
+    2
+   ],
+   [
+    10,
+    "heal",
+    2
+   ],
+   [
+    11,
+    "combo",
+    1
+   ],
+   [
+    12,
+    "block",
+    2
+   ],
+   [
+    13,
+    "dot",
+    2
+   ],
+   [
+    14,
+    "hit",
+    3
+   ],
+   [
+    15,
+    "blank",
+    null
+   ]
+  ],
+  "dice": [
+   "Portable RNGenerator",
+   "Triage Turret",
+   "Longbow",
+   "Crossbow",
+   "Genetic Drifter",
+   "Leeching Lance",
+   "Drafter's Draught",
+   "Cool Whip",
+   "Leeching Lance",
+   "Dwarven Doohickie",
+   "Medsack",
+   "Lance",
+   "Greathammer",
+   "Leeching Lance",
+   "Greaterhammer",
+   "Cool Whip"
+  ]
+ },
+ {
+  "dmg": 8,
+  "second": 7,
+  "paths": 20977,
+  "path": [
+   1,
+   2,
+   6,
+   5,
+   9,
+   10,
+   11,
+   15
+  ],
+  "plan": [
+   [
+    0,
+    "leap",
+    null
+   ],
+   [
+    1,
+    "hit",
+    1
+   ],
+   [
+    2,
+    "block",
+    3
+   ],
+   [
+    3,
+    "blank",
+    null
+   ],
+   [
+    4,
+    "hot",
+    2
+   ],
+   [
+    5,
+    "hot",
+    1
+   ],
+   [
+    6,
+    "hit",
+    1
+   ],
+   [
+    7,
+    "block",
+    2
+   ],
+   [
+    8,
+    "heal",
+    2
+   ],
+   [
+    9,
+    "hit",
+    2
+   ],
+   [
+    10,
+    "leech",
+    1
+   ],
+   [
+    11,
+    "hit",
+    2
+   ],
+   [
+    12,
+    "pivot",
+    null
+   ],
+   [
+    13,
+    "block",
+    3
+   ],
+   [
+    14,
+    "dot",
+    2
+   ],
+   [
+    15,
+    "hit",
+    2
+   ]
+  ],
+  "dice": [
+   "Maximum Capacitor",
+   "Rapier",
+   "Thorned Bulwark",
+   "Triage Turret",
+   "Humor-inverter",
+   "Sporific Staff",
+   "Thorned Bulwark",
+   "Spiked Shield",
+   "Healing Draught",
+   "Dwarven Doohickie",
+   "Sporific Staff",
+   "Hataxe",
+   "Tarot Deck",
+   "Thorned Bulwark",
+   "Acid Potion",
+   "Hidden Estoc"
+  ]
+ }
+]

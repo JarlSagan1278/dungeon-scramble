@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.263 (Dec 31, 2026)
+- Combo help text said "Shield" where the player's face is called Block (face card and the Combo glow tip).
+- Media: path puzzle picture cards (tools/media/puzzle_cards.js + puzzle_cards_mk.js), 23 puzzles in docs/release/posts/puzzles/.
+
 ## 1.42.262 (Dec 31, 2026)
 - YouTube Playables funnel: each fight's result also says its average dice per path and how many turns sent one or two dice.
 

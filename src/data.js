@@ -5,7 +5,7 @@
 // tweak/fix like a wording or layout change, minor (x.Y.0) for a new
 // feature, major (X.0.0) for a breaking/full redesign. Shown in Settings
 // so there's always a quick way to tell whether two builds differ.
-const GAME_VERSION = '1.42.262';
+const GAME_VERSION = '1.42.263';
 // Dec 10 (Jeremy: earn the Steam and Apple fees with the Play release): where the full game is sold. PLAY_LIVE goes true
 // on the day Google Play's store page is public; until then nothing links there (localStorage dungeonScramblePlayLive='1'
 // previews it). Steam builds never link to another store.
@@ -90,7 +90,7 @@ const LABEL = { hit:'Hit', combo:'Combo', boost:'Boost', dot:'D.O.T.', leech:'Le
 // language without needing a separate how-to-play primer.
 const FACE_DESC = {
   hit: 'Deals damage equal to its value.',
-  combo: 'Deals damage that grows with each Hit, Combo, Shield, H.O.T. or D.O.T. die next to it on the board.',
+  combo: 'Deals damage that grows with each Hit, Combo, Block, H.O.T. or D.O.T. die next to it on the board.',
   boost: "Multiplies the next Hit, Combo, D.O.T., Leech damage or Block in your path (not healing). Sidesteps, Leaps and Pivots pass it on; any other face wastes it. Boosts don't stack: a Boost right after a Boost replaces it.",
   dot: "Applies stacking damage-over-time to the enemy.",
   leech: "Damages the enemy and heals you the same amount, over time.",

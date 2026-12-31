@@ -1,0 +1,1 @@
+{"n":1,"dmg":22,"foe":"Filament Bunny","dice":5,"shown":22,"sum":[6,2,12,2],"faces":["combo","hit","block","hot","blank","nullify","pivot","leech"],"steps":[{"type":"combo","v":2,"dmg":6},{"type":"hit","v":2,"dmg":2},{"type":"combo","v":3,"dmg":12},{"type":"pivot","v":0,"dmg":0},{"type":"hit","v":2,"dmg":2}]}

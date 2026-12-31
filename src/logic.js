@@ -2257,7 +2257,7 @@ function attackNeighborsCount(idx){ return attackNeighborIndices(idx).length; }
 // Builds the tile-by-tile "ripple" order for the Combo-chain visual: each
 // Combo die in the path, immediately followed by the neighboring tiles that
 // scaled its damage (the same COMBO_NEIGHBOR_TYPES set attackNeighborsCount()
-// counts -- Hit, Combo, Shield, H.O.T. and D.O.T.)
+// counts -- Hit, Combo, Block, H.O.T. and D.O.T.)
 // -- so the one mechanic that's actually a spatial/board-state bonus gets a
 // visible chain-reaction pulse instead of resolving as a single silent
 // number, same as every other path action. Consumed (read once, then

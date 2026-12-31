@@ -45,7 +45,65 @@ and the link line. Puzzles keep their "Pause and find it! Comment your path." li
 | 18 | Jan 16 | Devlog: balance (text only) | none | text: I balance it with a bot that plays thousands of runs. Players finding broken combos is fine. A foe killing you in a turn you couldn't see coming isn't, so every foe shows its next move. #gamedev |
 | 19 | Jan 17 | Devlog: iPhone bug (text only) | none | text: A tester bug I liked: on iPhone, dice that only changed their outline sometimes didn't redraw, so your path looked wrong. The fix was drawing the path rings on their own layer over the dice. #gamedev |
 
-Rows 17-19 are text posts (no video): use the text as written plus the link line. After #19 the queue is empty: tell Jeremy, and suggest a devlog-style text post (Bluesky likes those) or new clips.
+Rows 17-19 are text posts (no video): use the text as written plus the link line.
+
+## Path puzzle pictures (Dec 31, Jeremy: "Do 1", still-picture puzzles)
+Cards: docs/release/posts/puzzles/card_<n>_q.jpg (puzzle) and card_<n>_a.jpg (answer), 1080x1350, made by
+tools/media/puzzle_cards.js + puzzle_cards_mk.js from real trays in the release build (puzzle_find.js, one best set of
+dice; the game's counter checked every answer). p<n>.json holds each one's numbers. To post a row: upload_asset with
+file (name + exact byte size), PUT the file to the returned URL with curl, then create_post with the image ids in the
+order given. Alt text: puzzle "A 4x4 tray of dice from Dungeon Scramble. One path through it deals <dmg> damage."; answer
+"The answer to Path Puzzle #<n>: the path drawn on the tray, <sum from p<n>.json joined with + > = <dmg>."
+Bluesky text = the row text, a blank line and the link line. Already uploaded: card_1_q 6b35dd78a48f01aa3e227fc7,
+card_1_a 6b35dd79a48f01aa3e227fc9.
+
+| # | Day | Pictures | Text (before the link line) |
+|---|---|---|---|
+| 20 | Jan 18 | card_1_q.jpg | Path Puzzle #1: one path deals 22. Can you find it? Comment your path. Answer tomorrow. #indiegames #puzzle |
+| 21 | Jan 19 | card_2_q.jpg + card_1_a.jpg | Path Puzzle #2: one path deals 17. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 22 | Jan 20 | card_3_q.jpg + card_2_a.jpg | Path Puzzle #3: one path deals 8. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 23 | Jan 21 | card_4_q.jpg + card_3_a.jpg | Path Puzzle #4: one path deals 8. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 24 | Jan 22 | card_5_q.jpg + card_4_a.jpg | Path Puzzle #5: one path deals 15. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 25 | Jan 23 | card_6_q.jpg + card_5_a.jpg | Path Puzzle #6: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 26 | Jan 24 | card_7_q.jpg + card_6_a.jpg | Path Puzzle #7: one path deals 24. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 27 | Jan 25 | card_8_q.jpg + card_7_a.jpg | Path Puzzle #8: one path deals 20. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 28 | Jan 26 | card_9_q.jpg + card_8_a.jpg | Path Puzzle #9: one path deals 19. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 29 | Jan 27 | card_10_q.jpg + card_9_a.jpg | Path Puzzle #10: one path deals 19. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 30 | Jan 28 | card_11_q.jpg + card_10_a.jpg | Path Puzzle #11: one path deals 16. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 31 | Jan 29 | card_12_q.jpg + card_11_a.jpg | Path Puzzle #12: one path deals 13. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 32 | Jan 30 | card_13_q.jpg + card_12_a.jpg | Path Puzzle #13: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 33 | Jan 31 | card_14_q.jpg + card_13_a.jpg | Path Puzzle #14: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 34 | Feb 1 | card_15_q.jpg + card_14_a.jpg | Path Puzzle #15: one path deals 33. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 35 | Feb 2 | card_16_q.jpg + card_15_a.jpg | Path Puzzle #16: one path deals 32. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 36 | Feb 3 | card_17_q.jpg + card_16_a.jpg | Path Puzzle #17: one path deals 31. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 37 | Feb 4 | card_18_q.jpg + card_17_a.jpg | Path Puzzle #18: one path deals 22. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 38 | Feb 5 | card_19_q.jpg + card_18_a.jpg | Path Puzzle #19: one path deals 22. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 39 | Feb 6 | card_20_q.jpg + card_19_a.jpg | Path Puzzle #20: one path deals 20. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 40 | Feb 7 | card_21_q.jpg + card_20_a.jpg | Path Puzzle #21: one path deals 14. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 41 | Feb 8 | card_22_q.jpg + card_21_a.jpg | Path Puzzle #22: one path deals 12. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 42 | Feb 9 | card_23_q.jpg + card_22_a.jpg | Path Puzzle #23: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 43 | Feb 10 | card_23_a.jpg | The answer to Path Puzzle #23. That's the last one for now. Did you get it? #indiegames #puzzle |
+
+After #43 the queue is empty: tell Jeremy, and suggest a devlog-style text post (Bluesky likes those) or new clips.
+
+### Instagram: one puzzle carousel a week (Tuesdays 11:15 AM PT)
+Instagram channel 6b1c24ea5ead0a865d98468a, type post (carousel: puzzle, then answer), shouldShareToFeed true. Caption =
+the row text, then " First two floors free on Google Play: link in bio", a blank line and
+"#puzzle #roguelike #dicegame #indiegame #brainteaser #indiedev". Only when IG has a free slot (10 max) and the day has
+no other IG post.
+
+| # | Day | Pictures | Caption start |
+|---|---|---|---|
+| IG1 | Tue Jan 19 | card_1_q.jpg + card_1_a.jpg | Path Puzzle #1 🧩 One path deals 22. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG2 | Tue Jan 26 | card_2_q.jpg + card_2_a.jpg | Path Puzzle #2 🧩 One path deals 17. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG3 | Tue Feb 2 | card_3_q.jpg + card_3_a.jpg | Path Puzzle #3 🧩 One path deals 8. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG4 | Tue Feb 9 | card_4_q.jpg + card_4_a.jpg | Path Puzzle #4 🧩 One path deals 8. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG5 | Tue Feb 16 | card_5_q.jpg + card_5_a.jpg | Path Puzzle #5 🧩 One path deals 15. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG6 | Tue Feb 23 | card_6_q.jpg + card_6_a.jpg | Path Puzzle #6 🧩 One path deals 11. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG7 | Tue Mar 2 | card_7_q.jpg + card_7_a.jpg | Path Puzzle #7 🧩 One path deals 24. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG8 | Tue Mar 9 | card_8_q.jpg + card_8_a.jpg | Path Puzzle #8 🧩 One path deals 20. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG9 | Tue Mar 16 | card_9_q.jpg + card_9_a.jpg | Path Puzzle #9 🧩 One path deals 19. Find it, then swipe for the answer. Comment how fast you got it. |
+| IG10 | Tue Mar 23 | card_10_q.jpg + card_10_a.jpg | Path Puzzle #10 🧩 One path deals 19. Find it, then swipe for the answer. Comment how fast you got it. |
 
 ## Done
 - Dec 29: plan written; Jeremy swapped YouTube for Bluesky in Buffer (channel 6b345be1ff36e1dda236e98b, dungeonscramble.bsky.social).
