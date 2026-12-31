@@ -27,6 +27,12 @@ const serve = h => new Promise(r => { const s = http.createServer(h).listen(0, (
     ok(r.path === 1 && r.dice === 16 && !bad.length, `plays inside ${name}, no errors or outside requests ${JSON.stringify([r, bad.slice(0, 3)])}`);
     await p.close();
   }
+  { // Dec 31 (Jeremy): portal players are asked about play data only on the end screen, never mid-run
+    const p = await browser.newPage({ viewport: { width: 395, height: 769 } }); await p.goto(`http://127.0.0.1:${game}/`); await p.waitForTimeout(1200);
+    const r = await p.evaluate(() => { localStorage.setItem('dungeonScrambleShareAskTest', '1'); newGame('dwarf', 'guard'); S.guide = null; S.relicChoice = null; S.encounter = drawEncounter('enemy'); S.screen = 'game'; render();
+      S.tele.events.push({ e: 'room_win', type: 'Standard' }, { e: 'room_win', type: 'Standard' }); maybeShareAskMidRun();
+      return { url: !!PLAYDATA_URL, asked: !!document.querySelector('.share-ask-modal'), end: /share-ask/.test(shareDataAskHTML()) }; });
+    ok(!r.asked && (!r.url || r.end), `no mid-run play-data question; the end screen still asks ${JSON.stringify(r)}`); await p.close(); }
   const SCREENS = { title: () => {}, setup: () => document.getElementById('title-newrun-btn').click(),
     fight: () => { newGame('dwarf', 'guard'); S.guide = null; S.relicChoice = null; S.encounter = drawEncounter('enemy'); S.screen = 'game'; render(); },
     camp: () => { newGame('dwarf', 'guard'); S.guide = null; S.relicChoice = null; S.screen = 'camp'; S.routeStep = 4; render(); },

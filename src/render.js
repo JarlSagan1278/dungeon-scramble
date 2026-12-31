@@ -5459,14 +5459,15 @@ function renderLootModal(){
     body.innerHTML = `<div class="pick-ribbon" title="Choose one ${lootName} Loot Die to add to your tray">Pick one</div><div class="loot-options" id="loot-options"></div>`;
     const container = body.querySelector('#loot-options');
     let locked = false; // guards against picking a second option once one's chosen
+    const sug = fin ? -1 : firstGameSuggest(options.map(o=>dieWorth(o)));
     options.forEach((opt,i)=>{
       const art = LOOT_ART[opt.name];
       const isNew = (S.lootChoice.fresh||[]).includes(opt.name);
       // Nov 4: a die from a deeper floor (the Elite door's extra choice) keeps its own tier color and says where it came from
       const deep = !fin && !opt.inverse && opt.cat && opt.cat!==tier && LOOT_TIER_ACCENT[opt.cat];
       const acc = deep ? LOOT_TIER_ACCENT[opt.cat] : accent;
-      const card = el(`<div class="loot-opt loot-opt-reveal${deep?' loot-opt-deeper':''}" style="--loot-tier-color:${acc.color}; --loot-tier-glow:${acc.glow}; animation-delay:${(i*0.1).toFixed(2)}s;">
-          ${isNew?'<span class="new-tag new-tag-card">NEW!</span>':''}${deep?`<span class="deeper-tag">Deeper loot</span>`:''}${lootBoonPipsHTML(opt)}
+      const card = el(`<div class="loot-opt loot-opt-reveal${deep?' loot-opt-deeper':''}${i===sug?' first-suggest':''}" style="--loot-tier-color:${acc.color}; --loot-tier-glow:${acc.glow}; animation-delay:${(i*0.1).toFixed(2)}s;">
+          ${i===sug?SUGGEST_RIBBON:''}${isNew?'<span class="new-tag new-tag-card">NEW!</span>':''}${deep?`<span class="deeper-tag">Deeper loot</span>`:''}${lootBoonPipsHTML(opt)}
           <div class="loot-opt-streaks">${lootStreaksHTML(0.5+i*0.12)}</div>
           ${lootPreviewTileHTML(opt, `loot-${i}`, art)}
           <div class="faces-tiles">${opt.faces.map(f=>f.type==='blank'
@@ -6056,6 +6057,17 @@ function openCodexModal(tab){
   overlay.onclick = (ev)=>{ if(ev.target===overlay) close(); };
 }
 
+// Dec 31 (Jeremy: build it; first-run players left at the first 3-way loot pick and the first relic shrine): in a device's
+// first game (firstGame(): Floor 1 of the guided run) the loot and relic windows mark one pick as Suggested. Any card can
+// still be picked. Loot by face worth (dieWorth, the swap suggester's weights); relics by the Dec 20 census (win-rate
+// points vs no relic, STUDY_FINDINGS); a relic not listed counts 0. Nothing is marked when all picks score the same.
+const RELIC_SUGGEST = {bloodletter:23, spore_satchel:15, barbed_buckler:14, gambeson:13, venom_vial:10, shrine_bell:-8, hungry_blade:-4, pivot_compass:-3};
+const SUGGEST_RIBBON = '<span class="swap-suggest-ribbon first-suggest-ribbon" title="A good pick for a first run. Any of them works.">Suggested</span>';
+function firstGameSuggest(scores){
+  if(typeof firstGame!=='function' || !firstGame() || scores.length < 2) return -1;
+  let best = 0; scores.forEach((v,i)=>{ if(v > scores[best]) best = i; });
+  return scores.every(v=>v===scores[best]) ? -1 : best;
+}
 // Relic Shrine: pick 1 of 3 (S.relicChoice, see runShrineEffect 'relicChoice').
 function renderRelicChoiceModal(){
   const {name, options} = S.relicChoice;
@@ -6066,9 +6078,10 @@ function renderRelicChoiceModal(){
     </div></div>`);
   openUniqueOverlay('relic-choice', overlay);
   const list = overlay.querySelector('#relic-choice-list');
-  options.forEach(id=>{
+  const sug = S.relicChoice.patron ? -1 : firstGameSuggest(options.map(id=>RELIC_SUGGEST[id]||0));
+  options.forEach((id,i)=>{
     const r = relicById(id);
-    const card = el(`<div class="relic-choice-card">${relicBadgeHTML(r, 'relic-badge-lg')}<div><div class="relic-name">${r.name}</div><div class="relic-desc">${r.desc}</div></div></div>`);
+    const card = el(`<div class="relic-choice-card${i===sug?' first-suggest':''}">${i===sug?SUGGEST_RIBBON:''}${relicBadgeHTML(r, 'relic-badge-lg')}<div><div class="relic-name">${r.name}</div><div class="relic-desc">${r.desc}</div></div></div>`);
     card.onclick = ()=>{
       if(overlay.dataset.picked) return;
       overlay.dataset.picked = '1';
@@ -7692,6 +7705,7 @@ function shareDataAskHTML(){
 function maybeShareAskMidRun(){
   try{
     if(!PLAYDATA_URL || shareDataPref() || !S || !S.tele || S.tele.shareAsked) return;
+    if(BUILD.portal) return; // Dec 31 (Jeremy): portal players are asked only on the end screen (players there leave at pauses)
     if(typeof navigator!=='undefined' && navigator.webdriver && !localStorage.getItem('dungeonScrambleShareAskTest')) return;
     if(S.screen!=='game' && S.screen!=='camp' && S.screen!=='shrine') return;
     if((S.tele.events||[]).filter(e=>e.e==='room_win' && e.type!=='Camp' && e.type!=='Shrine').length < 2) return; // Dec 7 (play-data read): ask once fight 2 is won, not after the guided fight (5 of 13 newcomers left within seconds of the question there)

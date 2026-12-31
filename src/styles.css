@@ -4668,3 +4668,8 @@ body:not(.pc) .combo-ring{ animation:none !important; opacity:1; }
 .next-plaque .np-thaw::before{ content:""; position:absolute; left:0; right:0; top:50%; height:3px; margin-top:-1.5px; background:#ff8a78; box-shadow:0 0 0 1px #1a120c; transform:rotate(-45deg); border-radius:2px; }
 body.pc .next-plaque{ transform:none; }
 .fo-name-long ~ .fo-next{ margin-top:-6px; } /* a three-line name (the Toadtaur Wizard): the card must not grow */
+
+/* Dec 31: the first game's Suggested pick on the loot and relic windows (ribbon shared with the swap suggester) */
+.relic-choice-card{ position:relative; }
+.first-suggest{ border-color:#ffd76a !important; }
+.first-suggest-ribbon{ top:-10px; }

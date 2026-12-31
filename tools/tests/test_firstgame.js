@@ -58,6 +58,16 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
   console.log((n2.moving ? 'ok   ' : 'FAIL ') + 'second Go sends the path');
   const n3 = await page.evaluate(() => { localStorage.setItem('dungeonScrambleLongPaths', '5'); S.encounter.nudged = false; return shortPathNudge(); });
   console.log((n3 === null ? 'ok   ' : 'FAIL ') + 'no nudge after 5 long paths on the device');
+  // Dec 31: the first game marks one pick as Suggested on the loot and relic windows; later runs mark none
+  const sug = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)), count = () => document.querySelectorAll('.first-suggest .first-suggest-ribbon').length;
+    const shut = () => { document.querySelectorAll('.modal-overlay').forEach(n => n.remove()); S.lootChoice = null; S.relicChoice = null; };
+    const loot = async guide => { shut(); newGame('dwarf', 'armsmaster'); S.guide = guide; campLeave(); S.lootChoice = { options: [clone(FLOORS[0].lootPool[0]), clone(FLOORS[0].lootPool[1]), clone(FLOORS[0].lootPool[2])], lootName: 'Alloy', opened: true }; render(); await wait(300); return count(); };
+    const relic = async guide => { shut(); newGame('dwarf', 'armsmaster'); S.guide = guide; campLeave(); S.relicChoice = { name: 'Healthy Hearth', options: ['shrine_bell', 'barbed_buckler', 'pivot_compass'], left: 1 }; render(); await wait(300);
+      const c = [...document.querySelectorAll('.relic-choice-card')]; return { n: count(), which: c.findIndex(x => x.classList.contains('first-suggest')) }; };
+    const r = { lootFirst: await loot({ stage: 'done' }), lootLater: await loot(null), relicFirst: await relic({ stage: 'done' }), relicLater: (await relic(null)).n };
+    shut(); return r; });
+  console.log((sug.lootFirst === 1 && sug.lootLater === 0 && sug.relicFirst.n === 1 && sug.relicFirst.which === 1 && sug.relicLater === 0 ? 'ok   ' : 'FAIL ') + `first game marks one Suggested loot die and relic (Nature's Thorns here), later runs none ${JSON.stringify(sug)}`);
   console.log((errors.length ? 'FAIL ' : 'ok   ') + 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await browser.close();
 })();

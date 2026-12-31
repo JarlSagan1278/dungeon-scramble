@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.258 (Dec 31, 2026)
+- First game: the loot window and the relic shrine mark one pick as Suggested (any pick still works). Later runs show no mark.
+- CrazyGames build: the play-data question is asked only on the end screen, not mid-run.
+- Playgama build: its funnel now also reports each fight's start, the loot window, the shrine, turns per fight and minutes played.
+
 ## 1.42.257 (Dec 30, 2026)
 - Playgama build only: if the game's code fails to download, it tries once more after 1.5 s instead of leaving the player on the loading screen.
 

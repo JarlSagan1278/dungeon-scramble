@@ -341,12 +341,19 @@ function teleLog(type, data){
 function portalFunnel(type, d){
   const P = (typeof window!=='undefined') && window.DSPlatform; if(!P || !P.event) return;
   const f = S.floorIdx+1, step = S.routeStep|0, guided = !!S.guide;
-  if(type==='run_start') P.event('progression_started', {step_id:'run', guided, run_no:Math.min(d.runNo|0, 20), daily:!!S.daily});
+  const min = Math.min(120, Math.floor((typeof teleActiveMs==='function' ? teleActiveMs() : 0) / 60000)); // minutes of play this run
+  const at = {floor:f, step_index:step, minute:min, guided};
+  // Dec 31 (Jeremy: build it): the first five minutes in finer steps: each fight's start, the loot window, the shrine
+  if(type==='room_start'){ if(d.type==='Shrine') P.event('progression_started', {step_id:'shrine', ...at}); else if(d.type!=='Camp') P.event('progression_started', {step_id:'fight', ...at}); }
+  else if(type==='loot_offer') P.event('progression_started', {step_id:'loot', options:Math.min((d.offered||[]).length, 6), ...at});
+  else if(type==='loot_pick' && !d.shrine) P.event('progression_completed', {step_id:'loot', ...at});
+  else if(type==='shrine_choice' || type==='relic_pick') P.event('progression_completed', {step_id:'shrine', ...at});
+  else if(type==='run_start') P.event('progression_started', {step_id:'run', guided, run_no:Math.min(d.runNo|0, 20), daily:!!S.daily});
   else if(type==='turn' && d.n===1 && !window.__pgFirstMove){ window.__pgFirstMove = true; /* once per page visit */ P.event('progression_started', {step_id:'first_move', guided}); }
-  else if(type==='room_win') P.event('progression_completed', {step_id:'fight', floor:f, step_index:step, boss:d.type==='Boss' || d.type==='Big Boss', guided});
-  else if(type==='player_down') P.event('progression_failed', {step_id:'fight', floor:f, step_index:step, guided});
+  else if(type==='room_win') P.event('progression_completed', {step_id:'fight', ...at, turns:Math.min(d.turns|0, 99), boss:d.type==='Boss' || d.type==='Big Boss'});
+  else if(type==='player_down') P.event('progression_failed', {step_id:'fight', ...at, turns:Math.min((S.turnNumber|0)+1, 99)});
   else if(type==='guide_end') P.event('tutorial_completed', {how:String(d.how||'').slice(0,16)});
-  else if(type==='run_end') P.event(d.outcome==='victory' || d.outcome==='demo' ? 'progression_completed' : 'progression_failed', {step_id:'run', floor:f, step_index:step, outcome:String(d.outcome||'').slice(0,16)});
+  else if(type==='run_end') P.event(d.outcome==='victory' || d.outcome==='demo' ? 'progression_completed' : 'progression_failed', {step_id:'run', ...at, outcome:String(d.outcome||'').slice(0,16)});
 }
 // Nov 25 (Jeremy: do Google Play testers' runs reach the play data sheet? yes): which build a run came from, so the sheet
 // can tell the Play app ('app') from the playtest site ('tester'), the itch demo ('demo') and the Steam app ('steam').
