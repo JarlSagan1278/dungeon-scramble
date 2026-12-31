@@ -36,14 +36,15 @@ and the link line. Puzzles keep their "Pause and find it! Comment your path." li
 |---|---|---|---|---|
 | 10 | Jan 8 | Knuckleduster | 6b319103141a24e05fe4073b | done: Bluesky post 6b345c2357756705bf87c15c |
 | 11 | Jan 9 | Trickster | 6b3191042e3fff490bfc0a39 | done: Bluesky post 6b357ced6fcef7f14c32a340 |
-| 12 | Jan 10 | Engineer | 6b3191042e3fff490bfc0a3a | 6b319132da623337d25347e2 |
-| 13 | Jan 11 | Alchemist | 6b31910422c45fa4f1ad76c6 | 6b31913731208f43e1b98888 |
-| 14 | Jan 12 | Dungeoneer | 6b3192953f34ab12283030f6 | 6b329dfebea3262700f1953a |
-| 15 | Jan 13 | Puzzle 7 (Wooden Golem 16) | 6b318fb422c45fa4f1ad74a7 | 6b31913c463a1e3678970000 |
-| 16 | Jan 14 | Puzzle 8 (Filament Bunny 12) | 6b329f2938c905d7d8495ada | 6b329f76308dc3a0c633ebc7 |
-| 17 | Jan 15 | Devlog: how it plays (text only) | none | text: Dungeon Scramble started as a board game my wife Kat and I made. You roll 16 dice into a 4x4 grid and draw one path through them, kind of like Boggle. That path is your whole turn. #gamedev #indiegames |
-| 18 | Jan 16 | Devlog: balance (text only) | none | text: I balance it with a bot that plays thousands of runs. Players finding broken combos is fine. A foe killing you in a turn you couldn't see coming isn't, so every foe shows its next move. #gamedev |
-| 19 | Jan 17 | Devlog: iPhone bug (text only) | none | text: A tester bug I liked: on iPhone, dice that only changed their outline sometimes didn't redraw, so your path looked wrong. The fix was drawing the path rings on their own layer over the dice. #gamedev |
+| 11b | Jan 10 | Bot clip (the path search tries all 45,586 paths, then the exact kill) | 6b36879da48f01aa3e23ae7c | text: Our balance bot tries every path through the dice. On this tray that's 45,586 paths, and one of them kills the Wooden Golem exactly. You get one turn to find it. #gamedev #indiegames |
+| 12 | Jan 11 | Engineer | 6b3191042e3fff490bfc0a3a | 6b319132da623337d25347e2 |
+| 13 | Jan 12 | Alchemist | 6b31910422c45fa4f1ad76c6 | 6b31913731208f43e1b98888 |
+| 14 | Jan 13 | Dungeoneer | 6b3192953f34ab12283030f6 | 6b329dfebea3262700f1953a |
+| 15 | Jan 14 | Puzzle 7 (Wooden Golem 16) | 6b318fb422c45fa4f1ad74a7 | 6b31913c463a1e3678970000 |
+| 16 | Jan 15 | Puzzle 8 (Filament Bunny 12) | 6b329f2938c905d7d8495ada | 6b329f76308dc3a0c633ebc7 |
+| 17 | Jan 16 | Devlog: how it plays (text only) | none | text: Dungeon Scramble started as a board game my wife Kat and I made. You roll 16 dice into a 4x4 grid and draw one path through them, kind of like Boggle. That path is your whole turn. #gamedev #indiegames |
+| 18 | Jan 17 | Devlog: balance (text only) | none | text: I balance it with a bot that plays thousands of runs. Players finding broken combos is fine. A foe killing you in a turn you couldn't see coming isn't, so every foe shows its next move. #gamedev |
+| 19 | Jan 18 | Devlog: iPhone bug (text only) | none | text: A tester bug I liked: on iPhone, dice that only changed their outline sometimes didn't redraw, so your path looked wrong. The fix was drawing the path rings on their own layer over the dice. #gamedev |
 
 Rows 17-19 are text posts (no video): use the text as written plus the link line.
 
@@ -59,32 +60,38 @@ card_1_a 6b35dd79a48f01aa3e227fc9.
 
 | # | Day | Pictures | Text (before the link line) |
 |---|---|---|---|
-| 20 | Jan 18 | card_1_q.jpg | Path Puzzle #1: one path deals 22. Can you find it? Comment your path. Answer tomorrow. #indiegames #puzzle |
-| 21 | Jan 19 | card_2_q.jpg + card_1_a.jpg | Path Puzzle #2: one path deals 17. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 22 | Jan 20 | card_3_q.jpg + card_2_a.jpg | Path Puzzle #3: one path deals 8. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 23 | Jan 21 | card_4_q.jpg + card_3_a.jpg | Path Puzzle #4: one path deals 8. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 24 | Jan 22 | card_5_q.jpg + card_4_a.jpg | Path Puzzle #5: one path deals 15. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 25 | Jan 23 | card_6_q.jpg + card_5_a.jpg | Path Puzzle #6: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 26 | Jan 24 | card_7_q.jpg + card_6_a.jpg | Path Puzzle #7: one path deals 24. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 27 | Jan 25 | card_8_q.jpg + card_7_a.jpg | Path Puzzle #8: one path deals 20. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 28 | Jan 26 | card_9_q.jpg + card_8_a.jpg | Path Puzzle #9: one path deals 19. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 29 | Jan 27 | card_10_q.jpg + card_9_a.jpg | Path Puzzle #10: one path deals 19. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 30 | Jan 28 | card_11_q.jpg + card_10_a.jpg | Path Puzzle #11: one path deals 16. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 31 | Jan 29 | card_12_q.jpg + card_11_a.jpg | Path Puzzle #12: one path deals 13. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 32 | Jan 30 | card_13_q.jpg + card_12_a.jpg | Path Puzzle #13: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 33 | Jan 31 | card_14_q.jpg + card_13_a.jpg | Path Puzzle #14: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 34 | Feb 1 | card_15_q.jpg + card_14_a.jpg | Path Puzzle #15: one path deals 33. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 35 | Feb 2 | card_16_q.jpg + card_15_a.jpg | Path Puzzle #16: one path deals 32. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 36 | Feb 3 | card_17_q.jpg + card_16_a.jpg | Path Puzzle #17: one path deals 31. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 37 | Feb 4 | card_18_q.jpg + card_17_a.jpg | Path Puzzle #18: one path deals 22. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 38 | Feb 5 | card_19_q.jpg + card_18_a.jpg | Path Puzzle #19: one path deals 22. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 39 | Feb 6 | card_20_q.jpg + card_19_a.jpg | Path Puzzle #20: one path deals 20. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 40 | Feb 7 | card_21_q.jpg + card_20_a.jpg | Path Puzzle #21: one path deals 14. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 41 | Feb 8 | card_22_q.jpg + card_21_a.jpg | Path Puzzle #22: one path deals 12. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 42 | Feb 9 | card_23_q.jpg + card_22_a.jpg | Path Puzzle #23: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
-| 43 | Feb 10 | card_23_a.jpg | The answer to Path Puzzle #23. That's the last one for now. Did you get it? #indiegames #puzzle |
+| 20 | Jan 19 | card_1_q.jpg | Path Puzzle #1: one path deals 22. Can you find it? Comment your path. Answer tomorrow. #indiegames #puzzle |
+| 21 | Jan 20 | card_2_q.jpg + card_1_a.jpg | Path Puzzle #2: one path deals 17. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 22 | Jan 21 | card_3_q.jpg + card_2_a.jpg | Path Puzzle #3: one path deals 8. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 23 | Jan 22 | card_4_q.jpg + card_3_a.jpg | Path Puzzle #4: one path deals 8. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 24 | Jan 23 | card_5_q.jpg + card_4_a.jpg | Path Puzzle #5: one path deals 15. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 25 | Jan 24 | card_6_q.jpg + card_5_a.jpg | Path Puzzle #6: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 26 | Jan 25 | card_7_q.jpg + card_6_a.jpg | Path Puzzle #7: one path deals 24. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 27 | Jan 26 | card_8_q.jpg + card_7_a.jpg | Path Puzzle #8: one path deals 20. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 28 | Jan 27 | card_9_q.jpg + card_8_a.jpg | Path Puzzle #9: one path deals 19. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 29 | Jan 28 | card_10_q.jpg + card_9_a.jpg | Path Puzzle #10: one path deals 19. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 30 | Jan 29 | card_11_q.jpg + card_10_a.jpg | Path Puzzle #11: one path deals 16. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 31 | Jan 30 | card_12_q.jpg + card_11_a.jpg | Path Puzzle #12: one path deals 13. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 32 | Jan 31 | card_13_q.jpg + card_12_a.jpg | Path Puzzle #13: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 33 | Feb 1 | card_14_q.jpg + card_13_a.jpg | Path Puzzle #14: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 34 | Feb 2 | card_15_q.jpg + card_14_a.jpg | Path Puzzle #15: one path deals 33. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 35 | Feb 3 | card_16_q.jpg + card_15_a.jpg | Path Puzzle #16: one path deals 32. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 36 | Feb 4 | card_17_q.jpg + card_16_a.jpg | Path Puzzle #17: one path deals 31. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 37 | Feb 5 | card_18_q.jpg + card_17_a.jpg | Path Puzzle #18: one path deals 22. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 38 | Feb 6 | card_19_q.jpg + card_18_a.jpg | Path Puzzle #19: one path deals 22. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 39 | Feb 7 | card_20_q.jpg + card_19_a.jpg | Path Puzzle #20: one path deals 20. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 40 | Feb 8 | card_21_q.jpg + card_20_a.jpg | Path Puzzle #21: one path deals 14. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 41 | Feb 9 | card_22_q.jpg + card_21_a.jpg | Path Puzzle #22: one path deals 12. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 42 | Feb 10 | card_23_q.jpg + card_22_a.jpg | Path Puzzle #23: one path deals 11. Can you find it? Comment your path. Second picture: yesterday's answer. #indiegames #puzzle |
+| 43 | Feb 11 | card_23_a.jpg | The answer to Path Puzzle #23. That's the last one for now. Did you get it? #indiegames #puzzle |
 
 After #43 the queue is empty: tell Jeremy, and suggest a devlog-style text post (Bluesky likes those) or new clips.
+
+### Instagram + TikTok: the bot clip (Dec 31, Jeremy: Bluesky first, then IG and TikTok)
+Wed Jan 14, 11:15 AM PT, both channels, video asset 6b36879da48f01aa3e23ae7c, thumbnailOffset 6600 (the best path drawn),
+IG metadata instagram type reel, shouldShareToFeed true. Caption: "Our balance bot tries every path through the dice:
+45,586 on this tray, and one kills the Wooden Golem exactly. You get one turn. First two floors free on Google Play: link
+in bio" then a blank line and "#roguelike #indiegame #dicegame #indiedev #gamedev". Status: not scheduled yet.
 
 ### Instagram: one puzzle carousel a week (Tuesdays 11:15 AM PT)
 Instagram channel 6b1c24ea5ead0a865d98468a, type post (carousel: puzzle, then answer), shouldShareToFeed true. Caption =

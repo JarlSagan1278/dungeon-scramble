@@ -150,3 +150,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
   Not built; open questions there for Jeremy.
 - Dec 31: Jeremy OK'd 1.42.263 to main and asked for the "watch the bot think" clip: tools/media/clip_bot.js, puzzle
   tray with 45,586 paths, 12 new bests on the way to 31, then the exact kill. 19 s, docs/release/media/clip_bot.mp4.
+- Dec 31: Jeremy: bot clip on Bluesky first (Jan 10, row 11b, later rows +1 day), then Instagram and TikTok (Jan 14). Asset 6b36879da48f01aa3e23ae7c uploaded; the daily Bluesky task schedules both.
