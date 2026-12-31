@@ -25,7 +25,10 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   fs.writeFileSync(path.join(WEB, 'playgama-bridge-config.json'), JSON.stringify({
     sendAnalyticsEvents: false, disableLoadingLogo: true, showLoadingText: false, game: { adaptToSafeArea: false },
     advertisement: { useAdvertisementErrorPopup: false }, // Dec 29: no gap of our own; Bridge keeps each platform's ad interval
-    leaderboards: [{ id: 'daily', isMain: true }]
+    leaderboards: [{ id: 'daily', isMain: true }],
+    // Dec 31: on Playgama's own site Bridge's loading screen (a logo that fills as game.js downloads) replaces ~7 s of a
+    // blank dark page on a slow phone (half of Dec 30-31's sessions left before the title). YouTube keeps its own loader.
+    platforms: { playgama: { disableLoadingLogo: false } }
   }, null, 2), 'utf8');
   const boot = `<script>
 (function(){
