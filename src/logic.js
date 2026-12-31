@@ -53,7 +53,7 @@ const RUN_FIELDS = [
   'lootChoice','pendingLootDie','relicChoice','shrineChoice','shrineResult','forkChoice','forkPick',
   // camp and route bookkeeping
   'campOpen','campChoice','campFireOut','campRested','campHealed','campUpgrades','skipNextRest','segmentShrineUsed','segmentTrapUsed',
-  'usedCards','usedLootNames','newBoonDice','_stickerSalt',
+  'usedCards','usedLootNames','newBoonDice','_stickerSalt','medalsRun',
   // records of the run
   'log','stats','tele','_roomStartedAt','classesAtStart','saveVersion',
 ];
@@ -650,6 +650,10 @@ const EXHAUST_TURNS = 5, EXHAUST_SHARE = 0.25; // Method of Exhaustion (Nov 29)
 const ACHIEVEMENTS = [
   {id:'first_blood', name:'First Blood', desc:'Defeat your first encounter.',
     check: L => L.totalEncountersDefeated>=1},
+  // Dec 31 (Jeremy: "Do 1245", first five minutes): small first-time medals a first run earns early, on the spot (medalNow)
+  {id:'first_path5', name:'Pentagonal Path', desc:'Send a path of 5 or more dice.', check: L => (L.bestPathLen||0)>=5},
+  {id:'first_overkill', name:'Remainder Theorem', desc:'Land an Overkill.', check: L => (L.totalOverkills||0)>=1},
+  {id:'first_relic', name:'Handy Lemma', desc:'Take a Relic from a Shrine.', check: () => false},
   {id:'first_victory', name:'Dungeon Conqueror', desc:'Win a run.',
     check: L => L.victories>=1},
   {id:'all_origins', name:'Jack of All Trades', desc:'Win a run with every Origin.',
@@ -733,6 +737,18 @@ function checkAchievements(){
   if(newlyUnlocked.length) saveMeta();
   newlyUnlocked.forEach(a=> steamAchievement(a.id));
   return newlyUnlocked;
+}
+
+// Dec 31: a medal earned mid-run unlocks at once, with a pop-up (showMedalToast), and is listed on the end screen too
+function medalNow(id){
+  try{
+    if(!META || !META.achievements || META.achievements[id] || !S) return;
+    const a = ACHIEVEMENTS.find(x=>x.id===id); if(!a || (a.only && !a.only())) return;
+    META.achievements[id] = { date: Date.now() }; saveMeta(); steamAchievement(id);
+    (S.medalsRun = S.medalsRun || []).push(id);
+    teleLog('medal', {id});
+    if(typeof showMedalToast==='function') showMedalToast(a);
+  }catch(e){}
 }
 
 // ---- Origin unlocks + Starting Boon tiers -- both derived live from
@@ -917,7 +933,7 @@ function recordMetaProgress(outcome){
     L.victoriesByClass[S.klass.id] = (L.victoriesByClass[S.klass.id]||0)+1;
   }
   saveMeta();
-  const na = checkAchievements();
+  const na = (S.medalsRun||[]).map(id=> ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean).concat(checkAchievements()); // mid-run medals first
   S.newClasses = unlockedNewClassIds().filter(id=> !classesBefore.includes(id)); // shown on the end screen
   return na;
 }
@@ -1292,6 +1308,7 @@ function newGame(originId, classId, boonDieName, charName, depthMods){
     rerollTokens:0,
     swapLog:[],
     trayAct:null,
+    medalsRun:[],
     boostTokenCharges:0,
     boostTokenValue:0,
     pendingFreeBoost:0,
@@ -1662,6 +1679,7 @@ function advanceRoute(){
     // every enc-to-enc and enc-to-boss transition within a segment.
     scrambleTray(true);
     if(S.guide && S.guide.stage==='pending') guideSetupTray();
+    else if(firstGame() && S.routeStep===FIRST_BIG_TURN_STEP) firstGameBigTurn();
     S.screen='game';
     S._roomStartedAt = teleActiveMs();
     applyRelicsOnRoomStart();
@@ -1767,6 +1785,8 @@ function scrambleTray(gate){
   S._reveals = [];
   S._pendingMinions = 0;
   S.tray.forEach(cell=>{ cell.faceIdx = rand(6); cell.blank = false; delete cell.spent; delete cell.actUsed; });
+  // Dec 31 (first five minutes): a die equipped in the first game lands face up (not blank) on its first roll, marked New
+  S.tray.forEach(cell=>{ if(!cell.freshDie) return; const ok = cell.die.faces.map((f,i)=> f.type!=='blank' ? i : -1).filter(i=>i>=0); if(ok.length) cell.faceIdx = ok[rand(ok.length)]; });
   S.path = [];
   S.swapLog = []; S.trayAct = null;
   S.classAbilityUsed = false;
@@ -1932,6 +1952,39 @@ function guideSetupTray(){
   });
   S.guide.plan = T; S.guide.stage = 't1';
   teleLog('guide_start', {});
+}
+
+// Dec 31 (Jeremy: "Do 1245", first five minutes): in the first game, fight 2's first tray holds one long Hit-then-Combo
+// path that kills the foe, an Overkill when the dice allow, so a new player's first free turn can be a big one. Nothing
+// points at it; the player has to find it. Dice are moved as whole cells (like the guided tray); if no candidate path is
+// legal for this tray and class, the tray stays as rolled.
+const FIRST_BIG_TURN_STEP = 2;
+const BIG_TURN_PATHS = [[4,5,6,7,11,10,9], [8,9,10,11,7,6,5], [0,1,2,3,7,6,5], [4,5,6,7,11,10], [8,9,10,11,7,6], [1,5,9,13,14,10,6]];
+function firstGameBigTurn(){
+  const e = S.encounter; if(!e || !S.tray || S.tray.some(c=>c.minion)) return;
+  const need = e.curHealth + (e.curShield||0), saved = S.tray.map(c=>({c, f:c.faceIdx, b:c.blank}));
+  const restore = ()=>{ S.tray = saved.map(x=>{ x.c.faceIdx = x.f; x.c.blank = x.b; return x.c; }); S.path = []; };
+  const faceAt = (d, type)=> d.faces.findIndex(f=>f.type===type);
+  let best = null;
+  for(const P of BIG_TURN_PATHS){
+    restore();
+    const combos = S.tray.map((c,i)=>i).filter(i=>faceAt(S.tray[i].die,'combo')>=0).slice(0, Math.min(3, P.length-2));
+    const hits = S.tray.map((c,i)=>i).filter(i=>!combos.includes(i) && faceAt(S.tray[i].die,'hit')>=0);
+    if(hits.length < P.length - combos.length) continue;
+    const src = hits.slice(0, P.length - combos.length).concat(combos), types = src.map(i=> combos.includes(i) ? 'combo' : 'hit');
+    for(let k=0;k<P.length;k++){ const from = src[k], to = P[k];
+      if(from!==to){ const t = S.tray[to]; S.tray[to] = S.tray[from]; S.tray[from] = t; for(let j=k+1;j<P.length;j++) if(src[j]===to) src[j] = from; }
+      S.tray[to].faceIdx = faceAt(S.tray[to].die, types[k]); S.tray[to].blank = false; }
+    S.path = []; let legal = true;
+    for(const i of P){ if(!canSelect(i)){ legal = false; break; } S.path.push(i); }
+    let dmg = 0; try{ if(legal) dmg = computePathEffects(P.slice()).totalDamage; }catch(err){ legal = false; }
+    S.path = [];
+    if(legal && dmg >= need && (!best || dmg > best.dmg)){ best = {P, dmg, tray:S.tray.slice(), faces:S.tray.map(c=>[c.faceIdx, c.blank])}; if(dmg >= need + 10) break; }
+  }
+  restore();
+  if(!best) return;
+  S.tray = best.tray; S.tray.forEach((c,i)=>{ c.faceIdx = best.faces[i][0]; c.blank = best.faces[i][1]; });
+  teleLog('big_turn_set', {len:best.P.length, dmg:best.dmg});
 }
 
 function toggleSelect(idx){
@@ -2673,6 +2726,8 @@ function startTurnTransition(){
     const fc = {hit:'h', combo:'c', heal:'+', block:'b', shield:'s', boost:'B', leap:'l', dodge:'d', pivot:'p', nullify:'n', freeze:'z', swap:'w', reroll:'r', dot:'t', hot:'o', leech:'e', fumble:'f', blank:'_'};
     trayTele = S.tray.map(c=>{ if(c.minion) return 'M'; const f = c.forcedFace || currentFace(c); return (dc[c.die.cat]||'?') + ':' + (fc[f.type]||f.type) + (f.value||''); }).join(' ');
   }catch(e){}
+  S.tray.forEach(c=>{ delete c.freshDie; }); // the New mark lasts one turn
+  if(S.path.length>=5) medalNow('first_path5');
   teleLog('turn', {n:S.turnNumber, len:S.path.length, hp:S.health, enemy:S.encounter?S.encounter.name:null, enemyHp:S.encounter?Math.round(S.encounter.curHealth):null, tray:trayTele, path:S.path.slice(), block:S.playerBlock||0, lethalStart:S._lw?S._lw.start:null, lethalGo:S._lw?S._lw.go:null});
   const path = S.path.slice();
   S._resolvingPath = true;
@@ -3448,6 +3503,7 @@ function chooseRelic(id){
   teleLog('relic_pick', {shrine:name, picked:id, offered:(S.relicChoice&&S.relicChoice.options)||null});
   const rc = S.relicChoice; S.relicChoice = null;
   grantRelic(id, {silent:true, via:'shrine'});
+  medalNow('first_relic');
   const r = relicById(id);
   if(rc && rc.left>1){ const rest = rc.options.filter(x=>x!==id && !hasRelic(x)); if(rest.length){ S.relicChoice = { name, options: rest, left: rc.left-1 }; render(); return; } }
   if(rc && rc.patron){ logMsg('sys', `Patron's Gift: ${r.name}. ${r.desc}`, 'good'); render(); return; } // Guild Rank: picked at Base Camp
@@ -3478,6 +3534,7 @@ function onEncounterDefeated(){
   // "+1 to the Encounter Loot Reward value."
   const floor = FLOORS[S.floorIdx];
   const overkill = e.curHealth < (hasRelic('hungry_blade') ? -4 : -9);
+  medalNow('first_blood'); if(overkill) medalNow('first_overkill');
   if(overkill && hasRelic('hungry_blade') && e.curHealth >= -9) fireRelic('hungry_blade','Overkill!'); // curHealth is allowed to go negative (see capUpper) so this is measurable
   if(overkill) S.stats.overkills++;
   // Overkill near-miss: a kill that fell 1-3 short of the Overkill line gets
@@ -3588,6 +3645,7 @@ function swapInLootDie(trayIndex){
   S.backPocket.push(cell.die);
   cell.die = { name: S.pendingLootDie.name, faces: S.pendingLootDie.faces, cat: S.pendingLootDie.cat || 'loot' };
   cell.faceIdx = 0;
+  if(firstGame()) cell.freshDie = true;
   // Single chokepoint for every way a Loot die actually gets equipped
   // (a floor drop, a Shrine trade, or a Shrine's random-replace all set
   // S.pendingLootDie and funnel through here) -- recording it here, rather

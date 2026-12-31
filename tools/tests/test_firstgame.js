@@ -68,6 +68,32 @@ let chromium; try { ({ chromium } = require('playwright')); } catch (e) { ({ chr
     const r = { lootFirst: await loot({ stage: 'done' }), lootLater: await loot(null), relicFirst: await relic({ stage: 'done' }), relicLater: (await relic(null)).n };
     shut(); return r; });
   console.log((sug.lootFirst === 1 && sug.lootLater === 0 && sug.relicFirst.n === 1 && sug.relicFirst.which === 1 && sug.relicLater === 0 ? 'ok   ' : 'FAIL ') + `first game marks one Suggested loot die and relic (Nature's Thorns here), later runs none ${JSON.stringify(sug)}`);
+  // Dec 31 ("Do 1245"): fight 2's set big turn, the New die, the early medals and the door's goal line
+  const five = await page.evaluate(() => {
+    const big = []; const pairs = [['dwarf','armsmaster'],['dwarf','guard'],['gnome','arcanist'],['gnome','dungeoneer'],['dwarf','dungeoneer'],['gnome','guard']];
+    for (const [o, k] of pairs) for (let n = 0; n < 6; n++) {
+      newGame(o, k); S.guide = { stage: 'pending' }; campLeave(); S.guide.stage = 'done'; S.lootChoice = null; S.routeStep++; advanceRoute();
+      const ev = S.tele.events.filter(e => e.e === 'big_turn_set'); const e = S.encounter;
+      big.push(ev.length === 1 && ev[0].len >= 6 && ev[0].dmg >= e.curHealth ? 1 : 0); }
+    // later runs keep their roll
+    newGame('dwarf', 'armsmaster'); S.guide = null; campLeave(); S.lootChoice = null; S.routeStep++; advanceRoute(); const later = S.tele.events.filter(e => e.e === 'big_turn_set').length;
+    // a die equipped in the first game: face up and marked on its first roll, unmarked after a turn
+    newGame('dwarf', 'armsmaster'); S.guide = { stage: 'done' }; campLeave(); S.pendingLootDie = clone(FLOORS[0].lootPool.find(d => d.faces.some(f => f.type === 'blank')) || FLOORS[0].lootPool[0]); swapInLootDie(15);
+    let up = 0; for (let k = 0; k < 20; k++) { scrambleTray(false); if (currentFace(S.tray[15]).type !== 'blank') up++; }
+    S.needRoll = false; render(); const tag = !!document.querySelector('#tray .die[data-idx="15"] .fresh-die-tag');
+    const i = [...Array(16).keys()].find(j => canSelect(j)); toggleSelect(i); endTurnButton(); const after = S.tray.some(c => c.freshDie);
+    // medals on the spot, listed at the end
+    META.achievements = {}; newGame('dwarf', 'armsmaster'); S.guide = null; medalNow('first_path5'); medalNow('first_path5'); const end = recordMetaProgress('defeat').map(a => a.id);
+    // the door's goal line
+    newGame('dwarf', 'armsmaster'); S.guide = { stage: 'pending' }; campLeave(); S.guide.stage = 'done'; S.lootChoice = null; S.routeStep++; advanceRoute(); showRoomCallout._runStart = S.tele.runId;
+    showRoomCallout({ name: S.encounter.name, type: 'Enemy' }); const goal = (document.querySelector('#room-callout .rc-goal') || {}).textContent || '';
+    document.querySelectorAll('#room-callout,#room-callout-scrim').forEach(n => n.remove());
+    return { big: big.reduce((a, b) => a + b, 0) + '/' + big.length, later, up, tag, after, end, goal };
+  });
+  console.log((five.big === '36/36' && five.later === 0 ? 'ok   ' : 'FAIL ') + `first game's fight 2 holds a 6+ die path that kills (${five.big}); later runs keep their roll (${five.later})`);
+  console.log((five.up === 20 && five.tag && !five.after ? 'ok   ' : 'FAIL ') + `a die equipped in the first game lands face up and marked New until a turn is played ${JSON.stringify([five.up, five.tag, five.after])}`);
+  console.log((five.end.filter(x => x === 'first_path5').length === 1 && five.end[0] === 'first_path5' ? 'ok   ' : 'FAIL ') + `a mid-run medal unlocks once and is listed on the end screen ${JSON.stringify(five.end)}`);
+  console.log((/Goal: beat the Floor 1 boss\. \d rooms left, counting this one\./.test(five.goal) ? 'ok   ' : 'FAIL ') + `the first game's door shows the goal (${five.goal})`);
   console.log((errors.length ? 'FAIL ' : 'ok   ') + 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
   await browser.close();
 })();

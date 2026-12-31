@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.42.259 (Dec 31, 2026)
+- First game: fight 2's first roll holds one long path (Hits, then Combos) that kills the Wooden Golem in one turn. Nothing points at it.
+- First game: a die you equip lands face up on its first roll, with a New mark until you play a turn.
+- First game: each door before the boss counts the rooms left to it ("Goal: beat the Floor 1 boss. 4 rooms left, counting this one.").
+- Medals can now unlock during a run, with a short pop-up at the top. Three new first-time medals: Pentagonal Path (a 5-die path), Remainder Theorem (an Overkill), Handy Lemma (a Relic from a Shrine). First Blood now unlocks at the first win instead of at the end of the run.
+
 ## 1.42.258 (Dec 31, 2026)
 - First game: the loot window and the relic shrine mark one pick as Suggested (any pick still works). Later runs show no mark.
 - CrazyGames build: the play-data question is asked only on the end screen, not mid-run.

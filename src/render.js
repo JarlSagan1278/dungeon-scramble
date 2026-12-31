@@ -2004,7 +2004,7 @@ function renderDie(cell, idx){
   const foeNull = !!(foeSt && foeSt.rule==='null' && !cell.minion && (f.type===foeSt.nullType || (foeSt.nullType==='dot' && f.type==='leech')));
   return `<div class="die ${dieTypeCls} ${(typeof petNear==='function' && petNear(idx))?'pet-aura':''} ${cell.forcedFace && cell.forcedFace.printed ? 'printed' : ''} ${foeNull?'foe-nulled':''} ${thawGrey?'thaw-greyed':''} ${isBlank?'blank':''} ${inPath?'in-path':''} ${isLastMove?'undoable':''} ${clickable?'selectable':'used'} ${(!ta && selectable && !inPath && S.path.length && !cell.minion) ? 'reach' : ''} ${(!ta && !clickable && !inPath && S.path.length && !S.transitioning && !isBlank && !cell.minion) ? 'dim-l' : ''} ${zoneCls} ${shakeCls} ${strongGlint?'glint-strong':''} ${rippleCls} ${convertCls} ${forcedCls} ${boostTargetCls} ${boostReachCls} ${resolveCls} ${minionClearCls} ${comboActiveCls} ${trayActCls}"
             data-idx="${idx}" title="${isLastMove?'Click to undo this move':(cell.minion?'Minion die':(taReady?`Tap to ${LABEL[trayActFaceAt(idx)]}`:cell.die.name))}" ${shakeDelay}>
-            ${num?`<div class="pathnum">${num}</div>`:''}${S.klass && S.klass.pet && S.petIdx===idx ? PET_TOKEN_SVG : ''}
+            ${num?`<div class="pathnum">${num}</div>`:''}${cell.freshDie && !cell.minion ? '<span class="fresh-die-tag" title="Your new loot die">New</span>' : ''}${S.klass && S.klass.pet && S.petIdx===idx ? PET_TOKEN_SVG : ''}
             ${boostReachCls==='boost-yes'?`<span class="boost-reach-chip" aria-hidden="true">${iconSpan('boost')}</span>`:''}
             ${cell.minion?`<div class="minion-eyes" aria-hidden="true" style="${minionEyeStyle(idx)}"><i class="minion-eye"></i><i class="minion-eye"></i></div>`:''}
             ${(cell.forcedFace || boostTargetCls) ? `<div class="corner-badges">
@@ -3847,10 +3847,17 @@ function showRoomCallout(fx, onDismiss){
   // Dec 24 (Jeremy, weekly players: new players' first runs end at the Floor 1 boss): until a player has beaten a boss,
   // the boss door says that bosses play by a rule and where to read it
   const bossHint = !!(fx.boss && e && e.rule && FOE_RULES[e.rule] && !(META.lifetime.victories>0) && (META.lifetime.bestFloorReached||0) < 2 && !(S.stats && S.stats.bossesDefeated>0));
+  // Dec 31 (Jeremy: "Do 1245", a goal on screen): in the first game each door before the boss counts the rooms left to it
+  // (on the door, so the fight screen doesn't grow)
+  let goalHint = '';
+  if(!fx.boss && typeof firstGame==='function' && firstGame() && S.guide && S.guide.stage==='done'){
+    const b = S.route.indexOf('boss'), left = b<0 ? 0 : S.route.slice(S.routeStep, b).filter(x=>x!=='camp').length;
+    if(left>0) goalHint = `<div class="rc-hint rc-goal">Goal: beat the Floor ${S.floorIdx+1} boss. ${left===1 ? 'This is the last room before it.' : `${left} rooms left, counting this one.`}</div>`;
+  }
   const node = el(`<div id="room-callout" class="${fx.boss?'rc-boss':''}${seamless?' rc-seamless':''}">
       <div class="rc-door ${kindCls}">
         <div class="rc-arch"><div class="rc-leaf"><i class="rc-band b1"></i><i class="rc-band b2"></i>${fx.boss?'<i class="rc-plate p1"></i><i class="rc-plate p2"></i>':''}${fx.boss ? '<svg class="rc-ring rc-skull" viewBox="0 0 40 52" aria-hidden="true"><path d="M20 4c-9 0-15 6-15 14 0 5 2 8 5 10v6h20v-6c3-2 5-5 5-10 0-8-6-14-15-14z" fill="#d9cfc0" stroke="#120b07" stroke-width="3"/><circle cx="14" cy="19" r="4" fill="#120b07"/><circle cx="26" cy="19" r="4" fill="#120b07"/><path d="M18 27l2-4 2 4z" fill="#120b07"/><path d="M15 34v-4M20 34v-4M25 34v-4" stroke="#120b07" stroke-width="2"/><path d="M20 36c-8 0-11 5-11 9 0 4 3 6 11 6s11-2 11-6c0-4-3-9-11-9" fill="none" stroke="#120b07" stroke-width="6"/><path d="M20 36c-8 0-11 5-11 9 0 4 3 6 11 6s11-2 11-6c0-4-3-9-11-9" fill="none" stroke="#8d98a2" stroke-width="2.6"/></svg>' : '<svg class="rc-ring" viewBox="0 0 30 46" aria-hidden="true"><rect x="7" y="2" width="16" height="42" rx="5" fill="#5a646d" stroke="#120b07" stroke-width="2.5"/><circle cx="15" cy="7" r="1.4" fill="#120b07"/><circle cx="15" cy="39" r="1.4" fill="#120b07"/><circle cx="15" cy="17" r="8.5" fill="#d6b25a" stroke="#120b07" stroke-width="2.5"/><circle cx="12.5" cy="14.5" r="2.6" fill="#fff1b8"/><path d="M15 26.5a2.6 2.6 0 0 1 1.3 4.9l1 4.6h-4.6l1-4.6a2.6 2.6 0 0 1 1.3-4.9z" fill="#120b07"/></svg>'}</div></div>
-        <div class="rc-sign"><div class="rc-plaque"><span>${fx.name}</span></div><div class="rc-kind">${kind}</div>${bossHint ? '<div class="rc-hint">Every boss has its own rule. Read the purple plaque under it before your first path.</div>' : ''}</div>
+        <div class="rc-sign"><div class="rc-plaque"><span>${fx.name}</span></div><div class="rc-kind">${kind}</div>${bossHint ? '<div class="rc-hint">Every boss has its own rule. Read the purple plaque under it before your first path.</div>' : ''}${goalHint}</div>
       </div>
     </div>`);
   const scrim = el(`<div id="room-callout-scrim"></div>`);
@@ -8046,6 +8053,19 @@ function newClassesHTML(){
   if(!ks.length) return '';
   return `<div class="achv-unlock-box class-unlock-box"><div class="achv-unlock-title">New Class${ks.length>1?'es':''}!</div>${ks.map(k=>
     `<div class="achv-unlock-row"><span class="achv-unlock-icon class-unlock-dot" style="--class-color:${k.color}"></span><div><div class="achv-unlock-name">${k.name}</div><div class="achv-unlock-desc">${k.ability}</div></div></div>`).join('')}</div>`;
+}
+// Dec 31 (Jeremy: "Do 1245"): a medal earned mid-run drops in at the top for a moment (medalNow, logic.js). It lives on
+// <body> in screen px and takes no taps, so it never covers a control for long. Off for checks unless asked.
+function showMedalToast(a){
+  try{
+    if(typeof navigator!=='undefined' && navigator.webdriver && !localStorage.getItem('dungeonScrambleMedalTest')) return;
+    const t = el(`<div class="medal-toast" role="status"><span class="medal-toast-coin">${MARK_STAR}</span><div class="medal-toast-text"><small>Medal earned</small><b>${a.name}</b><i>${a.desc}</i></div></div>`);
+    const prev = document.querySelectorAll('.medal-toast').length; if(prev) t.style.top = `calc(env(safe-area-inset-top, 0px) + ${10 + prev*64}px)`;
+    document.body.appendChild(t);
+    if(typeof playTone==='function') playTone('glint');
+    setTimeout(()=> t.classList.add('medal-toast-out'), 3200);
+    setTimeout(()=> t.remove(), 3700);
+  }catch(e){}
 }
 function newAchievementsHTML(newAchievements){
   if(!newAchievements || !newAchievements.length) return '';
