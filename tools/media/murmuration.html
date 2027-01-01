@@ -1,0 +1,146 @@
+<!doctype html><html><head><meta charset="utf-8"><style>/*FONTS*/ html,body{margin:0;background:#000} canvas{display:block}</style></head><body>
+<canvas id="c" width="1080" height="1920"></canvas><script>
+// Murmuration (Jan 1, 2027): ~2,600 dice flock like starlings over the dungeon at dusk, then swoop into a dwarf, Feral
+// Pet Rock, the tray (the 8,192 turn, its path lighting up) and the logo. Every frame is a pure function of time, so
+// frames can be drawn in any order. murmuration.js drives it.
+const ART = /*ART*/{}, W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const N = 2600;
+const DIE = [[210, 48, 56], [255, 233, 168], [65, 122, 81], [154, 163, 171], [212, 175, 82], [138, 95, 176]];
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => { let u = 0; for (let i = 0; i < 6; i++) u += rnd(); return u - 3; };
+const dice = []; for (let i = 0; i < N; i++) dice.push({ o: [gauss() * 0.55, gauss() * 0.3], c: DIE[i % 6], j: rnd() * 6.28, d: rnd(), spin: (rnd() - 0.5) * 8 });
+// ---- the flock: a blob that drifts, turns, stretches and folds ----
+function flock(i, t) {
+  const D = dice[i], ax = 540 + Math.cos(0.31 * t + 0.5) * 300 + Math.sin(0.83 * t) * 90, ay = 760 + Math.sin(0.47 * t) * 330 + Math.cos(1.1 * t) * 60;
+  const r = Math.hypot(D.o[0], D.o[1]), th = 0.4 * t + Math.sin(0.23 * t) * 2 + Math.sin(0.7 * t + r * 3) * 0.9 * r;
+  const sx = 420 + 200 * Math.sin(0.61 * t), sy = 300 + 160 * Math.cos(0.43 * t + 1);
+  const x = D.o[0] * sx, y = D.o[1] * sy + Math.sin(D.o[0] * 3 + t * 1.3) * 60;
+  return [ax + x * Math.cos(th) - y * Math.sin(th) + Math.sin(t * 2.1 + D.j) * 6, ay + x * Math.sin(th) + y * Math.cos(th) + Math.cos(t * 1.7 + D.j) * 6];
+}
+// ---- shapes: points sampled from the game's art, coloured in the nearest die colour ----
+const SHADES = []; DIE.forEach(c => [1, 0.62, 0.36].forEach(m => SHADES.push(c.map(v => v * m | 0)))); SHADES.push([250, 246, 236]);
+const near = (r, gg, b) => { let best = 0, bd = 1e9; SHADES.forEach((s, k) => { const d = (s[0] - r) ** 2 + (s[1] - gg) ** 2 + (s[2] - b) ** 2; if (d < bd) { bd = d; best = k; } }); return SHADES[best]; };
+async function shapeFromImage(src, box) {
+  const im = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = src; });
+  const k = Math.min(box[2] / im.width, box[3] / im.height), w = im.width * k | 0, h = im.height * k | 0;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(im, 0, 0, w, h);
+  const px = x.getImageData(0, 0, w, h).data; let opaque = 0; for (let i = 3; i < px.length; i += 4) if (px[i] > 120) opaque++;
+  const s = Math.sqrt(opaque / N) * 0.97, pts = [];
+  for (let y = s / 2; y < h; y += s) for (let xx = s / 2; xx < w; xx += s) { const p = ((y | 0) * w + (xx | 0)) * 4; if (px[p + 3] > 120) pts.push([box[0] + (box[2] - w) / 2 + xx, box[1] + (box[3] - h) / 2 + y, near(px[p], px[p + 1], px[p + 2])]); }
+  return { pts: fit(pts), size: s * 0.92 };
+}
+function fit(pts) { // exactly N targets: thin out evenly, or stack extras on random points
+  pts.sort((a, b) => (a[0] + a[1] * 0.35) - (b[0] + b[1] * 0.35));
+  const out = []; for (let i = 0; i < N; i++) { if (pts.length >= N) out.push(pts[Math.floor(i * pts.length / N)]); else { const p = pts[i % pts.length]; out.push(i < pts.length ? p : [p[0] + (rnd() - 0.5) * 4, p[1] + (rnd() - 0.5) * 4, p[2]]); } }
+  return out;
+}
+function trayShape() { // the 8,192 turn's tray: 16 big dice, each a block of small dice
+  const T = 'A:B4 X:B4 G:h2 X:n V:B4 G:c2 G:c1 X:b4 O:B8 X:B4 X:t3 X:b4 X:B4 L:h2 L:B3 X:h3'.split(' ').map(t => DIE['AVOLGX'.indexOf(t[0])]);
+  const per = Math.ceil(Math.sqrt(N / 16)), S = 200, GAP = 22, X0 = (W - (4 * S + 3 * GAP)) / 2, Y0 = 470, pts = [];
+  for (let k = 0; k < 16; k++) for (let a = 0; a < per; a++) for (let b = 0; b < per; b++) {
+    const e = (a === 0 || b === 0 || a === per - 1 || b === per - 1);
+    pts.push([X0 + (k & 3) * (S + GAP) + (b + 0.5) * S / per, Y0 + (k >> 2) * (S + GAP) + (a + 0.5) * S / per, e ? [24, 14, 8] : T[k], k]);
+  }
+  const out = []; for (let i = 0; i < N; i++) out.push(pts[Math.floor(i * pts.length / N)]);
+  return { pts: out, size: S / per * 0.9, cell: k => [X0 + (k & 3) * (S + GAP) + S / 2, Y0 + (k >> 2) * (S + GAP) + S / 2] };
+}
+let SH = {};
+async function setup() {
+  SH.dwarf = await shapeFromImage(ART.dwarf, [120, 300, 840, 900]);
+  SH.rock = await shapeFromImage(ART.rock, [110, 360, 860, 780]);
+  SH.tray = trayShape();
+  SH.logo = await shapeFromImage(ART.logo, [60, 560, 960, 380]);
+  for (const f of ['80px Metamorphous', '48px Alegreya']) await document.fonts.load(f);
+}
+// ---- the timeline ----
+// [shape, arrive start, settled by, leave start, gone by]
+const FORMS = [['dwarf', 4.2, 6.6, 8.6, 10.2], ['rock', 11.6, 13.8, 15.8, 17.4], ['tray', 18.8, 21.0, 25.8, 27.4], ['logo', 28.8, 31.0, 99, 99]];
+const TOTAL = 36.5, PATH = [1, 0, 4, 8, 9, 5];
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k | 0);
+function state(i, t) {
+  let pos = flock(i, t), col = dice[i].c, size = 15, settle = 0;
+  for (const [name, a0, a1, l0, l1] of FORMS) {
+    if (t < a0 - 0.01 || t > l1) continue;
+    const S = SH[name], P = S.pts[i], dl = dice[i].d * 0.9;
+    let k = ease((t - a0 - dl) / (a1 - a0 - 0.9)); if (t > l0) k = Math.min(k, 1 - ease((t - l0 - dl * 0.6) / (l1 - l0 - 0.55)));
+    if (k <= 0) continue;
+    // swoop: bend the way in with a side control point
+    const mx = (pos[0] + P[0]) / 2 + (P[1] - pos[1]) * 0.35, my = (pos[1] + P[1]) / 2 - (P[0] - pos[0]) * 0.35, u = 1 - k;
+    let x = u * u * pos[0] + 2 * u * k * mx + k * k * P[0], y = u * u * pos[1] + 2 * u * k * my + k * k * P[1];
+    if (k >= 1) { x += Math.sin(t * 2 + dice[i].j) * 1.2; y += Math.cos(t * 1.7 + dice[i].j) * 1.2; }
+    pos = [x, y]; col = mixc(col, P[2], ease(k * 1.4 - 0.3)); size = 15 + (S.size - 15) * k; settle = k;
+    if (name === 'tray' && P[3] !== undefined) { const j = PATH.indexOf(P[3]), lt = 21.9 + j * 0.55; if (j >= 0 && t > lt) { const f = Math.max(0, 1 - (t - lt) / 0.5); col = mixc(col, [255, 246, 205], 0.5 + 0.45 * f); size *= 1 + 0.25 * f; } }
+  }
+  return { pos, col, size, settle };
+}
+// ---- the picture ----
+const STARS = []; for (let i = 0; i < 140; i++) STARS.push([rnd() * W, rnd() * 1100, rnd() * 2 + 0.5, rnd() * 6]);
+function sky(t) {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#120a22'); gr.addColorStop(0.45, '#3a1c44'); gr.addColorStop(0.72, '#8a3b3e'); gr.addColorStop(0.86, '#d9763a'); gr.addColorStop(1, '#f0a050');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (const [x, y, r, p] of STARS) { g.globalAlpha = 0.35 + 0.35 * Math.sin(t * 1.5 + p); g.fillStyle = '#fff4dc'; g.fillRect(x, y, r, r); } g.globalAlpha = 1;
+  // the dungeon on the hill: dark towers, lit windows
+  g.fillStyle = '#140a0a'; g.beginPath(); g.moveTo(0, 1700);
+  for (let x = 0; x <= W; x += 40) g.lineTo(x, 1660 + Math.sin(x / 130) * 30 + Math.sin(x / 47) * 10); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  const towers = [[180, 1500, 90], [300, 1440, 120], [430, 1380, 150], [590, 1460, 110], [720, 1410, 130], [860, 1520, 80]];
+  for (const [x, y, w] of towers) { g.fillRect(x, y, w, 300); for (let k = 0; k < w; k += 24) g.fillRect(x + k, y - 22, 14, 24);
+    g.fillStyle = '#ffb347'; g.globalAlpha = 0.6 + 0.2 * Math.sin(t * 3 + x); g.fillRect(x + w / 2 - 7, y + 60, 14, 24); g.globalAlpha = 1; g.fillStyle = '#140a0a'; }
+  g.beginPath(); g.moveTo(430, 1380); g.lineTo(505, 1250); g.lineTo(580, 1380); g.fill();
+}
+function frame(t) {
+  sky(t);
+  const S = []; for (let i = 0; i < N; i++) S.push(state(i, t));
+  // dice further along in the swoop are drawn on top
+  const order = S.map((s, i) => i).sort((a, b) => S[a].settle - S[b].settle);
+  for (const i of order) { const s = S[i], sz = s.size, a = dice[i].spin * (1 - s.settle) * t * 0.3 + dice[i].j * (1 - s.settle);
+    g.save(); g.translate(s.pos[0], s.pos[1]); g.rotate(a);
+    g.fillStyle = '#0c0705'; g.fillRect(-sz / 2 - 1.5, -sz / 2 - 1.5, sz + 3, sz + 3);
+    g.fillStyle = `rgb(${s.col})`; g.fillRect(-sz / 2, -sz / 2, sz, sz);
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(-sz / 2 + 1, -sz / 2 + 1, sz - 2, Math.max(1.5, sz * 0.18));
+    g.restore(); }
+  // words
+  const txt = (s, y, font, col, a) => { g.save(); g.globalAlpha = a; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    g.lineWidth = 12; g.strokeStyle = '#0c0705'; g.strokeText(s, W / 2, y); g.fillStyle = col; g.fillText(s, W / 2, y); g.restore(); };
+  const fade = (a, b) => Math.min(ease((t - a) / 0.5), ease((b - t) / 0.5));
+  txt('2,600 dice, one flock', 230, '74px Metamorphous', '#ffc83a', fade(0.4, 3.8));
+  txt('the biggest turn so far', 340, '58px Metamorphous', '#ffc83a', fade(21.4, 25.6));
+  txt('8,192', 1440, '150px Metamorphous', '#fff0c0', fade(24.0, 25.8));
+  txt('Free demo in your browser', 1060, '52px Alegreya', '#f2ead9', fade(32.2, 99)); txt('and on Google Play.', 1130, '52px Alegreya', '#f2ead9', fade(32.2, 99));
+  if (t > TOTAL - 0.6) { g.fillStyle = `rgba(0,0,0,${(t - TOTAL + 0.6) / 0.6})`; g.fillRect(0, 0, W, H); }
+}
+// ---- sound: a slow pad that swells as each shape lands, a wind that follows the flock, a bell chord on each landing ----
+async function renderAudio() {
+  const SR = 44100, ac = new OfflineAudioContext(2, Math.ceil(TOTAL * SR), SR), out = ac.createGain(); out.gain.value = 0.6; out.connect(ac.destination);
+  const verb = ac.createConvolver(); { const n = SR * 3.5, b = ac.createBuffer(2, n, SR); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); } verb.buffer = b; }
+  const wet = ac.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(out);
+  const bus = ac.createGain(); bus.connect(out); bus.connect(verb);
+  const CH = [[146.83, 174.61, 220, 293.66], [116.54, 146.83, 174.61, 233.08], [130.81, 164.81, 196, 261.63], [110, 146.83, 164.81, 220], [146.83, 185, 220, 293.66]];
+  const at = [0, 4.2, 11.6, 18.8, 28.8];
+  CH.forEach((ch, k) => { const t0 = at[k], t1 = k + 1 < at.length ? at[k + 1] + 1.5 : TOTAL;
+    ch.forEach((f, j) => { [1, 1.004].forEach(det => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * det; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.6;
+      const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(0.022, t0 + 1.8); gn.gain.setValueAtTime(0.022, Math.max(t0 + 1.8, t1 - 1.6)); gn.gain.linearRampToValueAtTime(0.0001, t1);
+      o.connect(lp); lp.connect(gn); gn.connect(bus); o.start(t0); o.stop(t1 + 0.1); }); }); });
+  // wind: noise through a band-pass that sweeps with the flock
+  const nb = ac.createBuffer(1, SR * 4, SR), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2; const ng = ac.createGain();
+  ns.connect(bp); bp.connect(ng); ng.connect(bus); ns.start(0);
+  for (let t = 0; t < TOTAL; t += 0.1) { let inForm = 0; for (const [, a0, a1, l0, l1] of FORMS) if (t > a1 && t < l0) inForm = 1;
+    bp.frequency.setValueAtTime(500 + 400 * Math.sin(t * 0.9) + 250 * Math.sin(t * 2.3), t); ng.gain.setValueAtTime(inForm ? 0.02 : 0.07 + 0.03 * Math.sin(t * 1.3), t); }
+  ng.gain.setValueAtTime(0.07, TOTAL - 1.2); ng.gain.linearRampToValueAtTime(0.0001, TOTAL);
+  // a bell chord as each shape lands, and a bright note per lit path die
+  const bell = (f, t, v) => [1, 2.76, 5.4].forEach((r, k) => { const o = ac.createOscillator(); o.frequency.value = f * r; const gn = ac.createGain();
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v * [1, 0.35, 0.15][k], t + 0.005); gn.gain.exponentialRampToValueAtTime(0.0001, t + 2.6); o.connect(gn); gn.connect(bus); o.start(t); o.stop(t + 2.7); });
+  FORMS.forEach(([, , a1], k) => CH[k + 1].forEach((f, j) => bell(f * 2, a1 - 0.5 + j * 0.09, 0.09)));
+  PATH.forEach((p, j) => bell([293.66, 349.23, 392, 440, 523.25, 587.33][j], 21.9 + j * 0.55, 0.12));
+  [146.83, 220, 293.66, 349.23, 440].forEach((f, j) => bell(f, 24.0 + j * 0.02, 0.14));
+  const buf = await ac.startRendering(), n = buf.length, L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + n * 4));
+  let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const k = pk > 0.9 ? 0.9 / pk : 1;
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, SR, true); dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { dv.setInt16(44 + i * 4, L[i] * k * 32767, true); dv.setInt16(46 + i * 4, R[i] * k * 32767, true); }
+  const bytes = new Uint8Array(dv.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+window.META = { TOTAL };
+</script></body></html>
