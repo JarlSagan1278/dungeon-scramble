@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><style>/*FONTS*/
+*{box-sizing:border-box} body{margin:0;background:#000}
+#m{width:1080px;height:1350px;position:relative;overflow:hidden;padding:30px;background:linear-gradient(135deg,#5a3418,#3b200d 40%,#4e2c13 70%,#2d1809)}
+#m::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.0) 0 9px,rgba(0,0,0,.12) 9px 11px,rgba(255,220,170,.04) 11px 19px);}
+.nail{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#d8c9a6,#5b5140 60%,#221a10);box-shadow:0 2px 2px rgba(0,0,0,.6)}
+#pg{position:relative;height:100%;border:3px solid #1c0f06;border-radius:6px;padding:26px 40px 20px;color:#2a170b;font-family:Alegreya,serif;
+ background:radial-gradient(ellipse at 50% 40%,rgba(255,246,222,.0) 50%,rgba(120,72,30,.35) 100%),linear-gradient(#f3e5c3,#e9d4a4)}
+#pg::before{content:"";position:absolute;inset:0;background:url(/*PAPER*/);opacity:.22;mix-blend-mode:multiply;border-radius:6px;pointer-events:none}
+#pg>*{position:relative} #pg>.foot{position:absolute}
+.head{display:grid;grid-template-columns:150px 1fr 150px;align-items:center;border-bottom:3px solid #2a170b;padding-bottom:10px}
+.chef{width:150px;height:150px;border-radius:50%;border:3px solid #2a170b;background:#d9bf86 center/cover;overflow:hidden}
+.chef img{width:100%;height:100%;object-fit:cover;object-position:top}
+.head h1{margin:0;text-align:center;font:400 74px/0.95 Metamorphous,serif;color:#6e2a12}
+.head .s{text-align:center;font-size:21px;font-style:italic;margin-top:6px}
+.stamp{justify-self:end;width:138px;height:138px;border-radius:50%;border:3px dashed #6e2a12;color:#6e2a12;display:grid;place-items:center;text-align:center;font:400 19px/1.1 Metamorphous,serif;transform:rotate(-12deg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 34px;margin-top:12px}
+h2{font:400 30px Metamorphous,serif;text-align:center;margin:8px 0 6px;color:#6e2a12;letter-spacing:3px}
+h2::before,h2::after{content:" ~ ";color:#2a170b}
+.it{display:grid;grid-template-columns:74px 1fr;gap:0 12px;margin:0 0 11px;align-items:start}
+.it img{width:74px;height:74px;object-fit:contain;mix-blend-mode:multiply}
+.n{display:flex;align-items:baseline;gap:6px;font:400 24px Metamorphous,serif}
+.n i{flex:1;border-bottom:2px dotted #2a170b;transform:translateY(-6px)}
+.n b{font:700 19px Alegreya,serif}
+.f{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 3px}
+.f span{font-size:14px;font-weight:700;padding:1px 7px;border:2px solid #2a170b;border-radius:5px;line-height:1.2}
+.d{font-size:17.5px;font-style:italic;line-height:1.22}
+.board{margin-top:6px;background:linear-gradient(#2c3a2e,#1f2a21);border:8px solid #6b4423;border-radius:6px;color:#f1ede0;padding:12px 18px;text-align:center;box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+.board h3{margin:0 0 4px;font:400 30px Metamorphous,serif;color:#ffd36b}
+.board p{margin:2px 0;font-size:21px;line-height:1.25}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.rules div{border:2px solid #2a170b;padding:6px 9px;font-size:15.5px;line-height:1.22;text-align:center}
+.rules b{display:block;font:400 17px Metamorphous,serif;color:#6e2a12}
+.foot{position:absolute;left:40px;right:40px;bottom:14px;text-align:center;font-size:18px;font-style:italic;border-top:2px solid #2a170b;padding-top:6px}
+</style></head><body><div id="m">
+<div class="nail" style="left:6px;top:6px"></div><div class="nail" style="right:6px;top:6px"></div><div class="nail" style="left:6px;bottom:6px"></div><div class="nail" style="right:6px;bottom:6px"></div>
+<div id="pg">
+<div class="head"><div class="chef"><img src="/*CHEF*/"></div>
+ <div><h1>The Second<br>Breakfast</h1><div class="s">Halfling tavern and campfire. Served between the Camp and the Boss.</div></div>
+ <div class="stamp">Est.<br>whenever<br>we got<br>hungry</div></div>
+<div class="cols"><div>
+ <h2>Breakfasts</h2>
+ /*ITEMS1*/
+ <h2>Sweets</h2>
+ /*ITEMS2*/
+</div><div>
+ <h2>Drinks</h2>
+ /*ITEMS3*/
+ <h2>Not Served Here</h2>
+ /*ITEMS4*/
+</div></div>
+<div class="board"><h3>Tonight at the Fire</h3><p>Rest <i>or</i> Train. Not both. House rule.</p><p style="font-size:17px;opacity:.85">(Last season guests chose Train 185 times and Rest 74. The cook takes this personally.)</p></div>
+<div class="rules">
+ <div><b>No Minions at the Bar</b>We clear one per point of damage. You've been warned.</div>
+ <div><b>Pixies</b>Payment in illusions is not accepted. Neither is payment in old magic.</div>
+ <div><b>Back Pocket</b>A Pocket save spends the whole Pocket. Tip accordingly.</div>
+</div>
+<div class="foot">Kids eat free on Floors 1 and 2: Dungeon Scramble, in your browser and on Google Play.</div>
+</div></div></body></html>
