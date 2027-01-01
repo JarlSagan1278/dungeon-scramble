@@ -83,3 +83,4 @@ draft document text, so nothing here gives the hunt away or makes anything canon
   and say "It is not the ground we are worried about"), and the code AFTERSHOCK with where to enter it. noindex, not in the
   sitemap, not linked. It goes live with the next push to main that touches it (site.yml), so that push waits on Jeremy.
   A wrong guess shows the home page (Pages has no 404 page).
+- Jan 1 (Jeremy: "Keep it off main"): tools/site.js builds the archive only when ARG_LIVE = true (DS_ARG_LIVE=1 for a look), so other pushes to main can't put it live. Flip it when the hunt starts.

@@ -83,7 +83,10 @@ for (const k of SHORT) {
 // LISTENING, typed as an address, opens it. Never linked, never in the sitemap, noindex; robots.txt is left alone so it
 // doesn't point at it. Source docs/release/arg_archive.html, pictures docs/release/arg_site/.
 const ARG_SLUG = 'the-ground-below-is-still-listening', ARG_SRC = path.join(R, 'docs/release/arg_archive.html'), ARG_IMG = path.join(R, 'docs/release/arg_site');
-if (fs.existsSync(ARG_SRC)) {
+// Jan 1, 2027 (Jeremy: "Keep it off main"): the archive is only built when ARG_LIVE is true (flip it when the hunt starts;
+// DS_ARG_LIVE=1 node tools/site.js builds it for a look). Until then a push to main deploys nothing of it.
+const ARG_LIVE = false;
+if ((ARG_LIVE || process.env.DS_ARG_LIVE === '1') && fs.existsSync(ARG_SRC)) {
   const dir = path.join(OUT, ARG_SLUG); fs.mkdirSync(dir, { recursive: true });
   const fonts = (press.match(/@font-face\{[^}]*\}/g) || []).join('');
   const body = fs.readFileSync(ARG_SRC, 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');

@@ -168,3 +168,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Jan 1, 2027 (Jeremy: "make these all tie in to our ARG"):** the six surprise pieces (Gazette, menu, blueprint, Impression, path song, Murmuration) carry the Deep Kaiju's gold seismograph mark and one canon-only tremor clue each; details in docs/release/social/arg.md. No phrase words or code in them yet (open question). The Gazette's lead is now "155 Bosses Beaten in Eight Weeks" (no chained-Boost turn).
 - **Jan 1, 2027 (Jeremy: "Keep words in documents"):** the ARG phrase words stay in the six hidden documents; the surprise pieces carry only the Kaiju mark and tremor clues.
 - **Jan 1, 2027:** ARG documents approved (see docs/decisions/lore.md); filing marks planted in the surprise pieces.
+- **Jan 1, 2027 (Jeremy: "Keep it off main"):** the hidden archive stays off the live site until the hunt starts; tools/site.js has ARG_LIVE = false so no other push to main deploys it.
