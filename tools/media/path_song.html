@@ -1,0 +1,221 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/*FONTS*/
+html,body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas><script>
+// Path song (Jan 1, 2027): the tray played as an instrument. Each die is a note (row = pitch band, column = step of a
+// D minor pentatonic scale), each die colour an instrument, each real path a tune. path_song.js drives it.
+const DATA = /*DATA*/{}, ALLPATHS = /*PATHS*/[], ICONS = /*ICONS*/{}, LOGO = '/*LOGO*/';
+const W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
+const COL = { A: '#d23038', V: '#ffe9a8', O: '#417a51', L: '#9aa3ab', G: '#d4af52', X: '#8a5fb0', M: '#5a5048' };
+const INK = { A: '#fff7e6', V: '#2a1a0a', O: '#fff7e6', L: '#1a1410', G: '#2a1a0a', X: '#fff7e6', M: '#d8cfc0' };
+const FACE = { h: 'hit', c: 'combo', '+': 'heal', b: 'block', s: 'block', B: 'boost', l: 'leap', d: 'dodge', p: 'pivot', n: 'nullify', z: 'freeze', w: 'swap', r: 'reroll', t: 'dot', o: 'hot', e: 'leech', f: 'fumble', _: 'blank' };
+const NAME = { A: 'Attack', V: 'Maneuver', O: 'Origin', L: 'Alloy', G: 'Gilded', X: 'Magic' };
+const parse = tok => { if (tok === 'M') return { cat: 'M', face: 'minion', v: '' }; const [c, f] = tok.split(':'); return { cat: c, face: FACE[f[0]] || 'blank', code: f[0], v: f.slice(1) }; };
+
+// ---------- the score ----------
+const SCALE = [0, 3, 5, 7, 10], BASE = 146.83; // D3
+const freqOf = i => { const deg = (3 - (i >> 2)) * 3 + (i & 3); return BASE * Math.pow(2, (Math.floor(deg / 5) * 12 + SCALE[deg % 5]) / 12); };
+const notes = [], turns = []; // notes: {t,i,tok,vel,turn}; turns: {t0,t1,tray,path,mode}
+function addTurn(tr, path, t0, gap, vel, mode, audible = true) {
+  const k = turns.length; turns.push({ t0, t1: t0 + gap * (path.length - 1), gap, tray: tr, path, mode });
+  if (audible) path.forEach((i, j) => notes.push({ t: t0 + j * gap, i, tok: tr ? tr[i] : null, vel, turn: k }));
+  return t0 + gap * (path.length - 1);
+}
+const intro = DATA.intro;
+let t = addTurn(intro[0].tray, intro[0].path, 0.5, 0.27, 0.9, 'tray');              // one slow tune
+t = addTurn(intro[1].tray, intro[1].path, t + 0.55, 0.17, 0.85, 'tray');
+t = addTurn(intro[2].tray, intro[2].path, t + 0.35, 0.15, 0.85, 'tray');
+t = addTurn(intro[3].tray, intro[3].path, t + 0.3, 0.13, 0.8, 'tray');
+const C0 = t + 0.35; // the speed-up: real trays, each turn sooner and faster than the last
+let start = C0;
+for (let k = 4; k < intro.length; k++) {
+  const u = (k - 4) / (intro.length - 5), gap = 0.11 - 0.07 * u, step = 0.75 * Math.pow(0.9, k - 4) + 0.06;
+  addTurn(intro[k].tray, intro[k].path, start, gap, 0.75 - 0.25 * u, 'tray'); start += step;
+}
+const WEB0 = start; const WEB1 = WEB0 + 5.6; // then every other turn, as a web (3,084 in all)
+const rest = ALLPATHS.slice(0, 3084 - intro.length);
+rest.forEach((p, k) => { const u = k / rest.length, s = WEB0 + (WEB1 - WEB0) * Math.pow(u, 0.62);
+  addTurn(null, p, s, 0.045 - 0.02 * u, 0.2, 'web', k % 6 === 0); });
+const HUSH = WEB1 + 0.5, BIG0 = HUSH + 2.4, BIGGAP = 0.78;
+const BIG = DATA.big; addTurn(BIG.tray, BIG.path, BIG0, BIGGAP, 1.25, 'big');
+const SLAM = BIG0 + BIGGAP * (BIG.path.length - 1) + 0.7, END0 = SLAM + 3.4, TOTAL = END0 + 4.6;
+notes.forEach(n => { if (n.tok == null && turns[n.turn].mode === 'web') n.tok = null; });
+
+// ---------- sound ----------
+async function renderAudio() {
+  const SR = 44100, ac = new OfflineAudioContext(2, Math.ceil(TOTAL * SR), SR);
+  const master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination);
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);
+  const dry = ac.createGain(); dry.connect(comp);
+  const verb = ac.createConvolver(); { const n = SR * 3.2, b = ac.createBuffer(2, n, SR);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3.2); } verb.buffer = b; }
+  const wet = ac.createGain(); wet.gain.value = 0.42; verb.connect(wet); wet.connect(comp);
+  const send = ac.createGain(); send.connect(verb);
+  const out = (node, pan = 0) => { const p = ac.createStereoPanner(); p.pan.value = pan; node.connect(p); p.connect(dry); p.connect(send); };
+  const env = (gn, t, a, peak, d) => { gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(peak, t + a); gn.gain.exponentialRampToValueAtTime(0.0001, t + a + d); };
+  const osc = (type, f, t, len) => { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.start(t); o.stop(t + len + 0.05); return o; };
+  function voice(cat, f, t, vel, pan, slide) {
+    const g = ac.createGain(); out(g, pan); let len = 1.2;
+    const glide = o => { if (slide) { o.frequency.setValueAtTime(f * 0.75, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.07); } };
+    if (cat === 'A') { len = 0.7; const o = osc('sawtooth', f, t, len); glide(o); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 3;
+      lp.frequency.setValueAtTime(f * 9, t); lp.frequency.exponentialRampToValueAtTime(f * 1.2, t + 0.35); o.connect(lp); lp.connect(g); env(g, t, 0.004, 0.32 * vel, len); }
+    else if (cat === 'V') { len = 1.0; const o = osc('triangle', f, t, len); glide(o); o.connect(g); env(g, t, 0.01, 0.5 * vel, len); }
+    else if (cat === 'X') { len = 1.6; const o = osc('sine', f, t, len), m = osc('sine', f * 3.5, t, len), mg = ac.createGain(); glide(o);
+      mg.gain.setValueAtTime(f * 2.2, t); mg.gain.exponentialRampToValueAtTime(f * 0.05, t + 1.2); m.connect(mg); mg.connect(o.frequency); o.connect(g); env(g, t, 0.006, 0.42 * vel, len); }
+    else if (cat === 'O') { len = 0.55; const o = osc('sine', f, t, len), o2 = osc('sine', f * 4, t, 0.12), g2 = ac.createGain(); glide(o);
+      o.connect(g); o2.connect(g2); g2.connect(g); env(g2, t, 0.002, 0.5, 0.08); env(g, t, 0.003, 0.55 * vel, len); }
+    else if (cat === 'L') { len = 0.45; const o = osc('square', f, t, len), bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 3; bp.Q.value = 2; glide(o);
+      o.connect(bp); bp.connect(g); env(g, t, 0.003, 0.5 * vel, len); }
+    else if (cat === 'G') { len = 2.2; [1, 2.76, 5.4].forEach((r, k) => { const o = osc('sine', f * r * (k ? 1.002 : 1), t, len), gg = ac.createGain(); glide(o);
+      o.connect(gg); gg.connect(g); gg.gain.value = [1, 0.4, 0.18][k]; }); env(g, t, 0.003, 0.36 * vel, len); }
+    else { len = 0.2; const o = osc('sine', 90, t, len); o.frequency.exponentialRampToValueAtTime(45, t + 0.15); o.connect(g); env(g, t, 0.003, 0.4 * vel, 0.18); }
+  }
+  function play(n) {
+    const p = parse(n.tok || 'V:h'), f0 = freqOf(n.i), pan = ((n.i & 3) - 1.5) * 0.28;
+    const web = !n.tok, cat = web ? 'XVGO'[n.i % 4] : p.cat;
+    let f = f0; if (p.code === 'l') f *= 2; if (p.code === 'b' || p.code === 's') f /= 2;
+    if (p.cat === 'M' || p.face === 'blank') return voice('_', f, n.t, n.vel, pan);
+    voice(cat, f, n.t, n.vel, pan, p.code === 'B');
+    if (p.code === 'c') voice(cat, f * 1.5, n.t + 0.012, n.vel * 0.55, -pan);
+  }
+  notes.forEach(play);
+  // drone under everything: D and A, swelling into the web, cut for the hush, back under the big turn
+  const drone = ac.createGain(); out(drone, 0); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.connect(drone);
+  [[73.42, 'sawtooth', 0.11], [110, 'sawtooth', 0.07], [36.71, 'sine', 0.5], [73.6, 'sawtooth', 0.08]].forEach(([f, ty, v]) => { const o = osc(ty, f, 0, TOTAL); const gg = ac.createGain(); gg.gain.value = v; o.connect(gg); gg.connect(lp); });
+  const D = drone.gain; D.setValueAtTime(0.0001, 0); D.exponentialRampToValueAtTime(0.35, 2.5); D.linearRampToValueAtTime(0.45, C0); D.linearRampToValueAtTime(0.6, WEB1);
+  D.linearRampToValueAtTime(0.02, HUSH); D.linearRampToValueAtTime(0.02, BIG0 - 0.4); D.linearRampToValueAtTime(0.5, BIG0 + 0.3); D.linearRampToValueAtTime(0.75, SLAM);
+  D.linearRampToValueAtTime(0.5, END0); D.linearRampToValueAtTime(0.0001, TOTAL - 0.1);
+  lp.frequency.setValueAtTime(380, 0); lp.frequency.linearRampToValueAtTime(1400, WEB1); lp.frequency.linearRampToValueAtTime(300, HUSH); lp.frequency.linearRampToValueAtTime(900, SLAM);
+  // a heartbeat drives the speed-up (120 bpm), stopping dead for the hush
+  for (let b = C0, k = 0; b < WEB1; b += 0.5, k++) { [0, 0.16].forEach((d, j) => { const tt = b + d; if (tt >= WEB1) return;
+    const o = osc('sine', 110, tt, 0.3), gg = ac.createGain(); o.frequency.exponentialRampToValueAtTime(38, tt + 0.18); o.connect(gg); gg.connect(dry);
+    env(gg, tt, 0.003, (j ? 0.35 : 0.6) * Math.min(1, 0.3 + (tt - C0) / (WEB1 - C0)), 0.28); }); }
+  // a rising hiss into the 8,192, then the chord
+  const nb = ac.createBuffer(1, SR * 2, SR), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  const ns = ac.createBufferSource(); ns.buffer = nb; const nf = ac.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 2500; const ng = ac.createGain();
+  ns.connect(nf); nf.connect(ng); out(ng, 0); ng.gain.setValueAtTime(0.0001, SLAM - 1.6); ng.gain.exponentialRampToValueAtTime(0.22, SLAM - 0.02); ng.gain.setValueAtTime(0.0001, SLAM); ns.start(SLAM - 1.6); ns.stop(SLAM + 0.05);
+  [[73.42, 'O'], [110, 'G'], [146.83, 'G'], [174.61, 'G'], [220, 'G'], [293.66, 'X'], [440, 'G'], [587.33, 'G']].forEach(([f, c], k) => voice(c, f, SLAM + k * 0.018, 1.8, (k % 3 - 1) * 0.4));
+  { const o = osc('sine', 80, SLAM, 1.4), gg = ac.createGain(); o.frequency.exponentialRampToValueAtTime(30, SLAM + 0.9); o.connect(gg); gg.connect(dry); env(gg, SLAM, 0.004, 1, 1.2); }
+  // the end card: the first tune again, slowly
+  intro[0].path.forEach((i, j) => play({ t: END0 + 0.4 + j * 0.34, i, tok: intro[0].tray[i], vel: 0.6 }));
+  const buf = await ac.startRendering();
+  const n = buf.length, L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + n * 4));
+  let peak = 0; for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); const k = peak > 0.95 ? 0.95 / peak : 1;
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * 4, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 2, true);
+  dv.setUint32(24, SR, true); dv.setUint32(28, SR * 4, true); dv.setUint16(32, 4, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) { dv.setInt16(44 + i * 4, L[i] * k * 32767, true); dv.setInt16(46 + i * 4, R[i] * k * 32767, true); }
+  const bytes = new Uint8Array(dv.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { wav: btoa(s), peak };
+}
+
+// ---------- picture ----------
+const icon = {}; let logoImg = null;
+async function loadArt() {
+  const load = src => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src; });
+  for (const cat of Object.keys(INK)) for (const [k, svg] of Object.entries(ICONS)) {
+    const s = svg.replace(/currentColor/g, INK[cat]).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ');
+    icon[cat + k] = await load('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s));
+  }
+  logoImg = await load(LOGO);
+  for (const f of ['96px Metamorphous', '52px Alegreya', 'italic 52px Alegreya']) await document.fonts.load(f);
+}
+const S = 190, GAP = 26, TW = 4 * S + 3 * GAP, TX = (W - TW) / 2, TY = 640;
+const cx = i => TX + (i & 3) * (S + GAP) + S / 2, cy = i => TY + (i >> 2) * (S + GAP) + S / 2;
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), clamp = x => Math.max(0, Math.min(1, x));
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function die(i, tok, lit, alpha, dim) {
+  const p = parse(tok), x = cx(i), y = cy(i), s = S * (1 + 0.1 * lit);
+  g.save(); g.globalAlpha = alpha; g.translate(x, y);
+  g.fillStyle = '#0c0705'; rr(-s / 2, -s / 2 + 9, s, s, 30); g.fill();
+  g.fillStyle = COL[p.cat] || '#555'; rr(-s / 2, -s / 2, s, s, 30); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.22)'; rr(-s / 2 + 8, -s / 2 + 6, s - 16, 16, 8); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.2)'; rr(-s / 2 + 8, s / 2 - 20, s - 16, 14, 7); g.fill();
+  g.lineWidth = 7; g.strokeStyle = '#0c0705'; rr(-s / 2, -s / 2, s, s, 30); g.stroke();
+  const im = icon[p.cat + (p.face === 'minion' ? 'minion' : p.face)];
+  if (im) { const q = s * 0.5; g.drawImage(im, -q / 2 - (p.v ? s * 0.1 : 0), -q / 2 - (p.v ? s * 0.04 : 0), q, q); }
+  if (p.v) { g.fillStyle = INK[p.cat]; g.font = `${Math.round(s * 0.3)}px Metamorphous`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.v, s * 0.24, s * 0.2); }
+  if (dim) { g.fillStyle = `rgba(12,7,5,${dim})`; rr(-s / 2, -s / 2, s, s, 30); g.fill(); }
+  if (lit > 0) { g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,220,140,${0.35 * lit})`; rr(-s / 2, -s / 2, s, s, 30); g.fill(); }
+  g.restore();
+}
+function ring(i, age, col) { if (age < 0 || age > 0.9) return; const u = age / 0.9; g.save(); g.globalAlpha = (1 - u) * 0.8; g.strokeStyle = col; g.lineWidth = 10 * (1 - u) + 2;
+  rr(cx(i) - S / 2 - u * 70, cy(i) - S / 2 - u * 70, S + u * 140, S + u * 140, 30 + u * 40); g.stroke(); g.restore(); }
+function trail(path, prog, alpha, width = 20) { // prog: how many dice of the path are lit (fractional)
+  if (prog <= 0) return; g.save(); g.globalAlpha = alpha; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [lw, col] of [[width + 18, 'rgba(255,170,40,.25)'], [width, '#ffc83a'], [width * 0.35, '#fff6d8']]) {
+    g.lineWidth = lw; g.strokeStyle = col; g.beginPath(); g.moveTo(cx(path[0]), cy(path[0]));
+    for (let j = 1; j < path.length && j <= Math.ceil(prog - 1e-9); j++) { const f = Math.min(1, prog - j + 1), a = path[j - 1], b = path[j];
+      g.lineTo(cx(a) + (cx(b) - cx(a)) * f, cy(a) + (cy(b) - cy(a)) * f); }
+    g.stroke(); }
+  g.restore();
+}
+function text(s, x, y, font, col, a = 1, align = 'center') { g.save(); g.globalAlpha = a; g.font = font; g.textAlign = align; g.textBaseline = 'middle';
+  g.lineWidth = 12; g.strokeStyle = '#0c0705'; g.lineJoin = 'round'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); g.restore(); }
+const lastNote = (k, t) => { const T = turns[k]; return T.t0 > t ? 0 : 1 + Math.min(T.path.length - 1, (t - T.t0) / T.gap); };
+function bg() { const gr = g.createRadialGradient(W / 2, 950, 60, W / 2, 950, 1300); gr.addColorStop(0, '#3d2a13'); gr.addColorStop(0.6, '#1c1209'); gr.addColorStop(1, '#0a0603');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = '#140d06'; rr(TX - 40, TY - 40, TW + 80, TW + 80, 48); g.fill(); g.lineWidth = 8; g.strokeStyle = '#0c0705'; g.stroke();
+  g.lineWidth = 4; g.strokeStyle = '#6b4a22'; rr(TX - 30, TY - 30, TW + 60, TW + 60, 40); g.stroke(); }
+const caps = () => [[0.15, 3.9, 'Every die is a note.'], [3.9, C0, 'Every path is a tune.'], [C0, WEB0 + 0.3, 'These are real turns'], [WEB0 + 0.3, HUSH, 'All 3,084 of them.'],
+  [HUSH + 0.3, SLAM - 0.1, 'The biggest one so far:']];
+function frame(t) {
+  g.clearRect(0, 0, W, H); if (t >= END0) return endCard(t);
+  bg();
+  // which turn is on the tray
+  let k = 0; for (let j = 0; j < turns.length; j++) if (turns[j].t0 <= t + 0.05) k = j;
+  const T = turns[k];
+  const webA = t < WEB0 - 0.2 ? 0 : t < HUSH ? ease((t - WEB0 + 0.2) / 0.6) : 1 - ease((t - HUSH) / 0.8);
+  // the trays (faces of the turn being played)
+  let shown = T.mode === 'web' ? turns[intro.length - 1] : T; if (t >= HUSH + 0.4) shown = turns[turns.length - 1];
+  const bigA = t >= HUSH + 0.4 ? ease((t - HUSH - 0.4) / 0.8) : 1;
+  const trayA = t >= HUSH + 0.4 ? bigA : 1 - webA * 0.85;
+  const sk = turns.indexOf(shown), prog = lastNote(sk, t);
+  for (let i = 0; i < 16; i++) {
+    const j = shown.path.indexOf(i); let lit = 0;
+    if (j >= 0 && prog >= j + 1) { const age = t - (shown.t0 + j * shown.gap); lit = Math.max(0, 1 - age / 0.35); }
+    const inPath = j >= 0 && prog >= j + 1;
+    const dim = shown.mode === 'big' && t > SLAM ? 0 : (prog >= 1 && !inPath ? 0.45 : 0);
+    die(i, shown.tray[i], lit, trayA, dim);
+  }
+  if (trayA > 0.02) trail(shown.path, prog, trayA * (shown.mode === 'big' ? 1 : 0.92), shown.mode === 'big' ? 26 : 20);
+  for (let j = 0; j < shown.path.length; j++) ring(shown.path[j], t - (shown.t0 + j * shown.gap), COL[parse(shown.tray[shown.path[j]]).cat]);
+  // the web: every turn so far, as glowing links
+  if (webA > 0.01) {
+    g.save(); g.globalAlpha = webA * 0.8; g.fillStyle = '#1e1409'; for (let i = 0; i < 16; i++) { rr(cx(i) - S / 2, cy(i) - S / 2, S, S, 30); g.fill(); } g.restore();
+    const cnt = new Map(); let mx = 1;
+    for (let j = 0; j < turns.length && turns[j].t0 <= t; j++) { if (turns[j].mode === 'big') continue; const P = turns[j].path, pr = lastNote(j, t);
+      for (let m = 1; m < P.length && m < pr; m++) { const a = Math.min(P[m - 1], P[m]), b = Math.max(P[m - 1], P[m]), key = a * 16 + b, c = (cnt.get(key) || 0) + 1; cnt.set(key, c); if (c > mx) mx = c; } }
+    g.save(); g.globalAlpha = webA; g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
+    for (const [key, c] of cnt) { const a = key >> 4, b = key & 15, u = Math.sqrt(c / mx);
+      g.strokeStyle = `rgba(${255},${Math.round(120 + 110 * u)},${Math.round(40 + 160 * u * u)},${0.15 + 0.7 * u})`; g.lineWidth = 4 + 24 * u;
+      g.beginPath(); g.moveTo(cx(a), cy(a)); g.lineTo(cx(b), cy(b)); g.stroke(); }
+    g.restore();
+    const fl = new Array(16).fill(0);
+    for (let j = turns.length - 1; j >= 0; j--) { const TT = turns[j]; if (TT.mode !== 'web' || TT.t0 > t) continue; if (t - TT.t1 > 0.5) break;
+      TT.path.forEach((i, m) => { const age = t - (TT.t0 + m * TT.gap); if (age >= 0 && age < 0.3) fl[i] = Math.max(fl[i], 1 - age / 0.3); }); }
+    fl.forEach((v, i) => { if (v <= 0) return; g.save(); g.globalAlpha = webA * v * 0.28; g.globalCompositeOperation = 'lighter';
+      g.fillStyle = '#ffb347'; rr(cx(i) - S / 2, cy(i) - S / 2, S, S, 30); g.fill(); g.restore(); });
+  }
+  // words
+  for (const [a, b, s] of caps()) { if (t < a || t > b) continue; const al = Math.min(ease((t - a) / 0.3), ease((b - t) / 0.25));
+    const two = s === 'These are real turns'; text(s, W / 2, two ? 270 : 330, '84px Metamorphous', '#ffc83a', al); if (two) text('from our players.', W / 2, 380, '84px Metamorphous', '#ffc83a', al); }
+  const played = turns.filter(q => q.t0 <= t && q.mode !== 'big').length;
+  if (t < HUSH + 0.2 && t > 0.3) { const al = t > HUSH - 0.3 ? ease((HUSH + 0.2 - t) / 0.5) : 1;
+    text(`turn ${played.toLocaleString('en-US')}`, W / 2, TY + TW + 150, '60px Alegreya', '#f2ead9', al);
+    if (T.mode === 'tray' && intro[k] && intro[k].enemy) text(`vs ${intro[k].enemy}`, W / 2, TY + TW + 230, 'italic 48px Alegreya', '#c8b89a', al * (t < WEB0 - 0.5 ? 1 : 0)); }
+  if (t >= HUSH + 0.6 && t < SLAM) text(`vs ${BIG.enemy.split(',')[0]}`, W / 2, TY + TW + 150, 'italic 54px Alegreya', '#c8b89a', ease((t - HUSH - 0.6) / 0.5));
+  if (t >= SLAM) { const u = t - SLAM, pop = u < 0.18 ? 0.6 + 0.6 * (u / 0.18) : 1.2 - 0.2 * ease((u - 0.18) / 0.35);
+    g.save(); g.globalAlpha = 0.55 * Math.max(0, 1 - u / 1.2); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(W / 2, 1000, 0, W / 2, 1000, 900);
+    gr.addColorStop(0, '#ffe7a0'); gr.addColorStop(1, 'rgba(255,200,58,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
+    g.save(); g.translate(W / 2, 330); g.scale(pop, pop); text('8,192', 0, 0, '190px Metamorphous', '#fff0c0'); g.restore();
+    text('damage in one turn', W / 2, TY + TW + 150, '60px Alegreya', '#f2ead9', ease((u - 0.3) / 0.4)); }
+  const fa = t < 0.3 ? 0 : 1; if (fa) text('Dungeon Scramble', W / 2, H - 120, '52px Metamorphous', '#c8a45a', 0.9);
+}
+function endCard(t) {
+  const u = t - END0; bg(); g.fillStyle = 'rgba(10,6,3,.82)'; g.fillRect(0, 0, W, H);
+  const a = ease(u / 0.5); g.save(); g.globalAlpha = a; const lw = 860, lh = lw * logoImg.height / logoImg.width; g.drawImage(logoImg, (W - lw) / 2, 560, lw, lh); g.restore();
+  text('What does your path', W / 2, 1020, '80px Metamorphous', '#ffc83a', ease((u - 0.4) / 0.5)); text('sound like?', W / 2, 1115, '80px Metamorphous', '#ffc83a', ease((u - 0.4) / 0.5));
+  text('Free demo in your browser', W / 2, 1290, '56px Alegreya', '#f2ead9', ease((u - 1.1) / 0.5)); text('and on Google Play.', W / 2, 1365, '56px Alegreya', '#f2ead9', ease((u - 1.1) / 0.5));
+}
+window.META = { TOTAL, C0, WEB0, WEB1, HUSH, BIG0, SLAM, END0, notes: notes.length };
+</script></body></html>
