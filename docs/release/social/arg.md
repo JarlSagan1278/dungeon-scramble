@@ -79,7 +79,7 @@ draft document text, so nothing here gives the hunt away or makes anything canon
 - Jan 1: the six document pictures are drawn (docs/release/posts/arg_documents/, tools/media/documents.py).
 - Jan 1: the hidden archive page is built (docs/release/arg_archive.html, tools/site.js): /the-ground-below-is-still-listening/,
   plus /thegroundbelowisstilllistening/ forwarding to it. All six documents as pictures with a "Read it" text under each,
-  document 7 (DRAFT, archive-only: a Guild dispatch from halfling country, the Hot-Pots rattled, the pixies shut their tower
+  document 7 (approved Jan 1, archive-only: a Guild dispatch from halfling country, the Hot-Pots rattled, the pixies shut their tower
   and say "It is not the ground we are worried about"), and the code AFTERSHOCK with where to enter it. noindex, not in the
   sitemap, not linked. It goes live with the next push to main that touches it (site.yml), so that push waits on Jeremy.
   A wrong guess shows the home page (Pages has no 404 page).

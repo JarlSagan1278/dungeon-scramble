@@ -131,7 +131,7 @@ Small edits to the pieces already made; none of them adds a phrase word.
 - The Company: the log and the survey sheet say "the Company" ran the mine. That fits the rebels wanting company scrip
   back, but it's a new detail (who owned the mine). Cut it if it's too much.
 
-## 7. Archive-only: Guild dispatch (DRAFT, Jan 1, 2027; only this one still needs Jeremy's OK)
+## 7. Archive-only: Guild dispatch (APPROVED by Jeremy, Jan 1, 2027)
 **Filing mark:** Guild Dispatch, Far Country, No. 1. No marked word; never in a clip.
 
 > From the Guild Post in Halfling Country. Carried by cart, nine days out from the city.
