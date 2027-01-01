@@ -154,3 +154,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - Dec 31: Jeremy OK'd QA, then publishing 1.42.263 on Playgama (live 18:00 UTC).
 - 2026-12-31: Playgama's loading screen goes back on for Playgama's own site only (1.42.264; YouTube keeps its own loader). Jeremy OK'd QA and publishing.
 - **Jan 1, 2027 (Jeremy): print-and-play stays parked.** "Leave print-and-play parked for now, the logistics are too much." The Dec 31 feasibility note (docs/release/print_and_play.md) is kept for reference; its four open questions are not pending. Don't raise it again unless he does.
+- **Jan 1, 2027:** Jeremy: "surprise me with something cool related to the game." Made the path web (tools/media/path_web.js): all 3,084 paths from 49 players' shared runs drawn as one network on the tray, a still and a 20 s vertical clip. Not scheduled anywhere; waiting on Jeremy.

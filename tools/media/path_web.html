@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+/*FONTS*/
+html,body{margin:0;background:#120c06}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const PATHS=/*PATHDATA*/[], W=1080,H=1920, c=document.getElementById('c'), g=c.getContext('2d');
+const TX=150,TY=600,CS=195; // tray 780 wide
+function ctr(i){return [TX+(i%4)*CS+CS/2, TY+Math.floor(i/4)*CS+CS/2];}
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+let E={},U=new Array(16).fill(0),S=new Array(16).fill(0),done=0;
+function addUpTo(n){for(;done<n;done++){const p=PATHS[done];p.forEach(i=>U[i]++);S[p[0]]++;for(let j=1;j<p.length;j++){const a=Math.min(p[j-1],p[j]),b=Math.max(p[j-1],p[j]);E[a+'-'+b]=(E[a+'-'+b]||0)+1;}}}
+// colour ramp: dim ember -> gold -> near white
+function ramp(t){const st=[[0,[120,50,20]],[0.45,[235,150,50]],[0.8,[255,215,110]],[1,[255,250,220]]];
+ for(let k=1;k<st.length;k++){if(t<=st[k][0]){const [t0,c0]=st[k-1],[t1,c1]=st[k];const u=(t-t0)/(t1-t0);return c0.map((v,i)=>Math.round(v+(c1[i]-v)*u));}}return st[3][1];}
+function edgePath(a,b){const [x1,y1]=ctr(a),[x2,y2]=ctr(b);const dr=Math.abs((a>>2)-(b>>2)),dc=Math.abs((a&3)-(b&3));
+ g.beginPath();g.moveTo(x1,y1);
+ if(dc===3&&dr<=1){ // wrap: a stub off each side edge, as if the path leaves and comes back
+   const L=(a&3)===0?[x1,y1]:[x2,y2], R=(a&3)===0?[x2,y2]:[x1,y1];
+   g.moveTo(L[0],L[1]);g.quadraticCurveTo(L[0]-CS*0.55,L[1]+(R[1]-L[1])*0.25,TX-34,(L[1]+R[1])/2);
+   g.moveTo(R[0],R[1]);g.quadraticCurveTo(R[0]+CS*0.55,R[1]+(L[1]-R[1])*0.25,TX+4*CS+34,(L[1]+R[1])/2);return;}
+ if(Math.max(dr,dc)>=2){ // leap: bow sideways
+   const mx=(x1+x2)/2,my=(y1+y2)/2,nx=-(y2-y1),ny=(x2-x1),L=Math.hypot(nx,ny)||1,bow=CS*0.38;
+   g.quadraticCurveTo(mx+nx/L*bow,my+ny/L*bow,x2,y2);return;}
+ g.lineTo(x2,y2);}
+function bg(){g.fillStyle='#120c06';g.fillRect(0,0,W,H);
+ const vg=g.createRadialGradient(W/2,TY+2*CS,80,W/2,TY+2*CS,1000);vg.addColorStop(0,'#2b1d0d');vg.addColorStop(1,'#0b0703');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ g.fillStyle='#2e2011';rr(TX-40,TY-40,4*CS+80,4*CS+80,40);g.fill();g.lineWidth=6;g.strokeStyle='#080502';g.stroke();}
+function nodes(){const mu=Math.max(1,...U),mn=Math.min(...U),ms=Math.max(1,...S);
+ for(let i=0;i<16;i++){const [x,y]=ctr(i),s=CS*0.46;const t=mu>mn?(U[i]-mn)/(mu-mn):1;
+  const [fr,fg,fb]=ramp(0.1+0.75*t);g.fillStyle=`rgba(${fr},${fg},${fb},${0.08+0.5*t})`;rr(x-s/2,y-s/2,s,s,18);g.fill();
+  g.fillStyle='rgba(28,19,9,0.55)';rr(x-s/2+10,y-s/2+10,s-20,s-20,12);g.fill();g.lineWidth=4;const [r,gg,b]=ramp(0.15+0.6*t);g.strokeStyle=`rgb(${r},${gg},${b})`;g.stroke();
+  // start ring: arc around node sized by how often turns start here
+  const st=S[i]/ms; if(S[i]>0){g.lineWidth=2+13*st*st;g.strokeStyle=`rgba(120,220,235,${0.08+0.9*st*st})`;g.beginPath();g.arc(x,y,s*0.78,0,7);g.stroke();}
+ }}
+function edges(){let m=1;for(const k in E)m=Math.max(m,E[k]);
+ const ks=Object.keys(E).sort((p,q)=>E[p]-E[q]);
+ g.globalCompositeOperation='lighter';
+ for(const k of ks){const [a,b]=k.split('-').map(Number),t=Math.sqrt(E[k]/m);const [r,gg,bb]=ramp(t);
+  g.lineCap='round';edgePath(a,b);g.strokeStyle=`rgba(${r},${gg},${bb},${0.12+0.2*t})`;g.lineWidth=4+34*t;g.stroke();
+  edgePath(a,b);g.strokeStyle=`rgba(${r},${gg},${bb},${0.5+0.5*t})`;g.lineWidth=1.5+9*t;g.stroke();}
+ g.globalCompositeOperation='source-over';}
+function comet(k,prog){ // draw path k with a bright head up to prog (0-1 of its steps)
+ const p=PATHS[k];if(!p)return;const steps=p.length-1,upto=Math.max(0,prog*steps);
+ g.globalCompositeOperation='lighter';g.lineCap='round';g.lineJoin='round';
+ for(let j=1;j<=Math.ceil(upto)&&j<=steps;j++){const a=p[j-1],b=p[j];const frac=Math.min(1,upto-(j-1));
+  const [x1,y1]=ctr(a),[x2,y2]=ctr(b);g.beginPath();g.moveTo(x1,y1);g.lineTo(x1+(x2-x1)*frac,y1+(y2-y1)*frac);
+  g.strokeStyle='rgba(140,235,255,0.35)';g.lineWidth=22;g.stroke();g.strokeStyle='rgba(225,250,255,1)';g.lineWidth=7;g.stroke();}
+ const j=Math.min(steps,Math.floor(upto)),fr=upto-j;const a=p[j],b=p[Math.min(j+1,steps)];const [x1,y1]=ctr(a),[x2,y2]=ctr(b);
+ const hx=x1+(x2-x1)*fr,hy=y1+(y2-y1)*fr;const gr=g.createRadialGradient(hx,hy,0,hx,hy,40);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(140,235,255,0)');g.fillStyle=gr;g.beginPath();g.arc(hx,hy,40,0,7);g.fill();
+ g.globalCompositeOperation='source-over';}
+function T(txt,y,font,colr,a=1,blur=16){g.globalAlpha=a;g.textAlign='center';g.font=font;g.fillStyle=colr;g.shadowColor='#000';g.shadowBlur=blur;g.fillText(txt,W/2,y);g.shadowBlur=0;g.globalAlpha=1;}
+window.frame=function(o){ // o: n, comet:{k,prog}, title, sub, cap:[lines], capA, legendA, endA
+ addUpTo(o.n); bg(); edges(); nodes(); if(o.comet) comet(o.comet.k,o.comet.prog);
+ T('Every path',210,'96px Metamorphous','#f4d27a',o.titleA??1);T('you drew',320,'96px Metamorphous','#f4d27a',o.titleA??1);
+ const n=o.count??o.n; if(o.sub!==false) T(n.toLocaleString('en-US')+(n===1?' turn':' turns')+' from real players',430,'italic 46px Alegreya','#e9dcc2',o.subA??1,10);
+ if(o.legendA){g.globalAlpha=o.legendA;g.font='38px Alegreya';g.textAlign='left';
+  g.lineWidth=10;g.strokeStyle='rgb(255,215,110)';g.beginPath();g.moveTo(170,1540);g.lineTo(240,1540);g.stroke();g.fillStyle='#e9dcc2';g.fillText('brighter = stepped more',258,1553);
+  g.lineWidth=8;g.strokeStyle='rgba(120,220,235,0.95)';g.beginPath();g.arc(720,1540,22,0,7);g.stroke();g.fillText('turns start here',758,1553);g.globalAlpha=1;}
+ if(o.cap) o.cap.forEach((l,i)=>T(l,1660+i*66,'italic 46px Alegreya','#f0e4cc',o.capA??1,12));
+ if(o.footA) T('Dungeon Scramble',1840,'56px Metamorphous','#f4d27a',o.footA);
+};
+window.N=PATHS.length;window.PL=PATHS.map(p=>p.length);
+</script></body></html>
