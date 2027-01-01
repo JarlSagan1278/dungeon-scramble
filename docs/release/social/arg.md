@@ -76,3 +76,4 @@ draft document text, so nothing here gives the hunt away or makes anything canon
   the mark and the tremor clues, never a phrase word or the code.
 - Jan 1: full drafts of the six documents with filing marks (and where each mark is planted) are in docs/release/social/arg_documents.md, waiting for Jeremy's approval.
 - Jan 1: Jeremy approved the six documents as written; filing marks planted in the six pieces (Gazette notice lost its "left for good" line to fit).
+- Jan 1: the six document pictures are drawn (docs/release/posts/arg_documents/, tools/media/documents.py).

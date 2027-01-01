@@ -1,0 +1,155 @@
+<!doctype html><html><head><meta charset="utf-8"><style>/*FONTS*/
+*{box-sizing:border-box} body{margin:0;background:#000}
+/* each document: a 1080x1350 desk with one paper on it */
+.desk{width:1080px;height:1350px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(ellipse at 50% 40%,#4a3320 0%,#2b1d12 60%,#160e08 100%)}
+.desk::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(92deg,rgba(0,0,0,.0) 0 38px,rgba(0,0,0,.12) 38px 41px,rgba(255,220,160,.03) 41px 80px);pointer-events:none}
+.paper{position:relative;color:#24160c;font-family:Alegreya,serif;box-shadow:0 30px 60px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.4)}
+.paper::before{content:"";position:absolute;inset:0;background:url(/*PAPER*/);opacity:.28;mix-blend-mode:multiply;pointer-events:none}
+.paper>*{position:relative}
+.file{font:italic 20px Alegreya,serif;letter-spacing:.5px;opacity:.8}
+.red{color:#b3261e} .hand{font-family:Alegreya,serif;font-style:italic}
+.ring{border:3.5px solid #b3261e;border-radius:50%;padding:0 10px;margin:0 -4px}
+.dbl{border-bottom:6px double #24160c;padding-bottom:1px}
+.boxed{border:3px solid #24160c;padding:0 8px}
+.hl{background:linear-gradient(transparent 12%,rgba(120,220,90,.6) 12%,rgba(120,220,90,.6) 88%,transparent 88%);padding:0 6px}
+.trace{display:inline-block;vertical-align:middle}
+
+/* 1. survey sheet */
+#d1 .paper{width:860px;height:1120px;background:#efe6cf;transform:rotate(-2deg);padding:56px 60px}
+#d1 h1{font:400 44px/1.1 Metamorphous,serif;margin:6px 0 4px}
+#d1 .sub{font-size:21px;font-style:italic;margin-bottom:26px}
+#d1 table{width:100%;border-collapse:collapse;font-size:25px}
+#d1 th{font:400 19px Metamorphous,serif;letter-spacing:2px;text-align:left;border-bottom:3px solid #24160c;padding:8px 6px}
+#d1 td{border-bottom:2px solid rgba(60,90,140,.45);padding:16px 6px;font-style:italic}
+#d1 tr.bad td{color:#5a1a10}
+#d1 .note{font-size:31px;line-height:1.3;margin-top:40px;transform:rotate(-1.5deg)}
+#d1 .reply{font-size:26px;margin-top:26px;font-style:italic}
+#d1 .margin{position:absolute;left:30px;top:0;bottom:0;border-left:3px solid rgba(179,38,30,.45)}
+
+/* 2. foreman's log */
+#d2 .paper{width:820px;height:1160px;background:#f3ecd8;transform:rotate(1.6deg);padding:60px 64px 60px 100px;
+ background-image:repeating-linear-gradient(transparent 0 64px,rgba(60,90,140,.35) 64px 66px)}
+#d2 .holes{position:absolute;left:30px;top:120px;display:grid;gap:340px}
+#d2 .holes i{display:block;width:30px;height:30px;border-radius:50%;background:#2b1d12;box-shadow:inset 0 3px 5px #000}
+#d2 h1{font:400 46px/66px Metamorphous,serif;margin:0} #d2 .ringstain{position:absolute;right:70px;bottom:70px;width:210px;height:210px;border-radius:50%;border:10px solid rgba(110,70,30,.22);filter:blur(1.5px)}
+#d2 .e{font:italic 33px/66px Alegreya,serif;margin:0}
+#d2 .e b{font-style:normal;font-weight:700;margin-right:8px}
+#d2 .cut{opacity:.75}
+
+/* 3. guild notice */
+#d3 .paper{width:840px;height:1140px;background:#ead9b0;transform:rotate(-1deg);padding:70px 70px;text-align:center}
+#d3 .nail{position:absolute;top:22px;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#aaa,#333);box-shadow:0 3px 4px rgba(0,0,0,.6)}
+#d3 h1{font:400 64px/1 Metamorphous,serif;margin:20px 0 6px}
+#d3 h2{font:400 30px Metamorphous,serif;letter-spacing:6px;margin:0 0 34px;border-top:3px solid #24160c;border-bottom:3px solid #24160c;padding:10px 0}
+#d3 .sk{display:flex;justify-content:center;gap:26px;margin-top:10px} #d3 .skc{font:italic 20px Alegreya,serif;margin-top:4px} #d3 p{font-size:31px;line-height:1.35;margin:0 0 30px}
+#d3 .order{font:400 42px/1.3 Metamorphous,serif;margin:34px 0}
+#d3 .stamp{position:absolute;left:-40px;top:-14px;width:210px;transform:rotate(-14deg);border:6px double #b3261e;color:#b3261e;
+ font:400 22px/1.1 Metamorphous,serif;padding:6px 8px;opacity:.45;mix-blend-mode:multiply;letter-spacing:3px}
+#d3 .stamp small{display:block;font:italic 18px Alegreya,serif;letter-spacing:1px}
+
+/* 4. handbill */
+#d4 .paper{width:800px;height:1080px;background:#e4d7bd;transform:rotate(2.4deg);padding:66px 64px;text-align:center;
+ clip-path:polygon(0 0,86% 0,89% 3%,91% 1.5%,94% 5%,97% 4%,100% 8%,100% 100%,0 100%)}
+#d4 .q{font:400 50px/1.15 Metamorphous,serif;margin:10px 0 30px}
+#d4 p{font-size:33px;line-height:1.35;margin:0 0 30px}
+#d4 .join{font:400 60px/1 Metamorphous,serif;white-space:nowrap;margin:26px 0 20px;letter-spacing:2px}
+#d4 .por{display:flex;justify-content:center;gap:70px} #d4 .who{font-size:27px;font-style:italic;line-height:1.5}
+#d4 .fine{position:absolute;left:64px;right:64px;bottom:50px;font-size:17px;line-height:1.35;opacity:.85;border-top:2px solid #24160c;padding-top:10px}
+#d4 .ink{position:absolute;right:120px;top:520px;width:120px;height:80px;border-radius:50%;background:rgba(36,22,12,.18);filter:blur(2px)}
+
+/* 5. peer review memo */
+#d5 .paper{width:840px;height:1130px;background:#eceadf;transform:rotate(-1.4deg);padding:56px 66px;font-family:"DejaVu Sans Mono","Courier New",monospace;font-size:24px;line-height:1.5}
+#d5 .head{display:flex;align-items:center;gap:20px;border-bottom:4px solid #2d4a36;padding-bottom:14px;margin-bottom:20px;font-family:Metamorphous,serif;color:#2d4a36}
+#d5 .head .t{font-size:40px;line-height:1} #d5 .head .s{font:italic 20px Alegreya,serif}
+#d5 .cls{display:inline-block;border:4px solid #b3261e;color:#b3261e;font:700 24px "DejaVu Sans Mono",monospace;padding:2px 14px;letter-spacing:4px;transform:rotate(-3deg);margin:6px 0 20px}
+#d5 p{margin:0 0 22px}
+#d5 .seal{position:absolute;right:70px;bottom:80px;width:150px;height:150px;border-radius:50%;
+ background:radial-gradient(circle at 38% 35%,#d2483a,#8e1c14 60%,#5e100b);box-shadow:0 6px 12px rgba(0,0,0,.45),inset 0 -6px 10px rgba(0,0,0,.35);
+ display:flex;align-items:center;justify-content:center;color:#f6c9b8;font:400 46px Metamorphous,serif;text-shadow:0 -2px 0 rgba(0,0,0,.4)}
+#d5 .seal::after{content:"";position:absolute;inset:14px;border-radius:50%;border:3px solid rgba(255,200,180,.35)}
+
+/* 6. proclamation draft */
+#d6 .paper{width:880px;height:1140px;background:#f4ecd6;transform:rotate(.8deg);padding:74px 80px 60px 80px;border:16px solid #f4ecd6;outline:3px solid #8a6a3a;outline-offset:-30px}
+#d6 h1{font:400 50px/1.1 Metamorphous,serif;margin:10px 0 30px;text-align:center}
+#d6 p{font-size:32px;line-height:1.4;margin:0 0 28px}
+#d6 s{text-decoration-thickness:4px;text-decoration-color:#24160c;opacity:.85}
+#d6 .ins{position:absolute;left:330px;top:622px;width:450px;font:italic 30px/1.3 Alegreya,serif;color:#1d3f8a;transform:rotate(-3deg)}
+#d6 .arrow{position:absolute;left:460px;top:500px;width:280px;height:120px}
+#d6 .sig{position:absolute;left:80px;right:80px;bottom:80px;display:flex;gap:60px} #d6 .sig div{flex:1;border-top:2px solid #24160c;padding-top:6px;font:italic 22px Alegreya,serif} #d6 .draft{position:absolute;right:20px;top:20px;font:400 22px Metamorphous,serif;letter-spacing:4px;color:#8a6a3a}
+</style></head><body>
+
+<div class="desk" id="d1"><div class="paper"><div class="margin"></div>
+ <div class="file">Mine Office, Lower Workings, Sheet 14</div>
+ <h1>Survey of the Deep Shaft</h1><div class="sub">Readings taken by the office clerk, one each week</div>
+ <table><tr><th>Depth</th><th>Rock</th><th>Heat</th><th>Notes</th></tr>
+ <tr><td>300 fathoms</td><td>plastone seam</td><td>warm</td><td>good yield</td></tr>
+ <tr><td>340 fathoms</td><td>granite</td><td>warm</td><td>good yield</td></tr>
+ <tr><td>390 fathoms</td><td>glass rock</td><td>hot</td><td>crystals growing in the walls</td></tr>
+ <tr class="bad"><td>440 fathoms</td><td>not known</td><td>hot</td><td>walls hum at night</td></tr>
+ <tr class="bad"><td>480 fathoms</td><td>not known</td><td>too hot to stand</td><td>survey needle will not settle</td></tr></table>
+ <div class="note red hand"><span class="ring">The</span> survey stops here. Seal the shaft. Tell the Company it is not worth it.</div>
+ <div class="reply">Company says keep digging.</div>
+ <svg viewBox="0 0 740 250" style="width:740px;height:250px;margin-top:22px">
+  <g font-family="Alegreya" font-style="italic" font-size="18" fill="#24160c">
+  <rect x="0" y="0" width="740" height="50" fill="rgba(160,120,70,.25)"/><text x="10" y="32">plastone</text>
+  <rect x="0" y="50" width="740" height="50" fill="rgba(120,110,100,.25)"/><text x="10" y="82">granite</text>
+  <rect x="0" y="100" width="740" height="50" fill="rgba(110,160,180,.25)"/><text x="10" y="132">glass rock</text>
+  <rect x="0" y="150" width="740" height="100" fill="rgba(60,30,20,.3)"/><text x="10" y="205">?</text></g>
+  <path d="M370 0 V250" stroke="#24160c" stroke-width="10"/><path d="M356 0 V250 M384 0 V250" stroke="#24160c" stroke-width="2" stroke-dasharray="6 6"/>
+  <path d="M470 200 h20 l8-18 10 40 10-60 10 68 10-48 8 26 8-12 h26" fill="none" stroke="#b3261e" stroke-width="4" stroke-linejoin="round"/>
+  <text x="470" y="244" font-family="Alegreya" font-style="italic" font-size="18" fill="#b3261e">needle at 480 fathoms</text></svg>
+</div></div>
+
+<div class="desk" id="d2"><div class="paper"><div class="ringstain"></div><div class="holes"><i></i><i></i><i></i></div>
+ <div class="file" style="line-height:66px">Shaft Nine Log, p. 212</div>
+ <h1>Foreman's Log</h1>
+ <p class="e"><b>Mon.</b>Good seam. Crew of 40. Company wants another 50 fathoms by the end of the month.</p>
+ <p class="e"><b>Tue.</b>Shaft warm. Crew asks for shorter shifts. Told them the Company pays by the fathom.</p>
+ <p class="e"><b>Wed.</b>Rock hums at night. The canaries have stopped singing.</p>
+ <p class="e"><b>Thu.</b>Three men quit. Paid them in scrip, they threw it down the shaft.</p>
+ <p class="e"><b>Fri.</b>The <span class="dbl">ground</span> is warm to the touch, even up here at the office.</p>
+ <p class="e cut"><b>Sat.</b>Something is coming up Shaft Nine. It is not rock. It is</p>
+</div></div>
+
+<div class="desk" id="d3"><div class="paper"><div class="nail"></div>
+ <div class="file">Guild Notice No. 88</div>
+ <h1>Guild of Adventurers</h1><h2>NOTICE TO ALL MEMBERS</h2>
+ <p>Survivors from the old mine report things coming up with each rock layer: crystal creatures from the age of glass, shapes with too many angles, and the spiders and slimes that always lived down there, now wide awake.</p>
+ <div class="order">Until further notice, no member goes <span id="bw" style="position:relative">below<span class="stamp">SEEN BY<br>THE GUILD</span></span> Floor 1 alone.</div>
+ <p>Report any tremor to the nearest Guild hall.</p>
+ <div class="sk"><img src="/*IMG:Extractnid_Matriarch.webp*/" style="height:190px;mix-blend-mode:multiply"><img src="/*IMG:Profane_Geometry.webp*/" style="height:190px;mix-blend-mode:multiply"><img src="/*IMG:Chimeric_Sludge.webp*/" style="height:190px;mix-blend-mode:multiply"></div><div class="skc">As described by survivors. Not to scale.</div>
+</div></div>
+
+<div class="desk" id="d4"><div class="paper">
+ <div class="file">Co-consular Press, Handbill 3</div>
+ <div class="q">Scorned by the Peer Review?<br>Squeezed by the Union?</div>
+ <p>Down here nobody grades your work and nobody counts your hours.</p>
+ <p style="font-size:40px">The old mine <span class="boxed">is</span> ours now.</p>
+ <div class="join">Join the Co-consuls</div>
+ <div class="por"><div><img src="/*IMG:Extruzeon_Co_consul_of_Waste.webp*/" style="height:200px;mix-blend-mode:multiply"><div class="who">Extruzeon,<br>Co-consul of Waste</div></div><div><img src="/*IMG:Myceleus_Co_consul_of_Rot.webp*/" style="height:200px;mix-blend-mode:multiply"><div class="who">Myceleus,<br>Co-consul of Rot</div></div></div>
+ <div class="fine">Wages paid in Company scrip, good at the Company store. Research not reviewed. Grafts at your own risk.</div>
+</div></div>
+
+<div class="desk" id="d5"><div class="paper">
+ <div class="head"><div class="t">The Peer Review</div><div class="s">Gnomish Academy of Sorcery<br>and Biochemistry</div></div>
+ <div class="file" style="font-size:22px">Peer Review File &Delta;-31</div><div class="cls">CLASSIFIED</div>
+ <p>RE: measurements taken as the subject left the mine.</p>
+ <p>Size: past the range of our instruments.<br>Heading: not recorded. The instruments failed first.</p>
+ <p>We could not follow it. We do not know where it went.</p>
+ <p>Recommendation: keep the seismographs running. The readings have not gone back to zero. They are <span class="hl">still</span> moving.</p>
+ <p><svg class="trace" viewBox="0 0 64 64" width="300" height="120"><path d="M5 34h9l4-9 5 20 5-30 5 34 5-24 4 13 4-6h13" fill="none" stroke="#2d4a36" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg> <span style="font-size:18px">(last reading, attached)</span></p>
+ <p style="font-size:20px">For the Peer Review only. Do not share with the dwarves.</p>
+ <div class="seal">PR</div>
+</div></div>
+
+<div class="desk" id="d6"><div class="paper"><div class="draft">DRAFT 5</div>
+ <div class="file">Proclamation, Draft 5</div>
+ <h1>A Proclamation</h1>
+ <p>By the Dwarven and Gnomish alliance: the calamity has passed. The old mine is quiet, and its new tenants are traitors to the civilized peoples.</p>
+ <p>The Guild of Adventurers will reward every member who helps take it back.</p>
+ <p><s>The deep is empty now and nothing remains to fear.</s></p>
+ <svg class="arrow" viewBox="0 0 280 120"><path d="M250 110 C200 30 120 10 20 14" fill="none" stroke="#1d3f8a" stroke-width="4" stroke-linecap="round"/><path d="M40 2 L18 14 L38 28" fill="none" stroke="#1d3f8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+ <div class="ins">Cut this. The gnomes are <span class="ring" style="border-color:#1d3f8a">listening</span> to the ground day and night and will not tell us why.</div>
+<div class="sig"><div>For the Dwarves</div><div>For the Gnomes</div></div></div></div>
+</body></html>
