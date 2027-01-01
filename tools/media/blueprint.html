@@ -1,0 +1,73 @@
+<!doctype html><html><head><meta charset="utf-8"><style>/*FONTS*/
+*{box-sizing:border-box} body{margin:0;background:#000}
+#b{width:1080px;height:1350px;position:relative;overflow:hidden;color:#eaf3ff;font-family:Alegreya,serif;
+ background:radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.06),rgba(0,0,0,.28) 100%),
+ linear-gradient(rgba(255,255,255,.13) 2px,transparent 2px) 0 0/100px 100px,linear-gradient(90deg,rgba(255,255,255,.13) 2px,transparent 2px) 0 0/100px 100px,
+ linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px) 0 0/20px 20px,linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px) 0 0/20px 20px,#1b4d87}
+.fr{position:absolute;inset:26px;border:3px solid #eaf3ff;outline:2px solid rgba(234,243,255,.55);outline-offset:6px}
+.lbl{position:absolute;font-size:17px;letter-spacing:3px;text-transform:uppercase}
+h1{position:absolute;left:60px;top:46px;margin:0;font:400 58px/1 Metamorphous,serif;letter-spacing:2px}
+.sub{position:absolute;left:62px;top:112px;font-size:21px;font-style:italic;opacity:.9}
+svg{position:absolute;overflow:visible}
+.net{position:absolute;display:grid;grid-template-columns:repeat(4,106px);grid-template-rows:repeat(3,106px)}
+.net div{border:3px solid #eaf3ff;margin:-1.5px;display:grid;place-items:center;align-content:center;gap:2px;background:rgba(234,243,255,.05)}
+.net div svg{position:static;width:48px;height:48px;color:#eaf3ff}
+.net div span{font-size:17px;letter-spacing:2px;text-transform:uppercase}
+.notes{position:absolute;left:60px;top:922px;width:560px;font-size:18px;line-height:1.3}
+.notes ol{margin:6px 0 0;padding-left:26px} .notes li{margin-bottom:4px}
+.tb{position:absolute;right:46px;bottom:46px;width:400px;border:3px solid #eaf3ff;display:grid;grid-template-columns:1fr 1fr;font-size:15px}
+.tb div{border:1.5px solid rgba(234,243,255,.8);padding:5px 8px;line-height:1.2} .tb b{display:block;font-size:11.5px;letter-spacing:2px;opacity:.75;font-weight:400}
+.tb .w{grid-column:1/-1} .tb .t{font:400 24px Metamorphous,serif}
+.stamp{position:absolute;right:120px;top:880px;border:4px solid #ff8a7a;color:#ff8a7a;padding:6px 16px;font:400 30px Metamorphous,serif;letter-spacing:3px;transform:rotate(-9deg);opacity:.92;text-align:center;line-height:1.05}
+.stamp small{display:block;font:italic 15px Alegreya,serif;letter-spacing:1px}
+.path{position:absolute;display:flex;align-items:center;gap:14px}
+.path .d{width:86px;height:86px;border:3px solid #eaf3ff;border-radius:12px;display:grid;place-items:center;align-content:center;font-size:14px;letter-spacing:1.5px;text-transform:uppercase}
+.path .d svg{position:static;width:40px;height:40px;color:#eaf3ff}
+.path .a{font-size:34px}
+.foot{position:absolute;left:60px;bottom:40px;font-size:16px;font-style:italic;opacity:.85}
+</style></head><body><div id="b"><div class="fr"></div>
+<h1>Dwarven Doohickie</h1><div class="sub">Origin die of the dwarves. Patent of the Dwarven Extrusion Guild.</div>
+<div class="lbl" style="left:62px;top:168px">Fig. 1 &mdash; Assembly</div>
+<img id="art" src="/*ART*/" style="position:absolute;left:92px;top:240px;width:480px">
+<svg id="dims" style="left:0;top:0" width="1080" height="1350"></svg>
+<div class="lbl" style="left:600px;top:168px">Fig. 2 &mdash; Development of the d6</div>
+<div class="net" id="net" style="left:600px;top:236px"></div>
+<div class="lbl" style="left:600px;top:640px">Fig. 3 &mdash; Path of use</div>
+<div class="path" id="path" style="left:600px;top:690px"></div>
+<div style="position:absolute;left:600px;top:800px;width:420px;font-size:19px;font-style:italic">"Brace with Block, then Boost a big Hit."</div>
+<div class="lbl" style="left:62px;top:880px">General notes</div>
+<div class="notes"><ol>
+<li>Issued to every dwarf at the start of a run.</li>
+<li>Six faces: Hit 2, Boost 1 (two), Pivot, Block 2 (two). No blank faces. Dwarven tolerances.</li>
+<li>Boost multiplies the next Hit or Block in the path. Boosts do not stack; a Boost after a Boost replaces it.</li>
+<li>Pivot continues the path in any adjacent direction.</li>
+<li>Field-tested by 66 dwarf parties, November to December.</li>
+</ol></div>
+<div class="stamp">Patent Granted<small>Dwarven Extrusion Guild</small></div>
+<div class="tb">
+ <div class="w"><b>TITLE</b><span class="t">Dwarven Doohickie</span></div>
+ <div><b>PATENT NO.</b>66</div><div><b>PART</b>Origin die, d6</div>
+ <div><b>SCALE</b>1 : 1 tray cell</div><div><b>MATERIAL</b>Printed filament</div>
+ <div><b>DRAWN</b>Guild draftsdwarf</div><div><b>CHECKED</b>Kat &amp; Jeremy</div>
+ <div><b>REV.</b>1.42</div><div><b>SHEET</b>1 of 1</div>
+</div>
+<div class="foot">Dungeon Scramble. Free demo in your browser and on Google Play.</div>
+</div>
+<script>
+/*ICONS*/
+const F = [['hit','Hit 2'],['boost','Boost 1'],['boost','Boost 1'],['pivot','Pivot'],['block','Block 2'],['block','Block 2']];
+// cross-shaped net: row 0 col 1, row 1 cols 0-3, row 2 col 1
+const POS = [[0,1],[1,0],[1,1],[1,2],[1,3],[2,1]], ORDER = [1,3,0,2,4,5];
+const net = document.getElementById('net');
+POS.forEach(([r,c],k) => { const [ic,l] = F[ORDER[k]], d = document.createElement('div'); d.style.gridRow = r+1; d.style.gridColumn = c+1; d.innerHTML = (ICON_SVG[ic]||'') + '<span>'+l+'</span>'; net.appendChild(d); });
+const path = document.getElementById('path'); [['block','Block 2'],['boost','Boost 1'],['hit','Hit 2']].forEach(([ic,l],k) => {
+  path.insertAdjacentHTML('beforeend', (k ? '<div class="a">&rarr;</div>' : '') + '<div class="d">'+(ICON_SVG[ic]||'')+l+'</div>'); });
+window.drawDims = () => { const a = document.getElementById('art').getBoundingClientRect(), s = document.getElementById('dims');
+  const L = a.left, R = a.right, T = a.top, B = a.bottom, y = B + 34, x = L - 30, st = 'stroke="#eaf3ff" stroke-width="2"';
+  const arrow = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${st} marker-start="url(#m)" marker-end="url(#m)"/>`;
+  s.innerHTML = `<defs><marker id="m" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#eaf3ff"/></marker></defs>
+   <line x1="${L}" y1="${B+8}" x2="${L}" y2="${y+12}" ${st}/><line x1="${R}" y1="${B+8}" x2="${R}" y2="${y+12}" ${st}/>${arrow(L+4,y,R-4,y)}
+   <text x="${(L+R)/2}" y="${y-10}" fill="#eaf3ff" font-family="Alegreya" font-size="18" text-anchor="middle" letter-spacing="2">1 DOOHICKIE</text>
+   <line x1="${x-12}" y1="${T}" x2="${L-8}" y2="${T}" ${st}/><line x1="${x-12}" y1="${B}" x2="${L-8}" y2="${B}" ${st}/>${arrow(x,T+4,x,B-4)}
+   <text x="${x-12}" y="${(T+B)/2}" fill="#eaf3ff" font-family="Alegreya" font-size="18" text-anchor="middle" letter-spacing="2" transform="rotate(-90 ${x-12} ${(T+B)/2})">&plusmn; 1 PIP</text>`; };
+</script></body></html>
