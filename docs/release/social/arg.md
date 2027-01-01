@@ -74,3 +74,4 @@ draft document text, so nothing here gives the hunt away or makes anything canon
 - Path song and Murmuration: the last 2 s are a tremor (screen shake, deep rumble) and the trace draws itself.
 - Jan 1 (Jeremy: "Keep words in documents"): the phrase words stay in the six documents only. These pieces carry
   the mark and the tremor clues, never a phrase word or the code.
+- Jan 1: full drafts of the six documents with filing marks (and where each mark is planted) are in docs/release/social/arg_documents.md, waiting for Jeremy's approval.
