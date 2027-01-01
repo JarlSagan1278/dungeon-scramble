@@ -54,7 +54,7 @@ play and fixes. It stays in sync with the game if the cards are generated from d
   browser-game crowd we reach now, and "it started as a board game" is a true story they care about.
 - It gives away nothing the free demo doesn't already (Floors 1-2 are free).
 
-## Open questions for Jeremy
+## Open questions for Jeremy (parked Jan 1, 2027: Jeremy, "the logistics are too much"; not pending)
 
 1. Which class (Armsmaster is the quick-start one)?
 2. Keep quests and shrines, or leave them out of version 1?

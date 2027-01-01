@@ -153,3 +153,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - Dec 31: Jeremy: bot clip on Bluesky first (Jan 10, row 11b, later rows +1 day), then Instagram and TikTok (Jan 14). Asset 6b36879da48f01aa3e23ae7c uploaded; the daily Bluesky task schedules both.
 - Dec 31: Jeremy OK'd QA, then publishing 1.42.263 on Playgama (live 18:00 UTC).
 - 2026-12-31: Playgama's loading screen goes back on for Playgama's own site only (1.42.264; YouTube keeps its own loader). Jeremy OK'd QA and publishing.
+- **Jan 1, 2027 (Jeremy): print-and-play stays parked.** "Leave print-and-play parked for now, the logistics are too much." The Dec 31 feasibility note (docs/release/print_and_play.md) is kept for reference; its four open questions are not pending. Don't raise it again unless he does.
