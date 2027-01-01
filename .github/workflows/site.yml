@@ -12,6 +12,8 @@ on:
       - docs/release/presskit.html
       - docs/release/privacy.html
       - docs/release/site_media/**
+      - docs/release/arg_archive.html   # Jan 1, 2027: the hidden ARG archive
+      - docs/release/arg_site/**
       - tools/site.js
       - src/data.js   # Dec 10: PLAY_LIVE turns on the Google Play links
       - .github/workflows/site.yml

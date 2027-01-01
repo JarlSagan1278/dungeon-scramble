@@ -79,4 +79,39 @@ for (const k of SHORT) {
 <script>var u=${pick};document.getElementById('go').href=u;location.replace(u);</script></body></html>
 `);
 }
+// Jan 1, 2027: the hidden Deep Kaiju archive (docs/release/social/arg.md). The phrase THE GROUND BELOW IS STILL
+// LISTENING, typed as an address, opens it. Never linked, never in the sitemap, noindex; robots.txt is left alone so it
+// doesn't point at it. Source docs/release/arg_archive.html, pictures docs/release/arg_site/.
+const ARG_SLUG = 'the-ground-below-is-still-listening', ARG_SRC = path.join(R, 'docs/release/arg_archive.html'), ARG_IMG = path.join(R, 'docs/release/arg_site');
+if (fs.existsSync(ARG_SRC)) {
+  const dir = path.join(OUT, ARG_SLUG); fs.mkdirSync(dir, { recursive: true });
+  const fonts = (press.match(/@font-face\{[^}]*\}/g) || []).join('');
+  const body = fs.readFileSync(ARG_SRC, 'utf8').replace(/<!--[\s\S]*?-->\s*/, '');
+  const imgs = [...body.matchAll(/src="(doc_\d\.webp)"/g)].map(m => m[1]);
+  for (const f of imgs) { if (!fs.existsSync(path.join(ARG_IMG, f))) { console.error('Archive picture missing: ' + f); process.exit(1); } fs.copyFileSync(path.join(ARG_IMG, f), path.join(dir, f)); }
+  fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>Sealed file</title><style>${fonts}
+:root{--bg:#1a110b;--ink:#f3e3c3;--gold:#e9b44c;--line:#000}
+html{background:#1a110b} body{margin:0;background:radial-gradient(ellipse 120% 900px at 50% 0,#3a2818,#1a110b) no-repeat #1a110b;color:var(--ink);font:18px/1.55 Georgia,'Times New Roman',serif}
+.wrap{max-width:720px;margin:0 auto;padding:32px max(16px,env(safe-area-inset-right)) 60px max(16px,env(safe-area-inset-left))}
+h1,h2{font-family:Metamorphous,Georgia,serif;font-weight:400;color:var(--gold);line-height:1.15}
+h1{font-size:clamp(40px,10vw,68px);text-align:center;margin:4px 0 10px;text-shadow:0 4px 0 var(--line)}
+h2{font-size:26px;margin:0 0 2px}
+.file{text-align:center;font-style:italic;letter-spacing:2px;text-transform:uppercase;font-size:13px;opacity:.75;margin:0}
+.lead{text-align:center;max-width:560px;margin:0 auto 34px}
+section{margin:0 0 44px} .mark{font-style:italic;opacity:.75;margin:0 0 10px;font-size:15px}
+img{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+details{margin-top:10px;background:rgba(255,240,210,.06);border:2px solid rgba(233,180,76,.35);border-radius:10px;padding:8px 14px}
+summary{cursor:pointer;color:var(--gold)} details p{margin:8px 0}
+.code{text-align:center;border:3px solid var(--gold);border-radius:16px;padding:26px 20px;background:rgba(0,0,0,.25)}
+.code svg{display:block;margin:0 auto 10px}
+.word{font:400 clamp(34px,9vw,52px) Metamorphous,Georgia,serif;letter-spacing:4px;color:var(--gold);margin:10px 0;user-select:all}
+a{color:var(--gold)}
+</style></head><body>${body}</body></html>
+`);
+  const alt = path.join(OUT, ARG_SLUG.replace(/-/g, '')); fs.mkdirSync(alt, { recursive: true });
+  fs.writeFileSync(path.join(alt, 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0; url=/${ARG_SLUG}/"><title>Sealed file</title><a href="/${ARG_SLUG}/">Open</a>`);
+  console.log(`Built the hidden archive /${ARG_SLUG}/ (${imgs.length} pictures)`);
+}
 console.log(`Built ${OUT}: index.html, privacy/, press/ (${n} media files), short links /${SHORT.join(' /')}`);

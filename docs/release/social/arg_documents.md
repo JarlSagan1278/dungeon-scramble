@@ -130,3 +130,21 @@ Small edits to the pieces already made; none of them adds a phrase word.
   tease the tower).
 - The Company: the log and the survey sheet say "the Company" ran the mine. That fits the rebels wanting company scrip
   back, but it's a new detail (who owned the mine). Cut it if it's too much.
+
+## 7. Archive-only: Guild dispatch (DRAFT, Jan 1, 2027; only this one still needs Jeremy's OK)
+**Filing mark:** Guild Dispatch, Far Country, No. 1. No marked word; never in a clip.
+
+> From the Guild Post in Halfling Country. Carried by cart, nine days out from the city.
+>
+> The tremors reached us. On the night the mine office needle moved, every Hot-Pot in the valley rattled at once.
+>
+> The pixies in the old tower by the swamp have shut every door and window. They will not say why.
+>
+> One of them told our clerk: "It is not the ground we are worried about."
+>
+> Requesting adventurers. The tower is taller than it was last spring.
+>
+> Filed, not answered.
+
+Lore used: the tower expansion is in halfling country by the swamp, pixies higher up; the pixies' secret tentacle horror
+(docs/decisions/lore.md) is only hinted at, never named. "Taller than last spring" is new (a tower that grows).
