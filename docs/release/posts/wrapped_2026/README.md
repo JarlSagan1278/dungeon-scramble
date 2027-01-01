@@ -1,6 +1,6 @@
 # Dungeon Scramble 2026 Wrapped (Jan 1, 2027)
 
-Eight 1080x1350 slides (Instagram carousel size) made from the 105 run records players shared in 2026 (49 devices,
+Eight 1080x1350 slides (Jan 1 v2, Jeremy: "make it a bit simpler and add art assets": one number and one picture each; cover = his title art, then path web, biggest hit, Necrorancher, Longbow, dwarves, Cryotherapist, logo) (Instagram carousel size) made from the 105 run records players shared in 2026 (49 devices,
 testers included). slides.html is the page they were photographed from (fonts and art inlined).
 
 Numbers, all from the run records' stats and events:
