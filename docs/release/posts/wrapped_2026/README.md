@@ -10,3 +10,4 @@ Numbers, all from the run records' stats and events:
 - Most picked loot: Longbow 28 of 883 picks (Pleasant Parasite? 26).
 - Origins: Dwarf 66, Gnome 31, Halfling 5, Pixie 3. Classes: Armsmaster 51, Arcanist 14, Dungeoneer 14, Guard 2, Knuckleduster 2.
 - 196 close calls, 27 Back Pocket saves, camp Train 185 / Rest 74, Pointer petted 12 times, Cryotherapist 21 shrine visits.
+- Jan 1 (Jeremy: show it's only been out a couple of months): cover says "Our first 8 weeks", slide 2 "Since November ... in our first 8 weeks", the last slide "Thanks for playing our first 8 weeks". The shared runs run Nov 6 to Dec 31 (itch demo Nov 8, Google Play Dec 12).
