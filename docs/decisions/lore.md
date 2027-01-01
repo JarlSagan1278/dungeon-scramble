@@ -69,3 +69,4 @@ Jeremy's decisions, oldest first, with dates; add new decisions at the bottom.
 - (Dec 12, later) Where the Kaiju went: not even the gnomes know. The ARG starts in week 3 at the earliest, but the
   build waits until the accounts have some followers (Jeremy: "we want at least some followers before putting in the work").
 - (Dec 12) ARG phrase: THE GROUND BELOW IS STILL LISTENING (hints the Kaiju could come back).
+- **Jan 1, 2027 (Jeremy: "Approve the drafts"):** the six Deep Kaiju documents in docs/release/social/arg_documents.md are canon as written, including the Company that ran the old mine. Their filing marks are planted in the six surprise pieces.

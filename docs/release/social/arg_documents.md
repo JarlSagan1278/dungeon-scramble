@@ -1,6 +1,6 @@
-# The six Deep Kaiju documents (DRAFT, Jan 1, 2027)
+# The six Deep Kaiju documents (APPROVED by Jeremy, Jan 1, 2027)
 
-Drafts for Jeremy to approve; nothing here is canon until he does. Plan: docs/release/social/arg.md. Lore limits
+Jeremy approved these as written (Jan 1, 2027: "Approve the drafts"); they are canon. Plan: docs/release/social/arg.md. Lore limits
 followed (docs/decisions/lore.md): the mine dug too deep and too greedily; the Kaiju rose from the core with the
 menaces of every rock layer (spiders and slimes were already there, crystal horrors from the age of glass, forbidden
 geometries from deep in the earth); it left shortly before the Guild's proclamation; nobody saw where it went, not even
@@ -116,7 +116,7 @@ night and will not tell us why."
 
 ---
 
-## Planting the filing marks (after approval)
+## Planting the filing marks (done Jan 1, 2027)
 Small edits to the pieces already made; none of them adds a phrase word.
 - Blueprint: the red pencil note ends "(cf. Mine Office, Lower Workings, Sheet 14)".
 - Path song: "Shaft Nine Log, p. 212" in small type under the trace in the last 2 seconds.
