@@ -8,3 +8,4 @@ Jeremy: "Make another in-universe surprise". The Dwarven Doohickie, the dwarves'
 - blueprint.py stops if the Doohickie's faces change in src/data.js, so the sheet can't go stale.
 - Files: blueprint.jpg (1080x1350), blueprint_big.jpg (2160x2700), blueprint_close.jpg (Fig. 1).
 - Remake: `node build.js && python3 tools/media/blueprint.py` (layout in tools/media/blueprint.html).
+- Jan 1: carries the Deep Kaiju ARG mark (gold seismograph trace) and a canon-only tremor clue; see docs/release/social/arg.md.

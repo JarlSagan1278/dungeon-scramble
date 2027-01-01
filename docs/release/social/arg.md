@@ -60,3 +60,17 @@ Everything below marked DRAFT is wording for Jeremy to approve; nothing is canon
   frames_mk.py at a set time.
 - Hidden page: tools/site.js, a page that is not linked anywhere (and not in the sitemap).
 - In-game: a code box in Settings plus the Codex page; covered by a check.js test.
+
+## Jan 1, 2027: the surprise pieces carry the Kaiju's mark (Jeremy: "make these all tie in to our ARG")
+The shared mark is the gold seismograph trace from the Kaiju's Codex page (KAIJU_PIC, render.js). Only canon is used:
+the calamity rose and left, the ground is still listening, plastone, the Eternal Hot-Pot. No phrase words, no code, no
+draft document text, so nothing here gives the hunt away or makes anything canon early.
+- Gazette: weather "dice, with tremors"; classified "Tremor Notice" (the mine office needle twitched again; the Guild
+  says the calamity left for good).
+- Tavern menu: house rule "The Hot-Pot": kept going for generations; if it rattles, that is the ground, not the stew.
+- Blueprint: red pencil note with the trace, "Bench test below Floor 3: the needle would not settle. It is not the die."
+  Material is now printed plastone (canon).
+- Impression: the trace under the clip's end caption.
+- Path song and Murmuration: the last 2 s are a tremor (screen shake, deep rumble) and the trace draws itself.
+- Open for Jeremy: should these six pieces also each hide one word of THE GROUND BELOW IS STILL LISTENING (six pieces,
+  six words), in place of or as well as the six documents? Not done until he says.

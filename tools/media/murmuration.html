@@ -55,7 +55,7 @@ async function setup() {
 // ---- the timeline ----
 // [shape, arrive start, settled by, leave start, gone by]
 const FORMS = [['dwarf', 4.2, 6.6, 8.6, 10.2], ['rock', 11.6, 13.8, 15.8, 17.4], ['tray', 18.8, 21.0, 27.0, 28.6], ['logo', 30.0, 32.2, 99, 99]];
-const TOTAL = 37.7, PATH = [2, 0, 4, 5, 8, 9, 13, 14, 15, 11, 7, 6], LIT0 = 21.8, LITGAP = 0.3, SLAMT = LIT0 + LITGAP * 11 + 0.35;
+const TOTAL = 38.9, Q0 = TOTAL - 2.7, PATH = [2, 0, 4, 5, 8, 9, 13, 14, 15, 11, 7, 6], LIT0 = 21.8, LITGAP = 0.3, SLAMT = LIT0 + LITGAP * 11 + 0.35;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k | 0);
 function state(i, t) {
   let pos = flock(i, t), col = dice[i].c, size = 15, settle = 0;
@@ -88,6 +88,7 @@ function sky(t) {
   g.beginPath(); g.moveTo(430, 1380); g.lineTo(505, 1250); g.lineTo(580, 1380); g.fill();
 }
 function frame(t) {
+  const qk = quake(t, Q0); g.clearRect(0, 0, W, H); g.save(); if (qk) g.translate(Math.sin(t * 83) * 9 * qk, Math.cos(t * 71) * 7 * qk);
   sky(t);
   const S = []; for (let i = 0; i < N; i++) S.push(state(i, t));
   // dice further along in the swoop are drawn on top
@@ -106,6 +107,7 @@ function frame(t) {
   txt('one path, 12 dice', 340, '58px Metamorphous', '#ffc83a', fade(21.4, 26.8));
   txt('29 damage', 1440, '130px Metamorphous', '#fff0c0', fade(SLAMT, 27.0));
   txt('Free demo in your browser', 1060, '52px Alegreya', '#f2ead9', fade(33.4, 99)); txt('and on Google Play.', 1130, '52px Alegreya', '#f2ead9', fade(33.4, 99));
+  g.restore(); drawTrace(t, Q0 + 0.2, 1560, '#e9b44c');
   if (t > TOTAL - 0.6) { g.fillStyle = `rgba(0,0,0,${(t - TOTAL + 0.6) / 0.6})`; g.fillRect(0, 0, W, H); }
 }
 // ---- sound: a slow pad that swells as each shape lands, a wind that follows the flock, a bell chord on each landing ----
@@ -133,6 +135,7 @@ async function renderAudio() {
   FORMS.forEach(([, , a1], k) => CH[k + 1].forEach((f, j) => bell(f * 2, a1 - 0.5 + j * 0.09, 0.09)));
   PATH.forEach((p, j) => bell([293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99, 880, 1046.5, 1174.66, 1396.91][j], LIT0 + j * LITGAP, 0.1));
   [146.83, 220, 293.66, 349.23, 440].forEach((f, j) => bell(f, SLAMT + j * 0.02, 0.14));
+  rumble(ac, bus, Q0);
   const buf = await ac.startRendering(), n = buf.length, L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + n * 4));
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const k = pk > 0.9 ? 0.9 / pk : 1;
   const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
@@ -142,5 +145,23 @@ async function renderAudio() {
   const bytes = new Uint8Array(dv.buffer); let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
+
+// The Deep Kaiju ARG (docs/release/social/arg.md): the clip ends on a tremor, the ground shakes and the gold trace
+// from the Kaiju's Codex page (KAIJU_PIC in render.js) draws itself, with a deep rumble. No phrase words, no code.
+const KTRACE = [[5, 34], [14, 34], [18, 25], [23, 45], [28, 15], [33, 49], [38, 25], [42, 38], [46, 32], [59, 32]];
+function quake(t, q0) { const u = t - q0; return u < 0 || u > 1.7 ? 0 : Math.sin(Math.PI * Math.min(1, u / 1.7)); }
+function drawTrace(t, q0, y, col) {
+  const u = t - q0; if (u < 0) return; const k = Math.min(1, u / 1.1), sx = 560 / 54, x0 = W / 2 - 280;
+  const P = KTRACE.map(([x, yy]) => [x0 + (x - 5) * sx, y + (yy - 32) * 5]); let L = 0; const seg = [];
+  for (let i = 1; i < P.length; i++) { const d = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); seg.push(d); L += d; }
+  let left = L * k; g.save(); g.globalAlpha = Math.min(1, u / 0.3); g.strokeStyle = col; g.lineWidth = 8; g.lineJoin = g.lineCap = 'round';
+  g.shadowColor = col; g.shadowBlur = 18; g.beginPath(); g.moveTo(...P[0]);
+  for (let i = 1; i < P.length && left > 0; i++) { const f = Math.min(1, left / seg[i - 1]); g.lineTo(P[i - 1][0] + (P[i][0] - P[i - 1][0]) * f, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * f); left -= seg[i - 1]; }
+  g.stroke(); g.restore(); }
+function rumble(ac, dest, q0) {
+  const SR = ac.sampleRate, nb = ac.createBuffer(1, SR * 2, SR), nd = nb.getChannelData(0); let v = 0; for (let i = 0; i < nd.length; i++) { v = v * 0.98 + (Math.random() * 2 - 1) * 0.2; nd[i] = v; }
+  const ns = ac.createBufferSource(); ns.buffer = nb; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 140; const o = ac.createOscillator(); o.frequency.value = 41;
+  const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, q0); gn.gain.linearRampToValueAtTime(0.9, q0 + 0.35); gn.gain.linearRampToValueAtTime(0.6, q0 + 1.2); gn.gain.linearRampToValueAtTime(0.0001, q0 + 2.0);
+  const og = ac.createGain(); og.gain.value = 0.5; ns.connect(lp); lp.connect(gn); o.connect(og); og.connect(gn); gn.connect(dest); ns.start(q0); ns.stop(q0 + 2.05); o.start(q0); o.stop(q0 + 2.05); }
 window.META = { TOTAL };
 </script></body></html>
