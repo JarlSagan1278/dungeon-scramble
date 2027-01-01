@@ -36,7 +36,7 @@ const WEB0 = start; const WEB1 = WEB0 + 5.6; // then every other turn, as a web 
 const rest = ALLPATHS.slice(0, 3084 - intro.length);
 rest.forEach((p, k) => { const u = k / rest.length, s = WEB0 + (WEB1 - WEB0) * Math.pow(u, 0.62);
   addTurn(null, p, s, 0.045 - 0.02 * u, 0.2, 'web', k % 6 === 0); });
-const HUSH = WEB1 + 0.5, BIG0 = HUSH + 2.4, BIGGAP = 0.78;
+const HUSH = WEB1 + 0.5, BIG0 = HUSH + 2.4, BIGGAP = 0.5;
 const BIG = DATA.big; addTurn(BIG.tray, BIG.path, BIG0, BIGGAP, 1.25, 'big');
 const SLAM = BIG0 + BIGGAP * (BIG.path.length - 1) + 0.7, END0 = SLAM + 3.4, TOTAL = END0 + 4.6;
 notes.forEach(n => { if (n.tok == null && turns[n.turn].mode === 'web') n.tok = null; });
@@ -90,7 +90,7 @@ async function renderAudio() {
   for (let b = C0, k = 0; b < WEB1; b += 0.5, k++) { [0, 0.16].forEach((d, j) => { const tt = b + d; if (tt >= WEB1) return;
     const o = osc('sine', 110, tt, 0.3), gg = ac.createGain(); o.frequency.exponentialRampToValueAtTime(38, tt + 0.18); o.connect(gg); gg.connect(dry);
     env(gg, tt, 0.003, (j ? 0.35 : 0.6) * Math.min(1, 0.3 + (tt - C0) / (WEB1 - C0)), 0.28); }); }
-  // a rising hiss into the 8,192, then the chord
+  // a rising hiss into the big turn, then the chord
   const nb = ac.createBuffer(1, SR * 2, SR), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
   const ns = ac.createBufferSource(); ns.buffer = nb; const nf = ac.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 2500; const ng = ac.createGain();
   ns.connect(nf); nf.connect(ng); out(ng, 0); ng.gain.setValueAtTime(0.0001, SLAM - 1.6); ng.gain.exponentialRampToValueAtTime(0.22, SLAM - 0.02); ng.gain.setValueAtTime(0.0001, SLAM); ns.start(SLAM - 1.6); ns.stop(SLAM + 0.05);
@@ -157,7 +157,7 @@ function bg() { const gr = g.createRadialGradient(W / 2, 950, 60, W / 2, 950, 13
   g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = '#140d06'; rr(TX - 40, TY - 40, TW + 80, TW + 80, 48); g.fill(); g.lineWidth = 8; g.strokeStyle = '#0c0705'; g.stroke();
   g.lineWidth = 4; g.strokeStyle = '#6b4a22'; rr(TX - 30, TY - 30, TW + 60, TW + 60, 40); g.stroke(); }
 const caps = () => [[0.15, 3.9, 'Every die is a note.'], [3.9, C0, 'Every path is a tune.'], [C0, WEB0 + 0.3, 'These are real turns'], [WEB0 + 0.3, HUSH, 'All 3,084 of them.'],
-  [HUSH + 0.3, SLAM - 0.1, 'The biggest one so far:']];
+  [HUSH + 0.3, SLAM - 0.1, 'One path, 12 dice:']];
 function frame(t) {
   g.clearRect(0, 0, W, H); if (t >= END0) return endCard(t);
   bg();
@@ -207,7 +207,7 @@ function frame(t) {
   if (t >= SLAM) { const u = t - SLAM, pop = u < 0.18 ? 0.6 + 0.6 * (u / 0.18) : 1.2 - 0.2 * ease((u - 0.18) / 0.35);
     g.save(); g.globalAlpha = 0.55 * Math.max(0, 1 - u / 1.2); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(W / 2, 1000, 0, W / 2, 1000, 900);
     gr.addColorStop(0, '#ffe7a0'); gr.addColorStop(1, 'rgba(255,200,58,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.restore();
-    g.save(); g.translate(W / 2, 330); g.scale(pop, pop); text('8,192', 0, 0, '190px Metamorphous', '#fff0c0'); g.restore();
+    g.save(); g.translate(W / 2, 330); g.scale(pop, pop); text(BIG.dmg + ' damage', 0, 0, '150px Metamorphous', '#fff0c0'); g.restore();
     text('damage in one turn', W / 2, TY + TW + 150, '60px Alegreya', '#f2ead9', ease((u - 0.3) / 0.4)); }
   const fa = t < 0.3 ? 0 : 1; if (fa) text('Dungeon Scramble', W / 2, H - 120, '52px Metamorphous', '#c8a45a', 0.9);
 }

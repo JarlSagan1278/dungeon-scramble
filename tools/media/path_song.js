@@ -1,9 +1,9 @@
 // Path song (Jan 1, 2027): the tray played as an instrument. Each die is a note (row = pitch band, column = step of
 // a D minor pentatonic scale), each die colour its own instrument (Boost slides up, Combo adds a fifth, Leap jumps an
 // octave, Block drops one, blanks and Minions thud). Real turns from players play as tunes on their real trays, speed
-// up into all 3,084 at once (as the path web), go quiet, then the 8,192 turn plays slowly into one big chord.
+// up into all 3,084 at once (as the path web), go quiet, then the best turn on current rules (29 damage, a 12-dice path) plays slowly into one big chord.
 //   node build.js && node tools/media/path_song.js [--still]
-// Data: docs/release/posts/path_song/turns.json (40 real trays + paths and the 8,192 turn, from the Dec 2026 run
+// Data: docs/release/posts/path_song/turns.json (40 real trays + paths and that big turn, from the Dec 2026 run
 // records) and docs/release/posts/path_web/paths.json (every path). Sound is synthesised offline in the page
 // (OfflineAudioContext), so picture and sound line up to the sample.
 // Output: docs/release/media/clip_path_song.mp4 (1080x1920, git-ignored).

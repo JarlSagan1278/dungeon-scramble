@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><style>/*FONTS*/ html,body{margin:0;background:#000} canvas{display:block}</style></head><body>
 <canvas id="c" width="1080" height="1920"></canvas><script>
 // Murmuration (Jan 1, 2027): ~2,600 dice flock like starlings over the dungeon at dusk, then swoop into a dwarf, Feral
-// Pet Rock, the tray (the 8,192 turn, its path lighting up) and the logo. Every frame is a pure function of time, so
+// Pet Rock, the tray (a 29-damage, 12-dice turn on current rules, its path lighting up) and the logo. Every frame is a pure function of time, so
 // frames can be drawn in any order. murmuration.js drives it.
 const ART = /*ART*/{}, W = 1080, H = 1920, cv = document.getElementById('c'), g = cv.getContext('2d');
 const N = 2600;
@@ -34,8 +34,8 @@ function fit(pts) { // exactly N targets: thin out evenly, or stack extras on ra
   const out = []; for (let i = 0; i < N; i++) { if (pts.length >= N) out.push(pts[Math.floor(i * pts.length / N)]); else { const p = pts[i % pts.length]; out.push(i < pts.length ? p : [p[0] + (rnd() - 0.5) * 4, p[1] + (rnd() - 0.5) * 4, p[2]]); } }
   return out;
 }
-function trayShape() { // the 8,192 turn's tray: 16 big dice, each a block of small dice
-  const T = 'A:B4 X:B4 G:h2 X:n V:B4 G:c2 G:c1 X:b4 O:B8 X:B4 X:t3 X:b4 X:B4 L:h2 L:B3 X:h3'.split(' ').map(t => DIE['AVOLGX'.indexOf(t[0])]);
+function trayShape() { // the tray of the best turn on current rules (run r-mybussmnpcfe, 1.42.263): 16 big dice, each a block of small dice
+  const T = 'L:h2 A:_ V:l G:c2 O:B2 V:d X:b4 A:c1 G:B3 L:c1 G:_ L:c1 A:_ G:c1 A:h2 V:h2'.split(' ').map(t => DIE['AVOLGX'.indexOf(t[0])]);
   const per = Math.ceil(Math.sqrt(N / 16)), S = 200, GAP = 22, X0 = (W - (4 * S + 3 * GAP)) / 2, Y0 = 470, pts = [];
   for (let k = 0; k < 16; k++) for (let a = 0; a < per; a++) for (let b = 0; b < per; b++) {
     const e = (a === 0 || b === 0 || a === per - 1 || b === per - 1);
@@ -54,8 +54,8 @@ async function setup() {
 }
 // ---- the timeline ----
 // [shape, arrive start, settled by, leave start, gone by]
-const FORMS = [['dwarf', 4.2, 6.6, 8.6, 10.2], ['rock', 11.6, 13.8, 15.8, 17.4], ['tray', 18.8, 21.0, 25.8, 27.4], ['logo', 28.8, 31.0, 99, 99]];
-const TOTAL = 36.5, PATH = [1, 0, 4, 8, 9, 5];
+const FORMS = [['dwarf', 4.2, 6.6, 8.6, 10.2], ['rock', 11.6, 13.8, 15.8, 17.4], ['tray', 18.8, 21.0, 27.0, 28.6], ['logo', 30.0, 32.2, 99, 99]];
+const TOTAL = 37.7, PATH = [2, 0, 4, 5, 8, 9, 13, 14, 15, 11, 7, 6], LIT0 = 21.8, LITGAP = 0.3, SLAMT = LIT0 + LITGAP * 11 + 0.35;
 const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k | 0);
 function state(i, t) {
   let pos = flock(i, t), col = dice[i].c, size = 15, settle = 0;
@@ -69,7 +69,7 @@ function state(i, t) {
     let x = u * u * pos[0] + 2 * u * k * mx + k * k * P[0], y = u * u * pos[1] + 2 * u * k * my + k * k * P[1];
     if (k >= 1) { x += Math.sin(t * 2 + dice[i].j) * 1.2; y += Math.cos(t * 1.7 + dice[i].j) * 1.2; }
     pos = [x, y]; col = mixc(col, P[2], ease(k * 1.4 - 0.3)); size = 15 + (S.size - 15) * k; settle = k;
-    if (name === 'tray' && P[3] !== undefined) { const j = PATH.indexOf(P[3]), lt = 21.9 + j * 0.55; if (j >= 0 && t > lt) { const f = Math.max(0, 1 - (t - lt) / 0.5); col = mixc(col, [255, 246, 205], 0.5 + 0.45 * f); size *= 1 + 0.25 * f; } }
+    if (name === 'tray' && P[3] !== undefined) { const j = PATH.indexOf(P[3]), lt = LIT0 + j * LITGAP; if (j >= 0 && t > lt) { const f = Math.max(0, 1 - (t - lt) / 0.5); col = mixc(col, [255, 246, 205], 0.5 + 0.45 * f); size *= 1 + 0.25 * f; } }
   }
   return { pos, col, size, settle };
 }
@@ -103,9 +103,9 @@ function frame(t) {
     g.lineWidth = 12; g.strokeStyle = '#0c0705'; g.strokeText(s, W / 2, y); g.fillStyle = col; g.fillText(s, W / 2, y); g.restore(); };
   const fade = (a, b) => Math.min(ease((t - a) / 0.5), ease((b - t) / 0.5));
   txt('2,600 dice, one flock', 230, '74px Metamorphous', '#ffc83a', fade(0.4, 3.8));
-  txt('the biggest turn so far', 340, '58px Metamorphous', '#ffc83a', fade(21.4, 25.6));
-  txt('8,192', 1440, '150px Metamorphous', '#fff0c0', fade(24.0, 25.8));
-  txt('Free demo in your browser', 1060, '52px Alegreya', '#f2ead9', fade(32.2, 99)); txt('and on Google Play.', 1130, '52px Alegreya', '#f2ead9', fade(32.2, 99));
+  txt('one path, 12 dice', 340, '58px Metamorphous', '#ffc83a', fade(21.4, 26.8));
+  txt('29 damage', 1440, '130px Metamorphous', '#fff0c0', fade(SLAMT, 27.0));
+  txt('Free demo in your browser', 1060, '52px Alegreya', '#f2ead9', fade(33.4, 99)); txt('and on Google Play.', 1130, '52px Alegreya', '#f2ead9', fade(33.4, 99));
   if (t > TOTAL - 0.6) { g.fillStyle = `rgba(0,0,0,${(t - TOTAL + 0.6) / 0.6})`; g.fillRect(0, 0, W, H); }
 }
 // ---- sound: a slow pad that swells as each shape lands, a wind that follows the flock, a bell chord on each landing ----
@@ -115,7 +115,7 @@ async function renderAudio() {
   const wet = ac.createGain(); wet.gain.value = 0.5; verb.connect(wet); wet.connect(out);
   const bus = ac.createGain(); bus.connect(out); bus.connect(verb);
   const CH = [[146.83, 174.61, 220, 293.66], [116.54, 146.83, 174.61, 233.08], [130.81, 164.81, 196, 261.63], [110, 146.83, 164.81, 220], [146.83, 185, 220, 293.66]];
-  const at = [0, 4.2, 11.6, 18.8, 28.8];
+  const at = [0, 4.2, 11.6, 18.8, 30.0];
   CH.forEach((ch, k) => { const t0 = at[k], t1 = k + 1 < at.length ? at[k + 1] + 1.5 : TOTAL;
     ch.forEach((f, j) => { [1, 1.004].forEach(det => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f * det; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.Q.value = 0.6;
       const gn = ac.createGain(); gn.gain.setValueAtTime(0.0001, t0); gn.gain.linearRampToValueAtTime(0.022, t0 + 1.8); gn.gain.setValueAtTime(0.022, Math.max(t0 + 1.8, t1 - 1.6)); gn.gain.linearRampToValueAtTime(0.0001, t1);
@@ -131,8 +131,8 @@ async function renderAudio() {
   const bell = (f, t, v) => [1, 2.76, 5.4].forEach((r, k) => { const o = ac.createOscillator(); o.frequency.value = f * r; const gn = ac.createGain();
     gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(v * [1, 0.35, 0.15][k], t + 0.005); gn.gain.exponentialRampToValueAtTime(0.0001, t + 2.6); o.connect(gn); gn.connect(bus); o.start(t); o.stop(t + 2.7); });
   FORMS.forEach(([, , a1], k) => CH[k + 1].forEach((f, j) => bell(f * 2, a1 - 0.5 + j * 0.09, 0.09)));
-  PATH.forEach((p, j) => bell([293.66, 349.23, 392, 440, 523.25, 587.33][j], 21.9 + j * 0.55, 0.12));
-  [146.83, 220, 293.66, 349.23, 440].forEach((f, j) => bell(f, 24.0 + j * 0.02, 0.14));
+  PATH.forEach((p, j) => bell([293.66, 349.23, 392, 440, 523.25, 587.33, 698.46, 783.99, 880, 1046.5, 1174.66, 1396.91][j], LIT0 + j * LITGAP, 0.1));
+  [146.83, 220, 293.66, 349.23, 440].forEach((f, j) => bell(f, SLAMT + j * 0.02, 0.14));
   const buf = await ac.startRendering(), n = buf.length, L = buf.getChannelData(0), R = buf.getChannelData(1), dv = new DataView(new ArrayBuffer(44 + n * 4));
   let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i])); const k = pk > 0.9 ? 0.9 / pk : 1;
   const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };

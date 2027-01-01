@@ -1,5 +1,5 @@
 // Murmuration (Jan 1, 2027; Jeremy: "another surprise, something animated"): ~2,600 dice flock like starlings over the
-// dungeon at dusk and swoop into a dwarf, Feral Pet Rock, the tray (the 8,192 turn, its path lighting up) and the logo,
+// dungeon at dusk and swoop into a dwarf, Feral Pet Rock, the tray (a 29-damage, 12-dice turn on current rules) and the logo,
 // with a soft pad, wind and bells made in the page (OfflineAudioContext).
 //   node build.js && node tools/media/murmuration.js [--still]  -> docs/release/media/clip_murmuration.mp4 (1080x1920)
 const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process');
