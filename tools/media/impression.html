@@ -1,0 +1,36 @@
+<!doctype html><html><head><meta charset="utf-8"><style>/*FONTS*/ body{margin:0;background:#000}</style></head><body><canvas id="c"></canvas><script>
+const D=/*DATA*/{}, ICONS=/*ICONS*/{};
+const CELL=56, W=D.cols*CELL, H=D.rows*CELL, cv=document.getElementById('c'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+const BASE={A:[210,48,56],V:[255,233,168],O:[65,122,81],L:[154,163,171],G:[212,175,82],X:[138,95,176],W:[255,250,238]};
+const FACES={A:[['hit',1],['hit',2],['combo',1],['hit',3]],V:[['leap',''],['dodge',''],['pivot',''],['block',2]],O:[['hit',2],['heal',2],['combo',1]],L:[['block',1],['hit',1],['block',2]],
+ G:[['combo',2],['boost',3],['hit',2]],X:[['boost',4],['dot',3],['freeze',''],['nullify','']],W:[['leap',''],['block',1],['dodge','']]};
+let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647; return seed/2147483647;};
+const icon={};
+async function load(){ const L=s=>new Promise(r=>{const i=new Image(); i.onload=()=>r(i); i.onerror=()=>r(null); i.src=s;});
+  for(const ink of ['#1a0f06','#f7eedc']) for(const [k,svg] of Object.entries(ICONS)){ const s=svg.replace(/currentColor/g,ink).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ');
+    icon[ink+k]=await L('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)); }
+  await document.fonts.load('40px Metamorphous'); }
+function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function draw(){
+  // the table: dark wood with grain
+  g.fillStyle='#160c05'; g.fillRect(0,0,W,H);
+  for(let y=0;y<H;y+=6){ g.fillStyle=`rgba(${60+rnd()*30|0},${35+rnd()*15|0},15,${0.08+rnd()*0.08})`; g.fillRect(0,y,W,3); }
+  const order=D.cells.map((c,i)=>[rnd(),c]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  for(const [c,r,k,shade] of order){
+    const m=[1,0.5,0.25][shade]*(0.94+rnd()*0.12), col=BASE[k].map(v=>Math.min(255,v*m|0));
+    const lum=(0.3*col[0]+0.59*col[1]+0.11*col[2]);
+    const s=CELL*(0.9+rnd()*0.14), x=(c+0.5)*CELL+(rnd()-0.5)*CELL*0.22, y=(r+0.5)*CELL+(rnd()-0.5)*CELL*0.22, a=(rnd()-0.5)*0.55;
+    g.save(); g.translate(x,y); g.rotate(a);
+    g.fillStyle='rgba(0,0,0,.55)'; rr(-s/2+4,-s/2+7,s,s,s*0.2); g.fill();
+    g.fillStyle=`rgb(${col})`; rr(-s/2,-s/2,s,s,s*0.2); g.fill();
+    g.fillStyle=`rgba(255,255,255,${0.1+0.18*lum/255})`; rr(-s/2+4,-s/2+3,s-8,s*0.13,4); g.fill();
+    g.fillStyle='rgba(0,0,0,.22)'; rr(-s/2+4,s/2-s*0.14,s-8,s*0.1,4); g.fill();
+    g.lineWidth=3.5; g.strokeStyle='#0c0705'; rr(-s/2,-s/2,s,s,s*0.2); g.stroke();
+    const f=FACES[k][Math.floor(rnd()*FACES[k].length)], ink=lum>120?'#1a0f06':'#f7eedc', im=icon[ink+f[0]];
+    g.globalAlpha=shade?0.75:0.95;
+    if(im){ const q=s*0.5; g.drawImage(im,-q/2-(f[1]!==''?s*0.09:0),-q/2-(f[1]!==''?s*0.04:0),q,q); }
+    if(f[1]!==''){ g.fillStyle=ink; g.font=`${s*0.3|0}px Metamorphous`; g.textAlign='center'; g.textBaseline='middle'; g.fillText(f[1],s*0.24,s*0.2); }
+    g.restore();
+  }
+}
+</script></body></html>
