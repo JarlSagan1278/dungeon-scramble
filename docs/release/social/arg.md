@@ -72,5 +72,5 @@ draft document text, so nothing here gives the hunt away or makes anything canon
   Material is now printed plastone (canon).
 - Impression: the trace under the clip's end caption.
 - Path song and Murmuration: the last 2 s are a tremor (screen shake, deep rumble) and the trace draws itself.
-- Open for Jeremy: should these six pieces also each hide one word of THE GROUND BELOW IS STILL LISTENING (six pieces,
-  six words), in place of or as well as the six documents? Not done until he says.
+- Jan 1 (Jeremy: "Keep words in documents"): the phrase words stay in the six documents only. These pieces carry
+  the mark and the tremor clues, never a phrase word or the code.
