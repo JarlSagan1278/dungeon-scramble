@@ -51,6 +51,12 @@ const FAKE_YT = cloud => {
       const pf = await cf.newPage(), badf = []; pf.on('pageerror', e => badf.push(e.message));
       const up = await pf.goto(URL0).then(() => pf.waitForFunction(() => window.__yt && __yt.ready > 0 && document.getElementById('title-newrun-btn'), null, { timeout: 20000 })).then(() => true, () => false);
       ok(up && n === 2 && !badf.length, `a failed game.js download is tried once more and the title shows (${n} requests) ${badf.join(' | ')}`); await cf.close(); }
+    { // Jan 2: a slow SDK no longer holds up the download, and the game still waits for the save before it starts
+      const cs = await browser.newContext({ viewport: { width: 395, height: 769 } }); await cs.addInitScript(FAKE_YT, { dungeonScramblePrefs_v1: JSON.stringify({ music: false, cloudMark: 7 }) });
+      await cs.addInitScript(() => { const l = ytgame.game.loadData; ytgame.game.loadData = () => new Promise(r => setTimeout(() => { window.__saveAt = performance.now(); r(l()); }, 2500)); });
+      const ps = await cs.newPage(); await ps.goto(URL0); await ps.waitForFunction(() => window.__yt && __yt.ready > 0 && document.getElementById('title-newrun-btn'), null, { timeout: 20000 });
+      const t = await ps.evaluate(() => { const g = performance.getEntriesByType('resource').filter(r => /game\.js/.test(r.name)); return { asked: Math.round(g[0].startTime), n: g.length, save: Math.round(window.__saveAt), mark: JSON.parse(localStorage.getItem('dungeonScramblePrefs_v1') || '{}').cloudMark }; });
+      ok(t.n === 1 && t.asked < t.save - 1000 && t.mark === 7, `a slow save doesn't hold up the download, and is still in place when the game starts ${JSON.stringify(t)}`); await cs.close(); }
     await p.evaluate(() => newGame('dwarf', 'armsmaster'));
     for (let k = 0; k < 80; k++) { await p.evaluate(TICK_FN); if (k > 4 && await p.evaluate(() => S.screen === 'game' && !!localStorage.getItem('dungeonScrambleSave_v1'))) break; }
     await p.waitForTimeout(6500);

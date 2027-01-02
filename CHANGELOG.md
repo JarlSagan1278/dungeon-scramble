@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.267 (Jan 2, 2027)
+- Playgama/YouTube build: the game downloads while the site's SDK starts instead of after it, and the title cover right after the game code. Title usable 0.2-1.9 s sooner in throttled tests. New `loading_step` events (sdk_ready, code_ready, title, with seconds) show where players leave while loading. Other builds unchanged.
+
 ## 1.42.266 (Jan 2, 2027)
 - Title cover saved as WebP (295 KB, was a 404 KB JPEG, the largest file loaded before the title): about 110 KB less to download before the game starts, no visible change. Full-quality original kept in tools/art/source/ for the media tools.
 

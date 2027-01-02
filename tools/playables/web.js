@@ -18,6 +18,7 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   if (!m) throw new Error('playables: BACKUP_SKIP not found in logic.js');
   const SKIP = JSON.parse(m[1].replace(/'/g, '"').replace(/\s+/g, ' '));
   const vm = webScriptParts.match(/GAME_VERSION\s*=\s*['"]([^'"]+)['"]/); const ver = vm ? vm[1] : '';
+  const cm = webScriptParts.match(/COVER_ART\s*=\s*["'](art[/][^"']+)["']/); if (!cm) throw new Error('playables: title cover not found'); const cover = cm[1];
   const inline = '<script>\n' + webScriptParts + '\n</script>';
   if (webHtml.split(inline).length !== 2) throw new Error('playables: game script not found once in index.html');
   fs.writeFileSync(path.join(WEB, 'game.js'), webScriptParts, 'utf8');
@@ -32,7 +33,7 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   }, null, 2), 'utf8');
   const boot = `<script>
 (function(){
-  var GAME_VER = ${JSON.stringify(ver)}, SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
+  var GAME_VER = ${JSON.stringify(ver)}, COVER = ${JSON.stringify(cover)}, SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
   var ST = window.setTimeout.bind(window); // the game later makes setTimeout skip a finished run's timers (data.js); saves must not be skipped
   function synced(k){ return !!k && k.indexOf('dungeonScramble')===0 && SKIP.indexOf(k)<0; }
   function snapshot(){ var o = {}; for(var i = 0; i < localStorage.length; i++){ var k = localStorage.key(i); if(synced(k)) o[k] = localStorage.getItem(k); } return o; }
@@ -63,15 +64,22 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   };
   function prog(n){ try{ if(window.bridge && window.bridge.isInitialized) window.bridge.setGameLoadingProgress(n); }catch(e){} } // Dec 29: Playgama's required startup order
   // Dec 30: one retry if the download fails (Playgama logged a failed game.js load on Dec 27; that player never got in)
-  function start(){ if(started) return; started = true; prog(10); fetchGame(0); }
+  // Jan 2: the download starts at once, next to the SDK's own start-up, and the code waits for whichever is last. Before,
+  // game.js was only asked for after the SDK and the save had answered, so a slow SDK held up the title by all its time.
+  var pct = 10, code = null, ran = false;
+  function step(id){ try{ var b = window.bridge; if(b && b.isInitialized) b.analytics.send('loading_step', { step_id: id, seconds: Math.min(60, Math.round(performance.now()/100)/10) }); }catch(e){} } // where players leave while loading
+  function start(){ if(started) return; started = true; prog(pct); step('sdk_ready'); go(); }
+  function go(){ if(ran || !started || code===null) return; ran = true; step('code_ready'); run(code); }
+  function got(text){ code = text; if(text && COVER) new Image().src = COVER; go(); } // the title's picture can load while the SDK is still busy
   function fetchGame(tries){
-    try{ var x = new XMLHttpRequest(); x.open('GET', 'game.js'); x.onprogress = function(e){ if(e.lengthComputable) prog(Math.min(90, 10 + Math.round(80 * e.loaded / e.total))); };
-      x.onloadend = function(){ var ok = x.status===200 && x.responseText; if(!ok && tries < 1) return ST(function(){ fetchGame(tries + 1); }, 1500); run(ok ? x.responseText : ''); }; x.send(); }catch(e){ run(''); } }
+    try{ var x = new XMLHttpRequest(); x.open('GET', 'game.js'); x.onprogress = function(e){ if(e.lengthComputable) prog(pct = Math.min(90, 10 + Math.round(80 * e.loaded / e.total))); };
+      x.onloadend = function(){ var ok = x.status===200 && x.responseText; if(!ok && tries < 1) return ST(function(){ fetchGame(tries + 1); }, 1500); got(ok ? x.responseText : ''); }; x.send(); }catch(e){ got(''); } }
+  fetchGame(0);
   // Dec 30: run the code the progress download fetched. A script tag asked for game.js again, and without cache headers
   // the browser downloaded it twice (~2 s more to the title on a 1.5 Mbps phone). sourceURL keeps errors under game.js.
   function run(code){
     var s = document.createElement('script');
-    var loaded = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); prog(100);
+    var loaded = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); step('title'); prog(100);
       try{ var b = window.bridge, E = b.EVENT_NAME;
         b.on(E.AUDIO_STATE_CHANGED, applyQuiet);
         setInterval(function(){ try{ b.storage.flush(); }catch(e){} }, 15000); // Bridge's own 5 s timer can be skipped with a finished run's timers
