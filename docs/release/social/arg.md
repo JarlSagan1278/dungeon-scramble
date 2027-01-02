@@ -85,3 +85,4 @@ draft document text, so nothing here gives the hunt away or makes anything canon
   A wrong guess shows the home page (Pages has no 404 page).
 - Jan 1 (Jeremy: "Keep it off main"): tools/site.js builds the archive only when ARG_LIVE = true (DS_ARG_LIVE=1 for a look), so other pushes to main can't put it live. Flip it when the hunt starts.
 - Jan 1: clip inserts built (tools/media/arg_insert.py, table in docs/release/posts/arg_documents/README.md). Six hunt clips, one per document, each the piece that carries its filing mark; 8-frame flash. Not posted; the hunt waits for followers.
+- Jan 2: hunt captions, hint ladder, replies and the solved post drafted in docs/release/social/arg_captions.md (DRAFT).
