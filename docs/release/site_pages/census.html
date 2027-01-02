@@ -1,0 +1,70 @@
+<!-- dungeonscramble.com/census/ (Jan 2, 2027, Jeremy: "Finish both pages"): guess first, then the real numbers from the
+     shared run records. tools/playdata/census.py writes docs/release/census.json; tools/site.js fills in /*CENSUS*/ and
+     /*ART*/ (name -> art/<file>) and copies the pictures to /census/art/. -->
+<style>
+:root{--bg:#1a110b;--ink:#f3e3c3;--gold:#e9b44c;--line:#000;--panel:#2b1d12}
+html{background:var(--bg)} body{margin:0;background:radial-gradient(ellipse 120% 700px at 50% 0,#3a2818,#1a110b) no-repeat var(--bg);color:var(--ink);font:17px/1.45 Georgia,serif}
+.wrap{max-width:460px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.logo{display:block;text-align:center;font:15px Metamorphous,Georgia,serif;color:var(--gold);letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+h1{font:400 34px Metamorphous,Georgia,serif;color:var(--gold);text-align:center;margin:4px 0;text-shadow:0 3px 0 #000}
+.sub{text-align:center;font-size:15px;opacity:.85;margin:0 0 14px}
+.tot{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.tot div{background:var(--panel);border:3px solid #000;border-radius:14px;padding:8px 10px;text-align:center}
+.tot b{display:block;font:400 28px Metamorphous,Georgia,serif;color:var(--gold)} .tot span{font-size:13px;opacity:.85}
+.q{background:#e6cfa1;color:#241c10;border:3px solid #000;border-radius:18px;padding:14px;box-shadow:0 6px 0 #000;margin:0 0 18px}
+.q h3{font:400 21px Metamorphous,Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.gs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.g{display:flex;align-items:center;gap:8px;font:15px Georgia,serif;color:#241c10;background:#ffe9a8;border:2px solid #000;border-radius:12px;padding:6px 8px;box-shadow:0 4px 0 #000;cursor:pointer;text-align:left}
+.g img{width:40px;height:36px;object-fit:contain}
+.bars{display:grid;gap:7px} .bar{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
+.bar img{width:44px;height:38px;object-fit:contain} .bar .nm{font-size:14px;display:flex;justify-content:space-between}
+.track{height:16px;background:#3b2616;border:2px solid #000;border-radius:8px;overflow:hidden;margin-top:2px} .fill{height:100%;background:linear-gradient(#e85a4f,#b3261e);width:0;transition:width .8s}
+.bar.you .nm{font-weight:bold} .bar.you .fill{background:linear-gradient(#f5d27a,#c8901e)}
+.verdict{margin:10px 0 0;font-size:15px}
+.slider{display:flex;gap:10px;align-items:center} .slider input{flex:1} .slider b{font:400 26px Metamorphous,Georgia,serif;width:40px;text-align:center}
+.go{font:bold 15px Georgia,serif;border:2px solid #000;border-radius:12px;padding:8px 14px;box-shadow:0 4px 0 #000;background:var(--gold);color:#241c10;cursor:pointer}
+.cta{text-align:center;margin-top:8px} .b{display:inline-block;font:400 20px Metamorphous,Georgia,serif;border:2px solid #000;border-radius:12px;padding:12px 22px;box-shadow:0 4px 0 #000;text-decoration:none;color:#241c10;background:var(--gold)}
+.foot{text-align:center;font-size:13px;opacity:.7;margin-top:22px}
+</style>
+<div class="wrap">
+<a class="logo" href="/">Dungeon Scramble</a>
+<h1>Dungeon Census</h1>
+<p class="sub" id="sub"></p>
+<div class="tot" id="tot"></div>
+<div id="qs"></div>
+<div class="cta"><a class="b" href="/play/">Add your run, play free</a></div>
+<p class="foot" id="foot"></p>
+</div>
+<script>
+const C = /*CENSUS*/{}, ART = /*ART*/{};
+const fmt = n => n.toLocaleString('en-US'), MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const day = s => { const [y,m,d] = s.split('-').map(Number); return MON[m-1] + ' ' + d + ', ' + y; };
+const byName = a => a.slice().sort((x,y) => x[0].localeCompare(y[0]));
+// a line for some answers: [question, name, 'top' | 'last']
+const LINES = { 'downs|The Necrorancher|top':'It keeps raising Minions, and every one you clear also hurts it.',
+  'origins|Pixie|last':'Somebody play a Pixie.', 'origins|Halfling|last':'Somebody play a Halfling.',
+  'classes|Guard|last':'It is one of the four you can pick from the start.' };
+const Q = [
+ { id:'downs', t:'Which foe takes down the most heroes?', unit:'heroes downed', rows:C.downs, opts:byName(C.downs) },
+ { id:'origins', t:'Which origin do players pick most?', unit:'runs', rows:C.origins, opts:byName(C.origins) },
+ { id:'classes', t:'Which class gets played most?', unit:'runs', rows:C.classes, opts:byName(C.classes.slice(0,4)) },
+ { id:'loot', t:'Which loot die gets picked most?', unit:'picks', rows:C.loot, opts:byName(C.loot), after:`Out of ${fmt(C.lootPicks)} loot picks.` },
+ { id:'path', t:'How many dice in the longest path anyone drew?', slider:C.longestPath } ];
+const $ = s => document.querySelector(s);
+$('#sub').textContent = `What players did in our first ${C.weeks} weeks, from ${fmt(C.runs)} runs they chose to share. Guess first.`;
+$('#tot').innerHTML = [[C.runs,'runs'],[C.turns,'turns'],[C.foes,'foes beaten'],[C.bosses,'bosses beaten']].map(([n,l]) => `<div><b>${fmt(n)}</b><span>${l}</span></div>`).join('');
+$('#foot').textContent = `Counted ${day(C.from)} to ${day(C.to)}. Only runs whose players said yes to sharing play data are counted, testers included.`;
+const img = n => ART[n] ? `<img src="${ART[n]}" alt="" loading="lazy">` : '';
+$('#qs').innerHTML = Q.map((q,i) => `<div class="q" id="q${i}"><h3>${q.t}</h3>${q.slider ? `<div class="slider"><input type="range" min="1" max="16" value="6" aria-label="Your guess"><b>6</b><button class="go" data-i="${i}">Guess</button></div>`
+  : `<div class="gs">${q.opts.map(r => `<button class="g" data-i="${i}" data-n="${r[0].replace(/"/g,'&quot;')}">${img(r[0])}${r[0]}</button>`).join('')}</div>`}</div>`).join('');
+document.querySelectorAll('.slider input').forEach(x => x.oninput = () => x.nextElementSibling.textContent = x.value);
+document.addEventListener('click', e => { const b = e.target.closest('.g,.go'); if(!b) return; const i = +b.dataset.i, q = Q[i], box = $('#q'+i);
+  if (q.slider) { const g = +box.querySelector('input').value, n = q.slider; b.disabled = true; box.querySelector('input').disabled = true;
+    box.insertAdjacentHTML('beforeend', `<p class="verdict">${g === n ? 'Right, ' + n + '.' : 'You guessed ' + g + '. It was ' + n + (n === 16 ? ', every die on the tray.' : '.')}</p>`); return; }
+  const pick = b.dataset.n, max = q.rows[0][1], mine = q.rows.find(r => r[0] === pick), top = q.rows.filter(r => r[1] === max).map(r => r[0]);
+  const last = q.rows[q.rows.length - 1][0];
+  let v = top.includes(pick) ? (top.length > 1 ? 'Right, tied for the most.' : 'Right.') : `Not quite. ${top.join(' and ')} ${top.length > 1 ? 'are' : 'is'} on top.`;
+  const line = LINES[q.id+'|'+top[0]+'|top'] || LINES[q.id+'|'+last+'|last']; if (line) v += ' ' + line; if (q.after) v += ' ' + q.after;
+  box.querySelector('.gs').outerHTML = `<div class="bars">${q.rows.map(r => `<div class="bar ${r[0]===pick?'you':''}">${img(r[0]) || '<span></span>'}<div><div class="nm"><span>${r[0]}${r[0]===pick?' (your guess)':''}</span><span>${fmt(r[1])} ${q.unit}</span></div><div class="track"><div class="fill" data-w="${100*r[1]/max}"></div></div></div></div>`).join('')}</div><p class="verdict">${v}</p>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%'))); });
+</script>

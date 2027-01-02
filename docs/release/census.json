@@ -1,0 +1,108 @@
+{
+ "from": "2026-11-06",
+ "to": "2026-12-31",
+ "weeks": 8,
+ "runs": 105,
+ "turns": 3084,
+ "damage": 66626,
+ "foes": 886,
+ "bosses": 155,
+ "wins": 30,
+ "downsTotal": 36,
+ "pocketSaves": 27,
+ "closeCalls": 196,
+ "longestPath": 16,
+ "downs": [
+  [
+   "The Necrorancher",
+   7
+  ],
+  [
+   "Rogue Golemancer",
+   5
+  ],
+  [
+   "Bellicose Biomancer",
+   5
+  ],
+  [
+   "Illegal Operation",
+   4
+  ]
+ ],
+ "loot": [
+  [
+   "Longbow",
+   28
+  ],
+  [
+   "Pleasant Parasite?",
+   26
+  ],
+  [
+   "Whip",
+   24
+  ],
+  [
+   "Blunderbuss",
+   24
+  ]
+ ],
+ "lootPicks": 883,
+ "origins": [
+  [
+   "Dwarf",
+   66
+  ],
+  [
+   "Gnome",
+   31
+  ],
+  [
+   "Halfling",
+   5
+  ],
+  [
+   "Pixie",
+   3
+  ]
+ ],
+ "classes": [
+  [
+   "Armsmaster",
+   51
+  ],
+  [
+   "Arcanist",
+   14
+  ],
+  [
+   "Dungeoneer",
+   14
+  ],
+  [
+   "Ranger",
+   8
+  ],
+  [
+   "Alchemist",
+   6
+  ],
+  [
+   "Engineer",
+   5
+  ],
+  [
+   "Field Medic",
+   3
+  ],
+  [
+   "Guard",
+   2
+  ],
+  [
+   "Knuckleduster",
+   2
+  ]
+ ]
+}

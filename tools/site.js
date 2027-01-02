@@ -31,15 +31,15 @@ const DESC = PLAY_LIVE
   ? 'A turn-based dice roguelike: roll 16 dice into a 4x4 tray and draw one path. Each die you step on hits, blocks or heals, in order. Out now on Google Play, free demo in the browser.'
   : 'A turn-based dice roguelike: roll 16 dice into a 4x4 tray and draw one path. Each die you step on hits, blocks or heals, in order. Free demo in the browser.';
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const ogTags = (url, title) => `<meta name="description" content="${esc(DESC)}"><link rel="canonical" href="${url}">
+const ogTags = (url, title, o = {}) => { const d = o.desc || DESC, im = SITE + '/press/media/' + (o.img || 'og_card.jpg'); return `<meta name="description" content="${esc(d)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dungeon Scramble"><meta property="og:url" content="${url}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(DESC)}">
-<meta property="og:image" content="${SITE}/press/media/og_card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Dungeon Scramble: the four heroes in front of the dungeon">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/press/media/og_card.jpg">`;
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(d)}">
+<meta property="og:image" content="${im}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(o.alt || 'Dungeon Scramble: the four heroes in front of the dungeon')}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${im}">`; };
 fs.writeFileSync(path.join(OUT, 'press', 'index.html'), scrub(pressLive).replace('</head>', ogTags(SITE + '/press/', 'Dungeon Scramble press kit') + '\n</head>'));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/press/', '/privacy/'].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['/', '/who/', '/census/', '/press/', '/privacy/'].map(u => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 let n = 0;
 if (fs.existsSync(MEDIA)) {
   fs.mkdirSync(path.join(OUT, 'press', 'media'));
@@ -58,7 +58,7 @@ const home = `<!doctype html>\n${head.replace(/^<!doctype html>\s*/i, '')}<body>
 <div class="hero"><figure><img src="press/media/crescendo_turn.gif" alt="A six-die path resolves die by die, then the turn total, 17 DAMAGE, slams onto the monster"></figure></div>
 <p class="lead">Monsters always show their next move, so every turn is a puzzle you can plan for. Four origins, ten classes, 50+ 6-sided loot dice and 20+ powerful relics to challenge threats like Extruzeon, Co-consul of Waste, and Myceleus, Co-consul of Rot.</p>
 <p class="lead"><strong>${PLAY_LIVE ? `Out now on <a href="${PLAY_URL}">Google Play</a> for Android; coming to iPhone and Steam.` : 'Coming to iPhone and Android.'}</strong> The first two floors are free; one purchase unlocks the full dungeon. No ads. <a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the free demo (the first two floors)</a> in your browser on itch.io.</p>
-<div class="links">${PLAY_LIVE ? `<a href="${PLAY_URL}">Get it on Google Play</a>` : ''}<a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the demo</a><a href="https://youtu.be/jHe-jtdhSwo">Watch the trailer</a><a href="press/">Press kit</a><a href="privacy/">Privacy policy</a><a href="mailto:contact@dungeonscramble.com">Contact</a></div>
+<div class="links">${PLAY_LIVE ? `<a href="${PLAY_URL}">Get it on Google Play</a>` : ''}<a href="https://dungeonscramble.itch.io/dungeon-scramble">Play the demo</a><a href="https://youtu.be/jHe-jtdhSwo">Watch the trailer</a><a href="who/">Which adventurer are you?</a><a href="census/">Dungeon Census</a><a href="press/">Press kit</a><a href="privacy/">Privacy policy</a><a href="mailto:contact@dungeonscramble.com">Contact</a></div>
 <p class="foot">Made by Jeremy and Katlynn Friedman &middot; contact@dungeonscramble.com</p>
 </div></body></html>
 `;
@@ -138,4 +138,27 @@ a{color:var(--gold)}
 ${ogTags(SITE + '/puzzle/', 'Dungeon Scramble Path Puzzle')}<style>${fonts}${css}</style></head><body>${body}</body></html>
 `);
     console.log(`Built /puzzle/ (${data.length} puzzles)`); } }
+// Jan 2, 2027 (Jeremy: "Finish both pages"): two small toys that point at the demo. /who/ is the "Which adventurer are you?"
+// quiz (docs/release/site_pages/who.html), /census/ the Dungeon Census (census.html + docs/release/census.json from
+// tools/playdata/census.py). Both use the press kit's fonts and copy their pictures into their own art/ folder.
+{ const SP = path.join(R, 'docs/release/site_pages'), fonts = (press.match(/@font-face\{[^}]*\}/g) || []).join('');
+  const page = (dir, title, o, body) => { fs.mkdirSync(path.join(OUT, dir, 'art'), { recursive: true });
+    fs.writeFileSync(path.join(OUT, dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${title}</title>
+${ogTags(SITE + '/' + dir + '/', title, o)}<style>${fonts}</style></head><body>${body.replace(/<!--[\s\S]*?-->\s*/, '')}</body></html>
+`); };
+  const art = (dir, rel, as) => { fs.mkdirSync(path.join(OUT, dir, 'art'), { recursive: true }); const src = path.join(R, 'src/art', rel); if (!fs.existsSync(src)) throw new Error('missing art ' + rel); fs.copyFileSync(src, path.join(OUT, dir, 'art', as)); return 'art/' + as; };
+  // the quiz: three portraits per origin
+  page('who', 'Which Dungeon Scramble adventurer are you?', { desc: 'Six quick questions pick your origin and class in Dungeon Scramble, a dice roguelike. Then play that hero free in your browser.', img: 'og_who.jpg', alt: 'The four Dungeon Scramble heroes: a dwarf, a gnome, a halfling and a pixie' },
+    fs.readFileSync(path.join(SP, 'who.html'), 'utf8').replace('/*ICONS*/{}', fs.readFileSync(path.join(R, 'docs/release/puzzle_site/icons.json'), 'utf8')));
+  for (const o of ['DWARF', 'GNOME', 'HALFLING', 'PIXIE']) for (let i = 0; i < 3; i++) art('who', `${o}_PORTRAITS/${i}.webp`, `${o}_PORTRAITS_${i}.webp`);
+  // the census: art for every name it shows
+  const C = JSON.parse(fs.readFileSync(path.join(R, 'docs/release/census.json'), 'utf8')), A = {};
+  const file = n => n.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '.webp';
+  C.downs.forEach(([n]) => { if (fs.existsSync(path.join(R, 'src/art/MONSTER_ART', file(n)))) A[n] = art('census', 'MONSTER_ART/' + file(n), file(n)); });
+  C.loot.forEach(([n]) => { if (fs.existsSync(path.join(R, 'src/art/LOOT_ART', file(n)))) A[n] = art('census', 'LOOT_ART/' + file(n), 'loot_' + file(n)); });
+  C.origins.forEach(([n]) => { A[n] = art('census', n.toUpperCase() + '_PORTRAITS/0.webp', n + '.webp'); });
+  page('census', 'Dungeon Census', { desc: `What Dungeon Scramble players did in our first ${C.weeks} weeks: ${C.runs} runs, ${C.bosses} bosses beaten. Guess first, then see the real numbers.`, img: 'og_census.jpg', alt: 'Dungeon Census: which foe takes down the most heroes?' },
+    fs.readFileSync(path.join(SP, 'census.html'), 'utf8').replace('/*CENSUS*/{}', JSON.stringify(C)).replace('/*ART*/{}', JSON.stringify(A)));
+  console.log('Built /who/ and /census/'); }
 console.log(`Built ${OUT}: index.html, privacy/, press/ (${n} media files), short links /${SHORT.join(' /')}`);

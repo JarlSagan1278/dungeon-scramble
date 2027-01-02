@@ -1,5 +1,6 @@
-<!-- MOCK-UP (Jan 2, 2027): "Which adventurer are you?" for dungeonscramble.com. Six questions pick an origin and one of the
-     four starting classes (the ones a new player can pick in the demo). Art paths are relative to the repo for the mock. -->
+<!-- dungeonscramble.com/who/ (Jan 2, 2027, Jeremy: "Finish both pages"): "Which adventurer are you?" Six questions pick an
+     origin and one of the four starting classes (the ones a new player can pick in the demo). tools/site.js fills in
+     /*ICONS*/ and copies the portraits to /who/art/. -->
 <style>
 :root{--bg:#1a110b;--ink:#f3e3c3;--gold:#e9b44c;--line:#000;--panel:#2b1d12;--card:#c9a36a}
 html{background:var(--bg)} body{margin:0;background:radial-gradient(ellipse 120% 700px at 50% 0,#3a2818,#1a110b) no-repeat var(--bg);color:var(--ink);font:17px/1.45 Georgia,serif}
@@ -26,6 +27,7 @@ h1,h2{font-family:Metamorphous,Georgia,serif;font-weight:400;color:var(--gold);t
 .btns{display:flex;gap:10px;justify-content:center;margin:16px 0 0;flex-wrap:wrap}
 .b{font:bold 16px Georgia,serif;border:2px solid #000;border-radius:12px;padding:10px 18px;box-shadow:0 4px 0 #000;text-decoration:none;color:#241c10;background:var(--card);cursor:pointer}
 .b.gold{background:var(--gold);font:400 20px Metamorphous,Georgia,serif;padding:12px 22px}
+.how{text-align:center;font-size:15px;opacity:.85;margin:10px 0 0}
 .foot{text-align:center;font-size:13px;opacity:.7;margin-top:22px}
 </style>
 <div class="wrap">
@@ -33,7 +35,8 @@ h1,h2{font-family:Metamorphous,Georgia,serif;font-weight:400;color:var(--gold);t
 <div id="ask"><h1>Which adventurer are you?</h1><div class="prog" id="prog"></div><div class="q" id="q"></div><div class="opts" id="opts"></div></div>
 <div id="res" hidden><h2>You're a</h2><div class="card" id="card"></div>
  <div class="btns"><button class="b" id="copy">Copy my result</button><button class="b" id="redo">Take it again</button></div>
- <div class="btns"><a class="b gold" id="play" href="/play/">Play this hero, free</a></div></div>
+ <div class="btns"><a class="b gold" id="play" href="/play/">Play this hero, free</a></div>
+ <p class="how" id="how"></p></div>
 <p class="foot">From Dungeon Scramble, a dice roguelike by Jeremy and Katlynn Friedman.</p>
 </div>
 <script>
@@ -64,12 +67,13 @@ function winner(keys){ const n = {}; pick.forEach(v => { if(keys.includes(v)) n[
 function result(){ const o = winner(Object.keys(ORIGINS)), c = winner(Object.keys(CLASSES)), O = ORIGINS[o], C = CLASSES[c];
   const idx = pick.join('').length % 12;
   const tray = [...Array(16)].map((_, i) => `<i style="${C.z(Math.floor(i/4), i%4) ? 'background:'+C.c : ''}"></i>`).join('');
-  $('card').innerHTML = `<div class="top"><img class="por" src="../../../src/art/${O.por}/${idx}.webp" alt=""><div><div class="kick">Your hero</div><div class="nm">${O.n} ${C.n}</div></div></div>
+  $('card').innerHTML = `<div class="top"><img class="por" src="art/${O.por}_${idx % 3}.webp" alt=""><div><div class="kick">Your hero</div><div class="nm">${O.n} ${C.n}</div></div></div>
     <p>${O.t}</p><p>${C.t}</p>
     <div class="row"><div><div class="lbl">Your zone</div><div class="mini">${tray}</div></div>
      <div><div class="lbl">Starting die: ${O.die}</div><div class="faces">${O.faces.map(([t,v]) => `<div class="face">${ICON[t]||''}${v?`<span>${v}</span>`:''}</div>`).join('')}</div></div></div>`;
   $('card').dataset.share = `I'm a ${O.n} ${C.n}. Which Dungeon Scramble adventurer are you? dungeonscramble.com/who`;
-  $('play').href = `/play/?hero=${o}-${c}`; $('ask').hidden = true; $('res').hidden = false; }
+  window.scrollTo(0, 0);
+  $('how').textContent = `The first two floors are free. When you start, pick ${O.n}, then ${C.n}.`; $('ask').hidden = true; $('res').hidden = false; }
 $('copy').onclick = () => { const t = $('card').dataset.share; if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => $('copy').textContent = 'Copied', () => {}); };
 $('redo').onclick = () => { k = 0; pick = []; ask(); };
 ask();
