@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.269 (Jan 2, 2027)
+- Playtest site, itch demo and portal build: the title cover shows while the game loads (0.1-0.4 s in throttled tests, was 0.5-5.2 s), then hands over to the title. New Run comes 0-0.3 s later for it on a slow phone. Store app and Steam unchanged. New check: `loading`.
+
 ## 1.42.268 (Jan 2, 2027)
 - Playgama/YouTube build: the title cover with a filling bar is the loading picture (was Playgama's logo). It is part of the page, so it shows almost at once, and it goes as soon as the title is ready. The ready signal is also sent from a background tab. Other builds unchanged.
 

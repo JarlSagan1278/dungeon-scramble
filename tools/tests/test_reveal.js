@@ -15,7 +15,9 @@ const SCREENS = {
   codex:    { open: () => { openCodexModal(); }, tabs: 'auto', root: '.modal-overlay' },
   settings: { open: () => { openSettingsModal(); }, root: '.modal-overlay' },
   camp:     { open: () => { newGame('dwarf', 'guard'); S.guide = null; S.screen = 'camp'; render(); }, root: '#app' },
-  fight:    { open: () => { newGame('dwarf', 'guard'); S.guide = null; for (let g = 0; g < 10 && !(S.screen === 'game' && S.encounter && S.encounter.type !== 'Shrine'); g++) { if (S.screen === 'camp') campLeave(); S.forkChoice = null; advanceRoute(); } S.transitioning = false; S.newRoomFx = false; S.needRoll = false; render(); }, root: '#app' },
+  fight:    { open: () => { newGame('dwarf', 'guard'); S.guide = null; for (let g = 0; g < 10 && !(S.screen === 'game' && S.encounter && S.encounter.type !== 'Shrine'); g++) { if (S.screen === 'camp') campLeave(); S.forkChoice = null; advanceRoute(); } S.transitioning = false; S.newRoomFx = false; S.needRoll = false; render();
+    // the room's door (a full-screen shade a player must tap first) can still be on its way on a busy machine: keep it out of these taps (Jan 2)
+    const st = document.createElement('style'); st.textContent = '#room-callout, #room-callout-scrim{ display:none !important; }'; document.head.appendChild(st); }, root: '#app' },
 };
 const SKIP = /reload|Menu|Abandon|Reset|Quit|Delete|Clear|Export|Send|Back up|Restore|Save Card|Share|Import|Upload|Credits/i;
 
@@ -45,6 +47,7 @@ const TAP = async ({ root, i }) => {
   mo.observe(document.body, { subtree: true, childList: true, characterData: true });
   el.click();
   await new Promise(res => setTimeout(res, 450));
+  for (let k = 0; k < 20; k++) { const m = document.querySelector('.modal-overlay:last-of-type'); if (!m || +getComputedStyle(m).opacity > 0) break; await new Promise(res => setTimeout(res, 100)); } // a pop-up still fading in on a busy machine
   mo.disconnect();
   const seen = el => {
     if (!el || !el.isConnected) return false;
@@ -55,7 +58,7 @@ const TAP = async ({ root, i }) => {
     const vis = { top: Math.max(q.top, box.top), bottom: Math.min(q.bottom, box.bottom), left: Math.max(q.left, box.left), right: Math.min(q.right, box.right) };
     if (vis.bottom - vis.top < Math.min(8, q.height * 0.5) || vis.right - vis.left < 4) { el._why = 'clipped ' + JSON.stringify(box); return false; }
     const x = (vis.left + vis.right) / 2, y = (vis.top + vis.bottom) / 2, hit = document.elementFromPoint(x, y);
-    el._why = 'covered by ' + (hit ? hit.className : 'nothing'); return !!hit && (el.contains(hit) || hit.contains(el) || !!hit.closest('.modal-overlay:last-of-type') === !!el.closest('.modal-overlay:last-of-type'));
+    el._why = 'covered by ' + (hit ? (c => { const o = []; for (let n = c; n && n !== document.body && o.length < 5; n = n.parentElement) o.push(n.tagName + (n.id ? '#' + n.id : '') + '.' + (n.getAttribute('class') || '')); return o.join(' < ') + ' "' + c.textContent.slice(0, 30) + '"'; })(hit) : 'nothing'); return !!hit && (el.contains(hit) || hit.contains(el) || !!hit.closest('.modal-overlay:last-of-type') === !!el.closest('.modal-overlay:last-of-type'));
   };
   const list = [...changed].filter(Boolean).filter(e => !e.closest('#pc-hover, .toast, .log, #log'));
   const res = list.map(e => ({ e, v: seen(e) })).filter(x => x.v !== null);

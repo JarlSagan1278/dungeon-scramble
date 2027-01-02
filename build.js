@@ -140,7 +140,10 @@ const webAssets = assets.replace(/(["'])data:image\/(png|jpeg|webp);base64,([A-Z
 const webScriptParts = [data, webAssets, logic, depth, render, music, main].join('\n'); // music added Oct 17 (was missing from the web build since 1.39.5)
 const webBase = html.replace(scriptParts, () => webScriptParts);
 const webHtml = (STEAM || PORTAL) ? webBase : webBase.replace('</head>', PWA_HEAD).replace('</body>', PWA_REG); // the Steam app loads files from disk: no manifest or service worker
-fs.writeFileSync(path.join(WEB, 'index.html'), webHtml, 'utf8');
+// Jan 2: web pages open on the title cover while the rest downloads (tools/loading.js). Not in the store app or on Steam (files on the device).
+const { withLoader, UNVEIL } = require('./tools/loading.js');
+const pageHtml = STEAM || APP || PLAYABLES ? webHtml : (h => { const i = h.lastIndexOf('</script>', h.indexOf(webScriptParts) + webScriptParts.length + 12) + 9; return withLoader(h.slice(0, i) + `\n<script>${UNVEIL}\ndsUnveil(window.setTimeoutRaw || setTimeout);</script>` + h.slice(i), true); })(webHtml);
+fs.writeFileSync(path.join(WEB, 'index.html'), pageHtml, 'utf8');
 if (PLAYABLES) { require('./tools/playables/web.js')(WEB, webHtml, webScriptParts, logic); process.exit(0); } // Dec 26: index.html loads YouTube's save first, then game.js
 if (PORTAL) { console.log(`Built ${WEB}/ (portal demo: index.html + art/)`); process.exit(0); } // a portal page has its own icon and hosting
 const ICONS = ['icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-48.png'];

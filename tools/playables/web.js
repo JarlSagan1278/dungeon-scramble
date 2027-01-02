@@ -12,6 +12,7 @@
 // Saved keys = every dungeonScramble* key except BACKUP_SKIP (logic.js): the same keys as Settings > Back Up Progress.
 const fs = require('fs');
 const path = require('path');
+const { withLoader, UNVEIL } = require('../loading.js');
 
 module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc) {
   const m = logicSrc.match(/const BACKUP_SKIP = (\[[^\]]*\])/);
@@ -27,21 +28,8 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
     sendAnalyticsEvents: false, disableLoadingLogo: true, showLoadingText: false, game: { adaptToSafeArea: false },
     advertisement: { useAdvertisementErrorPopup: false }, // Dec 29: no gap of our own; Bridge keeps each platform's ad interval
     leaderboards: [{ id: 'daily', isMain: true }]
-    // Jan 2 (Jeremy: "Use my cover art"): no Bridge logo anywhere (it covered the finished title for ~1.5 s); LOADER below
+    // Jan 2 (Jeremy: "Use my cover art"): no Bridge logo anywhere (it covered the finished title for ~1.5 s); the cover shows instead (tools/loading.js)
   }, null, 2), 'utf8');
-  // The loading picture: a small copy of the title cover inside the page itself, with a bar where New Run will be. It comes
-  // before the styles, so it shows as soon as the first few KB are in. Redraw cover_small.webp if the cover ever changes:
-  // COVER_ART.webp at 430 px wide, WebP quality 38.
-  const small = 'data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'cover_small.webp')).toString('base64');
-  const loaderCss = `<style>html{ background:#0d0805; }
-#ds-load{ position:fixed; inset:0; z-index:2147483000; background:#0d0805; transition:opacity .2s; }
-#ds-load.out{ opacity:0; pointer-events:none; }
-#ds-load .c{ position:absolute; top:8px; bottom:8px; left:50%; width:calc(100% - 16px); max-width:395px; max-height:769px; transform:translateX(-50%); box-sizing:border-box; border:3px solid #1a0f08; border-radius:18px; overflow:hidden; background:#1b120b; }
-#ds-load img{ display:block; width:128%; max-width:none; height:auto; margin-left:-16.9%; }
-#ds-load .b{ position:absolute; left:14px; right:14px; bottom:64px; height:30px; box-sizing:border-box; border:3px solid #1a0f08; border-radius:12px; overflow:hidden; background:#3a2817; }
-#ds-load .b i{ display:block; height:100%; background:#ffc933; transform-origin:0 50%; transform:scaleX(.03); transition:transform .25s linear; }
-</style>`;
-  const loader = `<div id="ds-load" role="progressbar" aria-label="Loading Dungeon Scramble"><div class="c"><img src="${small}" width="430" height="511" alt=""><div class="b"><i></i></div></div></div>\n`;
   const boot = `<script>
 (function(){
   var GAME_VER = ${JSON.stringify(ver)}, COVER = ${JSON.stringify(cover)}, SKIP = ${JSON.stringify(SKIP)}, KEY = 'ds_save', ready = false, last = '', timer = 0, started = false;
@@ -74,11 +62,7 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
     dailyScore: function(points){ try{ var b = window.bridge; if(ready && b.leaderboards && b.leaderboards.type!=='not_available') b.leaderboards.setScore('daily', Math.round(points)).catch(function(){}); }catch(e){} }
   };
   function bar(n){ var i = document.querySelector('#ds-load i'); if(i) i.style.transform = 'scaleX(' + Math.max(.03, n/100) + ')'; }
-  // the title is up: the small cover stands in until the full one is here, and the loading picture fades off it
-  function unveil(){ var l = document.getElementById('ds-load'); if(!l) return;
-    var im = document.querySelector('.title-cover-art'), sm = l.querySelector('img');
-    if(im && !(im.complete && im.naturalWidth)){ var full = im.src, pre = new Image(); pre.onload = function(){ im.src = full; }; pre.src = full; im.src = sm.src; }
-    l.className = 'out'; ST(function(){ l.remove(); }, 250); }
+  ${UNVEIL}
   function prog(n){ bar(n); try{ if(window.bridge && window.bridge.isInitialized) window.bridge.setGameLoadingProgress(n); }catch(e){} } // Dec 29: Playgama's required startup order
   // Dec 30: one retry if the download fails (Playgama logged a failed game.js load on Dec 27; that player never got in)
   // Jan 2: the download starts at once, next to the SDK's own start-up, and the code waits for whichever is last. Before,
@@ -96,7 +80,7 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   // the browser downloaded it twice (~2 s more to the title on a 1.5 Mbps phone). sourceURL keeps errors under game.js.
   function run(code){
     var s = document.createElement('script');
-    var loaded = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); step('title'); prog(100); unveil();
+    var loaded = function(){ ready = !!(window.bridge && window.bridge.isInitialized); applyQuiet(); step('title'); prog(100); dsUnveil(ST);
       try{ var b = window.bridge, E = b.EVENT_NAME;
         b.on(E.AUDIO_STATE_CHANGED, applyQuiet);
         setInterval(function(){ try{ b.storage.flush(); }catch(e){} }, 15000); // Bridge's own 5 s timer can be skipped with a finished run's timers
@@ -127,11 +111,8 @@ module.exports = function buildPlayables(WEB, webHtml, webScriptParts, logicSrc)
   // YouTube's own SDK must load before anything else, and only on YouTube (Bridge spots it by the host it serves games from)
   const ytsdk = `<script>if(/usercontent[.]goog$/.test(location.hostname)) document.write('<script src="https://www.youtube.com/game_api/v1"><\\/script>');</script>
 <script src="playgama-bridge.js" defer></script>`;
-  let html = webHtml.replace(inline, () => boot).replace(/<head>\n?/, h => h + ytsdk + '\n' + loaderCss + '\n');
-  // the loading picture first in <body>, then the game's styles (they were in <head>, which holds up the first paint)
-  const sa = html.indexOf('<style>', html.indexOf(loaderCss) + loaderCss.length), sb = html.lastIndexOf('</style>', html.indexOf('</head>')) + 8;
-  if (sa < 0 || sb <= sa || html.split('<body>').length !== 2) throw new Error('playables: styles or <body> not found');
-  const css = html.slice(sa, sb); html = (html.slice(0, sa) + html.slice(sb)).replace('<body>', () => '<body>\n' + loader + css);
+  let html = webHtml.replace(inline, () => boot).replace(/<head>\n?/, h => h + ytsdk + '\n');
+  html = withLoader(html, false);
   if (!html.includes('playgama-bridge.js') || html.includes(webScriptParts.slice(0, 2000))) throw new Error('playables: index.html not rewritten');
   fs.writeFileSync(path.join(WEB, 'index.html'), html, 'utf8');
   const files = []; (function walk(d){ fs.readdirSync(d).forEach(f => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else files.push(p); }); })(WEB);

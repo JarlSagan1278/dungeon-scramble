@@ -25,6 +25,7 @@ const ALL = [
   ['unlock',     'tools/tests/test_unlock.js'],     // store app: Floor 1 unlock gate (needs node build.js --app)
   ['demo',       'tools/tests/test_demo.js'],       // free demo ending counts as a run, fits, opens the Daily (needs node build.js --demo; Dec 1)
   ['portal',     'tools/tests/test_portal.js'],     // CrazyGames demo: no store links, fits small frames, runs in a frame (needs node build.js --portal; Dec 23)
+  ['loading',    'tools/tests/test_loading.js'],  // the cover shows while a web build loads and leaves once the title is up (needs --demo and --portal builds; Jan 2)
   ['playables',  'tools/tests/test_playables.js'],  // YouTube Playables: Bridge start, YouTube save both ways, quiet on pause/mute, no outside calls or links (needs node build.js --playables; Dec 26)
   ['menu',       'tools/tests/test_menu.js'],       // Menu, Main Menu, Abandon, Play Again and Daily go back without a reload; the page matches a fresh load (Dec 26)
   ['quickstart', 'tools/tests/test_quickstart.js'], // first run: straight into the guided fight
