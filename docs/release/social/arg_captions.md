@@ -1,6 +1,6 @@
-# Deep Kaiju hunt: captions, hints and replies (DRAFT, Jan 2, 2027)
+# Deep Kaiju hunt: captions, hints and replies (APPROVED by Jeremy, Jan 2, 2027)
 
-Drafts for Jeremy; nothing goes out until he approves the wording and says the hunt starts. Plan:
+Jeremy approved the wording (Jan 2, 2027: "Approve the captions"). Nothing goes out until he says the hunt starts. Plan:
 docs/release/social/arg.md. Clips: docs/release/media/arg/hunt_<n>_*.mp4 (docs/release/posts/arg_documents/README.md).
 Voice: docs/release/voice.md.
 

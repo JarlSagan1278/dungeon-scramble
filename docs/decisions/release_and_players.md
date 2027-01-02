@@ -169,3 +169,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Jan 1, 2027 (Jeremy: "Keep words in documents"):** the ARG phrase words stay in the six hidden documents; the surprise pieces carry only the Kaiju mark and tremor clues.
 - **Jan 1, 2027:** ARG documents approved (see docs/decisions/lore.md); filing marks planted in the surprise pieces.
 - **Jan 1, 2027 (Jeremy: "Keep it off main"):** the hidden archive stays off the live site until the hunt starts; tools/site.js has ARG_LIVE = false so no other push to main deploys it.
+- **Jan 2, 2027 (Jeremy: "Approve the captions"):** the Deep Kaiju hunt's captions, hint ladder and replies (docs/release/social/arg_captions.md) are approved as written. The hunt is fully built and waits for Jeremy's start.
