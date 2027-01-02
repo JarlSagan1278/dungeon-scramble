@@ -3653,6 +3653,9 @@ function onEncounterDefeated(){
   S.lootChoice = { options, lootName: lootFloor.lootName, overkill, nearMiss, final: isFinal };
   teleLog('room_win', {name:e.name, type:e.type, turns:S.turnNumber+1, ms:(S._roomStartedAt!=null)?Math.max(0,teleActiveMs()-S._roomStartedAt):null, overkill, overBy:Math.max(0,Math.round(-e.curHealth)), nearMiss, offered:options.length, hp:S.health});
   if(isBoss && !isFinal && S.floorIdx >= 1 && hasFullGame()) RATE_PENDING = 'floorBoss'; // never before the unlock (Dec 20: the free part now has the Floor 2 boss)
+  // Jan 2, 2027 (Jeremy: "Ask after Floor 1 boss"): free players were never asked, so the game had 1 rating. Beating the
+  // Floor 1 boss asks once (at the camp that follows), free or not; it is still never on a loss or at the unlock screen.
+  else if(isBoss && !isFinal && S.floorIdx === 0) RATE_PENDING = 'floor1Boss';
   if(!isFinal) teleLog('loot_offer', {tier:(options[0]&&options[0].cat)||null, overkill, offered:options.map(o=>o.name)});
   if(typeof markDiceDiscovered==='function') S.lootChoice.fresh = peekFreshDice(options);
   // A Boss/Big Boss kill or an Overkill each get a distinct sound + a big

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.265 (Jan 2, 2027)
+- Google Play app: beating the Floor 1 boss asks once for a rating (Google's own sheet, at the next camp), free players included. Before, only players who had unlocked the full game were asked, so the game had 1 rating.
+
 ## 1.42.264 (Dec 31, 2026)
 - Playgama site shows Bridge's loading screen (a Playgama logo that fills as the game downloads) instead of a blank page; YouTube keeps its own loader. Game code unchanged.
 

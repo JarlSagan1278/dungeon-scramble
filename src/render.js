@@ -359,7 +359,7 @@ function backToTitleNow(pick){
   try{ if(typeof startCubeRoll==='function') startCubeRoll.gen = (startCubeRoll.gen||0) + 1; }catch(e){} // a roll still landing stops
   S = null; SAVES_CLOSED = false; RNG = Math.random; DAILY_STARTING = false; SHRINE_LOOT = false;
   clearTimeout(clearConfirmTimeout); clearConfirmArmed = false; abilityArmed = false; debugArmed = false; lowHealthAlerted = false;
-  trailLastPath = []; BOSS_DROP_PENDING = false; chestLockFxAt = -1e9; foPlayer = null; pcfLastTier = 0; pcfLastVal = 0; khLast = '';
+  trailLastPath = []; BOSS_DROP_PENDING = false; RATE_PENDING = null; chestLockFxAt = -1e9; foPlayer = null; pcfLastTier = 0; pcfLastVal = 0; khLast = '';
   reachGeo = null; HEADLINE_Q = []; GUIDE_TOAST_PENDING = false; _tip = null; LESSON_ROOM = null; FIT_SIGS = {}; FIT_LAST = {}; FACEOFF_FIT_DUE = true; cubeRollDir = null; _finishStyleTier = -1;
   if(petMiniTimer){ clearInterval(petMiniTimer); petMiniTimer = null; }
   try{ if(ROOM_RO) ROOM_RO.disconnect(); cancelAnimationFrame(ROOM_RAF); }catch(e){} ROOM_RAF = 0; ROOM_WATCHED = null;
