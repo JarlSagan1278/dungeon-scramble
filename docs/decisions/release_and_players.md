@@ -170,3 +170,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - **Jan 1, 2027:** ARG documents approved (see docs/decisions/lore.md); filing marks planted in the surprise pieces.
 - **Jan 1, 2027 (Jeremy: "Keep it off main"):** the hidden archive stays off the live site until the hunt starts; tools/site.js has ARG_LIVE = false so no other push to main deploys it.
 - **Jan 2, 2027 (Jeremy: "Approve the captions"):** the Deep Kaiju hunt's captions, hint ladder and replies (docs/release/social/arg_captions.md) are approved as written. The hunt is fully built and waits for Jeremy's start.
+- **Jan 2, 2027:** Sharing Saturday #656 draft updated (docs/release/posts/sharing_saturday_2027-01-02.md). Browser path puzzle mock-up (docs/release/puzzle_site/, /puzzle/ behind PUZZLE_LIVE = false in tools/site.js): 23 card puzzles, rules checked against the game on all 453,241 legal paths. Waiting on Jeremy's look before more work.

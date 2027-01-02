@@ -14,6 +14,8 @@ on:
       - docs/release/site_media/**
       - docs/release/arg_archive.html   # Jan 1, 2027: the hidden ARG archive
       - docs/release/arg_site/**
+      - docs/release/puzzle_site/**   # Jan 2, 2027: the browser path puzzle
+      - tools/web/puzzle_rules.js
       - tools/site.js
       - src/data.js   # Dec 10: PLAY_LIVE turns on the Google Play links
       - .github/workflows/site.yml

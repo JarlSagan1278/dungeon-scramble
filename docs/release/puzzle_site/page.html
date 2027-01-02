@@ -1,0 +1,67 @@
+<!-- Browser path puzzle (Jan 2, 2027). tools/site.js builds it at dungeonscramble.com/puzzle/ with /*DATA*/, /*ICONS*/,
+     /*RULES*/ (tools/web/puzzle_rules.js), /*FOES*/ and /*FONTS*/ filled in. Data: tools/web/puzzle_export.js (checked
+     against the real game on every legal path). #7 opens puzzle 7; no hash = today's puzzle. -->
+<div class="wrap">
+<header><a class="logo" href="/">Dungeon Scramble</a><h1>Path Puzzle <span id="num"></span></h1>
+<p class="sub">Draw one path through the dice that deals exactly the foe's health.</p></header>
+<div class="foe"><img id="foe-img" alt=""><div class="foe-txt"><div id="foe-name"></div>
+ <div class="hp"><div id="hp-fill"></div><div id="hp-txt"></div></div></div></div>
+<div id="tray" role="grid" aria-label="Dice tray"></div>
+<div class="count"><span id="dmg">0</span> <span class="of">/ <span id="target"></span> damage</span></div>
+<div id="strip" aria-live="polite"></div>
+<div class="btns"><button id="clear" class="b-red">Clear</button><button id="prev" class="b-tan" aria-label="Previous puzzle">&lsaquo;</button><button id="next" class="b-tan" aria-label="Next puzzle">&rsaquo;</button></div>
+<div id="win" hidden><h2>Dead on.</h2><p id="win-txt"></p>
+ <div class="btns"><button id="share" class="b-gold">Copy my result</button><button id="again" class="b-tan">Next puzzle</button></div>
+ <p class="cta">That's one turn of Dungeon Scramble, a dice roguelike. Every fight is a new tray.</p>
+ <div class="btns"><a class="b-gold big" href="/play/">Play the free demo</a></div></div>
+<details class="rules"><summary>How the dice work</summary><ul id="legend"></ul>
+ <p>Start on any die. Each step goes to a touching die (up, down, left or right), unless the die you're leaving says otherwise. Tap the last die again to take it back.</p></details>
+<p class="foot">Made by Jeremy and Katlynn Friedman &middot; <a href="/">dungeonscramble.com</a></p>
+</div>
+<script>
+const P = /*DATA*/[], ICON = /*ICONS*/{}, FOE = /*FOES*/{};
+/*RULES*/
+const NAME = { hit:'Hit', combo:'Combo', boost:'Boost', dot:'D.O.T.', leech:'Leech', dodge:'Sidestep', leap:'Leap', pivot:'Pivot', freeze:'Freeze', heal:'Heal', hot:'H.O.T.', block:'Block', nullify:'Nullify', blank:'Blank' };
+const HELP = { hit:'deals its number.', combo:'deals its number times (1 + each touching Hit, Combo, Block, H.O.T. or D.O.T. die).',
+  boost:'multiplies the next die that deals damage or Blocks. A Sidestep, Leap or Pivot passes it on; anything else wastes it.',
+  dodge:'the next step goes diagonally.', leap:'the next step jumps two spaces in a straight line.', pivot:'the next step can go any direction, diagonals too.',
+  block:'no damage here (it blocks in a real fight).', heal:'no damage (heals in a real fight).', hot:'no damage (heals over time in a real fight).',
+  dot:'no damage this turn (poison in a real fight).', leech:'no damage this turn (drains in a real fight).', freeze:'no damage (freezes the foe in a real fight).',
+  nullify:'no damage (cancels an attack in a real fight).', blank:"can't be stepped on." };
+const $ = id => document.getElementById(id);
+let cur = 0, path = [], t0 = 0, taps = 0, won = false;
+const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+function today(){ const d = Math.floor((Date.now() - Date.UTC(2027,0,1)) / 864e5); return ((d % P.length) + P.length) % P.length; }
+function load(i){ cur = (i + P.length) % P.length; path = []; won = false; t0 = 0; taps = 0; $('win').hidden = true;
+  const z = P[cur]; $('num').textContent = '#' + z.n; $('target').textContent = z.target; $('foe-name').textContent = z.foe;
+  $('foe-img').src = FOE[z.foe] || ''; $('foe-img').alt = z.foe;
+  const used = [...new Set(z.tray.map(c => c.type))].sort((a,b) => Object.keys(HELP).indexOf(a) - Object.keys(HELP).indexOf(b));
+  $('legend').innerHTML = used.map(t => `<li><span class="chip">${t==='blank'?'':ICON[t]||''}</span><b>${NAME[t]}</b> ${HELP[t]}</li>`).join('');
+  if (location.hash !== '#' + z.n) history.replaceState(null, '', '#' + z.n); draw(); }
+function draw(){ const z = P[cur], st = PuzzleRules.steps(z.tray, path), dmg = st.reduce((a,s)=>a+s.dmg,0), last = path[path.length-1];
+  const nbs = new Set(); st.forEach(s => s.dmg && s.nb.forEach(j => nbs.add(j)));
+  $('tray').innerHTML = z.tray.map((c,i) => { const k = path.indexOf(i), s = k>=0 ? st[k] : null, can = !won && PuzzleRules.canStep(z.tray, path, i);
+    const v = c.value && !/^(dodge|leap|pivot|nullify|freeze)$/.test(c.type) ? `<span class="v">${c.value}</span>` : '';
+    return `<button class="die cat-${c.cat} ${c.type==='blank'?'blank':''} ${k>=0?'on':''} ${i===last?'last':''} ${path.length&&!can&&k<0?'dim':''} ${can&&path.length?'can':''} ${nbs.has(i)&&k<0?'nb':''}"
+      data-i="${i}" aria-label="${c.name}: ${NAME[c.type]}${c.value?' '+c.value:''}${k>=0?', step '+(k+1):''}" ${c.type==='blank'?'disabled':''}>
+      ${c.type==='blank'?'':`<span class="ic">${ICON[c.type]||''}</span>${v}`}${k>=0?`<span class="step">${k+1}</span>`:''}${s&&s.dmg?`<span class="pop">${s.dmg}</span>`:''}</button>`; }).join('');
+  $('dmg').textContent = dmg; $('dmg').className = dmg===z.target ? 'hitit' : dmg>z.target ? 'over' : '';
+  const left = Math.max(0, z.target - dmg); $('hp-fill').style.width = (100 * left / z.target) + '%'; $('hp-txt').textContent = left + ' / ' + z.target;
+  $('strip').innerHTML = path.length ? st.map(s => `<span class="s">${NAME[s.type]}${s.dmg?` <b>${s.dmg}</b>`:''}${s.mul>1&&s.dmg?` <i>x${s.mul}</i>`:''}</span>`).join('<span class="arr">&rsaquo;</span>') : '<span class="hint">Tap a die to start your path.</span>';
+  if (!won && dmg === z.target) { won = true; const secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+    const solved = JSON.parse(store.get('dsPuzzleSolved') || '{}'); solved[z.n] = 1; store.set('dsPuzzleSolved', JSON.stringify(solved));
+    $('win-txt').textContent = `${z.target} damage with ${path.length} dice, in ${secs < 60 ? secs + ' seconds' : Math.floor(secs/60) + ':' + String(secs%60).padStart(2,'0')}. You've solved ${Object.keys(solved).length} of ${P.length}.`;
+    $('win').dataset.share = `Dungeon Scramble Path Puzzle #${z.n}: ${z.target} damage with ${path.length} dice in ${secs}s. dungeonscramble.com/puzzle/#${z.n}`;
+    $('win').hidden = false; document.querySelector('.foe').classList.add('dead'); setTimeout(() => $('win').scrollIntoView({ behavior:'smooth', block:'nearest' }), 250);
+  } else if (!won) document.querySelector('.foe').classList.remove('dead'); }
+$('tray').addEventListener('click', e => { const b = e.target.closest('.die'); if (!b || won) return; const i = +b.dataset.i, z = P[cur], k = path.indexOf(i);
+  if (!t0) t0 = Date.now(); taps++;
+  if (k >= 0) path = path.slice(0, k); else if (PuzzleRules.canStep(z.tray, path, i)) path.push(i); else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); return; }
+  draw(); });
+$('clear').onclick = () => { if (won) return; path = []; draw(); };
+$('prev').onclick = () => load(cur - 1); $('next').onclick = () => load(cur + 1); $('again').onclick = () => { load(cur + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('share').onclick = () => { const t = $('win').dataset.share; const done = () => { $('share').textContent = 'Copied'; setTimeout(() => $('share').textContent = 'Copy my result', 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt('Copy this:', t)); else prompt('Copy this:', t); };
+window.addEventListener('hashchange', () => { const n = +location.hash.slice(1), i = P.findIndex(z => z.n === n); if (i >= 0 && i !== cur) load(i); });
+{ const n = +location.hash.slice(1), i = P.findIndex(z => z.n === n); load(i >= 0 ? i : today()); }
+</script>

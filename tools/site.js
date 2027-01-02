@@ -117,4 +117,25 @@ a{color:var(--gold)}
   fs.writeFileSync(path.join(alt, 'index.html'), `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta http-equiv="refresh" content="0; url=/${ARG_SLUG}/"><title>Sealed file</title><a href="/${ARG_SLUG}/">Open</a>`);
   console.log(`Built the hidden archive /${ARG_SLUG}/ (${imgs.length} pictures)`);
 }
+// Jan 2, 2027: the browser path puzzle at /puzzle/ (docs/release/puzzle_site/page.html; data from tools/web/puzzle_export.js,
+// checked against the real game). Public and linkable, but not in the sitemap until Jeremy wants it found by search.
+{ const PZ = path.join(R, 'docs/release/puzzle_site');
+  const PUZZLE_LIVE = false; // Jan 2: a mock-up for Jeremy; stays off the site until he OKs it (DS_PUZZLE_LIVE=1 builds it to look at)
+  if ((PUZZLE_LIVE || process.env.DS_PUZZLE_LIVE === '1') && fs.existsSync(path.join(PZ, 'page.html')) && fs.existsSync(path.join(PZ, 'puzzles.json'))) {
+    const dir = path.join(OUT, 'puzzle'); fs.mkdirSync(dir, { recursive: true });
+    const fonts = (press.match(/@font-face\{[^}]*\}/g) || []).join('');
+    const foes = {}; for (const f of ['Wooden Golem', 'Filament Bunny']) foes[f] = 'data:image/webp;base64,' + fs.readFileSync(path.join(R, 'src/art/MONSTER_ART', f.replace(/ /g, '_') + '.webp')).toString('base64');
+    const data = JSON.parse(fs.readFileSync(path.join(PZ, 'puzzles.json'), 'utf8')).map(z => ({ n: z.n, foe: z.foe, target: z.target, tray: z.tray }));
+    const icons = JSON.parse(fs.readFileSync(path.join(PZ, 'icons.json'), 'utf8')), used = new Set(data.flatMap(z => z.tray.map(c => c.type)));
+    const ic = {}; for (const k of used) if (icons[k]) ic[k] = icons[k];
+    const body = fs.readFileSync(path.join(PZ, 'page.html'), 'utf8').replace(/<!--[\s\S]*?-->\s*/, '')
+      .replace('/*DATA*/[]', JSON.stringify(data)).replace('/*ICONS*/{}', JSON.stringify(ic)).replace('/*FOES*/{}', JSON.stringify(foes))
+      .replace('/*RULES*/', fs.readFileSync(path.join(R, 'tools/web/puzzle_rules.js'), 'utf8'));
+    const css = fs.readFileSync(path.join(PZ, 'page.css'), 'utf8');
+    fs.writeFileSync(path.join(dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Dungeon Scramble Path Puzzle</title>
+<meta name="description" content="One path through a tray of dice has to deal exactly the foe's health. A free puzzle from Dungeon Scramble, a dice roguelike.">
+${ogTags(SITE + '/puzzle/', 'Dungeon Scramble Path Puzzle')}<style>${fonts}${css}</style></head><body>${body}</body></html>
+`);
+    console.log(`Built /puzzle/ (${data.length} puzzles)`); } }
 console.log(`Built ${OUT}: index.html, privacy/, press/ (${n} media files), short links /${SHORT.join(' /')}`);
