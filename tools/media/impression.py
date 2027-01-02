@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'); OUT = os.path.join(ROOT, 'docs', 'release', 'media'); os.makedirs(OUT, exist_ok=True)
 TMP = tempfile.mkdtemp(prefix='impression-')
-im = Image.open(os.path.join(ROOT, 'src/art/COVER_ART.jpeg')).convert('RGB'); w, h = im.size
+im = Image.open(os.path.join(ROOT, 'tools/art/source/COVER_ART.jpeg')).convert('RGB'); w, h = im.size
 ch = int(w * 5 / 4); top = max(0, (h - ch) // 2); im = im.crop((0, top, w, top + min(ch, h)))
 COLS, ROWS = 84, 105
 a = np.array(im.resize((COLS, ROWS), Image.LANCZOS)).astype(float)

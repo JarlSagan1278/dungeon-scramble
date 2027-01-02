@@ -55,7 +55,7 @@ const meta = f => { const [w,h] = imageSize(path.join(ART, f)); return `${w} x $
       return card(path.join(ART,x.file), x.name, [[i.kind, i.tier && i.kind!=='Shrine' ? i.tier[0].toUpperCase()+i.tier.slice(1) : '', i.hp ? i.hp+' HP' : ''].filter(Boolean).join(' · '), meta(x.file)], 'calc((100% - 48px)/5)', '1.45in'); }).join('') + '</div>'; }
   await pdf('1_Monsters_and_Bosses.pdf', 'Monsters, Traps, Shrines and Bosses', body);
   // 2. Adventurers + cover/logo
-  body = '<h2>Cover and logo</h2><div class="grid">' + card(path.join(ART,'COVER_ART.jpeg'), 'Cover art', ['Title screen and store cover', meta('COVER_ART.jpeg')], '4.2in', '5in') + card(path.join(ART,'LOGO_IMG.png'), 'Logo', [meta('LOGO_IMG.png')], '4.2in', '2in') + card(path.join(ART,'GNOME_SILHOUETTE.png'), 'Mystery figure', ['Locked or unknown adventurer', meta('GNOME_SILHOUETTE.png')], '2in', '1.6in') + '</div>';
+  body = '<h2>Cover and logo</h2><div class="grid">' + card(path.join(ART,'COVER_ART.webp'), 'Cover art', ['Title screen and store cover', meta('COVER_ART.webp')], '4.2in', '5in') + card(path.join(ART,'LOGO_IMG.png'), 'Logo', [meta('LOGO_IMG.png')], '4.2in', '2in') + card(path.join(ART,'GNOME_SILHOUETTE.png'), 'Mystery figure', ['Locked or unknown adventurer', meta('GNOME_SILHOUETTE.png')], '2in', '1.6in') + '</div>';
   for(const o of info.origins){ const list = block(o.id.toUpperCase()+'_PORTRAITS'); if(!list.length) continue;
     body += `<h2>${o.name} portraits (${list.length})</h2><div class="grid">` + list.map((x,k)=> card(path.join(ART,x.file), `${o.name} ${k+1}`, [meta(x.file)], 'calc((100% - 60px)/6)', '1.45in')).join('') + '</div>'; }
   await pdf('2_Adventurers_Cover_and_Logo.pdf', 'Adventurers, Cover and Logo', body);

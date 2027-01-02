@@ -464,7 +464,7 @@ const LOOT_GEAR_SIZE = {
   'Bonus Breakfast': 0.32,
   'Pixie Powder': 0.43,
 };
-const COVER_ART = "art:COVER_ART.jpeg";
+const COVER_ART = "art:COVER_ART.webp";
 // Oct 15 (Jeremy: heavy paper on the environment): seamless 256px paper-relief tile (gray = no change), blended
 // soft-light into the stone walls, floor, archway and dice chest.
 const PAPER_TILE = 'art:PAPER_TILE.jpeg';

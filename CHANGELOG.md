@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.266 (Jan 2, 2027)
+- Title cover saved as WebP (295 KB, was a 404 KB JPEG, the largest file loaded before the title): about 110 KB less to download before the game starts, no visible change. Full-quality original kept in tools/art/source/ for the media tools.
+
 ## 1.42.265 (Jan 2, 2027)
 - Google Play app: beating the Floor 1 boss asks once for a rating (Google's own sheet, at the next camp), free players included. Before, only players who had unlocked the full game were asked, so the game had 1 rating.
 

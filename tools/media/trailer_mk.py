@@ -24,7 +24,7 @@ for s in SCENES:
     parts.append(out)
 # end card: the cover on the stone wall colour, 3 s
 card = os.path.join(D, 'end.mp4')
-subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f'color=c=0x1b130e:s={W}x{H}:d=3','-i','/home/user/dungeon-scramble/src/art/COVER_ART.jpeg',
+subprocess.run(['ffmpeg','-loglevel','error','-y','-f','lavfi','-i',f'color=c=0x1b130e:s={W}x{H}:d=3','-i','/home/user/dungeon-scramble/tools/art/source/COVER_ART.jpeg',
                 '-filter_complex',('[1]scale=1000:-1[c];' if VERT else '[1]scale=-1:900[c];')+'[0][c]overlay=(W-w)/2:(H-h)/2,fade=t=in:st=0:d=0.4,format=yuv420p','-r','30','-c:v','libx264','-crf','18',card], check=True)
 parts.append(card)
 with open(os.path.join(D, 'all.txt'), 'w') as f:

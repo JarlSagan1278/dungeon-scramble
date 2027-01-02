@@ -2,13 +2,13 @@
 // usage: node tools/media/steam_capsules.js   -> docs/release/media/steam/*.png (git-ignored)
 // The cover is 860 px wide and the logo 640 px, so the big ones (library hero 3840 px, library logo 1280 px) are drafts
 // that come out soft; when Jeremy exports the full-size title art (DungeonScramble_TitleArt_canvas.psd) and logo, drop them
-// in as src/art/COVER_ART.jpeg / LOGO_IMG.png (or point COVER/LOGO below at them) and rerun for the final set.
+// in as tools/art/source/COVER_ART.jpeg / LOGO_IMG.png (or point COVER/LOGO below at them) and rerun for the final set.
 // Steam's rules for capsules: the game's art and logo only (no review quotes, awards or "out now" text).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..'), ART = path.join(ROOT, 'src/art'), OUT = path.join(ROOT, 'docs/release/media/steam');
 fs.mkdirSync(OUT, { recursive: true });
 const u = f => 'file://' + path.join(ART, f);
-const COVER = u('COVER_ART.jpeg'), PAPER = u('PAPER_TILE.jpeg');
+const COVER = 'file://' + path.join(ROOT, 'tools/art/source/COVER_ART.jpeg'), PAPER = u('PAPER_TILE.jpeg');
 // Nov 25 (Jeremy): the hand-lettered title is the logo (the dice-letter LOGO_IMG.png is old and unused). Until the lettering
 // exists on its own (transparent PNG exported from the title PSD, set TITLE_PNG below), the wide capsules show the cover's
 // own lettering and the library logo is cut from the cover.

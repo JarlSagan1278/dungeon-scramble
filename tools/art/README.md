@@ -94,3 +94,10 @@ you actually changed, rebuild, and run the regression sim.
 
 ## Paper texture and WebP (Oct 15, 1.41.26)
 All portraits, monsters and loot pictures carry the medium paper texture (`paper.py`, strength 1.0; Jeremy's pick). `reimport_hires.py` applies it to returned repaints automatically (`--no-paper` to skip). `import_art.py` now stores art as WebP (quality 85, alpha kept; `--png` to keep PNG) because the texture made PNGs about 5x bigger. Exports now come out as `.webp` files; edit them or convert to PNG, either imports fine.
+
+## Title cover (Jan 2, 2027)
+The game ships `src/art/COVER_ART.webp` (WebP quality 88, 295 KB; the JPEG was 404 KB, the largest file loaded before
+the title). Jeremy OK'd the re-encode ("Re-encode the cover"). The full-quality original stays in
+`tools/art/source/COVER_ART.jpeg` for the media tools (Steam capsules, portal covers, trailer, impression). To change the
+cover, replace the original there, then remake the WebP:
+`python3 -c "from PIL import Image; Image.open('tools/art/source/COVER_ART.jpeg').convert('RGB').save('src/art/COVER_ART.webp','WEBP',quality=88,method=6)"`

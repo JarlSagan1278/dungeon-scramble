@@ -4,7 +4,7 @@
 // usage: node tools/media/portal_covers.js   -> docs/release/media/portal/*.png (git-ignored)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..'), OUT = path.join(ROOT, 'docs/release/media/portal'); fs.mkdirSync(OUT, { recursive: true });
-const COVER = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'src/art/COVER_ART.jpeg')).toString('base64');
+const COVER = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(ROOT, 'tools/art/source/COVER_ART.jpeg')).toString('base64');
 const mon = n => 'data:image/webp;base64,' + fs.readFileSync(path.join(ROOT, 'src/art/MONSTER_ART', n + '.webp')).toString('base64');
 // landscape: the whole painting in the middle, foes from Floors 1-2 (the ones this demo has) on a dark brick wall at its sides
 const SIDES = [['Heating_Elemental', 25, 470, 20], ['Ceramic_Golem', 20, 440, 540], ['The_Necrorancher', 1435, 470, 20], ['Rogue_Golemancer', 1450, 440, 540]];
