@@ -178,3 +178,4 @@ Distribution, hosting, play data, privacy, release plan, monetization, store, it
 - Jan 2: quiz results get their own links (/who/<origin>-<class>/) with a card per hero as the link preview, and the quiz opens with who shared it. Posts drafted in docs/release/social/quiz_census_posts.md, not scheduled.
 - Jan 2: Jeremy OK'd pushing the quiz result links to main.
 - **Jan 2, 2027 (Jeremy: "Ask after Floor 1 boss"):** the game had one Google Play rating because the rating sheet was only asked after the full-game unlock (Dec 10 rule), so free players were never asked. Now beating the Floor 1 boss asks once, at the next camp (Floor 2's first), free or not. Still never on a loss or at the unlock screen; the full-game asks stay. 1.42.265.
+- Jan 2: Jeremy OK'd pushing 1.42.265 to main (Friday's Play upload carries it).
