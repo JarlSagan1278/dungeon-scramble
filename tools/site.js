@@ -31,7 +31,7 @@ const DESC = PLAY_LIVE
   ? 'A turn-based dice roguelike: roll 16 dice into a 4x4 tray and draw one path. Each die you step on hits, blocks or heals, in order. Out now on Google Play, free demo in the browser.'
   : 'A turn-based dice roguelike: roll 16 dice into a 4x4 tray and draw one path. Each die you step on hits, blocks or heals, in order. Free demo in the browser.';
 const esc = t => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-const ogTags = (url, title, o = {}) => { const d = o.desc || DESC, im = SITE + '/press/media/' + (o.img || 'og_card.jpg'); return `<meta name="description" content="${esc(d)}"><link rel="canonical" href="${url}">
+const ogTags = (url, title, o = {}) => { const d = o.desc || DESC, im = o.imgUrl || (SITE + '/press/media/' + (o.img || 'og_card.jpg')); return `<meta name="description" content="${esc(d)}"><link rel="canonical" href="${o.canonical || url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Dungeon Scramble"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(d)}">
 <meta property="og:image" content="${im}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -142,7 +142,7 @@ ${ogTags(SITE + '/puzzle/', 'Dungeon Scramble Path Puzzle')}<style>${fonts}${css
 // quiz (docs/release/site_pages/who.html), /census/ the Dungeon Census (census.html + docs/release/census.json from
 // tools/playdata/census.py). Both use the press kit's fonts and copy their pictures into their own art/ folder.
 { const SP = path.join(R, 'docs/release/site_pages'), fonts = (press.match(/@font-face\{[^}]*\}/g) || []).join('');
-  const page = (dir, title, o, body) => { fs.mkdirSync(path.join(OUT, dir, 'art'), { recursive: true });
+  const page = (dir, title, o, body) => { fs.mkdirSync(path.join(OUT, dir), { recursive: true });
     fs.writeFileSync(path.join(OUT, dir, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${title}</title>
 ${ogTags(SITE + '/' + dir + '/', title, o)}<style>${fonts}</style></head><body>${body.replace(/<!--[\s\S]*?-->\s*/, '')}</body></html>
@@ -152,6 +152,16 @@ ${ogTags(SITE + '/' + dir + '/', title, o)}<style>${fonts}</style></head><body>$
   page('who', 'Which Dungeon Scramble adventurer are you?', { desc: 'Six quick questions pick your origin and class in Dungeon Scramble, a dice roguelike. Then play that hero free in your browser.', img: 'og_who.jpg', alt: 'The four Dungeon Scramble heroes: a dwarf, a gnome, a halfling and a pixie' },
     fs.readFileSync(path.join(SP, 'who.html'), 'utf8').replace('/*ICONS*/{}', fs.readFileSync(path.join(R, 'docs/release/puzzle_site/icons.json'), 'utf8')));
   for (const o of ['DWARF', 'GNOME', 'HALFLING', 'PIXIE']) for (let i = 0; i < 3; i++) art('who', `${o}_PORTRAITS/${i}.webp`, `${o}_PORTRAITS_${i}.webp`);
+  // Jan 2: one page per result (/who/<origin>-<class>/), so a pasted result link previews that hero's card
+  // (docs/release/site_pages/who_og/, tools/media/who_cards.js) and the quiz opens with "Someone you know got ...".
+  const WHO = fs.readFileSync(path.join(SP, 'who.html'), 'utf8').replace('/*ICONS*/{}', fs.readFileSync(path.join(R, 'docs/release/puzzle_site/icons.json'), 'utf8'));
+  const OG = path.join(SP, 'who_og'); fs.mkdirSync(path.join(OUT, 'who', 'og'), { recursive: true });
+  const ON = { dwarf: 'Dwarf', gnome: 'Gnome', halfling: 'Halfling', pixie: 'Pixie' }, CN = { armsmaster: 'Armsmaster', guard: 'Guard', dungeoneer: 'Dungeoneer', arcanist: 'Arcanist' };
+  let nres = 0; for (const o in ON) for (const c in CN) { const f = `${o}-${c}.jpg`; if (!fs.existsSync(path.join(OG, f))) throw new Error('missing result card ' + f + ' (node tools/media/who_cards.js)');
+    fs.copyFileSync(path.join(OG, f), path.join(OUT, 'who', 'og', f));
+    page(`who/${o}-${c}`, `I'm a ${ON[o]} ${CN[c]}. Which Dungeon Scramble adventurer are you?`, { desc: 'Six quick questions pick your origin and class in Dungeon Scramble, a dice roguelike. Then play that hero free.', imgUrl: `${SITE}/who/og/${f}`, canonical: SITE + '/who/', alt: `${ON[o]} ${CN[c]}, a Dungeon Scramble hero` },
+      WHO.replace('FRIEND = /*FRIEND*/null', `FRIEND = ${JSON.stringify([o, c])}`)); nres++; }
+  if (nres !== 16) throw new Error('expected 16 result pages');
   // the census: art for every name it shows
   const C = JSON.parse(fs.readFileSync(path.join(R, 'docs/release/census.json'), 'utf8')), A = {};
   const file = n => n.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') + '.webp';
@@ -160,5 +170,5 @@ ${ogTags(SITE + '/' + dir + '/', title, o)}<style>${fonts}</style></head><body>$
   C.origins.forEach(([n]) => { A[n] = art('census', n.toUpperCase() + '_PORTRAITS/0.webp', n + '.webp'); });
   page('census', 'Dungeon Census', { desc: `What Dungeon Scramble players did in our first ${C.weeks} weeks: ${C.runs} runs, ${C.bosses} bosses beaten. Guess first, then see the real numbers.`, img: 'og_census.jpg', alt: 'Dungeon Census: which foe takes down the most heroes?' },
     fs.readFileSync(path.join(SP, 'census.html'), 'utf8').replace('/*CENSUS*/{}', JSON.stringify(C)).replace('/*ART*/{}', JSON.stringify(A)));
-  console.log('Built /who/ and /census/'); }
+  console.log('Built /who/ (16 result pages) and /census/'); }
 console.log(`Built ${OUT}: index.html, privacy/, press/ (${n} media files), short links /${SHORT.join(' /')}`);

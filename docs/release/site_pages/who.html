@@ -27,12 +27,13 @@ h1,h2{font-family:Metamorphous,Georgia,serif;font-weight:400;color:var(--gold);t
 .btns{display:flex;gap:10px;justify-content:center;margin:16px 0 0;flex-wrap:wrap}
 .b{font:bold 16px Georgia,serif;border:2px solid #000;border-radius:12px;padding:10px 18px;box-shadow:0 4px 0 #000;text-decoration:none;color:#241c10;background:var(--card);cursor:pointer}
 .b.gold{background:var(--gold);font:400 20px Metamorphous,Georgia,serif;padding:12px 22px}
+.friend{text-align:center;background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:8px 12px;margin:8px 0 4px;font-size:16px}
 .how{text-align:center;font-size:15px;opacity:.85;margin:10px 0 0}
 .foot{text-align:center;font-size:13px;opacity:.7;margin-top:22px}
 </style>
 <div class="wrap">
 <a class="logo" href="/">Dungeon Scramble</a>
-<div id="ask"><h1>Which adventurer are you?</h1><div class="prog" id="prog"></div><div class="q" id="q"></div><div class="opts" id="opts"></div></div>
+<div id="ask"><p class="friend" id="friend" hidden></p><h1>Which adventurer are you?</h1><div class="prog" id="prog"></div><div class="q" id="q"></div><div class="opts" id="opts"></div></div>
 <div id="res" hidden><h2>You're a</h2><div class="card" id="card"></div>
  <div class="btns"><button class="b" id="copy">Copy my result</button><button class="b" id="redo">Take it again</button></div>
  <div class="btns"><a class="b gold" id="play" href="/play/">Play this hero, free</a></div>
@@ -40,7 +41,7 @@ h1,h2{font-family:Metamorphous,Georgia,serif;font-weight:400;color:var(--gold);t
 <p class="foot">From Dungeon Scramble, a dice roguelike by Jeremy and Katlynn Friedman.</p>
 </div>
 <script>
-const ICON = /*ICONS*/{};
+const ICON = /*ICONS*/{}, FRIEND = /*FRIEND*/null;
 const ORIGINS = { dwarf:{n:'Dwarf', die:'Dwarven Doohickie', faces:[['hit',2],['boost',1],['boost',1],['pivot'],['block',2],['block',2]], t:'Dwarves do math, mine, and 3D print their own gear. They brace with Block, then Boost one big Hit.', por:'DWARF_PORTRAITS'},
   gnome:{n:'Gnome', die:'Gnomish Mushroom Cap', faces:[['combo',1],['boost',1],['dot',2],['dot',2],['leech',1],['dodge']], t:'Gnomes are sorcerers and biochemists. They poison a foe and outlast it.', por:'GNOME_PORTRAITS'},
   halfling:{n:'Halfling', die:'Bonus Breakfast', faces:[['combo',1],['boost',1],['heal',2],['heal',2],['hot',1],['nullify']], t:'Halflings bring food. Second breakfast heals the party and keeps it going.', por:'HALFLING_PORTRAITS'},
@@ -67,14 +68,15 @@ function winner(keys){ const n = {}; pick.forEach(v => { if(keys.includes(v)) n[
 function result(){ const o = winner(Object.keys(ORIGINS)), c = winner(Object.keys(CLASSES)), O = ORIGINS[o], C = CLASSES[c];
   const idx = pick.join('').length % 12;
   const tray = [...Array(16)].map((_, i) => `<i style="${C.z(Math.floor(i/4), i%4) ? 'background:'+C.c : ''}"></i>`).join('');
-  $('card').innerHTML = `<div class="top"><img class="por" src="art/${O.por}_${idx % 3}.webp" alt=""><div><div class="kick">Your hero</div><div class="nm">${O.n} ${C.n}</div></div></div>
+  $('card').innerHTML = `<div class="top"><img class="por" src="/who/art/${O.por}_${idx % 3}.webp" alt=""><div><div class="kick">Your hero</div><div class="nm">${O.n} ${C.n}</div></div></div>
     <p>${O.t}</p><p>${C.t}</p>
     <div class="row"><div><div class="lbl">Your zone</div><div class="mini">${tray}</div></div>
      <div><div class="lbl">Starting die: ${O.die}</div><div class="faces">${O.faces.map(([t,v]) => `<div class="face">${ICON[t]||''}${v?`<span>${v}</span>`:''}</div>`).join('')}</div></div></div>`;
-  $('card').dataset.share = `I'm a ${O.n} ${C.n}. Which Dungeon Scramble adventurer are you? dungeonscramble.com/who`;
+  $('card').dataset.share = `I'm a ${O.n} ${C.n}. Which Dungeon Scramble adventurer are you? dungeonscramble.com/who/${o}-${c}/`;
   window.scrollTo(0, 0);
   $('how').textContent = `The first two floors are free. When you start, pick ${O.n}, then ${C.n}.`; $('ask').hidden = true; $('res').hidden = false; }
 $('copy').onclick = () => { const t = $('card').dataset.share; if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => $('copy').textContent = 'Copied', () => {}); };
 $('redo').onclick = () => { k = 0; pick = []; ask(); };
+if (FRIEND) { $('friend').textContent = `Someone you know got ${ORIGINS[FRIEND[0]].n} ${CLASSES[FRIEND[1]].n}. Which are you?`; $('friend').hidden = false; }
 ask();
 </script>
