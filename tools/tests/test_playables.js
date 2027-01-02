@@ -57,6 +57,20 @@ const FAKE_YT = cloud => {
       const ps = await cs.newPage(); await ps.goto(URL0); await ps.waitForFunction(() => window.__yt && __yt.ready > 0 && document.getElementById('title-newrun-btn'), null, { timeout: 20000 });
       const t = await ps.evaluate(() => { const g = performance.getEntriesByType('resource').filter(r => /game\.js/.test(r.name)); return { asked: Math.round(g[0].startTime), n: g.length, save: Math.round(window.__saveAt), mark: JSON.parse(localStorage.getItem('dungeonScramblePrefs_v1') || '{}').cloudMark }; });
       ok(t.n === 1 && t.asked < t.save - 1000 && t.mark === 7, `a slow save doesn't hold up the download, and is still in place when the game starts ${JSON.stringify(t)}`); await cs.close(); }
+    { // Jan 2 (Jeremy: "Use my cover art"): the cover with a filling bar shows while the game loads, and goes when the title is up; no SDK logo.
+      // Also: a page in a background tab draws no frames (requestAnimationFrame never fires, so these waits poll by timer), and the site still hears the game is ready.
+      const cl = await browser.newContext({ viewport: { width: 395, height: 769 } }); await cl.addInitScript(FAKE_YT, {});
+      await cl.addInitScript(() => { window.requestAnimationFrame = () => 0; });
+      let go; const hold = new Promise(r => go = r); await cl.route(/\/game\.js(\?|$)/, async r => { await hold; r.continue(); });
+      const pl = await cl.newPage(), badl = []; pl.on('pageerror', e => badl.push(e.message));
+      await pl.goto(URL0.replace('youtube', 'mock'), { waitUntil: 'commit' });
+      const seen = await pl.waitForFunction(() => { const i = document.querySelector('#ds-load img'); return i && i.complete && i.naturalWidth > 0 && document.querySelector('#ds-load .b i'); }, null, { polling: 100, timeout: 8000 }).then(() => true, () => false);
+      await pl.waitForTimeout(300); const logo = await pl.evaluate(() => !!document.querySelector('[class*="pg-loader"], .fullscreen, [class*="ring-loading"]')); go();
+      const gone = await pl.waitForFunction(() => document.getElementById('title-newrun-btn') && !document.getElementById('ds-load'), null, { polling: 100, timeout: 15000 }).then(() => true, () => false);
+      const full = await pl.waitForFunction(() => { const i = document.querySelector('.title-cover-art'); return i && /\/art\//.test(i.src) && i.naturalWidth > 600; }, null, { polling: 100, timeout: 8000 }).then(() => true, () => false);
+      ok(seen && !logo && gone && full && !badl.length, `the cover shows while loading, then the title with the full cover ${JSON.stringify({ seen, logo, gone, full })} ${badl.join(' | ')}`);
+      const ph = await cl.newPage(); await ph.goto(URL0); const told = await ph.waitForFunction(() => window.__yt && __yt.ready === 1, null, { polling: 100, timeout: 15000 }).then(() => true, () => false);
+      ok(told, 'ready is sent even when the page draws no frames (a background tab)'); await cl.close(); }
     await p.evaluate(() => newGame('dwarf', 'armsmaster'));
     for (let k = 0; k < 80; k++) { await p.evaluate(TICK_FN); if (k > 4 && await p.evaluate(() => S.screen === 'game' && !!localStorage.getItem('dungeonScrambleSave_v1'))) break; }
     await p.waitForTimeout(6500);

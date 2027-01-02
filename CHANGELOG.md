@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.42.268 (Jan 2, 2027)
+- Playgama/YouTube build: the title cover with a filling bar is the loading picture (was Playgama's logo). It is part of the page, so it shows almost at once, and it goes as soon as the title is ready. The ready signal is also sent from a background tab. Other builds unchanged.
+
 ## 1.42.267 (Jan 2, 2027)
 - Playgama/YouTube build: the game downloads while the site's SDK starts instead of after it, and the title cover right after the game code. Title usable 0.2-1.9 s sooner in throttled tests. New `loading_step` events (sdk_ready, code_ready, title, with seconds) show where players leave while loading. Other builds unchanged.
 
