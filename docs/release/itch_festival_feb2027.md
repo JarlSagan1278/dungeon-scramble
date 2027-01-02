@@ -10,8 +10,8 @@ festival page from the itch dashboard and check these before doing anything belo
 2. **Page check** (costs nothing, helps anyone who clicks from the festival list):
    - Cover (630x500): keep the title art. The first screenshot should be a path being drawn (docs/release/site_media/02_path.png).
    - Tagline: `Roll 16 dice into a 4x4 tray and draw one path. Free demo: the first two floors. Out on Android.`
-   - First lines of the description: what you do in a turn, then "Free demo, plays in your browser or phone, about 20 minutes a floor."
-   - Tags: keep roguelike, roguelite, dice, turn-based, strategy, puzzle, dungeon-crawler, singleplayer, mobile; add `deckbuilding`? No: there are no cards. Add `short` only if a floor really takes under 30 minutes.
+   - First lines of the description: what you do in a turn, then "Free demo, plays in your browser or on your phone."
+   - Tags: keep roguelike, roguelite, dice, turn-based, strategy, puzzle, dungeon-crawler, singleplayer, mobile (no deckbuilding: there are no cards).
    - Links at the bottom: Google Play, dungeonscramble.com/who (the quiz), the trailer.
 3. **Have the devlog ready** (below) as a draft, tagged "Major update", to publish the morning the festival opens.
 
