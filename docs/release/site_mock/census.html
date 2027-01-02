@@ -1,0 +1,54 @@
+<!-- MOCK-UP (Jan 2, 2027): the Dungeon Census for dungeonscramble.com. Guess first, then see what real players did.
+     Numbers here are the 2026 Wrapped ones (docs/release/posts/wrapped_2026/README.md, runs shared Nov 6 to Dec 31);
+     the real page would refresh them weekly from the play data. -->
+<style>
+:root{--bg:#1a110b;--ink:#f3e3c3;--gold:#e9b44c;--line:#000;--panel:#2b1d12}
+html{background:var(--bg)} body{margin:0;background:radial-gradient(ellipse 120% 700px at 50% 0,#3a2818,#1a110b) no-repeat var(--bg);color:var(--ink);font:17px/1.45 Georgia,serif}
+.wrap{max-width:460px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+.logo{display:block;text-align:center;font:15px Metamorphous,Georgia,serif;color:var(--gold);letter-spacing:2px;text-transform:uppercase;text-decoration:none}
+h1{font:400 34px Metamorphous,Georgia,serif;color:var(--gold);text-align:center;margin:4px 0;text-shadow:0 3px 0 #000}
+.sub{text-align:center;font-size:15px;opacity:.85;margin:0 0 14px}
+.tot{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.tot div{background:var(--panel);border:3px solid #000;border-radius:14px;padding:8px 10px;text-align:center}
+.tot b{display:block;font:400 28px Metamorphous,Georgia,serif;color:var(--gold)} .tot span{font-size:13px;opacity:.85}
+.q{background:#e6cfa1;color:#241c10;border:3px solid #000;border-radius:18px;padding:14px;box-shadow:0 6px 0 #000;margin:0 0 18px}
+.q h3{font:400 21px Metamorphous,Georgia,serif;margin:0 0 10px;text-wrap:balance}
+.gs{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.g{display:flex;align-items:center;gap:8px;font:15px Georgia,serif;color:#241c10;background:#ffe9a8;border:2px solid #000;border-radius:12px;padding:6px 8px;box-shadow:0 4px 0 #000;cursor:pointer;text-align:left}
+.g img{width:40px;height:36px;object-fit:contain}
+.bars{display:grid;gap:7px} .bar{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
+.bar img{width:44px;height:38px;object-fit:contain} .bar .nm{font-size:14px;display:flex;justify-content:space-between}
+.track{height:16px;background:#3b2616;border:2px solid #000;border-radius:8px;overflow:hidden;margin-top:2px} .fill{height:100%;background:linear-gradient(#e85a4f,#b3261e);width:0;transition:width .8s}
+.bar.you .nm{font-weight:bold} .bar.you .fill{background:linear-gradient(#f5d27a,#c8901e)}
+.verdict{margin:10px 0 0;font-size:15px}
+.slider{display:flex;gap:10px;align-items:center} .slider input{flex:1} .slider b{font:400 26px Metamorphous,Georgia,serif;width:40px;text-align:center}
+.go{font:bold 15px Georgia,serif;border:2px solid #000;border-radius:12px;padding:8px 14px;box-shadow:0 4px 0 #000;background:var(--gold);color:#241c10;cursor:pointer}
+.cta{text-align:center;margin-top:8px} .b{display:inline-block;font:400 20px Metamorphous,Georgia,serif;border:2px solid #000;border-radius:12px;padding:12px 22px;box-shadow:0 4px 0 #000;text-decoration:none;color:#241c10;background:var(--gold)}
+.foot{text-align:center;font-size:13px;opacity:.7;margin-top:22px}
+</style>
+<div class="wrap">
+<a class="logo" href="/">Dungeon Scramble</a>
+<h1>Dungeon Census</h1>
+<p class="sub">What players did in our first 8 weeks, from runs they chose to share. Guess first.</p>
+<div class="tot"><div><b>105</b><span>runs</span></div><div><b>3,084</b><span>turns</span></div><div><b>886</b><span>foes beaten</span></div><div><b>155</b><span>bosses beaten</span></div></div>
+<div id="qs"></div>
+<div class="cta"><a class="b" href="/play/">Add your run, play free</a></div>
+<p class="foot">Updated every Monday. Only runs whose players said yes to sharing play data are counted.</p>
+</div>
+<script>
+const A = n => `../../../src/art/${n}.webp`;
+const Q = [
+ { t:'Which boss takes down the most heroes?', unit:'heroes downed', rows:[['The Necrorancher',7,A('MONSTER_ART/The_Necrorancher')],['Bellicose Biomancer',5,A('MONSTER_ART/Bellicose_Biomancer')],['Rogue Golemancer',5,A('MONSTER_ART/Rogue_Golemancer')],['Cryotherapist',0,A('MONSTER_ART/Cryotherapist')]], note:{0:'Right. The Necrorancher keeps raising Minions, and every one you clear also hurts it.'}, skip:[3] },
+ { t:'Which origin do players pick most?', unit:'runs', rows:[['Dwarf',66,A('DWARF_PORTRAITS/0')],['Gnome',31,A('GNOME_PORTRAITS/0')],['Halfling',5,A('HALFLING_PORTRAITS/0')],['Pixie',3,A('PIXIE_PORTRAITS/0')]], note:{0:'Right. Dwarves are first in the list, and it shows.',3:'Pixies came last, 3 runs. Somebody play a Pixie.'} },
+ { t:'Which class gets played most?', unit:'runs', rows:[['Armsmaster',51],['Arcanist',14],['Dungeoneer',14],['Guard',2]], note:{3:'Guard came last with 2 runs. It is one of the four you can pick from the start.'} },
+ { t:'How many dice in the longest path anyone drew?', slider:16, note:'16, every die on the tray. One player used all of them in one turn.' } ];
+const $ = s => document.querySelector(s);
+$('#qs').innerHTML = Q.map((q,i) => `<div class="q" id="q${i}"><h3>${q.t}</h3>${q.slider ? `<div class="slider"><input type="range" min="1" max="16" value="6" oninput="this.nextElementSibling.textContent=this.value"><b>6</b><button class="go" data-i="${i}">Guess</button></div>`
+  : `<div class="gs">${q.rows.map((r,j) => `<button class="g" data-i="${i}" data-j="${j}">${r[2]?`<img src="${r[2]}" alt="">`:''}${r[0]}</button>`).join('')}</div>`}</div>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('.g,.go'); if(!b) return; const i = +b.dataset.i, q = Q[i], box = $('#q'+i);
+  if (q.slider) { const g = +box.querySelector('input').value; box.insertAdjacentHTML('beforeend', `<p class="verdict">You guessed ${g}. ${q.note}</p>`); b.disabled = true; return; }
+  const j = +b.dataset.j, max = Math.max(...q.rows.map(r => r[1])), rows = q.rows.map((r,k) => [r,k]).filter(([r,k]) => !(q.skip||[]).includes(k)).sort((a,b) => b[0][1]-a[0][1]);
+  const mine = q.rows[j], note = (q.note||{})[j] || (mine[1] === max ? 'Right.' : `Not quite. ${rows[0][0][0]} is on top.`);
+  box.querySelector('.gs').outerHTML = `<div class="bars">${rows.map(([r,k]) => `<div class="bar ${k===j?'you':''}">${r[2]?`<img src="${r[2]}" alt="">`:'<span></span>'}<div><div class="nm"><span>${r[0]}${k===j?' (your guess)':''}</span><span>${r[1]} ${q.unit}</span></div><div class="track"><div class="fill" data-w="${100*r[1]/max}"></div></div></div></div>`).join('')}</div><p class="verdict">${(q.skip||[]).includes(j)?mine[0]+' hasn\'t downed anyone yet. ':''}${note}</p>`;
+  requestAnimationFrame(() => box.querySelectorAll('.fill').forEach(f => f.style.width = f.dataset.w + '%')); });
+</script>
